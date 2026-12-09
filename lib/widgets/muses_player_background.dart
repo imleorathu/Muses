@@ -126,13 +126,14 @@ class MusesPlayerBackground extends StatelessWidget {
             aspectRatio: artworkAspectRatio,
             immersion: immersion,
           );
-          return TweenAnimationBuilder<LinearGradient>(
-            tween: _GradientTween(end: background),
-            duration: motion.duration,
-            curve: motion.curve,
-            builder: (context, gradient, artworkLayer) => DecoratedBox(
-              decoration: BoxDecoration(gradient: gradient),
-              child: Stack(
+          return RepaintBoundary(
+            child: TweenAnimationBuilder<LinearGradient>(
+              tween: _GradientTween(end: background),
+              duration: motion.duration,
+              curve: motion.curve,
+              builder: (context, gradient, artworkLayer) => DecoratedBox(
+                decoration: BoxDecoration(gradient: gradient),
+                child: Stack(
                 fit: StackFit.expand,
                 children: [
                   artworkLayer!,
@@ -182,6 +183,7 @@ class MusesPlayerBackground extends StatelessWidget {
                         ),
                 ),
               ),
+            ),
             ),
           );
         },

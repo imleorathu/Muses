@@ -164,9 +164,11 @@ class _LazyTabViewState extends State<LazyTabView>
               enabled: index == widget.index,
               child: HiddenTabMediaQuery(
                 hidden: index != widget.index,
-                child: _mountedTabs.contains(key)
-                    ? widget.children[index]
-                    : const SizedBox.shrink(),
+                child: RepaintBoundary(
+                  child: _mountedTabs.contains(key)
+                      ? widget.children[index]
+                      : const SizedBox.shrink(),
+                ),
               ),
             ),
           ),

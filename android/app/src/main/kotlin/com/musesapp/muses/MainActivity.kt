@@ -410,6 +410,15 @@ class MainActivity: FlutterFragmentActivity() {
     private fun requestHighestRefreshRate() {
         if (isTelevisionDevice()) return
         try {
+            val powerManager = getSystemService(android.os.PowerManager::class.java)
+            val attributes = window.attributes
+            if (powerManager?.isPowerSaveMode == true) {
+                if (attributes.preferredDisplayModeId != 0) {
+                    attributes.preferredDisplayModeId = 0
+                    window.attributes = attributes
+                }
+                return
+            }
             val display =
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     display
@@ -427,9 +436,8 @@ class MainActivity: FlutterFragmentActivity() {
                 "Muses",
                 "Display at ${current.refreshRate} Hz of " +
                     "${modes.map { it.refreshRate.toInt() }.sorted()}, " +
-                    "asking for ${best.refreshRate} Hz",
+                    "adaptive target ${best.refreshRate} Hz",
             )
-            val attributes = window.attributes
             if (attributes.preferredDisplayModeId == best.modeId) return
             attributes.preferredDisplayModeId = best.modeId
             window.attributes = attributes
@@ -451,6 +459,7 @@ class MainActivity: FlutterFragmentActivity() {
 
     override fun onPostResume() {
         super.onPostResume()
+        requestHighestRefreshRate()
         keepStatusBarHidden()
     }
 

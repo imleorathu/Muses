@@ -128,6 +128,8 @@ Future<Database> openAppDatabase(
       await db.rawQuery('PRAGMA journal_mode = WAL');
       await db.execute('PRAGMA synchronous = NORMAL');
       await db.execute('PRAGMA temp_store = MEMORY');
+      await db.rawQuery('PRAGMA cache_size = -16000');
+      await db.rawQuery('PRAGMA mmap_size = 67108864');
     },
     onCreate: onCreate,
     onUpgrade: onUpgrade,

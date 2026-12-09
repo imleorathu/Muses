@@ -93,6 +93,33 @@ class CachedCoverImage extends StatelessWidget {
   }
 
   Widget _buildImage(BuildContext context, BoxConstraints constraints) {
+    // Muses is 100% offline: never attempt remote HTTP artwork fetches.
+    final lowerUrl = imageUrl.trim().toLowerCase();
+    if (lowerUrl.isEmpty ||
+        lowerUrl.startsWith('http://') ||
+        lowerUrl.startsWith('https://')) {
+      final fallback =
+          errorWidget?.call(context, imageUrl, 'offline') ??
+          placeholder?.call(context, imageUrl) ??
+          Container(
+            width: width,
+            height: height,
+            color: const Color(0xFF141414),
+            alignment: Alignment.center,
+            child: Image.asset(
+              'assets/images/logo-transparent.png',
+              width: (width != null && width!.isFinite)
+                  ? (width! * 0.45).clamp(16.0, 96.0)
+                  : 32,
+              height: (height != null && height!.isFinite)
+                  ? (height! * 0.45).clamp(16.0, 96.0)
+                  : 32,
+            ),
+          );
+      return borderRadius == null
+          ? fallback
+          : ClipRRect(borderRadius: borderRadius!, child: fallback);
+    }
     var autoMemCacheWidth =
         memCacheWidth ??
         (memCacheHeight == null

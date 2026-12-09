@@ -1109,6 +1109,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
             : () => setState(() => _selectedAlbum = null),
         child: CustomScrollView(
           controller: _scroll,
+          cacheExtent: 640,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             if (_phoneOverview)
