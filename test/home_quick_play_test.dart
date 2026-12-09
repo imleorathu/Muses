@@ -3,31 +3,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/home_layout.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/home_recommendations_provider.dart';
-import 'package:mornye/providers/home_top_picks_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/library_mixes_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/weekly_releases_provider.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/screens/settings/home_layout_page.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/weekly_releases.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/home_layout.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/home_recommendations_provider.dart';
+import 'package:muses/providers/home_top_picks_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/library_mixes_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/weekly_releases_provider.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/screens/settings/home_layout_page.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/weekly_releases.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -122,7 +122,7 @@ Future<void> _open(
   Widget page, {
   List<UnifiedLibraryItem>? songs,
   AppSettings settings = _noFeed,
-  bool mornye = false,
+  bool muses = false,
   bool player = true,
   bool saved = true,
   bool desktop = false,
@@ -150,7 +150,7 @@ Future<void> _open(
         ...overrides,
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: page,
@@ -304,7 +304,7 @@ void main() {
             ],
             child: _home,
           ),
-          mornye: true,
+          muses: true,
           saved: false,
           width: 393,
           height: 640,
@@ -480,12 +480,12 @@ void main() {
       expect(reads, isEmpty);
     });
 
-    testWidgets('Mornye shows the grid too', (tester) async {
-      await _open(tester, _home, mornye: true);
+    testWidgets('Muses shows the grid too', (tester) async {
+      await _open(tester, _home, muses: true);
       expect(tester.takeException(), isNull);
       expect(find.text('Quick play'), findsOneWidget);
       expect(find.byKey(_grid), findsOneWidget);
-      // Boxes start under the section title, as Mornye's shelves do.
+      // Boxes start under the section title, as Muses's shelves do.
       expect(
         _box(tester, 1).left,
         tester.getTopLeft(find.text('Quick play')).dx,

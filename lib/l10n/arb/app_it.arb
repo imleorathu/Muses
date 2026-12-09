@@ -63,7 +63,7 @@
   "@linkFileJobsView": {
     "description": "Snackbar action that opens the file changes list to see which songs failed"
   },
-  "linkFileJobsUnsupported": "Aggiorna Mornye sul computer per gestire i suoi file musicali da questo telefono.",
+  "linkFileJobsUnsupported": "Aggiorna Muses sul computer per gestire i suoi file musicali da questo telefono.",
   "linkFileSelectionOneDevice": "Seleziona brani da un computer collegato alla volta (fino a 100 canzoni).",
   "linkFileJobProgress": "{finished} di {total} {total, plural, =1{song} other{songs}}",
   "@linkFileJobProgress": {
@@ -178,7 +178,7 @@
   "@networkErrorPermission": {
     "description": "Network access error when the server denies account permissions for a shared folder; distinct from the device's local network permission"
   },
-  "networkErrorLocalPermission": "L'accesso alla rete locale non è consentito. Consenti i dispositivi nelle vicinanze per Mornye nelle impostazioni dell'app Android, quindi riprova.",
+  "networkErrorLocalPermission": "L'accesso alla rete locale non è consentito. Consenti i dispositivi nelle vicinanze per Muses nelle impostazioni dell'app Android, quindi riprova.",
   "@networkErrorLocalPermission": {
     "description": "Network access error when Android denies local network permission; Nearby devices is the Android app permission setting"
   },
@@ -287,7 +287,7 @@
   "usbBitPerfectDescription": "Preserva la precisione della sorgente sulle uscite compatibili. Scegli l'USB diretto o l'esclusiva AAudio di seguito; in alternativa l'uscita USB Android richiede Android 14 o versione successiva. Si applica dalla traccia successiva, senza AutoMix o normalizzazione. Il volume del sistema potrebbe non controllare direttamente l'USB.",
   "usbHardwareVolume": "Volume hardware DAC",
   "usbVolumeWarningTitle": "Controlla il volume di ascolto",
-  "usbVolumeWarning": "L'audio USB diretto può essere molto più forte della normale riproduzione e i pulsanti del volume del telefono potrebbero non controllarlo. Abbassa il volume del DAC o dell'amplificatore prima di iniziare. Se supportato, Mornye imposta il DAC al massimo su −40 dB durante la connessione; ciò non garantisce un livello di ascolto sicuro su ogni amplificatore o cuffia.",
+  "usbVolumeWarning": "L'audio USB diretto può essere molto più forte della normale riproduzione e i pulsanti del volume del telefono potrebbero non controllarlo. Abbassa il volume del DAC o dell'amplificatore prima di iniziare. Se supportato, Muses imposta il DAC al massimo su −40 dB durante la connessione; ciò non garantisce un livello di ascolto sicuro su ogni amplificatore o cuffia.",
   "usbVolumeAccept": "Ho capito",
   "usbVolumeUnavailable": "La riproduzione è in pausa perché questo DAC non dispone di un controllo del volume hardware verificato. Abbassa il volume del DAC o dell'amplificatore, quindi abilita l'uscita a volume fisso se necessario e seleziona nuovamente la traccia.",
   "usbFixedVolume": "Consenti uscita USB a volume fisso",
@@ -299,8 +299,8 @@
   "exclusiveOutputWindows": "WASAPI exclusive mode",
   "exclusiveOutputMacos": "Exclusive access (hog mode)",
   "exclusiveOutputLinux": "Direct ALSA output",
-  "exclusiveOutputDescriptionWindows": "Bypass the Windows mixer so the output follows each track's sample rate and bit depth. Other apps cannot play sound while Mornye holds the device. AutoMix and previews are off in this mode. For bit-perfect output, keep the volume at 100% with the equalizer and normalization off.",
-  "exclusiveOutputDescriptionMacos": "Hold the output device for Mornye alone and switch it to each track's sample rate and bit depth, so Core Audio does not resample. Other apps cannot play sound while Mornye holds the device. AutoMix and previews are off in this mode. For bit-perfect output, keep the volume at 100% with the equalizer and normalization off.",
+  "exclusiveOutputDescriptionWindows": "Bypass the Windows mixer so the output follows each track's sample rate and bit depth. Other apps cannot play sound while Muses holds the device. AutoMix and previews are off in this mode. For bit-perfect output, keep the volume at 100% with the equalizer and normalization off.",
+  "exclusiveOutputDescriptionMacos": "Hold the output device for Muses alone and switch it to each track's sample rate and bit depth, so Core Audio does not resample. Other apps cannot play sound while Muses holds the device. AutoMix and previews are off in this mode. For bit-perfect output, keep the volume at 100% with the equalizer and normalization off.",
   "exclusiveOutputDescriptionLinux": "Play straight to an ALSA hardware device, bypassing PipeWire or PulseAudio, so the output follows each track's sample rate and bit depth. The device must be free: the sound server releases an idle card after a few seconds, or set its profile to Off. AutoMix and previews are off in this mode.",
   "exclusiveOutputPending": "Takes the device when a track plays.",
   "exclusiveOutputActive": "Playing in exclusive mode.",
@@ -325,7 +325,7 @@
   "cacheMotionArtworkDesc": "Album videos saved with downloads. Removing them keeps your music files and static covers.",
   "nowPlayingVolume": "Volume",
   "@nowPlayingVolume": {
-    "description": "System volume control label in the Mornye player"
+    "description": "System volume control label in the Muses player"
   },
   "appearanceStyle": "Stile Dell'Applicazione",
   "appearanceAccentRed": "Rosso (predefinito)",
@@ -337,14 +337,14 @@
   "appearanceAccentPink": "Rosa",
   "appearanceGlassClarity": "Vetro trasparente",
   "appearanceGlassOutlines": "Contorni del vetro",
-  "appearanceGlassOutlinesSubtitle": "Show decorative edges around Mornye glass. Turning this off keeps blur and refraction.",
-  "appearanceGlassClaritySubtitle": "Adjust transparency in Mornye menus and navigation. Text contrast is preserved.",
+  "appearanceGlassOutlinesSubtitle": "Show decorative edges around Muses glass. Turning this off keeps blur and refraction.",
+  "appearanceGlassClaritySubtitle": "Adjust transparency in Muses menus and navigation. Text contrast is preserved.",
   "appearanceGlassTinted": "Colorato",
   "appearanceGlassClear": "Cancella",
   "appearanceGlassClearPerformance": "Il vetro molto trasparente potrebbe consumare più energia e risultare meno fluido sui dispositivi più vecchi. Ridurre la chiarezza se necessario.",
   "appearanceGlassClarityBlurOff": "Il vetro è opaco su questo dispositivo. Attiva '{setting}' per regolare la chiarezza.",
   "@appearanceGlassClarityBlurOff": {
-    "description": "Shown under the disabled glass clarity slider when the device renders Mornye glass without blur. The placeholder is the name of the force-blur toggle.",
+    "description": "Shown under the disabled glass clarity slider when the device renders Muses glass without blur. The placeholder is the name of the force-blur toggle.",
     "placeholders": {
       "setting": {
         "type": "String"
@@ -367,7 +367,7 @@
   },
   "@@locale": "it",
   "@@last_modified": "2026-04-28",
-  "appName": "Mornye",
+  "appName": "Muses",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"
   },
@@ -878,7 +878,7 @@
   },
   "aboutServiceStatus": "Service status",
   "@aboutServiceStatus": {
-    "description": "Link to the status page of the Mornye online services"
+    "description": "Link to the status page of the Muses online services"
   },
   "aboutReportIssue": "Segnala un problema",
   "@aboutReportIssue": {
@@ -1089,7 +1089,7 @@
   "@setupStorageRequired": {
     "description": "Title when storage permission needed"
   },
-  "setupStorageDescription": "Mornye ha bisogno del permesso di archiviazione per salvare i file musicali scaricati.",
+  "setupStorageDescription": "Muses ha bisogno del permesso di archiviazione per salvare i file musicali scaricati.",
   "@setupStorageDescription": {
     "description": "Explanation for storage permission"
   },
@@ -1129,7 +1129,7 @@
   "@setupNearbyEnable": {
     "description": "Setup step title and button for the Android Nearby devices permission; Nearby devices is the Android permission name"
   },
-  "setupNearbyDescription": "Mornye Link uses it to find your computer on the same network, and network storage needs it to reach a server at home.",
+  "setupNearbyDescription": "Muses Link uses it to find your computer on the same network, and network storage needs it to reach a server at home.",
   "@setupNearbyDescription": {
     "description": "Setup step explaining why Android's Nearby devices permission is needed"
   },
@@ -1153,17 +1153,17 @@
   "@whatsNewNearbyTitle": {
     "description": "Title of the What's New page that asks for Android's Nearby devices permission; use Android's name for this permission"
   },
-  "whatsNewNearbyDesc": "Android now asks before an app can reach other devices on your network. Mornye needs this for:",
+  "whatsNewNearbyDesc": "Android now asks before an app can reach other devices on your network. Muses needs this for:",
   "@whatsNewNearbyDesc": {
     "description": "Description on the Nearby devices page of the What's New tour, followed by a list of uses"
   },
   "whatsNewNearbyLinkTitle": "Finding your computer",
   "@whatsNewNearbyLinkTitle": {
-    "description": "Use of the Nearby devices permission: Mornye Link finds the computer"
+    "description": "Use of the Nearby devices permission: Muses Link finds the computer"
   },
-  "whatsNewNearbyLinkBody": "Mornye Link looks for your computer on the same Wi-Fi and stays connected to it.",
+  "whatsNewNearbyLinkBody": "Muses Link looks for your computer on the same Wi-Fi and stays connected to it.",
   "@whatsNewNearbyLinkBody": {
-    "description": "Explains how Mornye Link uses the Nearby devices permission"
+    "description": "Explains how Muses Link uses the Nearby devices permission"
   },
   "whatsNewNearbyStorageTitle": "Network storage",
   "@whatsNewNearbyStorageTitle": {
@@ -1177,11 +1177,11 @@
   "@whatsNewNearbyPrivateTitle": {
     "description": "Reassurance on the Nearby devices page of the What's New tour"
   },
-  "whatsNewNearbyPrivateBody": "Mornye uses it only to reach devices on your network, never to find where you are.",
+  "whatsNewNearbyPrivateBody": "Muses uses it only to reach devices on your network, never to find where you are.",
   "@whatsNewNearbyPrivateBody": {
     "description": "Explains that the Nearby devices permission is not used for location"
   },
-  "whatsNewNearbyRefused": "Not allowed. Mornye Link and network storage stay off until you allow Nearby devices for Mornye in Android settings.",
+  "whatsNewNearbyRefused": "Not allowed. Muses Link and network storage stay off until you allow Nearby devices for Muses in Android settings.",
   "@whatsNewNearbyRefused": {
     "description": "Shown on the Nearby devices page of the What's New tour after the permission is refused"
   },
@@ -1506,7 +1506,7 @@
   "@snackbarFileNotFound": {
     "description": "Snackbar - file doesn't exist"
   },
-  "snackbarSelectExtFile": "Per favore, seleziona un file .mornye-ext",
+  "snackbarSelectExtFile": "Per favore, seleziona un file .muses-ext",
   "@snackbarSelectExtFile": {
     "description": "Snackbar - wrong file type selected"
   },
@@ -1833,15 +1833,15 @@
   "@updateStartingInstaller": {
     "description": "Update status on Windows - the downloaded installer is starting and the app will close"
   },
-  "updateMacInstallHint": "The disk image is open in Finder. Quit Mornye, then drag Mornye from the disk image to Applications and replace the old copy.",
+  "updateMacInstallHint": "The disk image is open in Finder. Quit Muses, then drag Muses from the disk image to Applications and replace the old copy.",
   "@updateMacInstallHint": {
     "description": "Update instructions on macOS after the downloaded disk image opens"
   },
-  "updateQuitApp": "Quit Mornye",
+  "updateQuitApp": "Quit Muses",
   "@updateQuitApp": {
     "description": "Update button on macOS - quit the app so the new version can replace it"
   },
-  "updateReadyToRestart": "The update is installed. Restart Mornye to use it.",
+  "updateReadyToRestart": "The update is installed. Restart Muses to use it.",
   "@updateReadyToRestart": {
     "description": "Update status on Linux after the AppImage was replaced"
   },
@@ -2489,7 +2489,7 @@
   "@extensionsNoExtensions": {
     "description": "Empty state - no extensions"
   },
-  "extensionsNoExtensionsSubtitle": "Install .mornye-ext files to add new providers",
+  "extensionsNoExtensionsSubtitle": "Install .muses-ext files to add new providers",
   "@extensionsNoExtensionsSubtitle": {
     "description": "Empty state subtitle"
   },
@@ -3127,7 +3127,7 @@
   "@libraryRemoveFolder": {
     "description": "Action to remove one indexed library source"
   },
-  "libraryRemoveFolderMessage": "Remove this folder and its indexed tracks from Mornye? Audio files on the storage will not be deleted.",
+  "libraryRemoveFolderMessage": "Remove this folder and its indexed tracks from Muses? Audio files on the storage will not be deleted.",
   "@libraryRemoveFolderMessage": {
     "description": "Confirmation shown before removing a library source"
   },
@@ -3317,13 +3317,13 @@
   "@libraryStorageAccessRequired": {
     "description": "Dialog title for storage permission"
   },
-  "libraryStorageAccessMessage": "Mornye needs storage access to scan your music library. Please grant permission in settings.",
+  "libraryStorageAccessMessage": "Muses needs storage access to scan your music library. Please grant permission in settings.",
   "@libraryStorageAccessMessage": {
     "description": "Dialog message for storage permission"
   },
   "librarySourceDownloaded": "Downloaded",
   "@librarySourceDownloaded": {
-    "description": "Badge for tracks downloaded via Mornye"
+    "description": "Badge for tracks downloaded via Muses"
   },
   "librarySourceLocal": "Local",
   "@librarySourceLocal": {
@@ -3475,11 +3475,11 @@
       }
     }
   },
-  "tutorialWelcomeTitle": "Welcome to Mornye!",
+  "tutorialWelcomeTitle": "Welcome to Muses!",
   "@tutorialWelcomeTitle": {
     "description": "Tutorial welcome page title"
   },
-  "tutorialWelcomeDesc": "Learn how to find music with extensions, choose the quality you want, and manage downloads in Mornye.",
+  "tutorialWelcomeDesc": "Learn how to find music with extensions, choose the quality you want, and manage downloads in Muses.",
   "@tutorialWelcomeDesc": {
     "description": "Tutorial welcome page description"
   },
@@ -3575,7 +3575,7 @@
   "@tutorialReadyMessage": {
     "description": "Tutorial completion message"
   },
-  "whatsNewIntroTitle": "Mornye {version} is here",
+  "whatsNewIntroTitle": "Muses {version} is here",
   "@whatsNewIntroTitle": {
     "description": "First page of the tour shown once after updating; version is like 5.3",
     "placeholders": {
@@ -3585,8 +3585,8 @@
     }
   },
   "whatsNewIntroDesc": "Our biggest update yet. Here's a quick look at what's new.",
-  "whatsNewLinkTitle": "Mornye Link",
-  "whatsNewLinkDesc": "Pair your phone and computer on the same network. Mornye Link is in beta.",
+  "whatsNewLinkTitle": "Muses Link",
+  "whatsNewLinkDesc": "Pair your phone and computer on the same network. Muses Link is in beta.",
   "whatsNewLinkPlayTitle": "Play across devices",
   "whatsNewLinkPlayBody": "Browse your computer's library on your phone, control what it plays, and hand playback over without losing your place.",
   "whatsNewLinkTransferTitle": "Move songs both ways",
@@ -3600,7 +3600,7 @@
   "whatsNewHomeAutoplayTitle": "Smarter autoplay",
   "whatsNewHomeAutoplayBody": "Autoplay follows your listening session and learns from your favorites, playlists and replays.",
   "whatsNewHomeAnalysisTitle": "Song analysis",
-  "whatsNewHomeAnalysisBody": "Mornye can analyze how your songs sound for closer picks. It stays off until you turn it on in Settings.",
+  "whatsNewHomeAnalysisBody": "Muses can analyze how your songs sound for closer picks. It stays off until you turn it on in Settings.",
   "whatsNewPlayerTitle": "Player and lyrics",
   "whatsNewPlayerDesc": "Smoother playback, and lyrics in any language.",
   "whatsNewPlayerGaplessTitle": "Gapless playback",
@@ -4670,7 +4670,7 @@
   "@safMigrationTitle": {
     "description": "Title of SAF migration dialog"
   },
-  "safMigrationMessage1": "Mornye now uses Android Storage Access Framework (SAF) for downloads. This fixes \"permission denied\" errors on Android 10+.",
+  "safMigrationMessage1": "Muses now uses Android Storage Access Framework (SAF) for downloads. This fixes \"permission denied\" errors on Android 10+.",
   "@safMigrationMessage1": {
     "description": "First paragraph of SAF migration dialog"
   },
@@ -4750,7 +4750,7 @@
   "@backupRestoreFailed": {
     "description": "Snackbar when restore fails"
   },
-  "backupInvalidFile": "This file is not a valid Mornye backup",
+  "backupInvalidFile": "This file is not a valid Muses backup",
   "@backupInvalidFile": {
     "description": "Snackbar when the chosen file is not a valid backup"
   },
@@ -4934,9 +4934,9 @@
     "description": "Subtitle shown in the download location picker sheet"
   },
   "storageAutomaticFolder": "Automatic folder",
-  "storageAutomaticDownloadFolder": "Uses Download/Mornye when writable, otherwise app storage",
+  "storageAutomaticDownloadFolder": "Uses Download/Muses when writable, otherwise app storage",
   "storageSafRecommended": "Choose folder (Recommended)",
-  "storageDownloadFolderHint": "In the Android folder picker, open Download and select Mornye. If it does not exist, create it using New folder, then tap Use this folder to grant access.",
+  "storageDownloadFolderHint": "In the Android folder picker, open Download and select Muses. If it does not exist, create it using New folder, then tap Use this folder to grant access.",
   "downloadFolderAccessLostTitle": "Download folder access lost",
   "@downloadFolderAccessLostTitle": {
     "description": "Title of the warning banner shown in Files settings when the saved SAF folder grant is no longer valid"
@@ -5949,7 +5949,7 @@
       }
     }
   },
-  "notifDownloadingUpdate": "Downloading Mornye v{version}",
+  "notifDownloadingUpdate": "Downloading Muses v{version}",
   "@notifDownloadingUpdate": {
     "description": "Notification title while downloading an app update",
     "placeholders": {
@@ -5977,7 +5977,7 @@
   "@notifUpdateReady": {
     "description": "Notification title when app update download is complete"
   },
-  "notifUpdateReadyBody": "Mornye v{version} downloaded. Tap to install.",
+  "notifUpdateReadyBody": "Muses v{version} downloaded. Tap to install.",
   "@notifUpdateReadyBody": {
     "description": "Notification body when app update is ready to install",
     "placeholders": {
@@ -6745,7 +6745,7 @@
   "@extensionCustomUrlHandlingSubtitle": {
     "description": "Extension detail subtitle for custom URL handling"
   },
-  "extensionCustomUrlHandlingShareHint": "Share links from these sites to Mornye and this extension will handle them.",
+  "extensionCustomUrlHandlingShareHint": "Share links from these sites to Muses and this extension will handle them.",
   "@extensionCustomUrlHandlingShareHint": {
     "description": "Extension detail hint explaining share-to-app URL handling"
   },
@@ -6955,7 +6955,7 @@
   "@libraryBuiltInPreviewPlayer": {
     "description": "Setting option to use the built-in preview player"
   },
-  "libraryBuiltInPreviewPlayerSubtitle": "Play your music right inside Mornye",
+  "libraryBuiltInPreviewPlayerSubtitle": "Play your music right inside Muses",
   "@libraryBuiltInPreviewPlayerSubtitle": {
     "description": "Subtitle for built-in preview player option"
   },
@@ -7403,27 +7403,27 @@
   },
   "linkDevicesTitle": "Devices",
   "@linkDevicesTitle": {
-    "description": "Mornye Link: title and button tooltip of the phone sheet that controls the paired desktop app"
+    "description": "Muses Link: title and button tooltip of the phone sheet that controls the paired desktop app"
   },
   "linkConnectionConnected": "Connected",
   "@linkConnectionConnected": {
-    "description": "Mornye Link: the phone is connected to the paired desktop"
+    "description": "Muses Link: the phone is connected to the paired desktop"
   },
   "linkConnectionConnecting": "Connecting",
   "@linkConnectionConnecting": {
-    "description": "Mornye Link: the phone is connecting to the paired desktop"
+    "description": "Muses Link: the phone is connecting to the paired desktop"
   },
   "linkConnectionDisconnected": "Not connected",
   "@linkConnectionDisconnected": {
-    "description": "Mornye Link: the paired desktop cannot be reached"
+    "description": "Muses Link: the paired desktop cannot be reached"
   },
   "linkThisPhone": "This phone",
   "@linkThisPhone": {
-    "description": "Mornye Link: the phone's own row in the Devices sheet; choosing it plays music here again"
+    "description": "Muses Link: the phone's own row in the Devices sheet; choosing it plays music here again"
   },
   "linkPlayingOn": "Playing on {name}",
   "@linkPlayingOn": {
-    "description": "Mornye Link: shown in the player while the paired desktop plays in the phone's place",
+    "description": "Muses Link: shown in the player while the paired desktop plays in the phone's place",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7432,7 +7432,7 @@
   },
   "linkDesktopDownloads": "Downloads on {name}",
   "@linkDesktopDownloads": {
-    "description": "Mornye Link: heading of the paired desktop's download queue",
+    "description": "Muses Link: heading of the paired desktop's download queue",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7441,7 +7441,7 @@
   },
   "linkHandoffStarted": "Playing on {name}",
   "@linkHandoffStarted": {
-    "description": "Mornye Link: the paired desktop took over the phone's queue",
+    "description": "Muses Link: the paired desktop took over the phone's queue",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7450,7 +7450,7 @@
   },
   "linkHandoffSending": "Sending this song to {name}...",
   "@linkHandoffSending": {
-    "description": "Mornye Link: the phone uploads the current song, which the paired desktop lacks, before it plays there",
+    "description": "Muses Link: the phone uploads the current song, which the paired desktop lacks, before it plays there",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7459,7 +7459,7 @@
   },
   "linkHandoffMissing": "Playing on {name}. Not found there: {titles}",
   "@linkHandoffMissing": {
-    "description": "Mornye Link: the paired desktop took over the phone's queue but lacks some tracks, listed by title",
+    "description": "Muses Link: the paired desktop took over the phone's queue but lacks some tracks, listed by title",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7471,7 +7471,7 @@
   },
   "linkHandoffNotFound": "{name} has none of these tracks",
   "@linkHandoffNotFound": {
-    "description": "Mornye Link: the paired desktop has none of the tracks in the phone's queue",
+    "description": "Muses Link: the paired desktop has none of the tracks in the phone's queue",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7480,11 +7480,11 @@
   },
   "linkHandoffNothingPlaying": "Nothing is playing on this phone",
   "@linkHandoffNothingPlaying": {
-    "description": "Mornye Link: Play on desktop needs a track playing on the phone"
+    "description": "Muses Link: Play on desktop needs a track playing on the phone"
   },
   "linkContinueSkipped": "Not on this phone: {titles}",
   "@linkContinueSkipped": {
-    "description": "Mornye Link: tracks of the desktop queue the phone could not play, listed by title",
+    "description": "Muses Link: tracks of the desktop queue the phone could not play, listed by title",
     "placeholders": {
       "titles": {
         "type": "String"
@@ -7493,11 +7493,11 @@
   },
   "linkContinueNotFound": "None of these tracks are on this phone",
   "@linkContinueNotFound": {
-    "description": "Mornye Link: the phone has none of the tracks of the desktop queue"
+    "description": "Muses Link: the phone has none of the tracks of the desktop queue"
   },
   "linkRequestFailed": "Could not reach {name}",
   "@linkRequestFailed": {
-    "description": "Mornye Link: a request to the paired desktop failed",
+    "description": "Muses Link: a request to the paired desktop failed",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7506,7 +7506,7 @@
   },
   "linkDownloadOnDesktop": "Download on {name}",
   "@linkDownloadOnDesktop": {
-    "description": "Mornye Link: queues a track, album or link for download in the paired desktop app",
+    "description": "Muses Link: queues a track, album or link for download in the paired desktop app",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7515,7 +7515,7 @@
   },
   "linkDownloadQueuedOnDesktop": "{count, plural, =1{Queued 1 track on {name}} other{Queued {count} tracks on {name}}}",
   "@linkDownloadQueuedOnDesktop": {
-    "description": "Mornye Link: the paired desktop queued downloads",
+    "description": "Muses Link: the paired desktop queued downloads",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7527,7 +7527,7 @@
   },
   "linkOpenOnDesktop": "Open on {name}",
   "@linkOpenOnDesktop": {
-    "description": "Mornye Link: opens a shared link in the paired desktop app",
+    "description": "Muses Link: opens a shared link in the paired desktop app",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7536,7 +7536,7 @@
   },
   "linkOpenedOnDesktop": "Opened on {name}",
   "@linkOpenedOnDesktop": {
-    "description": "Mornye Link: the paired desktop opened the link",
+    "description": "Muses Link: the paired desktop opened the link",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7545,7 +7545,7 @@
   },
   "linkSendToDesktop": "Send to {name}",
   "@linkSendToDesktop": {
-    "description": "Mornye Link: action on a shared link that offers to open or download it on the paired desktop",
+    "description": "Muses Link: action on a shared link that offers to open or download it on the paired desktop",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7554,15 +7554,15 @@
   },
   "linkSaveToPhone": "Save to this phone",
   "@linkSaveToPhone": {
-    "description": "Mornye Link: downloads songs of the paired desktop's library into the phone's download folder"
+    "description": "Muses Link: downloads songs of the paired desktop's library into the phone's download folder"
   },
   "linkSavingToPhone": "Saving to this phone",
   "@linkSavingToPhone": {
-    "description": "Mornye Link: title of the progress dialog while desktop songs are saved to the phone"
+    "description": "Muses Link: title of the progress dialog while desktop songs are saved to the phone"
   },
   "linkSavedToPhone": "{count, plural, =1{Saved 1 song to this phone} other{Saved {count} songs to this phone}}",
   "@linkSavedToPhone": {
-    "description": "Mornye Link: desktop songs were saved to the phone",
+    "description": "Muses Link: desktop songs were saved to the phone",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7571,7 +7571,7 @@
   },
   "linkSaveToPhoneFailed": "{count, plural, =1{1 song could not be saved} other{{count} songs could not be saved}}",
   "@linkSaveToPhoneFailed": {
-    "description": "Mornye Link: some desktop songs could not be saved to the phone",
+    "description": "Muses Link: some desktop songs could not be saved to the phone",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7580,11 +7580,11 @@
   },
   "linkSaveToPhoneCancelled": "Saving stopped",
   "@linkSaveToPhoneCancelled": {
-    "description": "Mornye Link: the listener cancelled saving desktop songs to the phone"
+    "description": "Muses Link: the listener cancelled saving desktop songs to the phone"
   },
   "linkTransferPhoneReceiving": "{count, plural, =1{Saving {title} from {name}} other{Saving {count} songs from {name}}}",
   "@linkTransferPhoneReceiving": {
-    "description": "Mornye Link: snackbar and notification when the phone starts copying songs from the paired computer into its download folder; title is the song's title when there is one song",
+    "description": "Muses Link: snackbar and notification when the phone starts copying songs from the paired computer into its download folder; title is the song's title when there is one song",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7599,7 +7599,7 @@
   },
   "linkTransferPhoneOffered": "{count, plural, =1{{name} is sending {title} to this phone} other{{name} is sending {count} songs to this phone}}",
   "@linkTransferPhoneOffered": {
-    "description": "Mornye Link: snackbar when the paired computer starts sending songs to the phone; title is the song's title when there is one song",
+    "description": "Muses Link: snackbar when the paired computer starts sending songs to the phone; title is the song's title when there is one song",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7614,11 +7614,11 @@
   },
   "linkTransferPhoneView": "View",
   "@linkTransferPhoneView": {
-    "description": "Mornye Link: snackbar action that opens the list of song transfers"
+    "description": "Muses Link: snackbar action that opens the list of song transfers"
   },
   "linkTransferPhoneWith": "Transfer with {name}",
   "@linkTransferPhoneWith": {
-    "description": "Mornye Link: tooltip and sheet title of a playlist's button that sends its songs to the paired computer or saves the computer's songs to the phone",
+    "description": "Muses Link: tooltip and sheet title of a playlist's button that sends its songs to the paired computer or saves the computer's songs to the phone",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7627,7 +7627,7 @@
   },
   "linkTransferPhoneNothing": "None of these songs are on {name}",
   "@linkTransferPhoneNothing": {
-    "description": "Mornye Link: Save to this phone found none of the chosen songs in the paired computer's library",
+    "description": "Muses Link: Save to this phone found none of the chosen songs in the paired computer's library",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7636,7 +7636,7 @@
   },
   "linkSendSending": "{count, plural, =1{Sending {title} to {name}} other{Sending {count} songs to {name}}}",
   "@linkSendSending": {
-    "description": "Mornye Link: snackbar and notification when the phone starts copying its own songs to the paired computer; title is the song's title when there is one song",
+    "description": "Muses Link: snackbar and notification when the phone starts copying its own songs to the paired computer; title is the song's title when there is one song",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7651,7 +7651,7 @@
   },
   "linkSendNothing": "None of these songs can be sent to {name}",
   "@linkSendNothing": {
-    "description": "Mornye Link: none of the chosen songs is a file on this phone in a format the paired computer takes",
+    "description": "Muses Link: none of the chosen songs is a file on this phone in a format the paired computer takes",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7660,19 +7660,19 @@
   },
   "linkDownloadStatusQueued": "Waiting",
   "@linkDownloadStatusQueued": {
-    "description": "Mornye Link: a download on the paired desktop has not started"
+    "description": "Muses Link: a download on the paired desktop has not started"
   },
   "linkDownloadStatusDownloading": "Downloading",
   "@linkDownloadStatusDownloading": {
-    "description": "Mornye Link: a download on the paired desktop is running"
+    "description": "Muses Link: a download on the paired desktop is running"
   },
   "linkDownloadStatusDone": "Done",
   "@linkDownloadStatusDone": {
-    "description": "Mornye Link: a download on the paired desktop finished"
+    "description": "Muses Link: a download on the paired desktop finished"
   },
   "linkDownloadStatusFailed": "Failed",
   "@linkDownloadStatusFailed": {
-    "description": "Mornye Link: a download on the paired desktop failed"
+    "description": "Muses Link: a download on the paired desktop failed"
   },
   "announcementUnableToOpenLink": "Unable to open link. Please try again.",
   "@announcementUnableToOpenLink": {
@@ -7992,11 +7992,11 @@
   "@extensionVerificationHelpTitleWaiting": {
     "description": "Dialog title when verification is taking longer than expected"
   },
-  "extensionVerificationHelpMessageManual": "Mornye could not open the browser automatically. Open this link in your browser, or copy it manually.",
+  "extensionVerificationHelpMessageManual": "Muses could not open the browser automatically. Open this link in your browser, or copy it manually.",
   "@extensionVerificationHelpMessageManual": {
     "description": "Dialog message when automatic browser launch for verification fails"
   },
-  "extensionVerificationHelpMessageWaiting": "If the browser did not open, or verification finished but did not return to Mornye, open this link again or copy it manually.",
+  "extensionVerificationHelpMessageWaiting": "If the browser did not open, or verification finished but did not return to Muses, open this link again or copy it manually.",
   "@extensionVerificationHelpMessageWaiting": {
     "description": "Dialog message when verification may need manual browser help"
   },
@@ -8088,8 +8088,8 @@
   "@metadataCopyField": {
     "description": "Metadata menu action that copies the selected key and value"
   },
-  "mornyeSearch": "Search",
-  "mornyeContinuePlaying": "Continue Playing",
+  "musesSearch": "Search",
+  "musesContinuePlaying": "Continue Playing",
   "metadataCopyAll": "Copy all metadata",
   "@metadataCopyAll": {
     "description": "Metadata menu action that copies every visible key and value"
@@ -8102,13 +8102,13 @@
   "@optionsEmbeddedCoverSizeDescription": {
     "description": "Description shown in the embedded cover size picker"
   },
-  "mornyeFavorite": "Favorite",
-  "mornyeGoToArtist": "Go to Artist",
-  "@mornyeFavorite": {
+  "musesFavorite": "Favorite",
+  "musesGoToArtist": "Go to Artist",
+  "@musesFavorite": {
     "description": "Compact context menu action that adds a track to Loved"
   },
-  "mornyeFavorited": "Favorited",
-  "@mornyeFavorited": {
+  "musesFavorited": "Favorited",
+  "@musesFavorited": {
     "description": "Selected state of the compact favorite action"
   },
   "autoMixDescription": "Blend songs with beat matching and pitch-preserving tempo adjustment. Uses crossfade when beats cannot be matched.",
@@ -8156,7 +8156,7 @@
   "@playerCoverStyleFullScreen": {
     "description": "Cover art style: artwork fills the top of the player"
   },
-  "playerCoverStyleFullScreenDescription": "Artwork fills the top of the player and fades into a blur. Motion artwork is always full screen in Mornye",
+  "playerCoverStyleFullScreenDescription": "Artwork fills the top of the player and fades into a blur. Motion artwork is always full screen in Muses",
   "@playerCoverStyleFullScreenDescription": {
     "description": "Subtitle of the full screen cover art style"
   },
@@ -8813,7 +8813,7 @@
   "equalizerPresetName": "Preset name",
   "equalizerImport": "Import preset",
   "equalizerExport": "Share preset",
-  "equalizerImportInvalid": "Choose a valid Mornye equalizer preset (JSON, up to 64 KB).",
+  "equalizerImportInvalid": "Choose a valid Muses equalizer preset (JSON, up to 64 KB).",
   "equalizerSaved": "Preset saved",
   "equalizerResetTitle": "Reset equalizer?",
   "equalizerResetDescription": "Restore a flat curve, default tone and dynamics settings. Saved presets are kept.",
@@ -8893,9 +8893,9 @@
   "audioInfoLocationLocal": "Device storage",
   "audioInfoLocationShared": "Shared folder",
   "audioInfoLocationNetwork": "Network storage",
-  "audioInfoLocationLink": "{device} via Mornye Link",
+  "audioInfoLocationLink": "{device} via Muses Link",
   "@audioInfoLocationLink": {
-    "description": "Audio info location of a song played from a paired computer or phone over Mornye Link; device is that device's name",
+    "description": "Audio info location of a song played from a paired computer or phone over Muses Link; device is that device's name",
     "placeholders": {
       "device": {
         "type": "String"
@@ -8930,7 +8930,7 @@
   "audioInfoOff": "Off",
   "audioInfoBypassed": "Bypassed by direct output",
   "audioInfoPlayer": "Player",
-  "audioInfoPlayerValue": "Mornye built-in player",
+  "audioInfoPlayerValue": "Muses built-in player",
   "audioInfoSignalPath": "Signal path",
   "audioInfoPathSystem": "System mixer",
   "audioInfoPathDirect": "Direct USB, bypasses the system mixer",
@@ -8991,7 +8991,7 @@
   "lyricsTextPreview": "Follow every line of your favorite song",
   "lyricsBlur": "Lyrics blur",
   "@lyricsBlur": {
-    "description": "Mornye setting: how strongly lyric lines around the current one are blurred"
+    "description": "Muses setting: how strongly lyric lines around the current one are blurred"
   },
   "lyricsBlurSubtitle": "How much the lines around the current one soften",
   "lyricsBlurOff": "Off",
@@ -9158,15 +9158,15 @@
   "@desktopDownloadsCancel": {
     "description": "Tooltip of the button that cancels one download in the desktop downloads popover"
   },
-  "linkDesktopSettingsTitle": "Mornye on your phone",
+  "linkDesktopSettingsTitle": "Muses on your phone",
   "@linkDesktopSettingsTitle": {
-    "description": "Desktop Settings page that shares this computer's library with the Mornye phone app over the local network"
+    "description": "Desktop Settings page that shares this computer's library with the Muses phone app over the local network"
   },
   "linkDesktopSettingsSubtitle": "Stream your library and control playback from your phone",
   "@linkDesktopSettingsSubtitle": {
-    "description": "Subtitle of the Mornye on your phone entry in desktop Settings"
+    "description": "Subtitle of the Muses on your phone entry in desktop Settings"
   },
-  "linkDesktopEnableTitle": "Share with Mornye on your phone",
+  "linkDesktopEnableTitle": "Share with Muses on your phone",
   "@linkDesktopEnableTitle": {
     "description": "Switch that turns on the local server phones connect to"
   },
@@ -9196,7 +9196,7 @@
       }
     }
   },
-  "linkDesktopFirewallHint": "Your computer may ask whether Mornye can accept incoming network connections. Allow it so your phone can connect.",
+  "linkDesktopFirewallHint": "Your computer may ask whether Muses can accept incoming network connections. Allow it so your phone can connect.",
   "@linkDesktopFirewallHint": {
     "description": "Hint shown while the phone link server is on, about the operating system firewall prompt"
   },
@@ -9350,7 +9350,7 @@
       }
     }
   },
-  "linkDesktopPairInstructions": "Open Mornye on your phone, choose this computer and enter this code.",
+  "linkDesktopPairInstructions": "Open Muses on your phone, choose this computer and enter this code.",
   "@linkDesktopPairInstructions": {
     "description": "Instructions in the pairing dialog above the code"
   },
@@ -9445,7 +9445,7 @@
   },
   "linkTransferDesktopSendTo": "Send to {name}",
   "@linkTransferDesktopSendTo": {
-    "description": "Mornye Link desktop: song menu action that copies this computer's songs to the connected phone {name}",
+    "description": "Muses Link desktop: song menu action that copies this computer's songs to the connected phone {name}",
     "placeholders": {
       "name": {
         "type": "String"
@@ -9454,11 +9454,11 @@
   },
   "linkTransferDesktopSaveHere": "Save to this computer",
   "@linkTransferDesktopSaveHere": {
-    "description": "Mornye Link desktop: song menu action that copies a connected phone's songs into this computer's download folder"
+    "description": "Muses Link desktop: song menu action that copies a connected phone's songs into this computer's download folder"
   },
   "linkTransferDesktopSendingSong": "Sending \"{title}\" to {name}",
   "@linkTransferDesktopSendingSong": {
-    "description": "Mornye Link desktop: snackbar when one song starts copying to the phone {name}",
+    "description": "Muses Link desktop: snackbar when one song starts copying to the phone {name}",
     "placeholders": {
       "title": {
         "type": "String"
@@ -9470,7 +9470,7 @@
   },
   "linkTransferDesktopSendingSongs": "{count, plural, =1{Sending 1 song to {name}} other{Sending {count} songs to {name}}}",
   "@linkTransferDesktopSendingSongs": {
-    "description": "Mornye Link desktop: snackbar when songs start copying to the phone {name}",
+    "description": "Muses Link desktop: snackbar when songs start copying to the phone {name}",
     "placeholders": {
       "count": {
         "type": "int"
@@ -9482,7 +9482,7 @@
   },
   "linkTransferDesktopReceivingSong": "Receiving \"{title}\" from {name}",
   "@linkTransferDesktopReceivingSong": {
-    "description": "Mornye Link desktop: snackbar when one song of the phone {name} starts copying to this computer",
+    "description": "Muses Link desktop: snackbar when one song of the phone {name} starts copying to this computer",
     "placeholders": {
       "title": {
         "type": "String"
@@ -9494,7 +9494,7 @@
   },
   "linkTransferDesktopReceivingSongs": "{count, plural, =1{Receiving 1 song from {name}} other{Receiving {count} songs from {name}}}",
   "@linkTransferDesktopReceivingSongs": {
-    "description": "Mornye Link desktop: snackbar when songs of the phone {name} start copying to this computer",
+    "description": "Muses Link desktop: snackbar when songs of the phone {name} start copying to this computer",
     "placeholders": {
       "count": {
         "type": "int"
@@ -9506,15 +9506,15 @@
   },
   "linkTransferDesktopView": "View",
   "@linkTransferDesktopView": {
-    "description": "Mornye Link desktop: snackbar action that opens the list of song transfers"
+    "description": "Muses Link desktop: snackbar action that opens the list of song transfers"
   },
   "linkTransferDesktopNothingToSend": "None of these songs can be sent right now",
   "@linkTransferDesktopNothingToSend": {
-    "description": "Mornye Link desktop: snackbar when Send to phone finds no song file on this computer to send"
+    "description": "Muses Link desktop: snackbar when Send to phone finds no song file on this computer to send"
   },
   "linkTransferDesktopNothingToSave": "None of these songs can be saved right now",
   "@linkTransferDesktopNothingToSave": {
-    "description": "Mornye Link desktop: snackbar when Save to this computer finds no song of a connected phone"
+    "description": "Muses Link desktop: snackbar when Save to this computer finds no song of a connected phone"
   },
   "desktopScrollBack": "Scroll back",
   "@desktopScrollBack": {
@@ -9544,19 +9544,19 @@
   "@desktopShortcutToggleSidebar": {
     "description": "Keyboard Shortcuts row for the shortcut that collapses or expands the desktop sidebar"
   },
-  "linkSettingsTitle": "Mornye on your computer",
+  "linkSettingsTitle": "Muses on your computer",
   "@linkSettingsTitle": {
-    "description": "Phone Settings entry that pairs the phone with the Mornye desktop app on the local network"
+    "description": "Phone Settings entry that pairs the phone with the Muses desktop app on the local network"
   },
   "linkSettingsSubtitle": "Play and control your computer's library",
   "@linkSettingsSubtitle": {
-    "description": "Subtitle of the Mornye on your computer entry in phone Settings"
+    "description": "Subtitle of the Muses on your computer entry in phone Settings"
   },
   "linkPageTitle": "Computers",
   "@linkPageTitle": {
-    "description": "Title of the page listing computers running Mornye that the phone can pair with; kept short for the large title"
+    "description": "Title of the page listing computers running Muses that the phone can pair with; kept short for the large title"
   },
-  "linkPageDescription": "Pair with Mornye on your computer to play its library on this phone and control what it plays. Both devices need to be on the same network.",
+  "linkPageDescription": "Pair with Muses on your computer to play its library on this phone and control what it plays. Both devices need to be on the same network.",
   "@linkPageDescription": {
     "description": "Introduction at the top of the computers page"
   },
@@ -9586,7 +9586,7 @@
   },
   "linkNearbySection": "On this network",
   "@linkNearbySection": {
-    "description": "Section header for computers running Mornye found on the local network"
+    "description": "Section header for computers running Muses found on the local network"
   },
   "linkSearching": "Looking for computers...",
   "@linkSearching": {
@@ -9596,9 +9596,9 @@
   "@linkNoneFoundTitle": {
     "description": "Row shown when the phone is not searching and found no computer"
   },
-  "linkNoneFound": "Open Mornye on your computer and turn on Share with Mornye on your phone in its settings.",
+  "linkNoneFound": "Open Muses on your computer and turn on Share with Muses on your phone in its settings.",
   "@linkNoneFound": {
-    "description": "Hint under the search row when no computer was found yet; Share with Mornye on your phone is the name of the desktop setting"
+    "description": "Hint under the search row when no computer was found yet; Share with Muses on your phone is the name of the desktop setting"
   },
   "linkAddManually": "Add by address",
   "@linkAddManually": {
@@ -9610,9 +9610,9 @@
   },
   "linkManualPort": "Port",
   "@linkManualPort": {
-    "description": "Field label for the network port of the Mornye desktop server"
+    "description": "Field label for the network port of the Muses desktop server"
   },
-  "linkManualMessage": "Mornye on your computer shows its address and port where you turn on sharing.",
+  "linkManualMessage": "Muses on your computer shows its address and port where you turn on sharing.",
   "@linkManualMessage": {
     "description": "Explains where to find the address and port to type"
   },
@@ -9687,7 +9687,7 @@
       }
     }
   },
-  "linkPinNotOpen": "Pairing is not open yet. Start pairing in Mornye on your computer to show a PIN.",
+  "linkPinNotOpen": "Pairing is not open yet. Start pairing in Muses on your computer to show a PIN.",
   "@linkPinNotOpen": {
     "description": "Note in the PIN dialog when the computer reports that no pairing window is open"
   },
@@ -9710,7 +9710,7 @@
   },
   "linkTransfersTitle": "Transfers",
   "@linkTransfersTitle": {
-    "description": "Mornye Link: title of the list of songs copied between this device and a linked phone or computer, and of the rows that open it"
+    "description": "Muses Link: title of the list of songs copied between this device and a linked phone or computer, and of the rows that open it"
   },
   "linkTransfersInProgress": "In progress",
   "@linkTransfersInProgress": {
@@ -9979,11 +9979,11 @@
   "@linkErrorCertificate": {
     "description": "Warning shown when the certificate seen during the connection differs from the computer's reported fingerprint"
   },
-  "linkErrorIncompatible": "This computer runs a Mornye version that cannot pair with this phone. Update Mornye on both devices.",
+  "linkErrorIncompatible": "This computer runs a Muses version that cannot pair with this phone. Update Muses on both devices.",
   "@linkErrorIncompatible": {
-    "description": "Pairing error when the computer is not a compatible Mornye desktop"
+    "description": "Pairing error when the computer is not a compatible Muses desktop"
   },
-  "linkErrorUnreachable": "The computer could not be reached. Check that Mornye is open on it and that both devices are on the same network.",
+  "linkErrorUnreachable": "The computer could not be reached. Check that Muses is open on it and that both devices are on the same network.",
   "@linkErrorUnreachable": {
     "description": "Pairing error when the computer cannot be reached"
   },
@@ -10003,7 +10003,7 @@
   "@linkLocalNetworkTitle": {
     "description": "Title of the notice shown when the phone is not allowed to use the local network"
   },
-  "linkLocalNetworkMessage": "Mornye needs local network access to find your computer and connect to it.",
+  "linkLocalNetworkMessage": "Muses needs local network access to find your computer and connect to it.",
   "@linkLocalNetworkMessage": {
     "description": "Explains why local network access is needed"
   },
@@ -10028,7 +10028,7 @@
       }
     }
   },
-  "linkIssueCertificate": "{name} presented a different security certificate. Pair again only if you reinstalled or reset Mornye on that computer.",
+  "linkIssueCertificate": "{name} presented a different security certificate. Pair again only if you reinstalled or reset Muses on that computer.",
   "@linkIssueCertificate": {
     "description": "Warning when a paired computer's certificate changed",
     "placeholders": {
@@ -10037,7 +10037,7 @@
       }
     }
   },
-  "linkIssueIncompatible": "Update Mornye on this phone and on {name} to connect.",
+  "linkIssueIncompatible": "Update Muses on this phone and on {name} to connect.",
   "@linkIssueIncompatible": {
     "description": "Notice when the paired computer speaks another protocol version",
     "placeholders": {
@@ -10224,7 +10224,7 @@
   "@recognizePermissionTitle": {
     "description": "Title when microphone permission was denied"
   },
-  "recognizePermissionMessage": "Mornye uses the microphone only while you identify a song.",
+  "recognizePermissionMessage": "Muses uses the microphone only while you identify a song.",
   "@recognizePermissionMessage": {
     "description": "Explanation when microphone permission was denied"
   },
@@ -10232,11 +10232,11 @@
   "@recognizePermissionAllow": {
     "description": "Button that asks for microphone permission again"
   },
-  "recognizePlay": "Play in Mornye",
+  "recognizePlay": "Play in Muses",
   "@recognizePlay": {
     "description": "Button that plays the identified song from the downloads or library"
   },
-  "recognizeSearch": "Search in Mornye",
+  "recognizeSearch": "Search in Muses",
   "@recognizeSearch": {
     "description": "Button that searches for the identified song when it is not in the library"
   },
@@ -10294,7 +10294,7 @@
   },
   "reorganizeLibraryScanning": "Checking your files…",
   "@reorganizeLibraryScanning": {
-    "description": "Shown while Mornye works out which downloaded files need to move"
+    "description": "Shown while Muses works out which downloaded files need to move"
   },
   "reorganizeLibraryBusy": "Wait for active downloads to finish before reorganizing files",
   "@reorganizeLibraryBusy": {
@@ -10304,7 +10304,7 @@
   "@reorganizeLibraryNothingTitle": {
     "description": "Dialog title when every downloaded file already follows the rules"
   },
-  "reorganizeLibraryNothingMessage": "{count, plural, =0{There are no tracks in your download folder to reorganize. Files Mornye did not download are included once the folder is added and scanned in Local Library.} =1{The track in your download folder already follows the current rules.} other{All {count} tracks in your download folder already follow the current rules.}}",
+  "reorganizeLibraryNothingMessage": "{count, plural, =0{There are no tracks in your download folder to reorganize. Files Muses did not download are included once the folder is added and scanned in Local Library.} =1{The track in your download folder already follows the current rules.} other{All {count} tracks in your download folder already follow the current rules.}}",
   "@reorganizeLibraryNothingMessage": {
     "description": "Dialog message when there is nothing to move",
     "placeholders": {
@@ -10375,15 +10375,15 @@
       }
     }
   },
-  "reorganizeLibraryScanHint": "Files Mornye did not download are only included after their folder is added and scanned in Local Library.",
+  "reorganizeLibraryScanHint": "Files Muses did not download are only included after their folder is added and scanned in Local Library.",
   "@reorganizeLibraryScanHint": {
     "description": "Hint in the reorganize confirmation dialog about which files are covered"
   },
-  "reorganizeLibraryKeepsPlaylistFolders": "Your folder rule uses the playlist name, which Mornye doesn't keep for past downloads, so files stay in their current folder and are only renamed.",
+  "reorganizeLibraryKeepsPlaylistFolders": "Your folder rule uses the playlist name, which Muses doesn't keep for past downloads, so files stay in their current folder and are only renamed.",
   "@reorganizeLibraryKeepsPlaylistFolders": {
     "description": "Warning in the reorganize confirmation dialog when the folder rule depends on the playlist"
   },
-  "reorganizeLibraryDropsPlaylistFolders": "Mornye doesn't keep which playlist a past download came from, so tracks inside playlist folders will be moved out of them.",
+  "reorganizeLibraryDropsPlaylistFolders": "Muses doesn't keep which playlist a past download came from, so tracks inside playlist folders will be moved out of them.",
   "@reorganizeLibraryDropsPlaylistFolders": {
     "description": "Warning in the reorganize confirmation dialog when playlist folders are enabled"
   },

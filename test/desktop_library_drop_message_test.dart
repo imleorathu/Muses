@@ -2,26 +2,26 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/library_drop_target.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/library_drop_target.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 
 void main() {
   setUp(() => debugDesktopPlatformOverride = true);
   tearDown(() => debugDesktopPlatformOverride = null);
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('a drop with no music says so in the style '
-        '(Mornye: $mornye)', (tester) async {
+        '(Muses: $muses)', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -49,8 +49,8 @@ void main() {
       );
       expect(message, findsOneWidget);
       expect(
-        find.ancestor(of: message, matching: find.byType(MornyeGlassPanel)),
-        mornye ? findsOneWidget : findsNothing,
+        find.ancestor(of: message, matching: find.byType(MusesGlassPanel)),
+        muses ? findsOneWidget : findsNothing,
       );
     });
   }

@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/slider_value_header.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/slider_value_header.dart';
 
 /// Sensitivity and strength sliders shown under the music haptics switch.
 class MusicHapticsSettings extends ConsumerStatefulWidget {
@@ -38,7 +38,7 @@ class _MusicHapticsSettingsState extends ConsumerState<MusicHapticsSettings> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (context.isMornye)
+            if (context.isMuses)
               Text('$label: $percent')
             else
               SliderValueHeader(

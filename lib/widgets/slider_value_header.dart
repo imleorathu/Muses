@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/settings_form.dart' show MornyeSettingsForm;
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/settings_form.dart' show MusesSettingsForm;
 
 /// The title row above a settings slider, with the slider's current value.
 ///
 /// Material shows the value with its unit in a tonal pill at the trailing
-/// end, so it reads without touching the slider. Mornye shows it as iOS
+/// end, so it reads without touching the slider. Muses shows it as iOS
 /// detail text in the secondary label color.
 class SliderValueHeader extends StatelessWidget {
   const SliderValueHeader({
@@ -68,7 +68,7 @@ class SliderValueHeader extends StatelessWidget {
           ),
         ),
         SizedBox(width: tokens.gapSm),
-        if (context.isMornye)
+        if (context.isMuses)
           Text(
             value,
             style: theme.textTheme.bodyLarge?.copyWith(
@@ -100,7 +100,7 @@ class SliderValueHeader extends StatelessWidget {
           ),
         if (trailing != null) ...[
           SizedBox(width: tokens.gapXs),
-          if (MornyeSettingsForm.of(context))
+          if (MusesSettingsForm.of(context))
             // The form's buttons are 22 pt, not phone touch targets.
             IconButtonTheme(
               data: IconButtonThemeData(

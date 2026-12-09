@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/app_motion.dart';
+import 'package:muses/theme/app_motion.dart';
 
 /// Plays a selected destination's icon in once: on the fast expressive
 /// spatial spring in Material, which overshoots by itself, and on the fast
-/// effects spring for a fade. Mornye's tab icons do not move, and reduced
+/// effects spring for a fade. Muses's tab icons do not move, and reduced
 /// motion shows the icon at rest.
 abstract class _SelectedIconState<T extends StatefulWidget> extends State<T>
     with SingleTickerProviderStateMixin {

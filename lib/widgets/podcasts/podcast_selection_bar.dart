@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/widgets/selection_action_button.dart';
-import 'package:mornye/widgets/selection_bottom_bar.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/widgets/selection_action_button.dart';
+import 'package:muses/widgets/selection_bottom_bar.dart';
 
 /// The selection toolbar of a show page: the count, Select all, Download
 /// for the selected episodes not downloaded or downloading yet, and Remove

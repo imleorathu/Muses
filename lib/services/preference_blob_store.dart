@@ -6,7 +6,7 @@ import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('PreferenceBlobStore');
 

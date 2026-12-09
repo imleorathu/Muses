@@ -2,15 +2,15 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/screens/track_metadata_screen.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart';
-import 'package:mornye/widgets/metadata_barcode.dart';
-import 'package:mornye/widgets/metadata_text_field.dart';
-import 'package:mornye/widgets/mornye_metadata_row.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/screens/track_metadata_screen.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart';
+import 'package:muses/widgets/metadata_barcode.dart';
+import 'package:muses/widgets/metadata_text_field.dart';
+import 'package:muses/widgets/muses_metadata_row.dart';
 
 Widget _app(ThemeData theme, Widget home) => ProviderScope(
   child: MaterialApp(
@@ -47,16 +47,16 @@ Future<void> _pumpPage(
 }
 
 void main() {
-  testWidgets('Mornye on a computer lists the facts as labeled rows on the '
+  testWidgets('Muses on a computer lists the facts as labeled rows on the '
       'window', (tester) async {
     await _pumpPage(
       tester,
       desktop: true,
-      theme: MornyeTheme.build(Brightness.dark),
+      theme: MusesTheme.build(Brightness.dark),
     );
 
     expect(find.byType(DesktopInfoSection), findsWidgets);
-    expect(find.byType(MornyeMetadataRow), findsNothing);
+    expect(find.byType(MusesMetadataRow), findsNothing);
 
     final heading = tester.widget<Text>(find.text('Metadata'));
     expect(heading.style?.fontSize, 15);
@@ -83,7 +83,7 @@ void main() {
     );
 
     // No card fill behind the rows.
-    final fill = MornyeTheme.controlFill(tester.element(label));
+    final fill = MusesTheme.controlFill(tester.element(label));
     expect(
       find.ancestor(
         of: label,
@@ -100,21 +100,21 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Mornye on a phone keeps its stacked rows in cards', (
+  testWidgets('Muses on a phone keeps its stacked rows in cards', (
     tester,
   ) async {
     await _pumpPage(
       tester,
       desktop: false,
-      theme: MornyeTheme.build(Brightness.dark),
+      theme: MusesTheme.build(Brightness.dark),
       size: const Size(800, 1600),
     );
 
     expect(find.byType(DesktopInfoSection), findsNothing);
     expect(find.byType(DesktopInfoRow), findsNothing);
-    expect(find.byType(MornyeMetadataRow), findsWidgets);
+    expect(find.byType(MusesMetadataRow), findsWidgets);
     final label = find.text('Track name');
-    final fill = MornyeTheme.controlFill(tester.element(label));
+    final fill = MusesTheme.controlFill(tester.element(label));
     expect(
       find.ancestor(
         of: label,
@@ -148,7 +148,7 @@ void main() {
       addTearDown(() => debugDesktopPlatformOverride = null);
       final controller = TextEditingController(text: 'Night Drive');
       addTearDown(controller.dispose);
-      final theme = MornyeTheme.build(Brightness.dark);
+      final theme = MusesTheme.build(Brightness.dark);
       await tester.pumpWidget(
         _app(
           theme,
@@ -191,7 +191,7 @@ void main() {
   testWidgets('a compact barcode shows only its plate', (tester) async {
     await tester.pumpWidget(
       _app(
-        MornyeTheme.build(Brightness.dark),
+        MusesTheme.build(Brightness.dark),
         const Scaffold(
           body: MetadataBarcode(
             value: '0123456789012',

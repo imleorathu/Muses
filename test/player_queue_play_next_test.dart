@@ -4,16 +4,16 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/remote_playback.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/mornye_player_queue.dart';
-import 'package:mornye/widgets/player_queue_sheet.dart';
-import 'package:mornye/widgets/swipe_progress_haptic.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/remote_playback.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/muses_player_queue.dart';
+import 'package:muses/widgets/player_queue_sheet.dart';
+import 'package:muses/widgets/swipe_progress_haptic.dart';
 
 class _Player extends MusicPlayerController {
   final removed = <String>[];
@@ -49,7 +49,7 @@ final _queue = [
 ];
 
 void main() {
-  const hapticsChannel = MethodChannel('com.zarz.mornye/haptics');
+  const hapticsChannel = MethodChannel('com.musesapp.muses/haptics');
   late List<double> haptics;
 
   setUp(() {
@@ -70,7 +70,7 @@ void main() {
 
   Future<_Player> pump(
     WidgetTester tester, {
-    required bool mornye,
+    required bool muses,
     TextDirection direction = TextDirection.ltr,
     bool locked = false,
     bool swipeToQueue = true,
@@ -78,8 +78,8 @@ void main() {
     bool asSheet = false,
   }) async {
     final player = _Player();
-    final theme = mornye
-        ? MornyeTheme.build(Brightness.dark)
+    final theme = muses
+        ? MusesTheme.build(Brightness.dark)
         : AppTheme.light();
     await tester.pumpWidget(
       ProviderScope(
@@ -116,8 +116,8 @@ void main() {
                         child: const Text('Open'),
                       ),
                     )
-                  : mornye
-                  ? MornyePlayerQueue(colorScheme: theme.colorScheme)
+                  : muses
+                  ? MusesPlayerQueue(colorScheme: theme.colorScheme)
                   : PlayerQueueSheet(
                       colorScheme: theme.colorScheme,
                       scrollController: ScrollController(),
@@ -145,8 +145,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
     for (final direction in TextDirection.values) {
       // Toward the row's end: rightward left to right, leftward right to
       // left.
@@ -154,7 +154,7 @@ void main() {
 
       testWidgets('$style ${direction.name}: toward the end plays a copy '
           'next, toward the start still removes', (tester) async {
-        final player = await pump(tester, mornye: mornye, direction: direction);
+        final player = await pump(tester, muses: muses, direction: direction);
         final rest = tester.getTopLeft(find.text('Last'));
 
         final gesture = await tester.startGesture(
@@ -190,7 +190,7 @@ void main() {
     }
 
     testWidgets('$style: a locked queue refuses the swipe', (tester) async {
-      final player = await pump(tester, mornye: mornye, locked: true);
+      final player = await pump(tester, muses: muses, locked: true);
       await slowDrag(tester, 'Last', 260);
       await slowDrag(tester, 'Next', -600);
       expect(player.playedNext, isEmpty);
@@ -202,7 +202,7 @@ void main() {
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
-      final player = await pump(tester, mornye: mornye);
+      final player = await pump(tester, muses: muses);
       final node = tester.getSemantics(find.text('Last'));
       final labels = [
         for (final id in node.getSemanticsData().customSemanticsActionIds!)
@@ -223,7 +223,7 @@ void main() {
   testWidgets('the Up Next sheet shows the confirmation over itself', (
     tester,
   ) async {
-    final player = await pump(tester, mornye: false, asSheet: true);
+    final player = await pump(tester, muses: false, asSheet: true);
     await slowDrag(tester, 'Last', 260);
     expect(player.playedNext.map((item) => item.id), ['Last']);
     final sheet = tester.getRect(find.byType(DraggableScrollableSheet));
@@ -234,7 +234,7 @@ void main() {
   });
 
   testWidgets('the playing song does not swipe to play next', (tester) async {
-    final player = await pump(tester, mornye: false);
+    final player = await pump(tester, muses: false);
     await slowDrag(tester, 'Current', 260);
     expect(player.playedNext, isEmpty);
   });
@@ -242,7 +242,7 @@ void main() {
   testWidgets('with Swipe songs to queue off, only removal swipes', (
     tester,
   ) async {
-    final player = await pump(tester, mornye: false, swipeToQueue: false);
+    final player = await pump(tester, muses: false, swipeToQueue: false);
     await slowDrag(tester, 'Last', 260);
     expect(player.playedNext, isEmpty);
     await slowDrag(tester, 'Next', -600);
@@ -252,7 +252,7 @@ void main() {
   testWidgets('another device playing the queue offers no copy', (
     tester,
   ) async {
-    final player = await pump(tester, mornye: true, remote: true);
+    final player = await pump(tester, muses: true, remote: true);
     await slowDrag(tester, 'Last', 260);
     expect(player.playedNext, isEmpty);
   });

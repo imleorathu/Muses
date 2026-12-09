@@ -2,23 +2,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/beta_badge.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/widgets/beta_badge.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 const _title = 'New playback engine';
 
 Future<ProviderContainer> _pumpPage(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   AppSettings settings = const AppSettings(),
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -33,8 +33,8 @@ Future<ProviderContainer> _pumpPage(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: mornye
-            ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+        theme: muses
+            ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
             : AppTheme.light(),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -67,12 +67,12 @@ void main() {
     );
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('Android offers the engine as a beta switch ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('Android offers the engine as a beta switch ($muses)', (
       tester,
     ) async {
       debugAndroidAudioSettingsOverride = true;
-      final container = await _pumpPage(tester, mornye: mornye);
+      final container = await _pumpPage(tester, muses: muses);
       await tester.scrollUntilVisible(
         _switchFinder,
         300,
@@ -97,7 +97,7 @@ void main() {
 
   testWidgets('other platforms do not show it', (tester) async {
     debugAndroidAudioSettingsOverride = false;
-    await _pumpPage(tester, mornye: false);
+    await _pumpPage(tester, muses: false);
     for (var i = 0; i < 10; i++) {
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
       await tester.pumpAndSettle();
@@ -143,14 +143,14 @@ void main() {
     (widget) => widget is SettingsSwitchItem && widget.title == 'Skip silence',
   );
 
-  for (final mornye in [false, true]) {
-    testWidgets('skip silence sits under the engine and needs it ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('skip silence sits under the engine and needs it ($muses)', (
       tester,
     ) async {
       debugAndroidAudioSettingsOverride = true;
       final container = await _pumpPage(
         tester,
-        mornye: mornye,
+        muses: muses,
         settings: const AppSettings(media3Engine: true),
       );
       await tester.scrollUntilVisible(
@@ -181,7 +181,7 @@ void main() {
     debugAndroidAudioSettingsOverride = true;
     await _pumpPage(
       tester,
-      mornye: false,
+      muses: false,
       settings: const AppSettings(
         media3Engine: true,
         autoMix: true,
@@ -201,7 +201,7 @@ void main() {
   testWidgets('greyed playback switches say why', (tester) async {
     await _pumpPage(
       tester,
-      mornye: true,
+      muses: true,
       settings: const AppSettings(
         usbBitPerfect: true,
         playbackNormalization: true,
@@ -235,7 +235,7 @@ void main() {
     }
     final compact = await item('Compact player');
     expect(compact.enabled, isFalse);
-    expect(compact.subtitle, endsWith('\n\nNot used by the Mornye style.'));
+    expect(compact.subtitle, endsWith('\n\nNot used by the Muses style.'));
     expect(tester.takeException(), isNull);
   });
 
@@ -243,7 +243,7 @@ void main() {
     debugAndroidAudioSettingsOverride = true;
     debugAndroidTvOverride = true;
     addTearDown(() => debugAndroidTvOverride = null);
-    await _pumpPage(tester, mornye: false);
+    await _pumpPage(tester, muses: false);
     await tester.scrollUntilVisible(
       _switchFinder,
       300,

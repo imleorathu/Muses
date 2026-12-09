@@ -9,43 +9,43 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/equalizer_settings.dart';
-import 'package:mornye/providers/equalizer_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/playback_equalizer.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_choice_chip.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_menu_button.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/app_text_field.dart';
-import 'package:mornye/widgets/beta_badge.dart';
-import 'package:mornye/widgets/desktop/compact_menu.dart' show CompactMenuPress;
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/equalizer_settings.dart';
+import 'package:muses/providers/equalizer_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/playback_equalizer.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_choice_chip.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_menu_button.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/app_text_field.dart';
+import 'package:muses/widgets/beta_badge.dart';
+import 'package:muses/widgets/desktop/compact_menu.dart' show CompactMenuPress;
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
     show DesktopSheetButtons, DesktopSlider, DesktopValueLabel;
-import 'package:mornye/widgets/desktop/desktop_scroll_arrows.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/expressive_icon_button.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart';
-import 'package:mornye/widgets/mornye_level_slider.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/slider_value_header.dart';
+import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/expressive_icon_button.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/muses_context_menu.dart';
+import 'package:muses/widgets/muses_level_slider.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/slider_value_header.dart';
 
 part 'equalizer_widgets.dart';
 part 'equalizer_curve.dart';
@@ -153,7 +153,7 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
             ),
           ],
           fileNameOverrides: [
-            filters ? 'mornye-filters.txt' : 'mornye-equalizer.json',
+            filters ? 'muses-filters.txt' : 'muses-equalizer.json',
           ],
           sharePositionOrigin: box == null
               ? null
@@ -174,7 +174,7 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
       builder: (context, ref, _) {
         final state = ref.watch(equalizerProvider);
         final selected = _matchingPreset(state);
-        final mornye = context.isMornye;
+        final muses = context.isMuses;
         return SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -189,18 +189,18 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
                       title: Text(preset.name),
                       selected: preset == selected,
                       // iOS lists mark the choice with a trailing checkmark.
-                      leading: mornye
+                      leading: muses
                           ? null
                           : preset == selected
                           ? const AppIcon(Icons.check)
                           : const AppIcon(Icons.graphic_eq),
                       trailing:
-                          (mornye && preset == selected) ||
+                          (muses && preset == selected) ||
                               state.presets.contains(preset)
                           ? Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                if (mornye && preset == selected)
+                                if (muses && preset == selected)
                                   AppIcon(
                                     Icons.check,
                                     color: Theme.of(
@@ -279,15 +279,15 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => context.isMornye && isDesktopPlatform
+  Widget build(BuildContext context) => context.isMuses && isDesktopPlatform
       ? _buildDesktop(context)
-      : MornyeSettingsTheme(
+      : MusesSettingsTheme(
           // Reached from Playback and Now Playing alike, so the page brings
-          // its own inset grouped surfaces in Mornye.
+          // its own inset grouped surfaces in Muses.
           child: Builder(builder: _buildPage),
         );
 
-  /// Mornye on a computer: a compact utility layout on the window background,
+  /// Muses on a computer: a compact utility layout on the window background,
   /// with an On checkbox, a preset pop-up and thin faders.
   Widget _buildDesktop(BuildContext context) {
     final settings = ref.watch(
@@ -544,9 +544,9 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
     );
     final notifier = ref.read(equalizerProvider.notifier);
     final l10n = context.l10n;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     // The desktop form's group lines already part the groups.
-    final groupGap = MornyeSettingsForm.of(context) ? 0.0 : 28.0;
+    final groupGap = MusesSettingsForm.of(context) ? 0.0 : 28.0;
     void update(EqualizerSettings next) => notifier.update(next);
     void setEnabled(bool v) =>
         update(ref.read(equalizerProvider).settings.copyWith(enabled: v));
@@ -570,7 +570,7 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
       body: CustomScrollView(
         slivers: [
           AppSliverHeader.page(title: l10n.equalizerTitle),
-          if (mornye) ...[
+          if (muses) ...[
             // iOS order: the master switch, its footnote, then the response.
             section(
               SettingsGroup(
@@ -594,7 +594,7 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
             section(
               SettingsGroup(
                 children: [
-                  if (MornyeSettingsForm.of(context))
+                  if (MusesSettingsForm.of(context))
                     _FormPresetRow(onManage: _presets)
                   else
                     SettingsItem(
@@ -818,7 +818,7 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
               ],
             ),
           ),
-          if (mornye) ...[
+          if (muses) ...[
             // iOS keeps a destructive command in its own group at the end.
             SliverToBoxAdapter(child: SizedBox(height: groupGap)),
             section(

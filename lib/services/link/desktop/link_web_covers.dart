@@ -6,10 +6,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/services/link/desktop/link_desktop_backend.dart';
-import 'package:mornye/services/link/link_cover_shrink.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/link/desktop/link_desktop_backend.dart';
+import 'package:muses/services/link/link_cover_shrink.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/utils/logger.dart';
 import 'package:path_provider/path_provider.dart';
 
 final _log = AppLogger('LinkWebCovers');

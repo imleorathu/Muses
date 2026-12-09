@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:mornye/theme/app_motion.dart';
+import 'package:muses/theme/app_motion.dart';
 
 /// Retains visited tabs without scrolling their pages out of the viewport.
 /// Give children stable keys so adding/removing a destination preserves state.

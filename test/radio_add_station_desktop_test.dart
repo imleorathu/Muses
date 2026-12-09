@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/streaming/stream_playlist.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/radio/radio_add_station_sheet.dart';
-import 'package:mornye/widgets/radio/radio_services.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/streaming/stream_playlist.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/radio/radio_add_station_sheet.dart';
+import 'package:muses/widgets/radio/radio_services.dart';
 
 Future<void> _pump(WidgetTester tester, {required bool desktop}) async {
   debugDesktopPlatformOverride = desktop;
@@ -36,7 +36,7 @@ Future<void> _pump(WidgetTester tester, {required bool desktop}) async {
         ),
       ],
       child: MaterialApp(
-        theme: MornyeTheme.build(Brightness.dark),
+        theme: MusesTheme.build(Brightness.dark),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const Scaffold(body: RadioAddStationForm()),
@@ -47,7 +47,7 @@ Future<void> _pump(WidgetTester tester, {required bool desktop}) async {
 }
 
 void main() {
-  testWidgets('a Mornye computer shows a labeled form with push buttons', (
+  testWidgets('a Muses computer shows a labeled form with push buttons', (
     tester,
   ) async {
     await _pump(tester, desktop: true);

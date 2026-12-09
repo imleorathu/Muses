@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_state.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/player_kinds/player_kind_state.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// "End of song", "End of episode" or "End of this part" for [kind].
 String _endOfItem(AppLocalizations l10n, MediaKind kind) => switch (kind) {
@@ -71,7 +71,7 @@ Future<void> showPlayerSleepTimerSheet(
     maxHeightFactor: 0.85,
     builder: (sheetContext) {
       final l10n = sheetContext.l10n;
-      if (sheetContext.isMornye && isDesktopPlatform) {
+      if (sheetContext.isMuses && isDesktopPlatform) {
         // A computer lists the choices as small ruled rows with gray glyphs.
         final gray = Theme.of(sheetContext).colorScheme.onSurfaceVariant;
         Widget glyph(IconData icon) =>

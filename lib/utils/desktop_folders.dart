@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/utils/desktop_platform.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_windows/path_provider_windows.dart';
 
@@ -11,8 +11,8 @@ typedef DesktopProcessRunner =
     Future<ProcessResult> Function(String executable, List<String> arguments);
 
 /// Folder created inside the OS Music folder for desktop downloads, matching
-/// the mobile `Download/Mornye` and `Documents/Mornye` defaults.
-const desktopOutputFolderName = 'Mornye';
+/// the mobile `Download/Muses` and `Documents/Muses` defaults.
+const desktopOutputFolderName = 'Muses';
 
 /// Replaces the host Music folder in widget tests, which must not depend on
 /// the test machine's OS or run `xdg-user-dir`.
@@ -68,7 +68,7 @@ Future<String?> resolveDesktopMusicDirectory({
   return null;
 }
 
-/// The default download folder on desktop: `<Music>/Mornye`.
+/// The default download folder on desktop: `<Music>/Muses`.
 Future<String?> resolveDesktopDefaultOutputDirectory({
   String? operatingSystem,
   Map<String, String>? environment,
@@ -131,6 +131,6 @@ String? _join(p.Context context, String? root, String child) {
 // which does not declare WindowsKnownFolder.Music.
 const _windowsMusicFolderId = '{4BD8D571-6D19-48D3-BE97-422220080E43}';
 
-Future<String?> _windowsKnownMusicFolder() => kMornyeMobileBuild
+Future<String?> _windowsKnownMusicFolder() => kMusesMobileBuild
     ? Future<String?>.value()
     : PathProviderWindows().getPath(_windowsMusicFolderId);

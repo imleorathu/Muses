@@ -4,21 +4,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/track_provider.dart';
-import 'package:mornye/screens/artist_screen.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/track_provider.dart';
+import 'package:muses/screens/artist_screen.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -46,7 +46,7 @@ const _topTracks = [
 
 Future<void> _pumpArtist(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required String artistId,
   List<ArtistAlbum>? albums,
   List<Track>? topTracks,
@@ -57,7 +57,7 @@ Future<void> _pumpArtist(
   SharedPreferences.setMockInitialValues({});
   await tester.binding.setSurfaceSize(const Size(430, 932));
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(channel, backend ?? (_) async => null);
@@ -70,7 +70,7 @@ Future<void> _pumpArtist(
         ...overrides,
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: ArtistScreen(
@@ -136,7 +136,7 @@ void main() {
       'says so instead of "0 added"', (tester) async {
     await _pumpArtist(
       tester,
-      mornye: false,
+      muses: false,
       artistId: 'all-downloaded',
       albums: const [_album],
       topTracks: _topTracks,
@@ -184,7 +184,7 @@ void main() {
     final queue = _Queue();
     await _pumpArtist(
       tester,
-      mornye: false,
+      muses: false,
       artistId: 'no-default-service',
       albums: const [_album],
       topTracks: _topTracks,
@@ -222,13 +222,13 @@ void main() {
     await _disposeArtist(tester);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('an artist with nothing to list says so '
-        '(Mornye=$mornye)', (tester) async {
+        '(Muses=$muses)', (tester) async {
       await _pumpArtist(
         tester,
-        mornye: mornye,
-        artistId: 'empty-artist-$mornye',
+        muses: muses,
+        artistId: 'empty-artist-$muses',
         backend: (call) async {
           if (call.method != 'getProviderMetadata') return null;
           return {'albums': <Object>[], 'top_tracks': <Object>[]};
@@ -243,11 +243,11 @@ void main() {
     });
 
     testWidgets('an artist with only popular songs has no empty note '
-        '(Mornye=$mornye)', (tester) async {
+        '(Muses=$muses)', (tester) async {
       await _pumpArtist(
         tester,
-        mornye: mornye,
-        artistId: 'songs-only-$mornye',
+        muses: muses,
+        artistId: 'songs-only-$muses',
         topTracks: _topTracks,
         backend: (call) async {
           if (call.method != 'getProviderMetadata') return null;
@@ -270,7 +270,7 @@ void main() {
   ) async {
     await _pumpArtist(
       tester,
-      mornye: false,
+      muses: false,
       artistId: 'captions',
       albums: const [
         _album,
@@ -292,11 +292,11 @@ void main() {
     await _disposeArtist(tester);
   });
 
-  testWidgets('the Mornye popular pager keeps its page when album '
+  testWidgets('the Muses popular pager keeps its page when album '
       'selection starts', (tester) async {
     await _pumpArtist(
       tester,
-      mornye: true,
+      muses: true,
       artistId: 'popular-pager',
       albums: const [_album],
       topTracks: [
@@ -333,12 +333,12 @@ void main() {
     await _disposeArtist(tester);
   });
 
-  testWidgets('Mornye artist Shuffle with no Library songs says so on glass', (
+  testWidgets('Muses artist Shuffle with no Library songs says so on glass', (
     tester,
   ) async {
     await _pumpArtist(
       tester,
-      mornye: true,
+      muses: true,
       artistId: 'shuffle-empty',
       albums: const [_album],
       topTracks: _topTracks,
@@ -349,7 +349,7 @@ void main() {
     expect(
       find.ancestor(
         of: find.text('No songs by this artist in your Library yet'),
-        matching: find.byType(MornyeGlassPanel),
+        matching: find.byType(MusesGlassPanel),
       ),
       findsOneWidget,
     );
@@ -357,11 +357,11 @@ void main() {
   });
 
   for (final player in ['internal', 'external']) {
-    testWidgets('Mornye artist Shuffle follows the built-in player '
+    testWidgets('Muses artist Shuffle follows the built-in player '
         '(player=$player)', (tester) async {
       await _pumpArtist(
         tester,
-        mornye: true,
+        muses: true,
         artistId: 'shuffle-$player',
         albums: const [_album],
         topTracks: _topTracks,
@@ -376,11 +376,11 @@ void main() {
   }
 
   for (final desktop in [false, true]) {
-    testWidgets('Mornye discography options are panel rows only on a '
+    testWidgets('Muses discography options are panel rows only on a '
         'computer (desktop=$desktop)', (tester) async {
       await _pumpArtist(
         tester,
-        mornye: true,
+        muses: true,
         artistId: 'discography-options-$desktop',
         albums: const [_album],
         topTracks: _topTracks,

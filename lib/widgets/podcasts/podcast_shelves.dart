@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/screens/podcasts/podcast_list_screens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/desktop/desktop_scroll_arrows.dart';
-import 'package:mornye/widgets/podcasts/podcast_common.dart';
-import 'package:mornye/widgets/podcasts/podcast_show_tiles.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/screens/podcasts/podcast_list_screens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
+import 'package:muses/widgets/podcasts/podcast_common.dart';
+import 'package:muses/widgets/podcasts/podcast_show_tiles.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
 
 /// The directory's top-level show categories, the most browsed first.
 enum PodcastCategory {
@@ -107,14 +107,14 @@ class PodcastTileShelf extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final builder = itemBuilder;
-    // A Mornye computer takes the reference app's 204pt tiles, 20 apart.
-    final desktopMornye = isDesktopPlatform && context.isMornye;
-    final size = desktopMornye
+    // A Muses computer takes the reference app's 204pt tiles, 20 apart.
+    final desktopMuses = isDesktopPlatform && context.isMuses;
+    final size = desktopMuses
         ? 204.0
         : isDesktopPlatform
         ? 168.0
-        : (context.isMornye ? 160.0 : 128.0);
-    final gap = desktopMornye ? 20.0 : (context.isMornye ? 16.0 : 12.0);
+        : (context.isMuses ? 160.0 : 128.0);
+    final gap = desktopMuses ? 20.0 : (context.isMuses ? 16.0 : 12.0);
     final height = size + MediaQuery.textScalerOf(context).scale(52);
     if (builder == null) {
       return SizedBox(
@@ -163,9 +163,9 @@ class PodcastShowGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mornye = context.isMornye;
-    final spacing = mornye ? 16.0 : 12.0;
-    final maxExtent = isDesktopPlatform ? 200.0 : (mornye ? 170.0 : 150.0);
+    final muses = context.isMuses;
+    final spacing = muses ? 16.0 : 12.0;
+    final maxExtent = isDesktopPlatform ? 200.0 : (muses ? 170.0 : 150.0);
     final textHeight = MediaQuery.textScalerOf(context).scale(52);
     final builder = itemBuilder;
     if (builder == null) {

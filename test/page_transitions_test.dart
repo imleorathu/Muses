@@ -3,10 +3,10 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/page_transitions.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/page_transitions.dart';
 
 final _navigatorKey = GlobalKey<NavigatorState>();
 
@@ -67,11 +67,11 @@ double _opacityAbove(WidgetTester tester, String label) => tester
 
 void main() {
   final material = AppTheme.light();
-  final mornye = MornyeTheme.build(Brightness.light);
+  final muses = MusesTheme.build(Brightness.light);
 
   test('page pushes and pops follow the Animation speed', () {
     addTearDown(() => MotionPace.speed = 1);
-    for (final theme in [material, mornye]) {
+    for (final theme in [material, muses]) {
       for (final platform in TargetPlatform.values) {
         final builder = theme.pageTransitionsTheme.builders[platform];
         if (builder == null) continue;
@@ -95,22 +95,22 @@ void main() {
       TargetPlatform.linux,
     ]) {
       final materialBuilder = _builderFor(material, platform);
-      final mornyeBuilder = _builderFor(mornye, platform);
+      final musesBuilder = _builderFor(muses, platform);
       expect(materialBuilder, isNot(isA<ZoomPageTransitionsBuilder>()));
       expect(
         materialBuilder,
         isNot(isA<PredictiveBackPageTransitionsBuilder>()),
       );
-      expect(mornyeBuilder, isNot(isA<PredictiveBackPageTransitionsBuilder>()));
+      expect(musesBuilder, isNot(isA<PredictiveBackPageTransitionsBuilder>()));
       final desktop =
           platform == TargetPlatform.macOS ||
           platform == TargetPlatform.windows ||
           platform == TargetPlatform.linux;
       if (desktop) {
         expect(materialBuilder, isA<DesktopPageTransitionsBuilder>());
-        expect(mornyeBuilder, isA<MornyeDesktopPageTransitionsBuilder>());
+        expect(musesBuilder, isA<MusesDesktopPageTransitionsBuilder>());
       } else {
-        expect(mornyeBuilder, isA<CupertinoPageTransitionsBuilder>());
+        expect(musesBuilder, isA<CupertinoPageTransitionsBuilder>());
       }
     }
     expect(
@@ -250,9 +250,9 @@ void main() {
       expect(find.text('home'), findsOneWidget);
     });
 
-    testWidgets('Mornye ${platform.name} shows a pushed page at once, fades '
+    testWidgets('Muses ${platform.name} shows a pushed page at once, fades '
         'a popped one and ignores a mouse drag from the edge', (tester) async {
-      await _pumpApp(tester, mornye.copyWith(platform: platform));
+      await _pumpApp(tester, muses.copyWith(platform: platform));
       _push('page');
       await tester.pump();
       // At rest on the first frame, with nothing sliding.
@@ -292,10 +292,10 @@ void main() {
     });
   }
 
-  testWidgets('Mornye Android push uses the Cupertino transition', (
+  testWidgets('Muses Android push uses the Cupertino transition', (
     tester,
   ) async {
-    await _pumpApp(tester, mornye.copyWith(platform: TargetPlatform.android));
+    await _pumpApp(tester, muses.copyWith(platform: TargetPlatform.android));
     _push('page');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -309,11 +309,11 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  for (final style in ['Material', 'Mornye']) {
+  for (final style in ['Material', 'Muses']) {
     testWidgets('$style Android back closes a sheet before the page', (
       tester,
     ) async {
-      final theme = style == 'Material' ? material : mornye;
+      final theme = style == 'Material' ? material : muses;
       await _pumpApp(tester, theme.copyWith(platform: TargetPlatform.android));
       _push('page');
       await tester.pumpAndSettle();
@@ -574,8 +574,8 @@ void main() {
     for (final (style, theme, platform) in [
       ('Material', material, TargetPlatform.windows),
       ('Material', material, TargetPlatform.android),
-      ('Mornye', mornye, TargetPlatform.macOS),
-      ('Mornye', mornye, TargetPlatform.iOS),
+      ('Muses', muses, TargetPlatform.macOS),
+      ('Muses', muses, TargetPlatform.iOS),
     ]) {
       testWidgets('$style ${platform.name} pushes and pops at once', (
         tester,
@@ -601,12 +601,12 @@ void main() {
       });
     }
 
-    testWidgets('Mornye iOS back swipe still follows the finger', (
+    testWidgets('Muses iOS back swipe still follows the finger', (
       tester,
     ) async {
       await _pumpApp(
         tester,
-        mornye.copyWith(platform: TargetPlatform.iOS),
+        muses.copyWith(platform: TargetPlatform.iOS),
         reducedMotion: true,
       );
       _push('page');

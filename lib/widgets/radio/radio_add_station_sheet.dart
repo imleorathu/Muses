@@ -1,24 +1,24 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/app_text_field.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/app_text_field.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart'
     show desktopInfoLabelGap, desktopInfoNoteStyle, desktopInfoValueStyle;
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/metadata_text_field.dart'
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/metadata_text_field.dart'
     show MetadataTextField, metadataEditorLabelWidth;
-import 'package:mornye/widgets/radio/radio_services.dart';
+import 'package:muses/widgets/radio/radio_services.dart';
 
 final _log = AppLogger('RadioView');
 
@@ -216,7 +216,7 @@ class _RadioAddStationFormState extends ConsumerState<RadioAddStationForm> {
         failure == StreamOpenFailure.unavailable;
     final busy = _checking || _saving;
     final hasLink = _link.text.trim().isNotEmpty;
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _desktop(
         context,
         probe: probe,
@@ -303,7 +303,7 @@ class _RadioAddStationFormState extends ConsumerState<RadioAddStationForm> {
     );
   }
 
-  /// Mornye on a computer: a labeled form, the check's result under the
+  /// Muses on a computer: a labeled form, the check's result under the
   /// fields, and push buttons at the bottom end.
   Widget _desktop(
     BuildContext context, {

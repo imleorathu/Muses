@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/audio_compare_dsp.dart';
-import 'package:mornye/services/audio_compare_ffmpeg.dart';
+import 'package:muses/services/audio_compare_dsp.dart';
+import 'package:muses/services/audio_compare_ffmpeg.dart';
 
 String _graph(List<String> arguments) =>
     arguments[arguments.indexOf('-filter_complex') + 1];

@@ -225,7 +225,7 @@ class _RewindStoryState extends State<_RewindStory>
       return await captureBoundaryToPngFile(
         _captureKey,
         pixelRatio: pixelRatio,
-        fileName: 'mornye_rewind.png',
+        fileName: 'muses_rewind.png',
       );
     } finally {
       if (mounted) setState(() => _capturing = false);
@@ -411,11 +411,11 @@ class _RewindStoryState extends State<_RewindStory>
   }
 }
 
-/// True where Rewind's chrome follows a Mornye computer window.
+/// True where Rewind's chrome follows a Muses computer window.
 bool _desktopChrome(BuildContext context) =>
-    isDesktopPlatform && context.isMornye;
+    isDesktopPlatform && context.isMuses;
 
-/// Rewind's top row on a Mornye computer: the window's title bar row, which
+/// Rewind's top row on a Muses computer: the window's title bar row, which
 /// drags the window, close after the window controls and the story bars
 /// centered.
 class _DesktopRewindBar extends StatelessWidget {
@@ -472,7 +472,7 @@ class _DesktopRewindBar extends StatelessWidget {
   }
 }
 
-/// A Mornye computer glyph button over a Rewind slide: no fill, a press
+/// A Muses computer glyph button over a Rewind slide: no fill, a press
 /// dims it, in the slide's own foreground so every palette keeps it seen.
 class _DesktopRewindButton extends StatelessWidget {
   const _DesktopRewindButton({

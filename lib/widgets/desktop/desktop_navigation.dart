@@ -3,28 +3,28 @@ import 'dart:ui' show lerpDouble;
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/user_profile_provider.dart';
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/services/user_profile_store.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_commands.dart';
-import 'package:mornye/widgets/desktop/desktop_inspector.dart';
-import 'package:mornye/widgets/desktop/desktop_now_playing.dart';
-import 'package:mornye/widgets/desktop/desktop_player_bar.dart';
-import 'package:mornye/widgets/desktop/desktop_row_ink.dart';
-import 'package:mornye/widgets/desktop/desktop_sidebar_playlist_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart';
-import 'package:mornye/widgets/profile_avatar.dart';
-import 'package:mornye/widgets/no_scrollbars.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/user_profile_provider.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/services/user_profile_store.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_commands.dart';
+import 'package:muses/widgets/desktop/desktop_inspector.dart';
+import 'package:muses/widgets/desktop/desktop_now_playing.dart';
+import 'package:muses/widgets/desktop/desktop_player_bar.dart';
+import 'package:muses/widgets/desktop/desktop_row_ink.dart';
+import 'package:muses/widgets/desktop/desktop_sidebar_playlist_menu.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart';
+import 'package:muses/widgets/profile_avatar.dart';
+import 'package:muses/widgets/no_scrollbars.dart';
 
 /// Window width at which the Material rail shows labels beside its icons.
 const double desktopExpandedRailBreakpoint = 1200;
@@ -39,7 +39,7 @@ const double desktopCollapsedRailWidth = 96;
 /// 56dp indicators and hover layers never touch.
 const double desktopRailItemGap = 8;
 
-/// A Library page or playlist in the Mornye sidebar.
+/// A Library page or playlist in the Muses sidebar.
 class DesktopSidebarLink {
   const DesktopSidebarLink({
     required this.id,
@@ -66,16 +66,16 @@ class DesktopSidebarLink {
   static const libraryRootId = 'library';
 }
 
-/// The Library link open in the Mornye sidebar, or null for the Library
+/// The Library link open in the Muses sidebar, or null for the Library
 /// root, which the first Library link stands for.
 final desktopSidebarLink = ValueNotifier<String?>(null);
 
-/// The user's playlists listed in the Mornye sidebar.
+/// The user's playlists listed in the Muses sidebar.
 final desktopSidebarPlaylistsProvider = Provider<List<UserPlaylistCollection>>(
   (ref) => ref.watch(libraryCollectionsProvider.select((s) => s.playlists)),
 );
 
-/// The profile in the Mornye sidebar's account row, once it has loaded.
+/// The profile in the Muses sidebar's account row, once it has loaded.
 final desktopSidebarProfileProvider = Provider<UserProfile?>(
   (ref) => ref.watch(userProfileProvider).value,
 );
@@ -101,7 +101,7 @@ class DesktopDestination {
 /// the trailing inspector.
 ///
 /// Material uses [DesktopNavigationRail] and the player bar docked across
-/// the bottom. With Mornye, [DesktopSidebar] runs the full window height, and
+/// the bottom. With Muses, [DesktopSidebar] runs the full window height, and
 /// the player floats as a glass capsule at the bottom of the content pane,
 /// which pads its pages so
 /// their last rows scroll clear of it.
@@ -134,15 +134,15 @@ class DesktopShellLayout extends ConsumerWidget {
   final ValueChanged<ShellTab> onSelected;
   final Widget body;
 
-  /// Mornye: the Library pages listed under the sidebar's Library heading.
+  /// Muses: the Library pages listed under the sidebar's Library heading.
   /// The first stands for the Library destination itself.
   final List<DesktopSidebarLink> libraryLinks;
 
-  /// Opens a Library link or a playlist from the Mornye sidebar, or a
+  /// Opens a Library link or a playlist from the Muses sidebar, or a
   /// playlist from the expanded Material rail.
   final ValueChanged<String>? onOpenLibraryLink;
 
-  /// Mornye: opens the profile from the sidebar's account row.
+  /// Muses: opens the profile from the sidebar's account row.
   final VoidCallback? onOpenProfile;
   final Widget playerBar;
   final Widget nowPlaying;
@@ -268,7 +268,7 @@ class DesktopShellLayout extends ConsumerWidget {
         valueListenable: ShellNavigationService.chromeSurface,
         builder: (context, tint, shell) => DesktopTitleBarColor(
           layer: 1,
-          color: context.isMornye
+          color: context.isMuses
               ? DesktopSidebar.panelColor(context, tint)
               : Theme.of(context).colorScheme.surfaceContainer,
           child: shell!,
@@ -281,7 +281,7 @@ class DesktopShellLayout extends ConsumerWidget {
     bool showPlayer,
     _ShellBreakpoints breakpoints,
   ) {
-    if (context.isMornye) {
+    if (context.isMuses) {
       // The sidebar always shows, full height against the window's edges.
       return ColoredBox(
         color: Theme.of(context).colorScheme.surface,
@@ -375,7 +375,7 @@ class DesktopShellLayout extends ConsumerWidget {
 /// Opens and closes the full-window Now Playing over [shell]. Material fades
 /// it in on the effects spring while it rises 24dp on the slow spatial
 /// spring, which is critically damped, and exits with a shorter eased fade.
-/// Mornye slides it, opaque, up from the window's bottom and back down, as
+/// Muses slides it, opaque, up from the window's bottom and back down, as
 /// the reference app does. The shell keeps painting until the entrance ends and
 /// Now Playing stays mounted until the exit ends, so either can reverse
 /// midway (Esc during the entrance). Reduced motion swaps at once.
@@ -434,9 +434,9 @@ class _NowPlayingTransitionState extends State<_NowPlayingTransition>
       _controller.value = widget.open ? 1 : 0;
       return;
     }
-    // Mornye slides the whole player up from the window's bottom and back
+    // Muses slides the whole player up from the window's bottom and back
     // down, eased over 300 ms both ways, from where it is.
-    _slides = context.isMornye;
+    _slides = context.isMuses;
     if (_slides) {
       final slide = MotionPace.duration(const Duration(milliseconds: 300));
       _controller.duration = slide;
@@ -448,7 +448,7 @@ class _NowPlayingTransitionState extends State<_NowPlayingTransition>
       _fade = AppMotion.effects(context, _initialEntrance);
       _move = AppMotion.spatialSlow(context, _initialEntrance);
       _distance = materialExpressiveEnabled(context) ? _rise : 0;
-      // Mornye only fades, so its entrance ends with the fade.
+      // Muses only fades, so its entrance ends with the fade.
       final entrance = _distance == 0 || _fade.duration > _move.duration
           ? _fade.duration
           : _move.duration;
@@ -459,11 +459,11 @@ class _NowPlayingTransitionState extends State<_NowPlayingTransition>
       _exitFrom = _controller.value;
       _exitOpacity = _entranceOpacity(_exitFrom);
       _exitOffset = _entranceOffset(_exitFrom);
-      _exitCurve = context.isMornye
-          ? MornyeMotion.effectsFast.curve
+      _exitCurve = context.isMuses
+          ? MusesMotion.effectsFast.curve
           : Easing.standardAccelerate;
       _controller.reverseDuration = MotionPace.duration(
-        context.isMornye
+        context.isMuses
             ? const Duration(milliseconds: 160)
             : const Duration(milliseconds: 200),
       );
@@ -641,10 +641,10 @@ class _PaneMediaQuery extends StatelessWidget {
   );
 }
 
-/// The narrowest pane that fits the Mornye capsule beside the glass inspector.
-const double _capsuleBesideInspectorWidth = mornyeGlassInspectorWidth + 520;
+/// The narrowest pane that fits the Muses capsule beside the glass inspector.
+const double _capsuleBesideInspectorWidth = musesGlassInspectorWidth + 520;
 
-/// The content pane, the trailing inspector and, in Mornye, the floating
+/// The content pane, the trailing inspector and, in Muses, the floating
 /// player. Pages bring their own search fields (Home, Library), so there is
 /// no shell search bar above them.
 class _DesktopContentArea extends StatelessWidget {
@@ -660,7 +660,7 @@ class _DesktopContentArea extends StatelessWidget {
   final bool inspectorFitsBeside;
   final Widget body;
 
-  /// The Mornye player capsule, floating over the bottom of the pane.
+  /// The Muses player capsule, floating over the bottom of the pane.
   final Widget? floatingPlayer;
   final bool showPlayer;
 
@@ -677,7 +677,7 @@ class _DesktopContentArea extends StatelessWidget {
   Widget build(BuildContext context) {
     final player = floatingPlayer;
     final playerInset = player == null ? 0.0 : DesktopPlayerBar.floatingInset;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final pages = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -715,7 +715,7 @@ class _DesktopContentArea extends StatelessWidget {
                     curve: motion.curve,
                     padding: EdgeInsetsDirectional.only(
                       end: beside && panel != null
-                          ? mornyeGlassInspectorWidth
+                          ? musesGlassInspectorWidth
                           : 0,
                     ),
                     child: LayoutBuilder(
@@ -735,8 +735,8 @@ class _DesktopContentArea extends StatelessWidget {
                 top: 0,
                 bottom: beside ? 0 : playerInset,
                 end: 0,
-                width: mornye
-                    ? mornyeGlassInspectorWidth
+                width: muses
+                    ? musesGlassInspectorWidth
                     : desktopInspectorWidth,
                 child: DesktopInspectorTransition(
                   key: const ValueKey('desktop-inspector-overlay'),
@@ -751,13 +751,13 @@ class _DesktopContentArea extends StatelessWidget {
           return stack;
         }
 
-        // Mornye's glass runs the window's height and the capsule moves
+        // Muses's glass runs the window's height and the capsule moves
         // beside it, while the pane has room for the two.
         Widget? besideContent;
         Widget? stackedContent;
         final content = LayoutBuilder(
           builder: (context, pane) =>
-              mornye &&
+              muses &&
                   overlayInspector &&
                   pane.maxWidth >= _capsuleBesideInspectorWidth
               ? (besideContent ??= buildContent(true))
@@ -844,7 +844,7 @@ class DesktopNavigationRail extends StatelessWidget {
   }
 
   /// Library leaves an open playlist for the Library root, as the root link
-  /// does in the Mornye sidebar; switching tabs alone would show the
+  /// does in the Muses sidebar; switching tabs alone would show the
   /// playlist again.
   void _select(ShellTab tab) {
     final openLink = onOpenLibraryLink;
@@ -924,7 +924,7 @@ class DesktopNavigationRail extends StatelessWidget {
       valueListenable: desktopSidebarLink,
       builder: (context, openId, _) {
         // An open playlist takes the selection from Library, as a link
-        // does in the Mornye sidebar.
+        // does in the Muses sidebar.
         final linkId = openLink != null && selected == ShellTab.library
             ? openId
             : null;
@@ -942,7 +942,7 @@ class DesktopNavigationRail extends StatelessWidget {
             Widget item(DesktopDestination destination) => _RailDestination(
               key: ValueKey('desktop-rail:${destination.tab.name}'),
               destination: destination,
-              // Names the shortcut, as the Mornye sidebar rows do.
+              // Names the shortcut, as the Muses sidebar rows do.
               tooltip: destination.tab == ShellTab.search
                   ? desktopTooltip(
                       context,
@@ -1527,7 +1527,7 @@ class _RailDestinationState extends State<_RailDestination> {
   }
 }
 
-/// The Mornye source-list sidebar: a rounded panel
+/// The Muses source-list sidebar: a rounded panel
 /// inset from the window edges, with the window controls and the sidebar
 /// button on top, then Search and the top-level destinations, the Library
 /// pages and the user's playlists under section headings, and the account
@@ -1579,7 +1579,7 @@ class DesktopSidebar extends ConsumerWidget {
     // Pure black keeps the sidebar gray it had before 5.5.
     final base = !dark
         ? const Color(0xffefeff3)
-        : MornyeTheme.pureBlackOf(context)
+        : MusesTheme.pureBlackOf(context)
         ? const Color(0xff1e1e20)
         : const Color(0xff282828);
     if (tint == null) return base;
@@ -1764,12 +1764,12 @@ class _SidebarBackdrop extends StatelessWidget {
   /// Decoded width; the fewer pixels, the softer the enlarged image.
   static const int _decodeWidth = 48;
 
-  /// The artwork's crossfade, which the panel's tint follows: Mornye's
+  /// The artwork's crossfade, which the panel's tint follows: Muses's
   /// effects spring, or a cut with reduced motion.
   static AppMotionSpec crossFade(BuildContext context) =>
       MediaQuery.disableAnimationsOf(context)
       ? const AppMotionSpec(Duration.zero, Curves.linear)
-      : MornyeMotion.effects;
+      : MusesMotion.effects;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<String?>(
@@ -1806,7 +1806,7 @@ class _SidebarArtwork extends StatelessWidget {
     final window = MediaQuery.sizeOf(context);
     final hero = Size(
       window.width - DesktopSidebar.width,
-      // MornyeArtistHeader's hero height on the desktop.
+      // MusesArtistHeader's hero height on the desktop.
       (window.height * 0.82).clamp(420.0, 820.0),
     );
     return ValueListenableBuilder<Color?>(
@@ -1910,7 +1910,7 @@ class _SidebarAccountRow extends ConsumerWidget {
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
-            color: MornyeTheme.metadataDividerColor(context),
+            color: MusesTheme.metadataDividerColor(context),
             width: 0.5,
           ),
         ),

@@ -3,18 +3,18 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/desktop/desktop_selection.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/preview_button.dart';
-import 'package:mornye/widgets/track_card.dart';
-import 'package:mornye/widgets/track_collection_quick_actions.dart';
-import 'package:mornye/widgets/track_list_tile.dart';
-import 'package:mornye/widgets/track_artwork_thumbnail.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/desktop/desktop_selection.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/preview_button.dart';
+import 'package:muses/widgets/track_card.dart';
+import 'package:muses/widgets/track_collection_quick_actions.dart';
+import 'package:muses/widgets/track_list_tile.dart';
+import 'package:muses/widgets/track_artwork_thumbnail.dart';
 
 /// The desktop song table for album, playlist and folder [Track] lists, in
 /// place of

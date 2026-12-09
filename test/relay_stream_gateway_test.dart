@@ -2,14 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/music_player_runtime.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/streaming/open_http.dart';
-import 'package:mornye/services/streaming/relay_stream_gateway.dart';
-import 'package:mornye/services/streaming/stream_playlist.dart';
-import 'package:mornye/services/streaming/stream_relay.dart';
-import 'package:mornye/services/streaming/stream_resolver.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/music_player_runtime.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/streaming/open_http.dart';
+import 'package:muses/services/streaming/relay_stream_gateway.dart';
+import 'package:muses/services/streaming/stream_playlist.dart';
+import 'package:muses/services/streaming/stream_relay.dart';
+import 'package:muses/services/streaming/stream_resolver.dart';
 
 Future<List<int>> readAll(Stream<List<int>> body) => body
     .fold(<int>[], (bytes, chunk) => bytes..addAll(chunk))

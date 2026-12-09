@@ -4,32 +4,32 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/album_gap_fill_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/album_gap_fill.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/widgets/album_gap_fill_sheet.dart';
-import 'package:mornye/widgets/create_playlist_sheet.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/album_gap_fill_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/album_gap_fill.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/widgets/album_gap_fill_sheet.dart';
+import 'package:muses/widgets/create_playlist_sheet.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
 import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:flutter/services.dart' show MethodChannel, PlatformException;
-import 'package:mornye/widgets/open_on_platform_sheet.dart';
-import 'package:mornye/widgets/song_share_sheet.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/widgets/audio_info_sheet.dart';
-import 'package:mornye/widgets/playback_tempo_sheet.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/download_service_picker.dart';
-import 'package:mornye/widgets/expressive_button.dart';
+import 'package:muses/widgets/open_on_platform_sheet.dart';
+import 'package:muses/widgets/song_share_sheet.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/widgets/audio_info_sheet.dart';
+import 'package:muses/widgets/playback_tempo_sheet.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/download_service_picker.dart';
+import 'package:muses/widgets/expressive_button.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -76,7 +76,7 @@ class _Extensions extends ExtensionNotifier {
 
 Future<void> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required void Function(BuildContext, WidgetRef) open,
   List<Object> overrides = const [],
   AppSettings settings = const AppSettings(),
@@ -92,8 +92,8 @@ Future<void> _pump(
         ...overrides.cast(),
       ],
       child: MaterialApp(
-        theme: mornye
-            ? MornyeTheme.build(Brightness.dark)
+        theme: muses
+            ? MusesTheme.build(Brightness.dark)
             : ThemeData(platform: TargetPlatform.macOS),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -148,12 +148,12 @@ void main() {
       onSelect: onSelect,
     );
 
-    testWidgets('Mornye computer lists services and qualities as plain '
+    testWidgets('Muses computer lists services and qualities as plain '
         'rows', (tester) async {
       (String, String)? chosen;
       await _pump(
         tester,
-        mornye: true,
+        muses: true,
         open: (context, ref) => open(
           context,
           ref,
@@ -189,13 +189,13 @@ void main() {
       expect(picker, findsNothing);
     });
 
-    testWidgets('Mornye computer Cancel closes without a choice', (
+    testWidgets('Muses computer Cancel closes without a choice', (
       tester,
     ) async {
       (String, String)? chosen;
       await _pump(
         tester,
-        mornye: true,
+        muses: true,
         open: (context, ref) => open(
           context,
           ref,
@@ -211,7 +211,7 @@ void main() {
     testWidgets('Material keeps its chips and grouped rows', (tester) async {
       await _pump(
         tester,
-        mornye: false,
+        muses: false,
         open: (context, ref) => open(context, ref, (_, _) {}),
       );
       expect(
@@ -242,11 +242,11 @@ void main() {
       albums: 2,
     );
 
-    testWidgets('Mornye computer ends in push buttons, the download one '
+    testWidgets('Muses computer ends in push buttons, the download one '
         'last', (tester) async {
       await _pump(
         tester,
-        mornye: true,
+        muses: true,
         open: (context, ref) => unawaited(showAlbumGapFill(context, ref)),
         overrides: [finder(found)],
       );
@@ -273,7 +273,7 @@ void main() {
     testWidgets('Material keeps its full-width buttons', (tester) async {
       await _pump(
         tester,
-        mornye: false,
+        muses: false,
         open: (context, ref) => unawaited(showAlbumGapFill(context, ref)),
         overrides: [finder(found)],
       );
@@ -310,11 +310,11 @@ void main() {
       ],
     );
 
-    testWidgets('Mornye computer lists playlists as 48 pt rows with '
+    testWidgets('Muses computer lists playlists as 48 pt rows with '
         'checkboxes', (tester) async {
       await _pump(
         tester,
-        mornye: true,
+        muses: true,
         open: (context, ref) =>
             showAddTracksToPlaylistSheet(context, ref, [track]),
         overrides: [summaries],
@@ -347,7 +347,7 @@ void main() {
     testWidgets('Material keeps its list tiles', (tester) async {
       await _pump(
         tester,
-        mornye: false,
+        muses: false,
         open: (context, ref) =>
             showAddTracksToPlaylistSheet(context, ref, [track]),
         overrides: [summaries],
@@ -364,11 +364,11 @@ void main() {
   group('speed and pitch', () {
     const tempo = AppSettings(playbackSpeed: 1.25);
 
-    testWidgets('Mornye computer uses thin sliders, a checkbox and push '
+    testWidgets('Muses computer uses thin sliders, a checkbox and push '
         'buttons with no cards', (tester) async {
       await _pump(
         tester,
-        mornye: true,
+        muses: true,
         open: (context, ref) => showPlaybackTempoSheet(context),
         settings: tempo,
       );
@@ -405,7 +405,7 @@ void main() {
     testWidgets('Material keeps its grouped rows', (tester) async {
       await _pump(
         tester,
-        mornye: false,
+        muses: false,
         open: (context, ref) => showPlaybackTempoSheet(context),
         settings: tempo,
       );
@@ -419,11 +419,11 @@ void main() {
   });
 
   group('audio info', () {
-    for (final mornye in [true, false]) {
-      testWidgets('Mornye=$mornye lists the same facts', (tester) async {
+    for (final muses in [true, false]) {
+      testWidgets('Muses=$muses lists the same facts', (tester) async {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
-              const MethodChannel('com.zarz.mornye/audio_route'),
+              const MethodChannel('com.musesapp.muses/audio_route'),
               (call) async => null,
             );
         addTearDown(
@@ -431,7 +431,7 @@ void main() {
               .instance
               .defaultBinaryMessenger
               .setMockMethodCallHandler(
-                const MethodChannel('com.zarz.mornye/audio_route'),
+                const MethodChannel('com.musesapp.muses/audio_route'),
                 null,
               ),
         );
@@ -448,21 +448,21 @@ void main() {
         );
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           open: (context, ref) =>
               showAudioInfoSheet(context, metadata: metadata),
         );
         expect(find.text('Volume normalization'), findsOneWidget);
         final copy = find.byKey(const ValueKey('audio-info-copy'));
-        expect(copy, mornye ? findsOneWidget : findsNothing);
+        expect(copy, muses ? findsOneWidget : findsNothing);
         expect(
           find.byType(DesktopSheetHeading),
-          mornye ? findsWidgets : findsNothing,
+          muses ? findsWidgets : findsNothing,
         );
-        if (mornye) {
+        if (muses) {
           // No filled group sits behind the rows.
           final row = find.text('Volume normalization');
-          final fill = MornyeTheme.controlFill(tester.element(row));
+          final fill = MusesTheme.controlFill(tester.element(row));
           expect(
             find.ancestor(
               of: row,
@@ -479,11 +479,11 @@ void main() {
   });
 
   group('share', () {
-    for (final mornye in [true, false]) {
-      testWidgets('Mornye=$mornye keeps both ways to share', (tester) async {
+    for (final muses in [true, false]) {
+      testWidgets('Muses=$muses keeps both ways to share', (tester) async {
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           open: (context, ref) =>
               showSongShare(context, title: 'A song', artist: 'Someone'),
         );
@@ -491,9 +491,9 @@ void main() {
         expect(find.byKey(const ValueKey('song-share-link')), findsOneWidget);
         expect(
           find.byKey(const ValueKey('song-share-desktop')),
-          mornye ? findsOneWidget : findsNothing,
+          muses ? findsOneWidget : findsNothing,
         );
-        if (!mornye) return;
+        if (!muses) return;
         expect(find.byType(DesktopPlainRow), findsNWidgets(2));
         await tester.tap(find.widgetWithText(DesktopPushButton, 'Cancel'));
         await tester.pumpAndSettle();
@@ -503,9 +503,9 @@ void main() {
   });
 
   group('open on', () {
-    const backend = MethodChannel('com.zarz.mornye/backend');
+    const backend = MethodChannel('com.musesapp.muses/backend');
     for (final failed in [false, true]) {
-      testWidgets('Mornye lists links as plain rows (failed=$failed)', (
+      testWidgets('Muses lists links as plain rows (failed=$failed)', (
         tester,
       ) async {
         var calls = 0;
@@ -529,7 +529,7 @@ void main() {
               .setMockMethodCallHandler(backend, null),
         );
         Widget app() => MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(body: OpenOnPlatformSheet(isrc: 'XX0000000000')),
@@ -567,20 +567,20 @@ void main() {
   });
 
   group('create playlist', () {
-    for (final mornye in [true, false]) {
-      testWidgets('Mornye=$mornye offers the same three sources', (
+    for (final muses in [true, false]) {
+      testWidgets('Muses=$muses offers the same three sources', (
         tester,
       ) async {
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           open: (context, ref) => showCreatePlaylistSheet(context, ref),
         );
         final desktop = find.byKey(const ValueKey('create-playlist-desktop'));
-        expect(desktop, mornye ? findsOneWidget : findsNothing);
+        expect(desktop, muses ? findsOneWidget : findsNothing);
         expect(
           find.byType(DesktopPlainRow),
-          mornye ? findsNWidgets(3) : findsNothing,
+          muses ? findsNWidgets(3) : findsNothing,
         );
         for (final title in [
           'Empty playlist',
@@ -589,7 +589,7 @@ void main() {
         ]) {
           expect(find.text(title), findsOneWidget);
         }
-        if (mornye) {
+        if (muses) {
           await tester.tap(find.widgetWithText(DesktopPushButton, 'Cancel'));
           await tester.pumpAndSettle();
           expect(desktop, findsNothing);

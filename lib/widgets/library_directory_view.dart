@@ -3,60 +3,60 @@ import 'dart:math';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/controllers/local_track_batch_actions.dart';
-import 'package:mornye/controllers/selection_mode_mixin.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/home_pin.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/library_directory_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/library_directory_screen.dart';
-import 'package:mornye/screens/track_metadata_screen.dart';
-import 'package:mornye/services/batch_track_actions.dart';
-import 'package:mornye/services/library_directory_index.dart';
-import 'package:mornye/services/local_track_redownload_service.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/utils/reveal_in_file_manager.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_refresh_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/track_artwork_thumbnail.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_selection.dart';
-import 'package:mornye/widgets/desktop/detail_header.dart';
-import 'package:mornye/widgets/desktop/hover_play_button.dart';
-import 'package:mornye/widgets/desktop/library_track_menu.dart';
-import 'package:mornye/widgets/desktop/reveal_action.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/home_pin_action.dart';
-import 'package:mornye/widgets/library_selection_playback_actions.dart';
-import 'package:mornye/widgets/network_offline_actions.dart';
-import 'package:mornye/widgets/library_track_selection_bar.dart';
-import 'package:mornye/widgets/local_library_artwork_builder.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
-import 'package:mornye/widgets/queue_swipe.dart';
-import 'package:mornye/widgets/selection_bottom_bar.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
-import 'package:mornye/widgets/song_row_tap.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/controllers/local_track_batch_actions.dart';
+import 'package:muses/controllers/selection_mode_mixin.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/home_pin.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/library_directory_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/library_directory_screen.dart';
+import 'package:muses/screens/track_metadata_screen.dart';
+import 'package:muses/services/batch_track_actions.dart';
+import 'package:muses/services/library_directory_index.dart';
+import 'package:muses/services/local_track_redownload_service.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/utils/reveal_in_file_manager.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_refresh_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/track_artwork_thumbnail.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_selection.dart';
+import 'package:muses/widgets/desktop/detail_header.dart';
+import 'package:muses/widgets/desktop/hover_play_button.dart';
+import 'package:muses/widgets/desktop/library_track_menu.dart';
+import 'package:muses/widgets/desktop/reveal_action.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/home_pin_action.dart';
+import 'package:muses/widgets/library_selection_playback_actions.dart';
+import 'package:muses/widgets/network_offline_actions.dart';
+import 'package:muses/widgets/library_track_selection_bar.dart';
+import 'package:muses/widgets/local_library_artwork_builder.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/widgets/queue_swipe.dart';
+import 'package:muses/widgets/selection_bottom_bar.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/widgets/song_row_tap.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// One Library folder: its path and counts, Play and Shuffle over every
 /// song under it, the folders inside it, then its own songs. Without
@@ -66,7 +66,7 @@ import 'package:mornye/widgets/track_card.dart';
 /// selection bar on phones, the song table with click selection and the
 /// right-click menu on desktop. Desktop also opens a folder under the album
 /// pages' header and shows the folders inside it as a grid of covers;
-/// Mornye on a computer lists them as compact rows under a header without
+/// Muses on a computer lists them as compact rows under a header without
 /// artwork.
 class LibraryDirectoryView extends ConsumerStatefulWidget {
   const LibraryDirectoryView({
@@ -450,8 +450,8 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
     // A folder that lost its songs keeps no selectable rows.
     _items = const [];
     if (folder == null || folder.trackCount == 0) pruneSelection(const {});
-    final fileList = context.isMornye && isDesktopPlatform;
-    // A folder opened on desktop takes the album pages' header; Mornye on a
+    final fileList = context.isMuses && isDesktopPlatform;
+    // A folder opened on desktop takes the album pages' header; Muses on a
     // computer gives every folder, the top one too, its compact form.
     final detailHeader =
         isDesktopPlatform &&
@@ -596,10 +596,10 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
 
   /// The album pages' desktop header: the folder's cover, name and path,
   /// its counts and the folder-wide actions.
-  /// Mornye on a computer drops the artwork for a file list's header: the
+  /// Muses on a computer drops the artwork for a file list's header: the
   /// name, a quiet path line, the counts and the album pages' capsules.
   List<Widget> _desktopHeader(BuildContext context, LibraryDirectory folder) {
-    final fileList = context.isMornye;
+    final fileList = context.isMuses;
     final top = widget.folderKey == null;
     // A volume's top folder is already named by its path; the top view
     // names the path under its own title.
@@ -654,16 +654,16 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
     required bool summary,
   }) {
     final tokens = context.tokens;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final desktop = isDesktopPlatform;
-    final fileList = mornye && desktop;
+    final fileList = muses && desktop;
     final inset = wideListInset(context);
-    // Desktop lines up with the detail header's artwork, Mornye on a
+    // Desktop lines up with the detail header's artwork, Muses on a
     // computer with the song table's covers, as a playlist's headings do.
     final gutter =
         (fileList
             ? TrackTableLayout.titleStartFor(context)
-            : mornye || desktop
+            : muses || desktop
             ? 20.0
             : tokens.gapLg) +
         inset;
@@ -704,7 +704,7 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
     Widget sectionTitle(String text, {bool first = false}) =>
         SliverToBoxAdapter(
           child: Padding(
-            // Mornye on a computer sets Home's 15 pt section titles.
+            // Muses on a computer sets Home's 15 pt section titles.
             padding: fileList
                 ? EdgeInsetsDirectional.fromSTEB(
                     gutter,
@@ -860,7 +860,7 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
     ];
   }
 
-  /// Mornye on a computer lists folders as a file list: compact rows with a
+  /// Muses on a computer lists folders as a file list: compact rows with a
   /// gray folder glyph or a small cover, the counts at the end and More.
   Widget _folderList(LibraryDirectory parent, double gutter) =>
       SliverList.builder(
@@ -888,7 +888,7 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
   /// Desktop shows folders as a grid of covers like the album grids: Play
   /// on hover, the folder menu on right click.
   Widget _folderGrid(LibraryDirectory parent, double gutter) {
-    final spacing = context.isMornye ? 20.0 : 12.0;
+    final spacing = context.isMuses ? 20.0 : 12.0;
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: gutter),
       sliver: SliverLayoutInfoBuilder(
@@ -918,7 +918,7 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
   }
 
   Widget _folderTile(LibraryDirectory folder, double size) {
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     return Semantics(
@@ -940,7 +940,7 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
                     _FolderArtwork(
                       folder: folder,
                       size: size,
-                      radius: mornye ? 8 : 12,
+                      radius: muses ? 8 : 12,
                     ),
                     DesktopHoverPlayButton(
                       tooltip: context.l10n.tooltipPlay,
@@ -954,7 +954,7 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
                 folder.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: mornye
+                style: muses
                     ? const TextStyle(fontSize: 16)
                     : textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
@@ -964,7 +964,7 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
                 _summary(folder),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: mornye
+                style: muses
                     ? TextStyle(
                         fontSize: 14,
                         color: colorScheme.onSurfaceVariant,
@@ -1168,7 +1168,7 @@ class _FolderPath extends StatelessWidget {
             children: [
               Flexible(child: text),
               const SizedBox(width: 6),
-              context.isMornye
+              context.isMuses
                   ? AppIcon.adaptive(
                       revealInFileManagerIcon,
                       size: (style?.fontSize ?? 12) + 1,
@@ -1248,7 +1248,7 @@ class _FolderArtwork extends StatelessWidget {
   }
 }
 
-/// A folder of the Mornye desktop file list: a 44 pt row with a 32 pt glyph
+/// A folder of the Muses desktop file list: a 44 pt row with a 32 pt glyph
 /// or cover, a 13 pt name, gray counts at the end, a hairline from the
 /// name, and More dots that take the accent while the pointer is on the
 /// row, as Up Next's. A click opens the folder; More or a right click
@@ -1389,7 +1389,7 @@ class _DesktopFolderRowState extends State<_DesktopFolderRow> {
   }
 }
 
-/// A Mornye desktop empty or error state: a short centered gray line, a
+/// A Muses desktop empty or error state: a short centered gray line, a
 /// quieter note under it and, when given, a small accent text button.
 class _QuietNote extends StatelessWidget {
   const _QuietNote({

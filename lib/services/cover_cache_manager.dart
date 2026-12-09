@@ -8,10 +8,10 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/io_client.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-import 'package:mornye/services/cache_maintenance_service.dart';
-import 'package:mornye/services/cover_cache_info_repository.dart';
-import 'package:mornye/utils/cache_byte_budget.dart';
-import 'package:mornye/utils/periodic_async_task.dart';
+import 'package:muses/services/cache_maintenance_service.dart';
+import 'package:muses/services/cover_cache_info_repository.dart';
+import 'package:muses/utils/cache_byte_budget.dart';
+import 'package:muses/utils/periodic_async_task.dart';
 
 /// Persistent cache manager for album/track cover images.
 ///

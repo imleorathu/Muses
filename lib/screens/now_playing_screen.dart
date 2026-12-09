@@ -6,82 +6,82 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/controllers/player_controls_idle_hide.dart';
-import 'package:mornye/controllers/player_track_navigation.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart' show playerCoverFadeStart;
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/song_lyrics_offset_provider.dart';
-import 'package:mornye/routes/now_playing_route.dart';
-import 'package:mornye/screens/equalizer_screen.dart';
-import 'package:mornye/screens/lyrics_share_screen.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/player_artwork_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/utils/playback_seek_preview.dart';
-import 'package:mornye/utils/synced_lyrics_scroll.dart';
-import 'package:mornye/utils/view_display.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/expressive_icon_button.dart';
-import 'package:mornye/widgets/audio_output_button.dart';
-import 'package:mornye/widgets/desktop/desktop_commands.dart'
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/controllers/player_controls_idle_hide.dart';
+import 'package:muses/controllers/player_track_navigation.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart' show playerCoverFadeStart;
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/lyrics_translation_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/song_lyrics_offset_provider.dart';
+import 'package:muses/routes/now_playing_route.dart';
+import 'package:muses/screens/equalizer_screen.dart';
+import 'package:muses/screens/lyrics_share_screen.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/player_artwork_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/utils/playback_seek_preview.dart';
+import 'package:muses/utils/synced_lyrics_scroll.dart';
+import 'package:muses/utils/view_display.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/expressive_icon_button.dart';
+import 'package:muses/widgets/audio_output_button.dart';
+import 'package:muses/widgets/desktop/desktop_commands.dart'
     show DesktopCommand, desktopTooltip;
-import 'package:mornye/widgets/desktop/desktop_inspector.dart';
-import 'package:mornye/widgets/link/link_actions.dart';
-import 'package:mornye/widgets/network_offline_actions.dart';
-import 'package:mornye/widgets/link/link_devices_sheet.dart';
-import 'package:mornye/widgets/playback_route_label.dart';
-import 'package:mornye/widgets/playback_source_label.dart';
-import 'package:mornye/widgets/playback_tempo_sheet.dart';
-import 'package:mornye/widgets/lyrics_options_button.dart';
-import 'package:mornye/widgets/lyrics_options_activity.dart';
-import 'package:mornye/widgets/lyrics_screen_awake.dart';
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/player_gesture_regions.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_actions.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_state.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_widgets.dart';
-import 'package:mornye/widgets/player_kinds/player_sleep_timer.dart';
-import 'package:mornye/widgets/player_playback_controls.dart';
-import 'package:mornye/widgets/player_queue_sheet.dart';
-import 'package:mornye/widgets/player_details_sheet.dart';
-import 'package:mornye/widgets/material_player_backdrop.dart';
-import 'package:mornye/widgets/material_player_layout.dart';
-import 'package:mornye/widgets/mornye_player_layout.dart';
-import 'package:mornye/widgets/player_lyrics_controls.dart';
-import 'package:mornye/widgets/player_next_artwork_prewarmer.dart';
-import 'package:mornye/widgets/player_lyrics_section.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/song_share_sheet.dart';
-import 'package:mornye/widgets/mornye_player_background.dart';
-import 'package:mornye/widgets/mornye_artwork_contrast.dart';
-import 'package:mornye/widgets/mornye_player_actions_sheet.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart';
-import 'package:mornye/widgets/mornye_cover_glow.dart';
-import 'package:mornye/widgets/mornye_motion_glow.dart';
-import 'package:mornye/widgets/mornye_moving_backdrop.dart';
-import 'package:mornye/widgets/mornye_player_artwork.dart';
-import 'package:mornye/providers/player_artwork_video_provider.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
-import 'package:mornye/services/app_status_bar.dart';
-import 'package:mornye/services/motion_artwork_store.dart';
-import 'package:mornye/services/playback_deck.dart' show playbackTempoSupport;
+import 'package:muses/widgets/desktop/desktop_inspector.dart';
+import 'package:muses/widgets/link/link_actions.dart';
+import 'package:muses/widgets/network_offline_actions.dart';
+import 'package:muses/widgets/link/link_devices_sheet.dart';
+import 'package:muses/widgets/playback_route_label.dart';
+import 'package:muses/widgets/playback_source_label.dart';
+import 'package:muses/widgets/playback_tempo_sheet.dart';
+import 'package:muses/widgets/lyrics_options_button.dart';
+import 'package:muses/widgets/lyrics_options_activity.dart';
+import 'package:muses/widgets/lyrics_screen_awake.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/player_gesture_regions.dart';
+import 'package:muses/widgets/player_kinds/player_kind_actions.dart';
+import 'package:muses/widgets/player_kinds/player_kind_state.dart';
+import 'package:muses/widgets/player_kinds/player_kind_widgets.dart';
+import 'package:muses/widgets/player_kinds/player_sleep_timer.dart';
+import 'package:muses/widgets/player_playback_controls.dart';
+import 'package:muses/widgets/player_queue_sheet.dart';
+import 'package:muses/widgets/player_details_sheet.dart';
+import 'package:muses/widgets/material_player_backdrop.dart';
+import 'package:muses/widgets/material_player_layout.dart';
+import 'package:muses/widgets/muses_player_layout.dart';
+import 'package:muses/widgets/player_lyrics_controls.dart';
+import 'package:muses/widgets/player_next_artwork_prewarmer.dart';
+import 'package:muses/widgets/player_lyrics_section.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/song_share_sheet.dart';
+import 'package:muses/widgets/muses_player_background.dart';
+import 'package:muses/widgets/muses_artwork_contrast.dart';
+import 'package:muses/widgets/muses_player_actions_sheet.dart';
+import 'package:muses/widgets/muses_context_menu.dart';
+import 'package:muses/widgets/muses_cover_glow.dart';
+import 'package:muses/widgets/muses_motion_glow.dart';
+import 'package:muses/widgets/muses_moving_backdrop.dart';
+import 'package:muses/widgets/muses_player_artwork.dart';
+import 'package:muses/providers/player_artwork_video_provider.dart';
+import 'package:muses/providers/player_motion_artwork_provider.dart';
+import 'package:muses/services/app_status_bar.dart';
+import 'package:muses/services/motion_artwork_store.dart';
+import 'package:muses/services/playback_deck.dart' show playbackTempoSupport;
 
-export 'package:mornye/routes/now_playing_route.dart';
+export 'package:muses/routes/now_playing_route.dart';
 
 final _log = AppLogger('NowPlaying');
 
@@ -99,13 +99,13 @@ const _overCoverBars = SystemUiOverlayStyle(
 
 const _playingOnRowHeight = 36.0;
 
-/// Screens shorter than this keep Mornye's volume row clear by leaving the
+/// Screens shorter than this keep Muses's volume row clear by leaving the
 /// empty row out; its cover and controls need the height.
-const _mornyePlayingOnMinScreenHeight = 720.0;
+const _musesPlayingOnMinScreenHeight = 720.0;
 
-/// What Mornye holds back above its volume row, which puts play and pause
+/// What Muses holds back above its volume row, which puts play and pause
 /// where the reference phone has them.
-const _mornyeControlsHeadroom = 6.0;
+const _musesControlsHeadroom = 6.0;
 
 /// How much of an iPhone's home indicator inset stays under that row. The
 /// indicator sits in the screen's bottom 13pt, and the label's text ends 8pt
@@ -148,7 +148,7 @@ class NowPlayingScreen extends ConsumerStatefulWidget {
   final PlayerMetadataController Function()? metadataControllerFactory;
 
   /// The page shown first: 0 is the player, 1 the lyrics and 2 Up Next
-  /// (Mornye only).
+  /// (Muses only).
   final int initialPage;
 
   /// Shown in the desktop content pane rather than as a route. Minimizing
@@ -346,8 +346,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final size = MediaQuery.sizeOf(context);
-    _landscape = context.isMornye && playerLandscape(size);
-    _short = context.isMornye && playerShort(size);
+    _landscape = context.isMuses && playerLandscape(size);
+    _short = context.isMuses && playerShort(size);
     if (!_lyricsAutoHideLayout ||
         (!_lyricsAutoHideEnabled && !_lyricsControlsHiddenManually)) {
       _showLyricsControls();
@@ -361,7 +361,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
   void _warmColours(String? artUri) {
     if (!mounted || artUri == null) return;
-    if (context.isMornye) {
+    if (context.isMuses) {
       unawaited(CoverPalette.resolveSourceColor(artUri));
     } else {
       PlayerArtworkTheme.warm(artUri, Theme.of(context).brightness);
@@ -436,10 +436,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       return const SizedBox.shrink();
     }
     final mediaItem = ref.watch(currentMediaItemProvider).value;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final fullScreenCover = ref.watch(
       settingsProvider.select(
-        (s) => s.playerCoverStyleFor(mornye: mornye) == 'fullscreen',
+        (s) => s.playerCoverStyleFor(muses: muses) == 'fullscreen',
       ),
     );
     final coverFade = ref.watch(
@@ -450,7 +450,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     );
     return LyricsScreenAwake(
       visible: _currentPage == 1 && mediaItem != null,
-      child: mornye
+      child: muses
           ? _buildPlayer(
               context,
               mediaItem,
@@ -485,10 +485,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     required String coverFade,
     required bool wholeCover,
   }) {
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final kind = mediaKindOf(mediaItem);
-    final colorScheme = mornye
-        ? MornyeTheme.fromContext(
+    final colorScheme = muses
+        ? MusesTheme.fromContext(
             context,
             brightness: Brightness.dark,
           ).colorScheme
@@ -511,7 +511,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     // A short window has no room for a cover that fills the screen: it keeps
     // the card style's surface and its small cover.
     final materialBackdrop =
-        !mornye && fullScreenCover && !playerShort(MediaQuery.sizeOf(context));
+        !muses && fullScreenCover && !playerShort(MediaQuery.sizeOf(context));
     // Two-pane landscape keeps its side-by-side cover over the blurred surface.
     final materialFullScreen = materialBackdrop && !_twoPane;
     final motionSong = (
@@ -522,7 +522,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     // Material plays motion artwork only as the full-screen cover, which its
     // backdrop looks up itself; the card cover stays still.
     final customCover = mediaItem.extras?['trackArtwork'] == true;
-    final motion = mornye && !customCover
+    final motion = muses && !customCover
         ? _watchShownMotion(context, ref, motionSong)
         : (artwork: _shownMotion(null), resolving: false);
     final motionArtwork = motion.artwork;
@@ -538,10 +538,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     _shownMotionRatio = motionRatio;
     final squareArtwork =
         motionArtwork == null || (motionRatio != null && motionRatio >= 0.95);
-    // Motion artwork is always full-bleed in Mornye; still covers follow the
+    // Motion artwork is always full-bleed in Muses; still covers follow the
     // cover style setting through the same layout, as a square video would.
     final fullBleed =
-        mornye && !_short && (motionArtwork != null || fullScreenCover);
+        muses && !_short && (motionArtwork != null || fullScreenCover);
     final screen = MediaQuery.sizeOf(context);
     // A still cover is cropped at the sides to reach down to the title, as
     // in the Material full-screen style; landscape keeps the square card,
@@ -588,9 +588,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     // band on top of it.
     final reservesPlayingOnRow =
         !_twoPane &&
-        screen.height >= (mornye ? _mornyePlayingOnMinScreenHeight : 640);
-    final playingOnColor = mornye ? Colors.white : colorScheme.primary;
-    final playingOnStyle = mornye
+        screen.height >= (muses ? _musesPlayingOnMinScreenHeight : 640);
+    final playingOnColor = muses ? Colors.white : colorScheme.primary;
+    final playingOnStyle = muses
         ? Theme.of(
             context,
           ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600)
@@ -613,11 +613,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     _artworkDimCover = dimCover;
     // On the page the next song's cover fades in on the motion its glow,
     // gradient and shade change on; cut in, it sits on the old ones.
-    Widget artwork({bool onPage = true}) => MornyePlayerArtwork(
+    Widget artwork({bool onPage = true}) => MusesPlayerArtwork(
       mediaItem: mediaItem,
       videoUrl: motionArtwork?.source,
       resolvingVideo: motion.resolving,
-      crossfade: onPage ? mornyePlayerPanelMotion(context) : null,
+      crossfade: onPage ? musesPlayerPanelMotion(context) : null,
       onAspectRatioChanged: (ratio) {
         // A saved ratio already shapes the layout; the measured one is unused.
         if (!mounted ||
@@ -639,7 +639,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       },
     );
 
-    // The Mornye route moves the entire player together. A second,
+    // The Muses route moves the entire player together. A second,
     // delayed content fade would make dismissal appear to pause partway down.
     final route = NowPlayingRoute.routeOf(context);
     final routeAnimation = route?.animation ?? kAlwaysCompleteAnimation;
@@ -647,7 +647,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       _artworkRoute?.readArtwork = null;
       _artworkRoute = null;
     }
-    if (mornye && route is NowPlayingRoute) {
+    if (muses && route is NowPlayingRoute) {
       _artworkRoute = route;
       route.readArtwork = () {
         final key = _landscape
@@ -682,7 +682,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
           ),
           fullBleed: key == _motionArtworkKey,
           child: Theme(
-            data: MornyeTheme.fromContext(context, brightness: Brightness.dark),
+            data: MusesTheme.fromContext(context, brightness: Brightness.dark),
             child: pagePlays == barPlays
                 ? cover
                 : Stack(
@@ -703,7 +703,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final contentFade = CurveTween(
       curve: const Interval(0.4, 1.0, curve: Curves.easeOut),
     );
-    final contentOpacity = mornye
+    final contentOpacity = muses
         ? route is NowPlayingRoute
               ? route.handoffContentOpacity
               : kAlwaysCompleteAnimation
@@ -715,7 +715,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     // The embedded desktop player keeps a toolbar for its minimize button,
     // which a route reaches by swiping down instead. Landscape and short
     // windows have no height for the handle.
-    final double? mornyeToolbarHeight = !mornye
+    final double? musesToolbarHeight = !muses
         ? null
         : widget.embedded
         ? 48
@@ -723,7 +723,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         ? 0
         : 36;
     final materialLandscapeArtwork =
-        !mornye &&
+        !muses &&
         !widget.embedded &&
         _twoPane &&
         ref.watch(settingsProvider.select((s) => s.landscapeLyricsArtwork));
@@ -734,12 +734,12 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       backgroundColor: Colors.transparent,
       appBar: _FadingAppBar(
         opacity: contentOpacity,
-        hidden: !mornye && _lyricsImmersive,
+        hidden: !muses && _lyricsImmersive,
         child: AppBar(
           backgroundColor: Colors.transparent,
           foregroundColor: overCover ? Colors.white : colorScheme.onSurface,
           surfaceTintColor: Colors.transparent,
-          systemOverlayStyle: mornye
+          systemOverlayStyle: muses
               ? _overCoverBars
               : overCover
               // The Material player ends on the app's surface, which can be
@@ -751,9 +751,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                       : Brightness.dark,
                 )
               : null,
-          toolbarHeight: mornyeToolbarHeight ?? kToolbarHeight,
+          toolbarHeight: musesToolbarHeight ?? kToolbarHeight,
           automaticallyImplyLeading: false,
-          title: mornye
+          title: muses
               ? _twoPane || _short || widget.embedded
                     ? null
                     : PlayerLyricsControlsVisibility(
@@ -779,16 +779,16 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                       : null,
                 ),
           centerTitle: true,
-          leading: mornye && !widget.embedded
+          leading: muses && !widget.embedded
               ? null
               : AppIconButton(
                   key: const ValueKey('now-playing-minimize'),
                   tooltip: _minimizeTooltip(context),
-                  color: overCover || mornye ? Colors.white : null,
+                  color: overCover || muses ? Colors.white : null,
                   icon: const AppIcon(Icons.keyboard_arrow_down),
                   onPressed: _minimize,
                 ),
-          actions: mornye
+          actions: muses
               ? null
               : [
                   AppIconButton(
@@ -823,10 +823,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               // The desktop inspector's cover is small and stays still.
               if (!widget.embedded)
                 PlayerNextArtworkPrewarmer(
-                  coverWidth: mornye || materialFullScreen
+                  coverWidth: muses || materialFullScreen
                       ? PlayerArtwork.transitionCacheWidth(context)
                       : null,
-                  motion: mornye,
+                  motion: muses,
                 ),
               if (materialLandscapeArtwork) ...[
                 SizedBox(height: MediaQuery.viewPaddingOf(context).top),
@@ -837,10 +837,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                 ),
               ],
               Expanded(
-                child: mornye
+                child: muses
                     ? NotificationListener<ScrollUpdateNotification>(
                         onNotification: _onLyricsScroll,
-                        child: MornyePlayerLayout(
+                        child: MusesPlayerLayout(
                           mediaItem: mediaItem,
                           showSourceLabel: !reservesPlayingOnRow,
                           metadata: _trackMetadata,
@@ -850,7 +850,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           motionArtwork: artwork(),
                           artworkAspectRatio: artworkRatio,
                           controlsHeadroom: reservesPlayingOnRow
-                              ? _mornyeControlsHeadroom
+                              ? _musesControlsHeadroom
                               : 0,
                           coverControlsHidden: coverFills,
                           onToggleCoverControls: coverMayFill
@@ -859,7 +859,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           insetArtwork: !fullBleed,
                           artworkTopInset:
                               MediaQuery.paddingOf(context).top +
-                              (widget.embedded ? mornyeToolbarHeight! : 36),
+                              (widget.embedded ? musesToolbarHeight! : 36),
                           artworkKeys: (
                             header: _artworkHeaderKey,
                             controls: _artworkControlsKey,
@@ -875,7 +875,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                             showOptions: showOptions,
                           ),
                           lyricsOptions: _lyricsOptionsButton(colorScheme),
-                          onPageChanged: _setMornyePage,
+                          onPageChanged: _setMusesPage,
                           onTrackNavigation: (context, item) {
                             // The menu may lead to another page, which
                             // wants its status bar.
@@ -925,7 +925,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (mornye && !_landscape)
+                      if (muses && !_landscape)
                         FractionallySizedBox(
                           widthFactor: 0.72,
                           child: Row(
@@ -950,7 +950,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                   icon: const AppIcon(
                                     CupertinoIcons.quote_bubble,
                                   ),
-                                  onPressed: _toggleMornyeLyrics,
+                                  onPressed: _toggleMusesLyrics,
                                 ),
                               AudioOutputButton(
                                 color: Colors.white,
@@ -972,12 +972,12 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                 ),
                                 icon: const AppIcon(CupertinoIcons.list_bullet),
                                 onPressed: () =>
-                                    _setMornyePage(_currentPage == 2 ? 0 : 2),
+                                    _setMusesPage(_currentPage == 2 ? 0 : 2),
                               ),
                             ],
                           ),
                         )
-                      else if (!mornye)
+                      else if (!muses)
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 28),
                           child: Row(
@@ -1038,7 +1038,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                       if (!_twoPane) ...[
                         if (!reservesPlayingOnRow) ...[
                           LinkPlayingOnLabel(
-                            color: mornye ? Colors.white : null,
+                            color: muses ? Colors.white : null,
                           ),
                           const SizedBox(height: 8),
                         ] else
@@ -1047,7 +1047,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                             height: _playingOnRowHeight,
                             child: Center(
                               child: LinkPlayingOnLabel(
-                                color: mornye ? Colors.white : null,
+                                color: muses ? Colors.white : null,
                                 height: _playingOnRowHeight,
                                 // Where the music plays and where it comes
                                 // from read from one place: a receiver or
@@ -1059,7 +1059,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                   child: PlaybackRouteLabel(
                                     color: playingOnColor,
                                     style: playingOnStyle,
-                                    glyphSize: mornye ? 13 : 16,
+                                    glyphSize: muses ? 13 : 16,
                                     idle: PlaybackSourceLabel(
                                       item: mediaItem,
                                       color: playingOnColor,
@@ -1084,7 +1084,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         ),
       ),
     );
-    if (!mornye) {
+    if (!muses) {
       if (!materialBackdrop) {
         return _lyricsPointerListener(
           PlayerArtworkSurface(surface: colorScheme.surface, child: player),
@@ -1136,19 +1136,19 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     );
     final hasGlow = stillFullBleed
         ? mediaItem.artUri != null
-        : motionArtwork != null && ref.watch(mornyeLiquidGlassProvider);
+        : motionArtwork != null && ref.watch(musesLiquidGlassProvider);
     return HeroMode(
       // A route Hero renders outside the panel's gradient and slide, briefly
-      // exposing a detached rectangle. Keep Mornye artwork inside its panel.
+      // exposing a detached rectangle. Keep Muses artwork inside its panel.
       enabled: false,
       child: Theme(
-        data: MornyeTheme.fromContext(context, brightness: Brightness.dark),
+        data: MusesTheme.fromContext(context, brightness: Brightness.dark),
         child: Stack(
           fit: StackFit.expand,
           children: [
             // Only the layers behind the player follow the cover as it grows
             // over the screen.
-            MornyeCoverImmersion(
+            MusesCoverImmersion(
               immersive: coverFills,
               builder: (context, immersion) {
                 final coverFade = lerpDouble(
@@ -1159,12 +1159,12 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                 // Tinting the sharp art under a growing blur makes it darken
                 // and then brighten again. Wait until the blur is opaque.
                 final backgroundFadeStart = hasGlow
-                    ? lerpDouble(coverFade, 1, MornyeMotionGlow.colourStart)!
+                    ? lerpDouble(coverFade, 1, MusesMotionGlow.colourStart)!
                     : fadeStart;
                 return Stack(
                   fit: StackFit.expand,
                   children: [
-                    MornyeArtworkContrast(
+                    MusesArtworkContrast(
                       enabled:
                           samplesArtwork && !_landscape && _currentPage == 0,
                       targets: {
@@ -1186,7 +1186,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          MornyePlayerBackground(
+                          MusesPlayerBackground(
                             artUri: mediaItem.artUri,
                             squareArtwork: squareArtwork,
                             artworkAspectRatio: artworkRatio,
@@ -1203,7 +1203,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                 : null,
                           ),
                           // Inside the sample: the labels sit on its colour.
-                          MornyeCoverGlow(
+                          MusesCoverGlow(
                             artUri: mediaItem.artUri?.toString(),
                             visible: showsFullArtwork && stillFullBleed,
                             squareArtwork: squareArtwork,
@@ -1221,7 +1221,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                       ),
                                     )
                                 ? const SizedBox.shrink()
-                                : MornyeMovingBackdrop(
+                                : MusesMovingBackdrop(
                                     artUri: mediaItem.artUri?.toString(),
                                     visible: !showsFullArtwork,
                                     moving:
@@ -1232,7 +1232,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         ],
                       ),
                     ),
-                    MornyeMotionGlow(
+                    MusesMotionGlow(
                       videoUrl: motionArtwork?.source,
                       visible: showsFullArtwork,
                       resolvingVideo: motion.resolving,
@@ -1243,7 +1243,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                     ),
                     ValueListenableBuilder<double>(
                       valueListenable: _artworkDim,
-                      builder: (context, dim, _) => MornyeControlsDim(
+                      builder: (context, dim, _) => MusesControlsDim(
                         strength: !showsFullArtwork
                             ? 0
                             : motionArtwork != null
@@ -1283,7 +1283,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       ? ref.watch(songMotionArtworkProvider(song))
       : null;
 
-  /// The Mornye player's motion cover, as [_shownMotion] picks it, and
+  /// The Muses player's motion cover, as [_shownMotion] picks it, and
   /// whether the next one is still looked up. An answer that changes
   /// neither, as for most songs, does not rebuild the player.
   ({MotionArtwork? artwork, bool resolving}) _watchShownMotion(
@@ -1377,11 +1377,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     }
   }
 
-  void _toggleMornyeLyrics() {
-    _setMornyePage(_currentPage == 1 ? 0 : 1);
+  void _toggleMusesLyrics() {
+    _setMusesPage(_currentPage == 1 ? 0 : 1);
   }
 
-  void _setMornyePage(int page) {
+  void _setMusesPage(int page) {
     if (_toggleInspector(page)) return;
     setState(() {
       _currentPage = page;
@@ -1401,15 +1401,15 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     }
   }
 
-  /// Lyrics fill the column, so idle controls can hide: Mornye in portrait
+  /// Lyrics fill the column, so idle controls can hide: Muses in portrait
   /// (its landscape player hides its own actions), and Material's portrait
   /// column or its landscape artwork beside lyrics, which shows no transport
-  /// either, like Mornye's. Two plain panes keep the transport beside the
+  /// either, like Muses's. Two plain panes keep the transport beside the
   /// lyrics, and the desktop opens lyrics in the inspector.
   /// The cover beside the controls, in either style.
   bool get _twoPane => playerLandscape(MediaQuery.sizeOf(context));
 
-  bool get _lyricsAutoHideLayout => context.isMornye
+  bool get _lyricsAutoHideLayout => context.isMuses
       ? !_landscape
       : !widget.embedded &&
             (!_twoPane || ref.read(settingsProvider).landscapeLyricsArtwork);
@@ -1547,11 +1547,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   bool get _lyricsImmersive =>
       _currentPage == 1 && _lyricsControlsHidden && _lyricsAutoHideLayout;
 
-  /// Mornye fades the controls in place; Material folds a [collapse] row
-  /// away so the lyrics take its room. Mornye folds that row too once an
+  /// Muses fades the controls in place; Material folds a [collapse] row
+  /// away so the lyrics take its room. Muses folds that row too once an
   /// animated cover fills the screen, and the song's bar takes its room.
   Widget _autoHidingLyricsControls(Widget child, {bool collapse = false}) {
-    if (!context.isMornye) {
+    if (!context.isMuses) {
       return collapse
           ? PlayerLyricsControlsCollapse(hidden: _lyricsImmersive, child: child)
           : PlayerLyricsControlsVisibility(
@@ -1637,7 +1637,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
   /// The position synced lyrics are drawn for, as [SyncedLyricsView] reads
   /// it: the scrub preview, else the audio position plus the display lead
-  /// while playing. Null while Mornye shows no line yet (loading, or not
+  /// while playing. Null while Muses shows no line yet (loading, or not
   /// started), so sharing then opens with nothing selected.
   Duration? _lyricsDrawnPosition() {
     final preview = _seekPreview.value;
@@ -1647,7 +1647,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final loading =
         state.processingState == AudioProcessingState.loading ||
         state.processingState == AudioProcessingState.buffering;
-    if (context.isMornye &&
+    if (context.isMuses &&
         (loading || (!state.playing && state.position <= Duration.zero))) {
       return null;
     }
@@ -1719,11 +1719,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       case MediaKind.song:
         break;
     }
-    final action = await showMornyeContextMenu<String>(
+    final action = await showMusesContextMenu<String>(
       context: titleContext,
       preferAbove: true,
       maxWidth: 280,
-      builder: (_) => MornyePlayerNavigationMenu(mediaItem: mediaItem),
+      builder: (_) => MusesPlayerNavigationMenu(mediaItem: mediaItem),
     );
     if (!mounted) return;
     if (action == 'album') {
@@ -1796,13 +1796,13 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         ? null
         : linkDesktopName(linkClient);
     final saveToPhone = transfer?.desktop.isNotEmpty ?? false;
-    final action = context.isMornye
-        ? await showMornyeContextMenu<String>(
+    final action = context.isMuses
+        ? await showMusesContextMenu<String>(
             context: context,
             anchor: anchor,
             preferAbove: true,
             maxWidth: 280,
-            builder: (_) => MornyePlayerActionsSheet(
+            builder: (_) => MusesPlayerActionsSheet(
               mediaItem: mediaItem,
               sleepTimerSubtitle: sleepTimerSubtitle,
               tempoSubtitle: tempoSubtitle,
@@ -2130,8 +2130,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   /// player's artwork scope.
   void _showQueueSheet(BuildContext context, ColorScheme colorScheme) {
     if (_toggleInspector(2)) return;
-    if (context.isMornye) {
-      _setMornyePage(2);
+    if (context.isMuses) {
+      _setMusesPage(2);
       return;
     }
     if (_queueSheetShowing) return;

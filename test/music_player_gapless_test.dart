@@ -1,9 +1,9 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/music_playback_deck.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/services/network_storage_service.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/music_playback_deck.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/services/network_storage_service.dart';
 
 import 'support/music_player_automix_harness.dart';
 

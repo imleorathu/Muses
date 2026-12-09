@@ -18,11 +18,11 @@ val rawDartDefines = providers.exec {
         project.findProperty("dart-defines")?.toString().orEmpty(),
     )
 }.standardOutput.asText.get().trim()
-val mobileDefine = Base64.getEncoder().encodeToString("MORNYE_MOBILE=true".toByteArray())
+val mobileDefine = Base64.getEncoder().encodeToString("MUSES_MOBILE=true".toByteArray())
 val existingDefines = rawDartDefines.split(",").filter { it.isNotBlank() }
 val hasMobileDefine = existingDefines.any { entry ->
     runCatching { String(Base64.getDecoder().decode(entry)) }.getOrNull()
-        ?.startsWith("MORNYE_MOBILE=") == true
+        ?.startsWith("MUSES_MOBILE=") == true
 }
 val buildDartDefines = (if (hasMobileDefine) existingDefines else existingDefines + mobileDefine)
     .joinToString(",")
@@ -43,26 +43,26 @@ if (keystorePropertiesFile.exists()) {
 
 val rustBackendDir = rootProject.file("../rust_backend")
 val dolbyDecoderDir = layout.buildDirectory.dir("generated/dolbyDecoder")
-val rustAndroidAbis = providers.environmentVariable("MORNYE_RUST_ANDROID_ABIS")
+val rustAndroidAbis = providers.environmentVariable("MUSES_RUST_ANDROID_ABIS")
     .orElse("arm64-v8a,armeabi-v7a")
     .get()
     .split(",")
 val supportedRustAndroidAbis = setOf("arm64-v8a", "armeabi-v7a")
-val discordSdkEnabled = providers.environmentVariable("MORNYE_DISCORD_SDK").orElse("1").get() != "0"
+val discordSdkEnabled = providers.environmentVariable("MUSES_DISCORD_SDK").orElse("1").get() != "0"
 require(rustAndroidAbis.size == rustAndroidAbis.toSet().size) {
-    "MORNYE_RUST_ANDROID_ABIS must not contain duplicate ABIs"
+    "MUSES_RUST_ANDROID_ABIS must not contain duplicate ABIs"
 }
 require(rustAndroidAbis.all { it in supportedRustAndroidAbis }) {
-    "MORNYE_RUST_ANDROID_ABIS must contain only arm64-v8a and/or armeabi-v7a"
+    "MUSES_RUST_ANDROID_ABIS must contain only arm64-v8a and/or armeabi-v7a"
 }
 
 android {
-    namespace = "com.zarz.mornye"
+    namespace = "com.musesapp.muses"
     compileSdk = 37
     ndkVersion = "30.0.16248370"
 
     androidResources {
-        // Keep only Android resources for Mornye's active UI locales.
+        // Keep only Android resources for Muses's active UI locales.
         localeFilters += listOf(
             "en",
             "ko",
@@ -152,7 +152,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.zarz.mornye"
+        applicationId = "com.musesapp.muses"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = flutter.minSdkVersion
         targetSdk = 37
@@ -225,7 +225,7 @@ android {
 val buildRustBackend = tasks.register<Exec>("buildRustBackend") {
     workingDir(rootProject.projectDir.parentFile)
     commandLine("bash", "scripts/build_rust_backend.sh", "android")
-    environment("MORNYE_RUST_ANDROID_ABIS", rustAndroidAbis.joinToString(","))
+    environment("MUSES_RUST_ANDROID_ABIS", rustAndroidAbis.joinToString(","))
     environment(
         "ANDROID_NDK_HOME",
         System.getenv("ANDROID_NDK_HOME")
@@ -235,7 +235,7 @@ val buildRustBackend = tasks.register<Exec>("buildRustBackend") {
         include("**/*.rs", "**/*.toml", "**/*.lock", "**/*.js", "**/*.tsv", "**/*.pem")
         exclude("target/**", "smoke/**")
     })
-    inputs.property("MORNYE_RUST_ANDROID_ABIS", rustAndroidAbis.joinToString(","))
+    inputs.property("MUSES_RUST_ANDROID_ABIS", rustAndroidAbis.joinToString(","))
     inputs.file(rootProject.file("../scripts/build_rust_backend.sh"))
     outputs.dir(rustBackendDir.resolve("target/bindings/kotlin"))
     outputs.dir(rustBackendDir.resolve("target/android/jniLibs"))
@@ -260,7 +260,7 @@ flutter {
 
 dependencies {
     compileOnly("org.checkerframework:checker-qual:4.4.0")
-    val discordSdk = file("../../third_party/mornye_discord/sdk/discord_partner_sdk.aar")
+    val discordSdk = file("../../third_party/muses_discord/sdk/discord_partner_sdk.aar")
     if (discordSdkEnabled && discordSdk.exists()) {
         implementation(files(discordSdk))
     }

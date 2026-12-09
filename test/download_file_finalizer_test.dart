@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/download_result.dart';
-import 'package:mornye/services/download_file_finalizer.dart';
-import 'package:mornye/services/download_saf_file_replacer.dart';
-import 'package:mornye/services/ffmpeg_probe.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
+import 'package:muses/models/download_result.dart';
+import 'package:muses/services/download_file_finalizer.dart';
+import 'package:muses/services/download_saf_file_replacer.dart';
+import 'package:muses/services/ffmpeg_probe.dart';
+import 'package:muses/utils/audio_conversion_utils.dart';
 
 void main() {
   late Directory directory;

@@ -2,23 +2,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/metadata_separator_settings_page.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/metadata_separator_settings_page.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/fixed_settings.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final size in [const Size(390, 844), const Size(844, 390)]) {
       testWidgets(
-        'separator preview, save, cancel and reset ($mornye, $size)',
+        'separator preview, save, cancel and reset ($muses, $size)',
         (tester) async {
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
@@ -33,7 +33,7 @@ void main() {
             UncontrolledProviderScope(
               container: container,
               child: MaterialApp(
-                theme: ThemeData(extensions: [if (mornye) const MornyeTheme()]),
+                theme: ThemeData(extensions: [if (muses) const MusesTheme()]),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 home: const MetadataSeparatorSettingsPage(),
@@ -131,10 +131,10 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const MornyeSettingsForm(
+          home: const MusesSettingsForm(
             child: MetadataSeparatorSettingsPage(),
           ),
         ),

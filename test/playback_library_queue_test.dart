@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/download_history.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/music_player_service.dart';
+import 'package:muses/models/download_history.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/music_player_service.dart';
 
 class _Settings extends SettingsNotifier {
   @override

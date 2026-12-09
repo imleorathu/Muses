@@ -1,5 +1,5 @@
 [package]
-name = "mornye-network"
+name = "muses-network"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

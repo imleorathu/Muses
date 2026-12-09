@@ -5,21 +5,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/audio_analysis_cache.dart';
-import 'package:mornye/services/hires_check_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/audio_analysis_widget.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart';
-import 'package:mornye/widgets/hires_report_view.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/audio_analysis_cache.dart';
+import 'package:muses/services/hires_check_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/audio_analysis_widget.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart';
+import 'package:muses/widgets/hires_report_view.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
 
 Widget _app(Widget child) => ProviderScope(
   child: MaterialApp(
-    theme: MornyeTheme.build(Brightness.dark),
+    theme: MusesTheme.build(Brightness.dark),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: SingleChildScrollView(child: child)),
@@ -103,7 +103,7 @@ void main() {
     }
   }
 
-  testWidgets('Mornye on a computer lists the analysis as labeled rows', (
+  testWidgets('Muses on a computer lists the analysis as labeled rows', (
     tester,
   ) async {
     await showAnalysis(tester, desktop: true);

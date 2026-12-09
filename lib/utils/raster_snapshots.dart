@@ -12,7 +12,7 @@ class RasterSnapshots with WidgetsBindingObserver {
   RasterSnapshots._();
 
   static final _gate = RasterSnapshots._();
-  static const _channel = MethodChannel('com.zarz.mornye/surface');
+  static const _channel = MethodChannel('com.musesapp.muses/surface');
   static final _ready = ValueNotifier<bool>(true);
 
   /// Changes when snapshots become safe or unsafe; listeners redraw then.

@@ -3,14 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_checkbox.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/app_menu_button.dart';
-import 'package:mornye/widgets/app_text_field.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_checkbox.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/app_menu_button.dart';
+import 'package:muses/widgets/app_text_field.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -249,14 +249,14 @@ void main() {
     expect(focused(), isTrue);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('an error shown follows the typing (mornye=$mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('an error shown follows the typing (muses=$muses)', (
       tester,
     ) async {
       final form = GlobalKey<FormState>();
       await tester.pumpWidget(
         _host(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : null,
+          theme: muses ? MusesTheme.build(Brightness.dark) : null,
           Form(
             key: form,
             child: AppTextField(
@@ -335,7 +335,7 @@ void main() {
     expect(editable.scrollPadding, const EdgeInsets.only(bottom: 120));
   });
 
-  for (final variant in ['expressive', 'reduced', 'mornye']) {
+  for (final variant in ['expressive', 'reduced', 'muses']) {
     testWidgets(
       'playlist dialog validates and submits with the keyboard ($variant)',
       (tester) async {
@@ -383,8 +383,8 @@ void main() {
                 child: const Text('Open playlist'),
               ),
             ),
-            theme: variant == 'mornye'
-                ? MornyeTheme.build(Brightness.dark)
+            theme: variant == 'muses'
+                ? MusesTheme.build(Brightness.dark)
                 : null,
             reduceMotion: variant == 'reduced',
           ),
@@ -404,7 +404,7 @@ void main() {
     );
   }
 
-  testWidgets('Mornye cards honor explicit margins and press callbacks', (
+  testWidgets('Muses cards honor explicit margins and press callbacks', (
     tester,
   ) async {
     var taps = 0;
@@ -417,7 +417,7 @@ void main() {
           onLongPress: () => longPresses++,
           child: const SizedBox(height: 60, child: Text('Press card')),
         ),
-        theme: MornyeTheme.build(Brightness.dark),
+        theme: MusesTheme.build(Brightness.dark),
       ),
     );
     expect(tester.getSize(find.byType(AppContentCard)).height, 84);

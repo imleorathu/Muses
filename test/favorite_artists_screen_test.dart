@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/screens/favorite_artists_screen.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/screens/favorite_artists_screen.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
 class _Extensions extends ExtensionNotifier {
   @override
@@ -48,9 +48,9 @@ class _Collections extends LibraryCollectionsNotifier {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('favorite artists name their extension '
-        '(Mornye=$mornye)', (tester) async {
+        '(Muses=$muses)', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -58,8 +58,8 @@ void main() {
             libraryCollectionsProvider.overrideWith(_Collections.new),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -77,7 +77,7 @@ void main() {
     });
   }
 
-  testWidgets('a Mornye computer sets favorites as round photos in a grid', (
+  testWidgets('a Muses computer sets favorites as round photos in a grid', (
     tester,
   ) async {
     debugDesktopPlatformOverride = true;
@@ -92,7 +92,7 @@ void main() {
           libraryCollectionsProvider.overrideWith(_Collections.new),
         ],
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const FavoriteArtistsScreen(),

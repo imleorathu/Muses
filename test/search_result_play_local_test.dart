@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/services/history_database.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/services/history_database.dart';
 
 import 'support/search_results_fixture.dart';
 
@@ -67,7 +67,7 @@ class _Playback extends PlaybackController {
 void main() {
   Future<_Playback> pump(
     WidgetTester tester, {
-    required bool mornye,
+    required bool muses,
     AppSettings settings = const AppSettings(
       searchProvider: 'example',
       hasSearchedBefore: true,
@@ -79,7 +79,7 @@ void main() {
     await pumpSearchFixture(
       tester,
       size: const Size(420, 1400),
-      mornye: mornye,
+      muses: muses,
       settings: settings,
       history: _History.new,
       downloadedIds: const {'track-0'},
@@ -88,13 +88,13 @@ void main() {
     return playback;
   }
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style: a tap on a song the person has plays it', (
       tester,
     ) async {
-      final playback = await pump(tester, mornye: mornye);
+      final playback = await pump(tester, muses: muses);
 
       await tester.tap(find.text('Found track 0'));
       await tester.pumpAndSettle();
@@ -114,7 +114,7 @@ void main() {
   ) async {
     final playback = await pump(
       tester,
-      mornye: false,
+      muses: false,
       settings: const AppSettings(
         searchProvider: 'example',
         hasSearchedBefore: true,

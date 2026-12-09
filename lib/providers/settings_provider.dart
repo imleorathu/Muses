@@ -5,24 +5,24 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/album_track_time.dart';
-import 'package:mornye/models/home_layout.dart';
-import 'package:mornye/models/library_layout.dart';
-import 'package:mornye/models/home_shortcut.dart';
-import 'package:mornye/models/metadata_separators.dart';
-import 'package:mornye/models/automix_options.dart';
-import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/folder_path_template.dart';
-import 'package:mornye/services/download_file_recovery.dart';
-import 'package:mornye/services/secure_storage_options.dart';
-import 'package:mornye/utils/artist_utils.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
-import 'package:mornye/utils/audio_quality_badge_policy.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/album_track_time.dart';
+import 'package:muses/models/home_layout.dart';
+import 'package:muses/models/library_layout.dart';
+import 'package:muses/models/home_shortcut.dart';
+import 'package:muses/models/metadata_separators.dart';
+import 'package:muses/models/automix_options.dart';
+import 'package:muses/constants/app_info.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/folder_path_template.dart';
+import 'package:muses/services/download_file_recovery.dart';
+import 'package:muses/services/secure_storage_options.dart';
+import 'package:muses/utils/artist_utils.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/utils/audio_conversion_utils.dart';
+import 'package:muses/utils/audio_quality_badge_policy.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/logger.dart';
 
 const _settingsKey = 'app_settings';
 const _settingsCorruptBackupKey = 'app_settings_corrupt_backup';
@@ -34,7 +34,7 @@ const _currentMigrationVersion = 17;
 const searchMovedHintOwedKey = 'search_moved_hint_owed';
 
 /// Marked the removed rebrand tour as seen.
-const _retiredUpgradeIntroSeenKey = 'upgrade_intro_mornye_seen';
+const _retiredUpgradeIntroSeenKey = 'upgrade_intro_muses_seen';
 const _legacyDefaultLyricsProviders = ['apple_music', 'lrclib'];
 const _spotifyClientSecretKey = 'spotify_client_secret';
 const _retiredSpotifyCleanupDoneKey = 'retired_spotify_secret_cleanup_v1';
@@ -382,12 +382,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
             lyricsProviders: const AppSettings().lyricsProviders,
           );
         } else if (providers.contains('apple_music') &&
-            !providers.contains('mornye_lyrics')) {
+            !providers.contains('muses_lyrics')) {
           state = state.copyWith(
             lyricsProviders: [
               for (final provider in providers) ...[
                 provider,
-                if (provider == 'apple_music') 'mornye_lyrics',
+                if (provider == 'apple_music') 'muses_lyrics',
               ],
             ],
           );
@@ -1215,7 +1215,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
     ),
   );
 
-  /// The Mornye Library overview's row order and the rows unchecked.
+  /// The Muses Library overview's row order and the rows unchecked.
   void setLibraryLayout(LibraryLayout layout) =>
       _commit(state.copyWith(libraryLayout: layout));
 

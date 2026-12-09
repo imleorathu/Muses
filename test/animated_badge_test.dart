@@ -2,19 +2,19 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/animation_utils.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/animation_utils.dart';
 
 void main() {
   Future<void> pumpBadge(
     WidgetTester tester, {
     required int count,
-    bool mornye = false,
+    bool muses = false,
     bool reducedMotion = false,
   }) => tester.pumpWidget(
     MaterialApp(
-      theme: mornye ? MornyeTheme.build(Brightness.light) : ThemeData(),
+      theme: muses ? MusesTheme.build(Brightness.light) : ThemeData(),
       home: MediaQuery(
         data: MediaQueryData(disableAnimations: reducedMotion),
         child: Center(
@@ -37,9 +37,9 @@ void main() {
   testWidgets('reduced motion shows a new count without a bump', (
     tester,
   ) async {
-    for (final mornye in [false, true]) {
-      await pumpBadge(tester, count: 1, mornye: mornye, reducedMotion: true);
-      await pumpBadge(tester, count: 2, mornye: mornye, reducedMotion: true);
+    for (final muses in [false, true]) {
+      await pumpBadge(tester, count: 1, muses: muses, reducedMotion: true);
+      await pumpBadge(tester, count: 2, muses: muses, reducedMotion: true);
       for (var frame = 0; frame < 30; frame++) {
         expect(scale(tester), 1);
         await tester.pump(const Duration(milliseconds: 16));
@@ -68,14 +68,14 @@ void main() {
     addTearDown(() => MotionPace.speed = 1);
     for (final speed in [0.5, 2.0, 1.0]) {
       MotionPace.speed = speed;
-      for (final mornye in [true, false]) {
-        await pumpBadge(tester, count: 1, mornye: mornye);
-        await pumpBadge(tester, count: 2, mornye: mornye);
+      for (final muses in [true, false]) {
+        await pumpBadge(tester, count: 1, muses: muses);
+        await pumpBadge(tester, count: 2, muses: muses);
         final (_, high) = await track(tester);
         expect(
           high,
           closeTo(1 + AnimatedBadge.bumpHeight, 0.01),
-          reason: 'speed $speed, mornye $mornye',
+          reason: 'speed $speed, muses $muses',
         );
         await tester.pumpWidget(const SizedBox());
       }
@@ -101,11 +101,11 @@ void main() {
     expect(scale(tester), 1);
   });
 
-  testWidgets('Mornye pushes on its fast spring without a bounce', (
+  testWidgets('Muses pushes on its fast spring without a bounce', (
     tester,
   ) async {
-    await pumpBadge(tester, count: 1, mornye: true);
-    await pumpBadge(tester, count: 2, mornye: true);
+    await pumpBadge(tester, count: 1, muses: true);
+    await pumpBadge(tester, count: 2, muses: true);
     expect(scale(tester), 1);
     final (low, high) = await track(tester);
     expect(high, closeTo(1 + AnimatedBadge.bumpHeight, 0.01));
@@ -116,15 +116,15 @@ void main() {
   testWidgets('a count that grows mid-bump goes on from the scale on screen', (
     tester,
   ) async {
-    for (final mornye in [false, true]) {
-      await pumpBadge(tester, count: 1, mornye: mornye);
-      await pumpBadge(tester, count: 2, mornye: mornye);
+    for (final muses in [false, true]) {
+      await pumpBadge(tester, count: 1, muses: muses);
+      await pumpBadge(tester, count: 2, muses: muses);
       await tester.pump(const Duration(milliseconds: 16));
       await tester.pump(const Duration(milliseconds: 16));
       final before = scale(tester);
       expect(before, greaterThan(1.05));
 
-      await pumpBadge(tester, count: 3, mornye: mornye);
+      await pumpBadge(tester, count: 3, muses: muses);
       expect(scale(tester), before);
       var previous = before;
       for (var frame = 0; frame < 3; frame++) {

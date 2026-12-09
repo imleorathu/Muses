@@ -1,15 +1,15 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
-export 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+export 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopGlyphButton;
 
 /// Whether a song's details take the desktop info layout: plain groups of
-/// labeled rows instead of filled cards. Mornye on a computer only.
+/// labeled rows instead of filled cards. Muses on a computer only.
 bool desktopInfoLayout(BuildContext context) =>
-    isDesktopPlatform && context.isMornye;
+    isDesktopPlatform && context.isMuses;
 
 /// Width of the right-aligned label column of a [DesktopInfoRow].
 const double desktopInfoLabelWidth = 150;
@@ -107,7 +107,7 @@ class DesktopInfoSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(height: 1, color: MornyeTheme.metadataDividerColor(context)),
+        Container(height: 1, color: MusesTheme.metadataDividerColor(context)),
         const SizedBox(height: 14),
         _tappable(
           ConstrainedBox(

@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/network_playback_cache.dart';
-import 'package:mornye/services/source_deletion_events.dart';
+import 'package:muses/services/network_playback_cache.dart';
+import 'package:muses/services/source_deletion_events.dart';
 import 'package:path/path.dart' as p;
 
 import 'support/async_utils.dart' show until;

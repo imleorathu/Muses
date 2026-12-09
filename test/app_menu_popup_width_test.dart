@@ -1,9 +1,9 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/widgets/app_menu_button.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/widgets/app_menu_button.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
 
 // Wider than the menu's usual 224dp beside an icon button, as on a phone.
 const _long = 'Sembunyikan Terjemahan';

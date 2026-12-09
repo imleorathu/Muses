@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/artist_concert.dart';
-import 'package:mornye/screens/artist_concerts_screen.dart';
-import 'package:mornye/screens/concert_detail_screen.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/artist_concerts_button.dart';
-import 'package:mornye/widgets/desktop/artist_album_sections.dart';
-import 'package:mornye/widgets/mornye_artist_header.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/artist_concert.dart';
+import 'package:muses/screens/artist_concerts_screen.dart';
+import 'package:muses/screens/concert_detail_screen.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/artist_concerts_button.dart';
+import 'package:muses/widgets/desktop/artist_album_sections.dart';
+import 'package:muses/widgets/muses_artist_header.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -27,10 +27,10 @@ Map<String, dynamic> event({
   'url': 'https://example.com/events/$id',
 };
 
-Widget app(Widget child, {bool mornye = true, String language = 'en'}) =>
+Widget app(Widget child, {bool muses = true, String language = 'en'}) =>
     ProviderScope(
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : ThemeData(),
+        theme: muses ? MusesTheme.build(Brightness.light) : ThemeData(),
         locale: Locale(language),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -102,9 +102,9 @@ void main() {
     );
   });
 
-  for (final mornye in [true, false]) {
+  for (final muses in [true, false]) {
     testWidgets(
-      'concert badge opens a generic schedule and back restores artist ($mornye)',
+      'concert badge opens a generic schedule and back restores artist ($muses)',
       (tester) async {
         final concerts = ArtistConcert.parseList([event()]);
         await tester.pumpWidget(
@@ -117,7 +117,7 @@ void main() {
                 ),
               ),
             ),
-            mornye: mornye,
+            muses: muses,
           ),
         );
         await tester.tap(find.text('Upcoming Concerts'));
@@ -137,7 +137,7 @@ void main() {
   }
 
   testWidgets(
-    'a Mornye computer lists dates as quiet rows without date chips',
+    'a Muses computer lists dates as quiet rows without date chips',
     (tester) async {
       debugDesktopPlatformOverride = true;
       addTearDown(() => debugDesktopPlatformOverride = null);
@@ -213,7 +213,7 @@ void main() {
         Scaffold(
           body: CustomScrollView(
             slivers: [
-              MornyeArtistHeader(
+              MusesArtistHeader(
                 name: 'Example Artist',
                 artwork: const SizedBox.expand(),
                 showTitle: false,

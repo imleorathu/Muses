@@ -6,18 +6,18 @@ import 'package:ffmpeg_kit_flutter_new_audio/return_code.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:mornye/models/download_result.dart';
-import 'package:mornye/models/extension.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/services/download_metadata_embedding.dart';
-import 'package:mornye/services/download_request_payload.dart';
-import 'package:mornye/services/ffmpeg_probe.dart';
-import 'package:mornye/services/platform_bridge.dart';
+import 'package:muses/models/download_result.dart';
+import 'package:muses/models/extension.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/services/download_metadata_embedding.dart';
+import 'package:muses/services/download_request_payload.dart';
+import 'package:muses/services/ffmpeg_probe.dart';
+import 'package:muses/services/platform_bridge.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   late Directory root;
   late Directory output;
   late Directory sources;

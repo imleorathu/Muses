@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/album_gap_fill_provider.dart';
-import 'package:mornye/services/album_gap_fill.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/track_detail_actions.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/album_gap_fill_provider.dart';
+import 'package:muses/services/album_gap_fill.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/track_detail_actions.dart';
 
 /// Looks up the songs every incomplete Library album misses, shows what it
 /// found and, on the listener's word, queues them as an album page would.
@@ -92,7 +92,7 @@ class _AlbumGapFillSheetState extends ConsumerState<_AlbumGapFillSheet> {
     final fill = _fill;
     final total = _total;
     final songs = fill?.tracks ?? const <Track>[];
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _buildDesktop(context, fill, total, songs);
     }
     return Padding(
@@ -155,7 +155,7 @@ class _AlbumGapFillSheetState extends ConsumerState<_AlbumGapFillSheet> {
     );
   }
 
-  /// Mornye on a computer: 13 pt lines under the sheet's title and push
+  /// Muses on a computer: 13 pt lines under the sheet's title and push
   /// buttons at the bottom end, the download one in the accent.
   Widget _buildDesktop(
     BuildContext context,

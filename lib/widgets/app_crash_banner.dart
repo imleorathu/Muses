@@ -2,20 +2,20 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/app_crash_report.dart';
-import 'package:mornye/providers/app_crash_provider.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/album_detail_header.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/app_crash_report.dart';
+import 'package:muses/providers/app_crash_provider.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/album_detail_header.dart'
     show HeaderFilledButton;
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/expressive_button.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/expressive_button.dart';
 
 /// Home notice for a crash saved by the previous session. Styled like
 /// `ErrorCard`; the full report opens in a sheet instead of expanding inline,
@@ -55,7 +55,7 @@ class _AppCrashBannerState extends ConsumerState<AppCrashBanner> {
         }
       });
     }
-    if (!widget.diagnostic && context.isMornye && isDesktopPlatform) {
+    if (!widget.diagnostic && context.isMuses && isDesktopPlatform) {
       return _buildDesktopNotice(context, crash);
     }
     final tokens = context.tokens;
@@ -69,7 +69,7 @@ class _AppCrashBannerState extends ConsumerState<AppCrashBanner> {
         elevation: 0,
         margin: EdgeInsets.zero,
         color: colorScheme.errorContainer,
-        mornyeSurface: false,
+        musesSurface: false,
         shape: RoundedRectangleBorder(borderRadius: tokens.borderRadiusCard),
         child: Padding(
           padding: EdgeInsets.all(tokens.gapLg),
@@ -145,7 +145,7 @@ class _AppCrashBannerState extends ConsumerState<AppCrashBanner> {
     );
   }
 
-  /// The Mornye desktop notice: no red card, a red glyph beside the text on
+  /// The Muses desktop notice: no red card, a red glyph beside the text on
   /// the page, aligned with Home's headings, and compact buttons.
   Widget _buildDesktopNotice(BuildContext context, AppCrashReport crash) {
     final colorScheme = Theme.of(context).colorScheme;

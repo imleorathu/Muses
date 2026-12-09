@@ -2,12 +2,12 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/lyrics_romanization.dart';
-import 'package:mornye/services/romanization/cyrillic.dart';
-import 'package:mornye/services/romanization/pinyin.dart';
-import 'package:mornye/services/romanization/text_romanizer.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/lyrics_romanization.dart';
+import 'package:muses/services/romanization/cyrillic.dart';
+import 'package:muses/services/romanization/pinyin.dart';
+import 'package:muses/services/romanization/text_romanizer.dart';
+import 'package:muses/utils/lyrics_parser.dart';
 
 // Every sample line below was written for these tests.
 

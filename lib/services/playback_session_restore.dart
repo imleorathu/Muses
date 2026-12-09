@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart' show AudioServiceRepeatMode;
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/services/music_player_runtime.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/file_access.dart' as files;
-import 'package:mornye/utils/playback_artwork.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/services/music_player_runtime.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/file_access.dart' as files;
+import 'package:muses/utils/playback_artwork.dart';
 
 final _log = AppLogger('MusicPlayer');
 

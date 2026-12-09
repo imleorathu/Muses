@@ -5,11 +5,11 @@ import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/widgets/player_lyrics.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/widgets/player_lyrics.dart';
 
 const _text = 'AAAA BBBB';
 const _lyrics = ParsedLyrics(
@@ -68,19 +68,19 @@ Future<List<int>> _pixels(WidgetTester tester) async {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final reducedMotion in [false, true]) {
       for (final milliseconds in [200, 650]) {
         testWidgets('short final word completes its lift clock '
-            '(Mornye: $mornye, reduced: $reducedMotion, ms: $milliseconds)', (
+            '(Muses: $muses, reduced: $reducedMotion, ms: $milliseconds)', (
           tester,
         ) async {
           final playback = StreamController<PlaybackState>.broadcast();
           final preview = ValueNotifier<Duration?>(null);
           addTearDown(playback.close);
           addTearDown(preview.dispose);
-          final theme = mornye
-              ? MornyeTheme.build(Brightness.dark)
+          final theme = muses
+              ? MusesTheme.build(Brightness.dark)
               : ThemeData.dark();
           final position = Duration(milliseconds: milliseconds);
           await tester.pumpWidget(
@@ -140,16 +140,16 @@ void main() {
     }
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'playing lyrics retain their painter and refresh stopped highlights ($mornye)',
+      'playing lyrics retain their painter and refresh stopped highlights ($muses)',
       (tester) async {
         final playback = StreamController<PlaybackState>.broadcast();
         final preview = ValueNotifier<Duration?>(null);
         addTearDown(playback.close);
         addTearDown(preview.dispose);
-        final theme = mornye
-            ? MornyeTheme.build(Brightness.dark)
+        final theme = muses
+            ? MusesTheme.build(Brightness.dark)
             : ThemeData.dark();
         await tester.pumpWidget(
           ProviderScope(
@@ -216,7 +216,7 @@ void main() {
 
         await report(4, playing: true, state: AudioProcessingState.buffering);
         await tester.pumpAndSettle();
-        if (mornye) {
+        if (muses) {
           expect(_paint, findsNothing);
         } else {
           final buffered = await _pixels(tester);
@@ -272,15 +272,15 @@ void main() {
       },
     );
 
-    testWidgets('word sweep follows the AutoMix playback rate ($mornye)', (
+    testWidgets('word sweep follows the AutoMix playback rate ($muses)', (
       tester,
     ) async {
       final playback = StreamController<PlaybackState>.broadcast();
       final preview = ValueNotifier<Duration?>(null);
       addTearDown(playback.close);
       addTearDown(preview.dispose);
-      final theme = mornye
-          ? MornyeTheme.build(Brightness.dark)
+      final theme = muses
+          ? MusesTheme.build(Brightness.dark)
           : ThemeData.dark();
       await tester.pumpWidget(
         ProviderScope(
@@ -334,15 +334,15 @@ void main() {
     });
 
     testWidgets('a playing word sweep is drawn a display delay ahead '
-        '($mornye)', (tester) async {
+        '($muses)', (tester) async {
       tester.view.display.refreshRate = 60;
       addTearDown(tester.view.display.reset);
       final playback = StreamController<PlaybackState>.broadcast();
       final preview = ValueNotifier<Duration?>(null);
       addTearDown(playback.close);
       addTearDown(preview.dispose);
-      final theme = mornye
-          ? MornyeTheme.build(Brightness.dark)
+      final theme = muses
+          ? MusesTheme.build(Brightness.dark)
           : ThemeData.dark();
       await tester.pumpWidget(
         ProviderScope(
@@ -485,7 +485,7 @@ void main() {
       final preview = ValueNotifier<Duration?>(null);
       addTearDown(playback.close);
       addTearDown(preview.dispose);
-      final theme = MornyeTheme.build(Brightness.dark);
+      final theme = MusesTheme.build(Brightness.dark);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -527,16 +527,16 @@ void main() {
     });
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'sung words rise in both styles, glow only in Mornye ($mornye)',
+      'sung words rise in both styles, glow only in Muses ($muses)',
       (tester) async {
         final playback = StreamController<PlaybackState>.broadcast();
         final preview = ValueNotifier<Duration?>(null);
         addTearDown(playback.close);
         addTearDown(preview.dispose);
-        final theme = mornye
-            ? MornyeTheme.build(Brightness.dark)
+        final theme = muses
+            ? MusesTheme.build(Brightness.dark)
             : ThemeData.dark();
         await tester.pumpWidget(
           ProviderScope(
@@ -573,7 +573,7 @@ void main() {
         expect(painter.highlightLift as double, greaterThan(0));
         // ignore: avoid_dynamic_calls
         final glow = painter.glowSigma as double;
-        expect(glow, mornye ? greaterThan(0) : 0);
+        expect(glow, muses ? greaterThan(0) : 0);
 
         // The sung word stands above the waiting one.
         final size = tester.getSize(_paint);
@@ -613,7 +613,7 @@ void main() {
         AppLifecycleState.resumed,
       ),
     );
-    final theme = MornyeTheme.build(Brightness.dark);
+    final theme = MusesTheme.build(Brightness.dark);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -695,7 +695,7 @@ void main() {
             ),
           ],
         );
-        final theme = MornyeTheme.build(Brightness.dark);
+        final theme = MusesTheme.build(Brightness.dark);
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
@@ -789,7 +789,7 @@ void main() {
       );
       final preview = ValueNotifier<Duration?>(const Duration(seconds: focus));
       addTearDown(preview.dispose);
-      final theme = MornyeTheme.build(Brightness.dark);
+      final theme = MusesTheme.build(Brightness.dark);
       var width = 420.0;
       Future<void> pumpView() => tester.pumpWidget(
         ProviderScope(
@@ -1045,7 +1045,7 @@ void main() {
       final preview = ValueNotifier<Duration?>(const Duration(seconds: 2));
       addTearDown(playback.close);
       addTearDown(preview.dispose);
-      final theme = MornyeTheme.build(Brightness.dark);
+      final theme = MusesTheme.build(Brightness.dark);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [

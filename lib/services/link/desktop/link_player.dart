@@ -4,14 +4,14 @@ import 'dart:collection';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/link/desktop/link_catalog_index.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/music_player_runtime.dart';
-import 'package:mornye/services/playback_metadata.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/playback_deck.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/link/desktop/link_catalog_index.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/music_player_runtime.dart';
+import 'package:muses/services/playback_metadata.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/playback_deck.dart';
 
 /// One queue entry of the desktop player.
 @immutable

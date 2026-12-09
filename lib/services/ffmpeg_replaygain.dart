@@ -2,9 +2,9 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:mornye/services/ffmpeg_models.dart';
-import 'package:mornye/services/ffmpeg_support.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/ffmpeg_models.dart';
+import 'package:muses/services/ffmpeg_support.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('FFmpeg');
 

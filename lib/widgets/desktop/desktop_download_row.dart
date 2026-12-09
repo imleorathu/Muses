@@ -1,8 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/mornye_squircle_border.dart';
+import 'package:muses/widgets/muses_squircle_border.dart';
 
-/// The Mornye desktop download list's measures, after the app's desktop
+/// The Muses desktop download list's measures, after the app's desktop
 /// list rows (Up Next, the Songs table).
 abstract final class DesktopDownloadLayout {
   /// Side gutter of the heading and rows, as the Songs table's.
@@ -23,7 +23,7 @@ abstract final class DesktopDownloadLayout {
 Color desktopDownloadRuleColor(ColorScheme scheme) =>
     scheme.onSurface.withValues(alpha: 0.15);
 
-/// A download of the Mornye desktop Downloads page: a 34 pt cover, the title
+/// A download of the Muses desktop Downloads page: a 34 pt cover, the title
 /// over the artist, a quiet status column, small glyph buttons and More
 /// dots that take the accent while the pointer is on the row. A click runs
 /// [onTap] and a right click or More opens the row's menu at a point.
@@ -110,7 +110,7 @@ class _DesktopDownloadRowState extends State<DesktopDownloadRow> {
                     children: [
                       ClipPath(
                         clipper: const ShapeBorderClipper(
-                          shape: MornyeSquircleBorder(4),
+                          shape: MusesSquircleBorder(4),
                         ),
                         child: SizedBox.square(
                           dimension: DesktopDownloadLayout.cover,

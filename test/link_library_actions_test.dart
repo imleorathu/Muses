@@ -4,28 +4,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/screens/track_metadata_screen.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/link/desktop/link_library_jobs_host.dart';
-import 'package:mornye/services/link/features/link_library_jobs_client.dart';
-import 'package:mornye/services/link/features/link_library_reconcile.dart';
-import 'package:mornye/services/link/features/link_phone_client.dart';
-import 'package:mornye/services/link/features/link_track_refs.dart';
-import 'package:mornye/services/link/link_host_router.dart';
-import 'package:mornye/services/link/link_library_jobs.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/link/link_library_actions.dart';
-import 'package:mornye/widgets/batch_convert_sheet.dart';
-import 'package:mornye/widgets/batch_progress_dialog.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/screens/track_metadata_screen.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/link/desktop/link_library_jobs_host.dart';
+import 'package:muses/services/link/features/link_library_jobs_client.dart';
+import 'package:muses/services/link/features/link_library_reconcile.dart';
+import 'package:muses/services/link/features/link_phone_client.dart';
+import 'package:muses/services/link/features/link_track_refs.dart';
+import 'package:muses/services/link/link_host_router.dart';
+import 'package:muses/services/link/link_library_jobs.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/link/link_library_actions.dart';
+import 'package:muses/widgets/batch_convert_sheet.dart';
+import 'package:muses/widgets/batch_progress_dialog.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/utils/audio_conversion_utils.dart';
 
 import 'support/link_fakes.dart';
 import 'support/fixed_settings.dart';
@@ -55,9 +55,9 @@ void main() {
     ),
   );
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'remote conversion sends chosen settings only after confirmation ($mornye)',
+      'remote conversion sends chosen settings only after confirmation ($muses)',
       (tester) async {
         final client = FakeLinkClient(
           onGet: (_, _) => {
@@ -88,8 +88,8 @@ void main() {
           UncontrolledProviderScope(
             container: container,
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.light)
+              theme: muses
+                  ? MusesTheme.build(Brightness.light)
                   : AppTheme.light(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -157,7 +157,7 @@ void main() {
       },
     );
 
-    testWidgets('desktop song menu offers remote file actions ($mornye)', (
+    testWidgets('desktop song menu offers remote file actions ($muses)', (
       tester,
     ) async {
       final client = FakeLinkClient();
@@ -172,8 +172,8 @@ void main() {
             extensionProvider.overrideWith(_Extensions.new),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -206,7 +206,7 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
     testWidgets(
-      'remote deletion names target and only runs after confirmation ($mornye)',
+      'remote deletion names target and only runs after confirmation ($muses)',
       (tester) async {
         late FakeLinkClient client;
         final executed = <String>[];
@@ -253,8 +253,8 @@ void main() {
           UncontrolledProviderScope(
             container: container,
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.light)
+              theme: muses
+                  ? MusesTheme.build(Brightness.light)
                   : AppTheme.light(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,

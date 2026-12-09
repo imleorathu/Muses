@@ -2,22 +2,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/repo_provider.dart';
-import 'package:mornye/screens/repo/extension_details_screen.dart';
-import 'package:mornye/screens/repo/repositories_screen.dart';
-import 'package:mornye/screens/repo_tab.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/repo_provider.dart';
+import 'package:muses/screens/repo/extension_details_screen.dart';
+import 'package:muses/screens/repo/repositories_screen.dart';
+import 'package:muses/screens/repo_tab.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopGlyphButton;
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/extension_repo_card.dart';
-import 'package:mornye/widgets/extension_row.dart';
-import 'package:mornye/widgets/profile_avatar.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/extension_repo_card.dart';
+import 'package:muses/widgets/extension_row.dart';
+import 'package:muses/widgets/profile_avatar.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -146,13 +146,13 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     Widget app(_Repo repo, Widget home) => ProviderScope(
       overrides: [repoProvider.overrideWith(() => repo)],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home,
@@ -188,7 +188,7 @@ void main() {
     });
 
     testWidgets('$style repositories on a computer are plain rows only in '
-        'Mornye', (tester) async {
+        'Muses', (tester) async {
       debugDesktopPlatformOverride = true;
       tester.view.physicalSize = const Size(1100, 760);
       tester.view.devicePixelRatio = 1;
@@ -200,7 +200,7 @@ void main() {
       await tester.pumpWidget(app(repo, const RepositoriesScreen()));
       await _settle(tester);
 
-      if (!mornye) {
+      if (!muses) {
         expect(find.byType(DesktopPlainRow), findsNothing);
         expect(find.byType(SettingsGroup), findsWidgets);
         await tester.pumpWidget(const SizedBox.shrink());
@@ -342,8 +342,8 @@ void main() {
               extensionProvider.overrideWith(() => extensions),
             ],
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.light)
+              theme: muses
+                  ? MusesTheme.build(Brightness.light)
                   : AppTheme.light(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -457,7 +457,7 @@ void main() {
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(
         paths,
-        (_) async => '/tmp/mornye-repo-test',
+        (_) async => '/tmp/muses-repo-test',
       );
       addTearDown(() => messenger.setMockMethodCallHandler(paths, null));
       final repo = _Repo(urls: const []);
@@ -493,7 +493,7 @@ void main() {
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         messenger.setMockMethodCallHandler(
           paths,
-          (_) async => '/tmp/mornye-repo-test',
+          (_) async => '/tmp/muses-repo-test',
         );
         addTearDown(() => messenger.setMockMethodCallHandler(paths, null));
         final repo = _Repo(urls: urls);
@@ -505,7 +505,7 @@ void main() {
           urls.length > 1 ? findsOne : findsNothing,
         );
         // The row says its version and that it is installed in both
-        // styles; Mornye lists it on the page, with no card or outline.
+        // styles; Muses lists it on the page, with no card or outline.
         final row = find.ancestor(
           of: find.text('Example extension'),
           matching: find.byType(ExtensionRow),
@@ -518,15 +518,15 @@ void main() {
           find.descendant(of: row, matching: find.text('Installed')),
           findsOneWidget,
         );
-        if (mornye) {
+        if (muses) {
           expect(find.byType(ExtensionRepoCard), findsNothing);
           expect(find.byType(OutlinedButton), findsNothing);
         }
-        // Mornye ends the title's line with the profile, as on every tab,
+        // Muses ends the title's line with the profile, as on every tab,
         // and the repositories button sits before it.
         final profile = find.byType(HomeProfileButton);
-        expect(profile, mornye ? findsOneWidget : findsNothing);
-        if (mornye) {
+        expect(profile, muses ? findsOneWidget : findsNothing);
+        if (muses) {
           final repositories = findByTooltip('Repositories');
           expect(repositories, findsOneWidget);
           expect(

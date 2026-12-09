@@ -1,14 +1,14 @@
 import 'dart:convert';
 
 import 'package:audio_service/audio_service.dart' show MediaItem;
-import 'package:mornye/models/download_history.dart';
-import 'package:mornye/models/library_collections.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_collections_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_media_identity.dart';
+import 'package:muses/models/download_history.dart';
+import 'package:muses/models/library_collections.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_collections_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_media_identity.dart';
 
 /// Loved songs for the media controls while the app shell is closed, such as
 /// when a car starts playback. It reads and writes the same Loved collection

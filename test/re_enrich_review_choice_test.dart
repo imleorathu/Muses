@@ -4,23 +4,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/controllers/local_track_batch_actions.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/batch_metadata_re_enrich.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/metadata_cover_resources.dart';
-import 'package:mornye/services/metadata_persistence_service.dart';
-import 'package:mornye/services/re_enrich_undo.dart';
-import 'package:mornye/services/re_enrich_undo_store.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/re_enrich_review_sheet.dart';
+import 'package:muses/controllers/local_track_batch_actions.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/batch_metadata_re_enrich.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/metadata_cover_resources.dart';
+import 'package:muses/services/metadata_persistence_service.dart';
+import 'package:muses/services/re_enrich_undo.dart';
+import 'package:muses/services/re_enrich_undo_store.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/re_enrich_review_sheet.dart';
 
 import 'support/re_enrich_settings.dart';
 
@@ -60,11 +60,11 @@ MetadataCoverPreview _cover(String name, int size) => MetadataCoverPreview(
   details: (width: size, height: size, bytes: 1),
 );
 
-Widget _host({required bool mornye, required Widget Function() child}) =>
+Widget _host({required bool muses, required Widget Function() child}) =>
     ProviderScope(
       overrides: [settingsProvider.overrideWith(ReEnrichTestSettings.new)],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: Builder(builder: (_) => child())),
@@ -72,7 +72,7 @@ Widget _host({required bool mornye, required Widget Function() child}) =>
     );
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     Future<Future<List<BatchReEnrichPreview>?> Function()> open(
       WidgetTester tester, {
       Size size = const Size(400, 900),
@@ -84,7 +84,7 @@ void main() {
       Future<List<BatchReEnrichPreview>?>? result;
       await tester.pumpWidget(
         _host(
-          mornye: mornye,
+          muses: muses,
           child: () => Builder(
             builder: (context) => TextButton(
               onPressed: () => result = showReEnrichReviewSheet(
@@ -109,7 +109,7 @@ void main() {
     ];
 
     testWidgets('a smaller cover starts off and Apply keeps the rest '
-        '($mornye)', (tester) async {
+        '($muses)', (tester) async {
       final result = await open(
         tester,
         loadCovers: (_) async => ReEnrichReviewCovers(
@@ -146,7 +146,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a larger cover starts on ($mornye)', (tester) async {
+    testWidgets('a larger cover starts on ($muses)', (tester) async {
       await open(
         tester,
         loadCovers: (_) async => ReEnrichReviewCovers(
@@ -158,7 +158,7 @@ void main() {
       expect(switches(tester), [true, true, true, true]);
     });
 
-    testWidgets('Cancel returns nothing to write ($mornye)', (tester) async {
+    testWidgets('Cancel returns nothing to write ($muses)', (tester) async {
       final result = await open(tester);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
@@ -166,7 +166,7 @@ void main() {
     });
 
     testWidgets('a phone stacks the current value above the new one '
-        '($mornye)', (tester) async {
+        '($muses)', (tester) async {
       await open(tester);
       final current = tester.getRect(find.text('Original Album'));
       final proposed = tester.getRect(find.text('Greatest Hits Collection'));
@@ -174,7 +174,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a desktop dialog shows them side by side ($mornye)', (
+    testWidgets('a desktop dialog shows them side by side ($muses)', (
       tester,
     ) async {
       debugDesktopPlatformOverride = true;
@@ -190,7 +190,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a computer panel picks changes with checkboxes ($mornye)', (
+    testWidgets('a computer panel picks changes with checkboxes ($muses)', (
       tester,
     ) async {
       debugDesktopPlatformOverride = true;
@@ -209,7 +209,7 @@ void main() {
         ))
           row.value,
       ];
-      if (!mornye) {
+      if (!muses) {
         // The Material dialog keeps its switches and cards.
         expect(find.byType(DesktopCheckRow), findsNothing);
         expect(switches(tester), [true, true, false, true]);
@@ -266,13 +266,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('one song: cancelling the review writes nothing ($mornye)', (
+    testWidgets('one song: cancelling the review writes nothing ($muses)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       final requests = <Map<String, dynamic>>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
         call,
@@ -313,7 +313,7 @@ void main() {
       Future<void>? action;
       await tester.pumpWidget(
         _host(
-          mornye: mornye,
+          muses: muses,
           child: () => Consumer(
             builder: (context, ref, _) => TextButton(
               onPressed: () => action = reEnrichLocalTracks(
@@ -352,13 +352,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a batch result undoes every song it changed ($mornye)', (
+    testWidgets('a batch result undoes every song it changed ($muses)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       final writes = <String>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
         call,
@@ -405,7 +405,7 @@ void main() {
       );
       await tester.pumpWidget(
         _host(
-          mornye: mornye,
+          muses: muses,
           child: () => Consumer(
             builder: (context, ref, _) => TextButton(
               onPressed: () => action = reEnrichLocalTracks(

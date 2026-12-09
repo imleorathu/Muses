@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/link/features/link_library_lookup.dart';
-import 'package:mornye/services/link/features/link_phone_features.dart';
-import 'package:mornye/services/link/features/link_save_offline.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/link/features/link_library_lookup.dart';
+import 'package:muses/services/link/features/link_phone_features.dart';
+import 'package:muses/services/link/features/link_save_offline.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('LinkAutoKeep');
 

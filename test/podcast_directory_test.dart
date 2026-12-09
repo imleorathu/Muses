@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mornye/services/podcasts/podcast_directory.dart';
-import 'package:mornye/services/podcasts/podcast_models.dart';
+import 'package:muses/services/podcasts/podcast_directory.dart';
+import 'package:muses/services/podcasts/podcast_models.dart';
 
 Map<String, Object?> _row(int id, String name, {String? feedUrl}) => {
   'wrapperType': 'track',

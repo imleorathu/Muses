@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/lastfm/lastfm_api.dart';
-import 'package:mornye/services/lastfm/lastfm_service.dart';
-import 'package:mornye/services/scrobbling/scrobbler.dart';
+import 'package:muses/services/lastfm/lastfm_api.dart';
+import 'package:muses/services/lastfm/lastfm_service.dart';
+import 'package:muses/services/scrobbling/scrobbler.dart';
 
 import 'support/lastfm_fakes.dart';
 

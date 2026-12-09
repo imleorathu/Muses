@@ -2,14 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
-import 'package:mornye/widgets/batch_convert_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/audio_conversion_utils.dart';
+import 'package:muses/widgets/batch_convert_sheet.dart';
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('the resampler quality moves by a tap or a drag ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('the resampler quality moves by a tap or a drag ($muses)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -19,7 +19,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.light) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.light) : ThemeData(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(

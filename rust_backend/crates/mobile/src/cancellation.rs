@@ -1,4 +1,4 @@
-use mornye_core::cancellation as core;
+use muses_core::cancellation as core;
 use std::sync::Arc;
 
 #[cfg_attr(feature = "uniffi", derive(uniffi::Enum))]

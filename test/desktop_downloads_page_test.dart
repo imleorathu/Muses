@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/queue_tab.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_download_row.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/download_item.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/queue_tab.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_download_row.dart';
+import 'package:muses/widgets/track_card.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -56,7 +56,7 @@ class _Queue extends DownloadQueueNotifier {
 Future<void> _pump(
   WidgetTester tester,
   List<DownloadStatus> statuses, {
-  required bool mornye,
+  required bool muses,
   required bool desktop,
 }) async {
   debugDesktopPlatformOverride = desktop;
@@ -73,7 +73,7 @@ Future<void> _pump(
         extensionProvider.overrideWith(_Extensions.new),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const Scaffold(body: QueueTab(librarySection: 'downloads')),
@@ -91,10 +91,10 @@ void main() {
     DownloadStatus.failed,
   ];
 
-  testWidgets('Mornye on a computer lists downloads as compact rows', (
+  testWidgets('Muses on a computer lists downloads as compact rows', (
     tester,
   ) async {
-    await _pump(tester, busy, mornye: true, desktop: true);
+    await _pump(tester, busy, muses: true, desktop: true);
     expect(find.byType(TrackCard), findsNothing);
     expect(find.byType(DesktopDownloadRow), findsNWidgets(3));
     // A one-line status keeps the 48 pt row of the app's desktop lists.
@@ -129,13 +129,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a cancelled download says so on a Mornye computer', (
+  testWidgets('a cancelled download says so on a Muses computer', (
     tester,
   ) async {
     await _pump(
       tester,
       const [DownloadStatus.skipped],
-      mornye: true,
+      muses: true,
       desktop: true,
     );
     final status = tester.widget<Text>(find.text('Download cancelled'));
@@ -143,21 +143,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Mornye on a computer shows a gray line when nothing waits', (
+  testWidgets('Muses on a computer shows a gray line when nothing waits', (
     tester,
   ) async {
-    await _pump(tester, const [], mornye: true, desktop: true);
+    await _pump(tester, const [], muses: true, desktop: true);
     final l10n = AppLocalizations.of(tester.element(find.byType(QueueTab)));
     final empty = tester.widget<Text>(find.text(l10n.libraryNoActiveDownloads));
     expect(empty.style?.fontSize, 13);
     expect(find.byKey(const ValueKey('downloads-pause')), findsNothing);
   });
 
-  for (final (mornye, desktop) in [(false, true), (true, false)]) {
-    testWidgets('Mornye $mornye, desktop $desktop keeps the track cards', (
+  for (final (muses, desktop) in [(false, true), (true, false)]) {
+    testWidgets('Muses $muses, desktop $desktop keeps the track cards', (
       tester,
     ) async {
-      await _pump(tester, busy, mornye: mornye, desktop: desktop);
+      await _pump(tester, busy, muses: muses, desktop: desktop);
       expect(find.byType(DesktopDownloadRow), findsNothing);
       expect(find.byType(TrackCard), findsNWidgets(3));
       expect(find.byKey(const ValueKey('downloads-pause')), findsNothing);

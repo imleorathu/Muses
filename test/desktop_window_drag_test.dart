@@ -2,12 +2,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart';
 
-const _channel = MethodChannel('com.zarz.mornye/window');
+const _channel = MethodChannel('com.musesapp.muses/window');
 
 void main() {
   final calls = <String>[];
@@ -43,7 +43,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.dark),
+        theme: MusesTheme.build(Brightness.dark),
         home: Scaffold(
           body: Stack(
             fit: StackFit.expand,
@@ -187,7 +187,7 @@ void main() {
     addTearDown(covered.dispose);
     await tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.dark),
+        theme: MusesTheme.build(Brightness.dark),
         home: Scaffold(
           body: Stack(
             fit: StackFit.expand,

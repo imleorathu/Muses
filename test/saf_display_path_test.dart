@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/utils/saf_display_path.dart';
+import 'package:muses/utils/saf_display_path.dart';
 
 void main() {
   group('SAF document locations', () {
@@ -94,11 +94,11 @@ void main() {
     test('normalizes an external-storage document URI', () {
       const uri =
           'content://com.android.externalstorage.documents/'
-          'document/primary%3AMusic%2FMornye%2FSong.flac';
+          'document/primary%3AMusic%2FMuses%2FSong.flac';
 
       expect(
         formatSafUriForDisplay(uri),
-        '/storage/emulated/0/Music/Mornye/Song.flac',
+        '/storage/emulated/0/Music/Muses/Song.flac',
       );
     });
 
@@ -110,12 +110,12 @@ void main() {
               'document/audio%3A1000192991',
           treeUri:
               'content://com.android.externalstorage.documents/'
-              'tree/primary%3AMusic%2FMornye',
-          treeDisplayPath: '/storage/emulated/0/Music/Mornye',
+              'tree/primary%3AMusic%2FMuses',
+          treeDisplayPath: '/storage/emulated/0/Music/Muses',
           relativeDir: 'Falling In Reverse/Popular Monster',
           fileName: '01 - Popular Monster.flac',
         ),
-        '/storage/emulated/0/Music/Mornye/'
+        '/storage/emulated/0/Music/Muses/'
         'Falling In Reverse/Popular Monster/01 - Popular Monster.flac',
       );
     });

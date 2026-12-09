@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/windows_dolby_setting_item.dart';
-import 'package:mornye/services/windows_media_playback_deck.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/windows_dolby_setting_item.dart';
+import 'package:muses/services/windows_media_playback_deck.dart';
 
 Future<ProviderContainer> _pump(
   WidgetTester tester,

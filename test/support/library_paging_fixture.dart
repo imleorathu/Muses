@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/services/library_queue_store.dart';
-import 'package:mornye/services/library_schema.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/services/library_queue_store.dart';
+import 'package:muses/services/library_schema.dart';
 
 /// Real schema17 local rows, two-source album ties, mirrored paths and an
 /// unavailable source. The history read fixture uses the same named columns

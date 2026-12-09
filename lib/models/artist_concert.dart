@@ -1,4 +1,4 @@
-import 'package:mornye/utils/string_utils.dart';
+import 'package:muses/utils/string_utils.dart';
 import 'package:timezone/data/latest_10y.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 

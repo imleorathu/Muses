@@ -10,29 +10,29 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/lyrics_ai_translation_page.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
-import 'package:mornye/services/lyrics_sidecar.dart';
-import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/lyrics_translation_sharing.dart';
-import 'package:mornye/services/source_metadata_events.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/utils/playback_seek_preview.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/lyrics_options_button.dart';
-import 'package:mornye/widgets/lyrics_options_activity.dart';
-import 'package:mornye/widgets/player_lyrics_section.dart';
-import 'package:mornye/widgets/settings_form.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/lyrics_translation_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/lyrics_ai_translation_page.dart';
+import 'package:muses/services/lyrics_ai_client.dart';
+import 'package:muses/services/lyrics_sidecar.dart';
+import 'package:muses/services/lyrics_translation.dart';
+import 'package:muses/services/lyrics_translation_sharing.dart';
+import 'package:muses/services/source_metadata_events.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/utils/playback_seek_preview.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/lyrics_options_button.dart';
+import 'package:muses/widgets/lyrics_options_activity.dart';
+import 'package:muses/widgets/player_lyrics_section.dart';
+import 'package:muses/widgets/settings_form.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'lyrics_translation_provider_test.dart' show MemoryLyricsAiKeyStore;
@@ -136,14 +136,14 @@ http.Response _translated(http.Request request, String prefix) {
 }
 
 Widget _app({
-  required bool mornye,
+  required bool muses,
   required List<Override> overrides,
   required Widget home,
 }) => ProviderScope(
   overrides: overrides,
   child: MaterialApp(
-    theme: mornye
-        ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+    theme: muses
+        ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
         : AppTheme.dark(),
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -154,7 +154,7 @@ Widget _app({
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   var parsedReplies = 0;
@@ -194,9 +194,9 @@ void main() {
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets('translation mode applies on tap '
-          '(desktop=$desktop, mornye=$mornye)', (tester) async {
+          '(desktop=$desktop, muses=$muses)', (tester) async {
         debugDesktopPlatformOverride = desktop;
         addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = Size(desktop ? 1200 : 390, 800);
@@ -204,7 +204,7 @@ void main() {
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
           _app(
-            mornye: mornye,
+            muses: muses,
             overrides: [
               initialSettingsProvider.overrideWithValue(const AppSettings()),
               lyricsAiKeyStoreProvider.overrideWithValue(
@@ -244,15 +244,15 @@ void main() {
     }
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('lyrics options honor accessible navigation opt-in ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('lyrics options honor accessible navigation opt-in ($muses)', (
       tester,
     ) async {
       final metadata = _Lyrics(_lyrics);
       addTearDown(metadata.dispose);
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           overrides: [
             initialSettingsProvider.overrideWithValue(
               const AppSettings(lyricsAiModel: 'gpt-4.1-mini'),
@@ -298,7 +298,7 @@ void main() {
     });
 
     testWidgets('lyrics options sit at the end and fade with fullscreen lyrics '
-        'off ($mornye)', (tester) async {
+        'off ($muses)', (tester) async {
       tester.view.physicalSize = const Size(420, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -308,7 +308,7 @@ void main() {
       addTearDown(preview.dispose);
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           overrides: [
             initialSettingsProvider.overrideWithValue(
               const AppSettings(
@@ -358,7 +358,7 @@ void main() {
 
     for (final desktop in [false, true]) {
       testWidgets('lyrics options fade and reveal without interrupting a menu '
-          '(desktop=$desktop, mornye=$mornye)', (tester) async {
+          '(desktop=$desktop, muses=$muses)', (tester) async {
         debugDesktopPlatformOverride = desktop;
         addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = Size(desktop ? 1200 : 420, 900);
@@ -370,7 +370,7 @@ void main() {
         addTearDown(preview.dispose);
         await tester.pumpWidget(
           _app(
-            mornye: mornye,
+            muses: muses,
             overrides: [
               initialSettingsProvider.overrideWithValue(
                 const AppSettings(lyricsAiModel: 'gpt-4.1-mini'),
@@ -475,7 +475,7 @@ void main() {
       });
     }
 
-    testWidgets('linked AI translation refreshes open lyrics ($mornye)', (
+    testWidgets('linked AI translation refreshes open lyrics ($muses)', (
       tester,
     ) async {
       final metadata = _Lyrics(_lyrics);
@@ -484,7 +484,7 @@ void main() {
       addTearDown(preview.dispose);
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           overrides: [
             initialSettingsProvider.overrideWithValue(
               const AppSettings(lyricsAiProvider: 'custom', lyricsAiModel: ''),
@@ -529,7 +529,7 @@ void main() {
 
     for (final pick in [false, true]) {
       testWidgets('the lyrics menu translates into '
-          '${pick ? 'a picked' : 'the settings'} language ($mornye)', (
+          '${pick ? 'a picked' : 'the settings'} language ($muses)', (
         tester,
       ) async {
         tester.view.physicalSize = const Size(420, 900);
@@ -544,7 +544,7 @@ void main() {
         final requests = <http.Request>[];
         await tester.pumpWidget(
           _app(
-            mornye: mornye,
+            muses: muses,
             overrides: [
               initialSettingsProvider.overrideWithValue(
                 AppSettings(
@@ -642,8 +642,8 @@ void main() {
     }
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('the lyrics menu saves the translation to the file ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('the lyrics menu saves the translation to the file ($muses)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(420, 900);
@@ -674,7 +674,7 @@ void main() {
       );
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           overrides: [
             initialSettingsProvider.overrideWithValue(
               const AppSettings(
@@ -764,7 +764,7 @@ void main() {
   >
   pumpSavedLyrics(
     WidgetTester tester, {
-    required bool mornye,
+    required bool muses,
     required String lyrics,
     required AppSettings settings,
     required List<String> saved,
@@ -795,7 +795,7 @@ void main() {
     );
     await tester.pumpWidget(
       _app(
-        mornye: mornye,
+        muses: muses,
         overrides: [
           initialSettingsProvider.overrideWithValue(settings),
           playbackStateProvider.overrideWith((ref) => playback.stream),
@@ -833,14 +833,14 @@ void main() {
     );
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('plain lyrics translate and save to a .mlrc file ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('plain lyrics translate and save to a .mlrc file ($muses)', (
       tester,
     ) async {
       final saved = <String>[];
       final (:metadata, :sidecar, :options) = await pumpSavedLyrics(
         tester,
-        mornye: mornye,
+        muses: muses,
         lyrics: 'Hello there\nSecond line',
         settings: const AppSettings(
           lyricsAiModel: 'gpt-4.1-mini',
@@ -899,7 +899,7 @@ void main() {
     final saved = <String>[];
     final (:metadata, :sidecar, :options) = await pumpSavedLyrics(
       tester,
-      mornye: false,
+      muses: false,
       lyrics: '[00:00.00]Hello there\n[00:03.00]Second line',
       settings: const AppSettings(
         lyricsAiModel: 'gpt-4.1-mini',
@@ -972,7 +972,7 @@ void main() {
       addTearDown(preview.dispose);
       await tester.pumpWidget(
         _app(
-          mornye: false,
+          muses: false,
           overrides: [
             initialSettingsProvider.overrideWithValue(
               AppSettings(
@@ -1031,7 +1031,7 @@ void main() {
     addTearDown(preview.dispose);
     await tester.pumpWidget(
       _app(
-        mornye: false,
+        muses: false,
         overrides: [
           playbackStateProvider.overrideWith((ref) => playback.stream),
           musicPlayerControllerProvider.overrideWith(
@@ -1069,13 +1069,13 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       _app(
-        mornye: true,
+        muses: true,
         overrides: [
           initialSettingsProvider.overrideWithValue(const AppSettings()),
           lyricsAiKeyStoreProvider.overrideWithValue(MemoryLyricsAiKeyStore()),
           lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
         ],
-        home: const MornyeSettingsForm(child: LyricsAiTranslationPage()),
+        home: const MusesSettingsForm(child: LyricsAiTranslationPage()),
       ),
     );
     await tester.pumpAndSettle();
@@ -1090,8 +1090,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('settings save the key and test the connection ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('settings save the key and test the connection ($muses)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(420, 1400);
@@ -1101,7 +1101,7 @@ void main() {
       var status = 200;
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           overrides: [
             initialSettingsProvider.overrideWithValue(const AppSettings()),
             lyricsAiKeyStoreProvider.overrideWithValue(keys),
@@ -1174,13 +1174,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a greyed Add Romanization says why ($mornye)', (tester) async {
+    testWidgets('a greyed Add Romanization says why ($muses)', (tester) async {
       tester.view.physicalSize = const Size(420, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           overrides: [
             initialSettingsProvider.overrideWithValue(
               const AppSettings(lyricsRomanize: false),
@@ -1214,7 +1214,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the model sheet says why its list cannot load ($mornye)', (
+    testWidgets('the model sheet says why its list cannot load ($muses)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(420, 1400);
@@ -1222,7 +1222,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           overrides: [
             initialSettingsProvider.overrideWithValue(const AppSettings()),
             lyricsAiKeyStoreProvider.overrideWithValue(
@@ -1248,13 +1248,13 @@ void main() {
     });
 
     testWidgets('the model sheet asks for a model it has no default for '
-        '($mornye)', (tester) async {
+        '($muses)', (tester) async {
       tester.view.physicalSize = const Size(420, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           overrides: [
             initialSettingsProvider.overrideWithValue(
               const AppSettings(
@@ -1286,13 +1286,13 @@ void main() {
     });
 
     testWidgets('a rejected server address loses its error when edited '
-        '($mornye)', (tester) async {
+        '($muses)', (tester) async {
       tester.view.physicalSize = const Size(420, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           overrides: [
             initialSettingsProvider.overrideWithValue(
               const AppSettings(
@@ -1322,7 +1322,7 @@ void main() {
       expect(find.text(invalid), findsNothing);
     });
 
-    testWidgets('settings pick where translations are saved ($mornye)', (
+    testWidgets('settings pick where translations are saved ($muses)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(420, 2400);
@@ -1330,7 +1330,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           overrides: [
             initialSettingsProvider.overrideWithValue(const AppSettings()),
             lyricsAiKeyStoreProvider.overrideWithValue(

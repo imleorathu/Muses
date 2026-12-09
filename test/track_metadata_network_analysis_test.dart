@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/screens/track_metadata_screen.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/audio_analysis_widget.dart';
-import 'package:mornye/widgets/hires_check_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/screens/track_metadata_screen.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/audio_analysis_widget.dart';
+import 'package:muses/widgets/hires_check_card.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -38,9 +38,9 @@ void main() {
     }
     await storage.dispose();
   });
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final protocol in NetworkProtocol.values) {
-      testWidgets('network delete capability: $protocol (Mornye=$mornye)', (
+      testWidgets('network delete capability: $protocol (Muses=$muses)', (
         tester,
       ) async {
         final item = LocalLibraryItem(
@@ -54,8 +54,8 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.dark)
+              theme: muses
+                  ? MusesTheme.build(Brightness.dark)
                   : ThemeData.dark(useMaterial3: true),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -110,7 +110,7 @@ void main() {
     }
     for (final format in ['flac', 'wav', 'mp3']) {
       testWidgets(
-        'network $format exposes supported analysers (Mornye=$mornye)',
+        'network $format exposes supported analysers (Muses=$muses)',
         (tester) async {
           final item = LocalLibraryItem(
             id: 'network://fixture/track.$format',
@@ -123,8 +123,8 @@ void main() {
           await tester.pumpWidget(
             ProviderScope(
               child: MaterialApp(
-                theme: mornye
-                    ? MornyeTheme.build(Brightness.dark)
+                theme: muses
+                    ? MusesTheme.build(Brightness.dark)
                     : ThemeData.dark(useMaterial3: true),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,

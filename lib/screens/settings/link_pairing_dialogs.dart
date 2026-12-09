@@ -3,14 +3,14 @@ import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/link/client/link_client_pairing.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/app_text_field.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/link/client/link_client_pairing.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/app_text_field.dart';
 
 String linkPairingErrorMessage(AppLocalizations l10n, LinkPairingError error) =>
     switch (error) {
@@ -260,7 +260,7 @@ class _LinkPinDialogState extends State<LinkPinDialog> {
       letterSpacing: 8,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final field = context.isMornye
+    final field = context.isMuses
         ? CupertinoTextField(
             key: LinkPinDialog.fieldKey,
             controller: _pin,
@@ -388,7 +388,7 @@ class _LinkPublicUrlDialogState extends State<LinkPublicUrlDialog> {
   }
 
   Widget _field() {
-    if (context.isMornye) {
+    if (context.isMuses) {
       return CupertinoTextField(
         key: LinkPublicUrlDialog.fieldKey,
         autofocus: true,
@@ -515,7 +515,7 @@ class _LinkManualAddDialogState extends State<LinkManualAddDialog> {
     String? hint,
     bool last = false,
   }) {
-    if (context.isMornye) {
+    if (context.isMuses) {
       return CupertinoTextField(
         key: key,
         controller: controller,

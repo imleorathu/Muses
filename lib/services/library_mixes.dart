@@ -1,15 +1,15 @@
 import 'dart:io';
 import 'dart:math';
 
-import 'package:mornye/services/autoplay_personalization.dart';
-import 'package:mornye/services/autoplay_signal.dart';
-import 'package:mornye/services/listening_statistics.dart' show listeningDay;
-import 'package:mornye/services/music_player_service.dart'
+import 'package:muses/services/autoplay_personalization.dart';
+import 'package:muses/services/autoplay_signal.dart';
+import 'package:muses/services/listening_statistics.dart' show listeningDay;
+import 'package:muses/services/music_player_service.dart'
     show rankAutoplayTracks;
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/sqlite_helpers.dart' show normalizeLookupText;
-import 'package:mornye/utils/artist_utils.dart' show splitArtistTagValues;
-import 'package:mornye/utils/file_access.dart'
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/sqlite_helpers.dart' show normalizeLookupText;
+import 'package:muses/utils/artist_utils.dart' show splitArtistTagValues;
+import 'package:muses/utils/file_access.dart'
     show isContentUri, stripCueTrackSuffix;
 
 /// A Library with fewer playable songs than this gets no mixes.

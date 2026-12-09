@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/services/library_duplicates.dart';
-import 'package:mornye/services/library_schema.dart';
-import 'package:mornye/services/network_storage_service.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/services/library_duplicates.dart';
+import 'package:muses/services/library_schema.dart';
+import 'package:muses/services/network_storage_service.dart';
 
 import 'support/sqlite_process_database.dart';
 

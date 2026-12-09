@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/services/audiobooks/audiobook_listing.dart';
-import 'package:mornye/services/audiobooks/audiobook_models.dart';
-import 'package:mornye/services/audiobooks/audiobook_names.dart';
-import 'package:mornye/services/audiobooks/audiobook_probe.dart';
-import 'package:mornye/services/media_chapters.dart';
-import 'package:mornye/services/platform_bridge.dart';
+import 'package:muses/services/audiobooks/audiobook_listing.dart';
+import 'package:muses/services/audiobooks/audiobook_models.dart';
+import 'package:muses/services/audiobooks/audiobook_names.dart';
+import 'package:muses/services/audiobooks/audiobook_probe.dart';
+import 'package:muses/services/media_chapters.dart';
+import 'package:muses/services/platform_bridge.dart';
 
 /// How far a scan of one folder got.
 @immutable

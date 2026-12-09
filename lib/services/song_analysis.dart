@@ -3,18 +3,18 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:flutter/foundation.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/automix_status.dart';
-import 'package:mornye/services/autoplay_signal.dart';
-import 'package:mornye/services/autoplay_sound_signal.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/song_analysis_store.dart';
-import 'package:mornye/services/song_feature_analyzer.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/file_access.dart' show isContentUri;
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/automix_status.dart';
+import 'package:muses/services/autoplay_signal.dart';
+import 'package:muses/services/autoplay_sound_signal.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/song_analysis_store.dart';
+import 'package:muses/services/song_feature_analyzer.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/file_access.dart' show isContentUri;
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('SongAnalysis');
 

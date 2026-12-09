@@ -77,7 +77,7 @@ class _LibraryPageTabsState extends State<_LibraryPageTabs>
       final motion = AppMotion.spatial(
         context,
         const AppMotionSpec(Duration.zero, Curves.linear),
-        mornye: MornyeMotion.standard,
+        muses: MusesMotion.standard,
       );
       _controller.animateTo(
         widget.selectedIndex,

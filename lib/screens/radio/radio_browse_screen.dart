@@ -1,23 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/screens/radio/radio_station_list_screen.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart'
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/screens/radio/radio_station_list_screen.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart'
     show networkDesktopInset;
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/radio/radio_common.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/radio/radio_common.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// The station genres, most used first; each opens its stations.
 class RadioGenresScreen extends ConsumerWidget {
@@ -130,8 +130,8 @@ class _RadioBrowsePageState extends State<_RadioBrowsePage> {
       for (final entry in entries.value ?? const <_BrowseEntry>[])
         if (query.isEmpty || entry.label.toLowerCase().contains(query)) entry,
     ];
-    // A Mornye computer lists plain rows at a list page's inset.
-    final desktop = context.isMornye && isDesktopPlatform;
+    // A Muses computer lists plain rows at a list page's inset.
+    final desktop = context.isMuses && isDesktopPlatform;
     final inset = desktop ? networkDesktopInset : wideListInset(context);
     final Widget body;
     if (entries.hasValue) {

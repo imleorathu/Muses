@@ -3,18 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/mornye_player_queue.dart';
-import 'package:mornye/widgets/player_queue_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/muses_player_queue.dart';
+import 'package:muses/widgets/player_queue_sheet.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -52,11 +52,11 @@ const _playlist = PlaylistPickerSummary(
 
 Future<_Collections> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required List<MediaItem> queue,
 }) async {
   final collections = _Collections();
-  final theme = mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light();
+  final theme = muses ? MusesTheme.build(Brightness.dark) : AppTheme.light();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -88,8 +88,8 @@ Future<_Collections> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: mornye
-              ? MornyePlayerQueue(colorScheme: theme.colorScheme)
+          body: muses
+              ? MusesPlayerQueue(colorScheme: theme.colorScheme)
               : PlayerQueueSheet(
                   colorScheme: theme.colorScheme,
                   scrollController: ScrollController(),
@@ -105,13 +105,13 @@ Future<_Collections> _pump(
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final mornye in [false, true]) {
-    testWidgets('the queue saves as a playlist in its order ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('the queue saves as a playlist in its order ($muses)', (
       tester,
     ) async {
       final collections = await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         queue: [
           for (final name in ['Current', 'Next', 'Last'])
             MediaItem(id: name, title: name, artist: 'Artist'),
@@ -122,7 +122,7 @@ void main() {
       await tester.tap(find.text('Evening'));
       await tester.pump();
       // The picker's Done is the last action; the queue has its own below.
-      final done = mornye
+      final done = muses
           ? tester
                 .widget<AppActionButton>(find.byType(AppActionButton).last)
                 .onPressed
@@ -137,21 +137,21 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the header fits a narrow phone ($mornye)', (tester) async {
+    testWidgets('the header fits a narrow phone ($muses)', (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         queue: [MediaItem(id: 'one', title: 'One', artist: 'Artist')],
       );
       expect(findByTooltip('Save queue as playlist'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('an empty queue has nothing to save ($mornye)', (tester) async {
-      await _pump(tester, mornye: mornye, queue: const []);
+    testWidgets('an empty queue has nothing to save ($muses)', (tester) async {
+      await _pump(tester, muses: muses, queue: const []);
       final save = findByTooltip('Save queue as playlist');
       if (save.evaluate().isNotEmpty) {
         await tester.tap(save, warnIfMissed: false);

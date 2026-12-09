@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -24,7 +24,7 @@ void main() {
   Future<void> open(
     WidgetTester tester,
     void Function(BuildContext context) show, {
-    bool mornye = false,
+    bool muses = false,
     double width = 1200,
   }) async {
     tester.view.physicalSize = Size(width, 900);
@@ -33,8 +33,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: mornye
-              ? MornyeTheme.build(Brightness.light)
+          theme: muses
+              ? MusesTheme.build(Brightness.light)
               : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -141,10 +141,10 @@ void main() {
   testWidgets('dialog corners follow the sheet radius of each style', (
     tester,
   ) async {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       await open(
         tester,
-        mornye: mornye,
+        muses: muses,
         (context) => showAppBottomSheet<void>(
           context: context,
           title: 'Title',
@@ -155,17 +155,17 @@ void main() {
           tester.widget<Dialog>(find.byKey(_dialogKey)).shape!
               as RoundedRectangleBorder;
       expect(shape.borderRadius, BorderRadius.circular(28));
-      expect(findByTooltip('Close'), mornye ? findsNothing : findsOneWidget);
+      expect(findByTooltip('Close'), muses ? findsNothing : findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });
 
-  testWidgets('a Mornye computer\'s panel is tinted nearly solid', (
+  testWidgets('a Muses computer\'s panel is tinted nearly solid', (
     tester,
   ) async {
     await open(
       tester,
-      mornye: true,
+      muses: true,
       (context) => showAppBottomSheet<void>(
         context: context,
         title: 'Title',
@@ -173,15 +173,15 @@ void main() {
       ),
     );
     // Its text sits over whole pages, so the page must not show through it.
-    final glass = tester.widget<MornyeGlassPanel>(
+    final glass = tester.widget<MusesGlassPanel>(
       find.descendant(
         of: find.byKey(_dialogKey),
-        matching: find.byType(MornyeGlassPanel),
+        matching: find.byType(MusesGlassPanel),
       ),
     );
-    expect(glass.tintOpacity, MornyeGlassPanel.desktopPanelTint);
+    expect(glass.tintOpacity, MusesGlassPanel.desktopPanelTint);
     expect(glass.refracts, isFalse);
-    expect(MornyeGlassPanel.desktopPanelTint, greaterThan(0.9));
+    expect(MusesGlassPanel.desktopPanelTint, greaterThan(0.9));
   });
 
   group('Material alert dialogs stay within M3 widths', () {

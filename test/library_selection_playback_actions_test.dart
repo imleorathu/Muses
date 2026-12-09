@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/library_selection_playback_actions.dart';
-import 'package:mornye/widgets/library_track_selection_bar.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/library_selection_playback_actions.dart';
+import 'package:muses/widgets/library_track_selection_bar.dart';
 
 class _Controller extends MusicPlayerController {
   List<String> enqueued = [];
@@ -49,9 +49,9 @@ void main() {
     },
   );
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final size in [const Size(390, 844), const Size(844, 390)]) {
-      testWidgets('batch playback preserves selection order ($mornye, $size)', (
+      testWidgets('batch playback preserves selection order ($muses, $size)', (
         tester,
       ) async {
         tester.view.physicalSize = size;
@@ -78,7 +78,7 @@ void main() {
               musicPlayerControllerProvider.overrideWithValue(controller),
             ],
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(

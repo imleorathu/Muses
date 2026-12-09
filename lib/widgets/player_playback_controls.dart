@@ -3,48 +3,48 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart' show M3ETheme;
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/link/link_source_names.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/audio_quality_badge_policy.dart';
-import 'package:mornye/utils/playback_seek_preview.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/audio_info_sheet.dart';
-import 'package:mornye/widgets/automix_status_badge.dart';
-import 'package:mornye/widgets/expressive_button_group.dart';
-import 'package:mornye/widgets/expressive_icon_button.dart';
-import 'package:mornye/widgets/expressive_playback_transport.dart';
-import 'package:mornye/widgets/lossless_mark.dart';
-import 'package:mornye/widgets/mornye_playback_button.dart';
-import 'package:mornye/widgets/mornye_playback_time.dart';
-import 'package:mornye/widgets/mornye_player_slider.dart';
-import 'package:mornye/widgets/playback_seek_slider.dart';
-import 'package:mornye/widgets/playback_tempo_sheet.dart';
-import 'package:mornye/widgets/playback_time_builder.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_state.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_widgets.dart';
-import 'package:mornye/widgets/player_timeline_pill.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/link/link_source_names.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/audio_quality_badge_policy.dart';
+import 'package:muses/utils/playback_seek_preview.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/audio_info_sheet.dart';
+import 'package:muses/widgets/automix_status_badge.dart';
+import 'package:muses/widgets/expressive_button_group.dart';
+import 'package:muses/widgets/expressive_icon_button.dart';
+import 'package:muses/widgets/expressive_playback_transport.dart';
+import 'package:muses/widgets/lossless_mark.dart';
+import 'package:muses/widgets/muses_playback_button.dart';
+import 'package:muses/widgets/muses_playback_time.dart';
+import 'package:muses/widgets/muses_player_slider.dart';
+import 'package:muses/widgets/playback_seek_slider.dart';
+import 'package:muses/widgets/playback_tempo_sheet.dart';
+import 'package:muses/widgets/playback_time_builder.dart';
+import 'package:muses/widgets/player_kinds/player_kind_state.dart';
+import 'package:muses/widgets/player_kinds/player_kind_widgets.dart';
+import 'package:muses/widgets/player_timeline_pill.dart';
 
-const _mornyeTimelinePadding = 28.0;
+const _musesTimelinePadding = 28.0;
 
 /// Shuffle and repeat in the desktop player, drawn as large as the
 /// reference app's.
 const _desktopModeIconSize = 24.0;
 
-/// Mornye's times drop to the plate's text line, except beside the
+/// Muses's times drop to the plate's text line, except beside the
 /// desktop's plain label.
-Widget _mornyeClock(Widget time, {required bool plain}) =>
-    plain ? time : MornyeTimelineText(child: time);
+Widget _musesClock(Widget time, {required bool plain}) =>
+    plain ? time : MusesTimelineText(child: time);
 
 class PlayerPlaybackControls extends ConsumerWidget {
   final String mediaId;
@@ -85,7 +85,7 @@ class PlayerPlaybackControls extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(musicPlayerControllerProvider);
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final isPlaying = ref.watch(playbackPlayingProvider);
     final isLoading = ref.watch(playbackLoadingProvider);
     final l10n = context.l10n;
@@ -99,21 +99,21 @@ class PlayerPlaybackControls extends ConsumerWidget {
       chapters: chapters,
     );
     final nextTooltip = playerNextTooltip(l10n, kind, chapters: chapters);
-    // Mornye's desktop player keeps a compact transport, with shuffle
+    // Muses's desktop player keeps a compact transport, with shuffle
     // and repeat at the timeline's ends; its phone player has them in the queue.
-    final desktopMornye = mornye && edgeAligned;
+    final desktopMuses = muses && edgeAligned;
     final showModes =
-        kind.isSong && showPlaybackModes && (!mornye || edgeAligned);
-    final skipSize = desktopMornye ? 30.0 : 40.0;
-    final playPauseSize = desktopMornye
+        kind.isSong && showPlaybackModes && (!muses || edgeAligned);
+    final skipSize = desktopMuses ? 30.0 : 40.0;
+    final playPauseSize = desktopMuses
         ? (isPlaying ? 34.0 : 32.0)
         : compact
         ? (isPlaying ? 44.0 : 40.0)
         : (isPlaying ? 60.0 : 54.0);
     // The desktop times are faint, white at 31% in the reference app.
     final timeStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-      fontSize: desktopMornye ? 10 : null,
-      color: desktopMornye
+      fontSize: desktopMuses ? 10 : null,
+      color: desktopMuses
           ? colorScheme.onSurface.withValues(alpha: 0.31)
           : colorScheme.onSurfaceVariant,
     );
@@ -128,7 +128,7 @@ class PlayerPlaybackControls extends ConsumerWidget {
           if (live)
             SizedBox(
               key: const ValueKey('player-live-row'),
-              height: mornye ? 44 : 56,
+              height: muses ? 44 : 56,
               child: Center(
                 child: PlayerLiveMark(color: colorScheme.onSurfaceVariant),
               ),
@@ -151,8 +151,8 @@ class PlayerPlaybackControls extends ConsumerWidget {
                       padding: EdgeInsets.symmetric(
                         horizontal: edgeAligned
                             ? 0
-                            : mornye
-                            ? _mornyeTimelinePadding
+                            : muses
+                            ? _musesTimelinePadding
                             : 16,
                       ),
                       child: Column(
@@ -160,17 +160,17 @@ class PlayerPlaybackControls extends ConsumerWidget {
                           SliderTheme(
                             data: SliderThemeData(
                               trackHeight: 4,
-                              activeTrackColor: mornye
+                              activeTrackColor: muses
                                   ? colorScheme.onSurface
                                   : colorScheme.primary,
                               // Material matches the volume slider's M3 inactive
                               // track below it.
-                              inactiveTrackColor: mornye
+                              inactiveTrackColor: muses
                                   ? colorScheme.onSurface.withValues(
                                       alpha: 0.18,
                                     )
                                   : colorScheme.secondaryContainer,
-                              thumbColor: mornye
+                              thumbColor: muses
                                   ? colorScheme.onSurface
                                   : colorScheme.primary,
                               // A 7dp thumb was hard to grab; 10dp with a 24dp overlay
@@ -192,20 +192,20 @@ class PlayerPlaybackControls extends ConsumerWidget {
                               edgeAligned: edgeAligned,
                             ),
                           ),
-                          if (!mornye) const SizedBox(height: 8),
-                          // Mornye sets the times and the pill between them
+                          if (!muses) const SizedBox(height: 8),
+                          // Muses sets the times and the pill between them
                           // close under the track, inside its touch band.
                           Transform.translate(
                             offset: Offset(
                               0,
-                              mornye ? -mornyeTimelineLineLift : 0,
+                              muses ? -musesTimelineLineLift : 0,
                             ),
                             child: Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: edgeAligned
                                     ? 0
-                                    : mornye
-                                    ? MornyePlayerSlider.horizontalInset
+                                    : muses
+                                    ? MusesPlayerSlider.horizontalInset
                                     : 12,
                               ),
                               child: PlaybackTimeBuilder(
@@ -215,14 +215,14 @@ class PlayerPlaybackControls extends ConsumerWidget {
                                 playback: playback,
                                 preview: preview,
                                 builder: (context, elapsedSeconds) => Row(
-                                  crossAxisAlignment: mornye
+                                  crossAxisAlignment: muses
                                       ? CrossAxisAlignment.start
                                       : CrossAxisAlignment.center,
                                   children: [
-                                    if (mornye)
-                                      _mornyeClock(
-                                        plain: desktopMornye,
-                                        MornyePlaybackTime(
+                                    if (muses)
+                                      _musesClock(
+                                        plain: desktopMuses,
+                                        MusesPlaybackTime(
                                           key: ValueKey('elapsed:$mediaId'),
                                           seconds: elapsedSeconds,
                                           style: timeStyle,
@@ -237,10 +237,10 @@ class PlayerPlaybackControls extends ConsumerWidget {
                                         style: timeStyle,
                                       ),
                                     Expanded(child: Center(child: quality)),
-                                    if (mornye)
-                                      _mornyeClock(
-                                        plain: desktopMornye,
-                                        MornyePlaybackTime(
+                                    if (muses)
+                                      _musesClock(
+                                        plain: desktopMuses,
+                                        MusesPlaybackTime(
                                           key: ValueKey('remaining:$mediaId'),
                                           // Subtract whole seconds so both labels roll together,
                                           // even when the track duration includes milliseconds.
@@ -285,18 +285,18 @@ class PlayerPlaybackControls extends ConsumerWidget {
                                   child: _QualityBadge(
                                     metadata: metadata,
                                     colorScheme: colorScheme,
-                                    plain: desktopMornye,
+                                    plain: desktopMuses,
                                   ),
                                 ),
                                 PlaybackTempoBadge(colorScheme: colorScheme),
                               ],
                             ),
-                            // Mornye's pills sit at the top of their touch
+                            // Muses's pills sit at the top of their touch
                             // target: the status goes right under them.
                             Transform.translate(
                               offset: Offset(
                                 0,
-                                mornye ? mornyeTimelineLineHeight - 44 : 0,
+                                muses ? musesTimelineLineHeight - 44 : 0,
                               ),
                               child: const AutoMixStatusBadge(),
                             ),
@@ -306,16 +306,16 @@ class PlayerPlaybackControls extends ConsumerWidget {
               ),
             ),
           SizedBox(
-            height: desktopMornye
+            height: desktopMuses
                 ? 0
                 : compact
                 ? 8
-                : transportTopPadding + (mornye ? 0 : 8),
+                : transportTopPadding + (muses ? 0 : 8),
           ),
           // The reference app sets previous and next 87 pt either side of
           // play, whatever the timeline's width, with the modes' glyphs
           // 5 pt inside its ends.
-          if (desktopMornye && showModes && !spoken)
+          if (desktopMuses && showModes && !spoken)
             // The buttons' glyphs hang from their top padding, so the row
             // moves up rather than shrinking.
             Transform.translate(
@@ -333,7 +333,7 @@ class PlayerPlaybackControls extends ConsumerWidget {
                         child: PlayerPlaybackModeButton(
                           mode: PlayerPlaybackMode.shuffle,
                           colorScheme: colorScheme,
-                          mornyeIconSize: _desktopModeIconSize,
+                          musesIconSize: _desktopModeIconSize,
                           dimWhenOff: true,
                         ),
                       ),
@@ -345,14 +345,14 @@ class PlayerPlaybackControls extends ConsumerWidget {
                         child: PlayerPlaybackModeButton(
                           mode: PlayerPlaybackMode.repeat,
                           colorScheme: colorScheme,
-                          mornyeIconSize: _desktopModeIconSize,
+                          musesIconSize: _desktopModeIconSize,
                           dimWhenOff: true,
                         ),
                       ),
                     ),
                     Transform.translate(
                       offset: const Offset(-87, 0),
-                      child: MornyePlaybackButton(
+                      child: MusesPlaybackButton(
                         icon: CupertinoIcons.backward_fill,
                         color: colorScheme.onSurface,
                         iconSize: skipSize,
@@ -360,7 +360,7 @@ class PlayerPlaybackControls extends ConsumerWidget {
                         onPressed: controller.previous,
                       ),
                     ),
-                    MornyePlaybackButton(
+                    MusesPlaybackButton(
                       icon: isPlaying
                           ? CupertinoIcons.pause_fill
                           : CupertinoIcons.play_fill,
@@ -375,7 +375,7 @@ class PlayerPlaybackControls extends ConsumerWidget {
                     ),
                     Transform.translate(
                       offset: const Offset(87, 0),
-                      child: MornyePlaybackButton(
+                      child: MusesPlaybackButton(
                         icon: CupertinoIcons.forward_fill,
                         color: colorScheme.onSurface,
                         iconSize: skipSize,
@@ -387,7 +387,7 @@ class PlayerPlaybackControls extends ConsumerWidget {
                 ),
               ),
             )
-          else if (!mornye && materialExpressiveEnabled(context))
+          else if (!muses && materialExpressiveEnabled(context))
             Padding(
               padding: EdgeInsets.symmetric(horizontal: edgeAligned ? 0 : 16),
               child: ExpressivePlaybackTransport(
@@ -449,7 +449,7 @@ class PlayerPlaybackControls extends ConsumerWidget {
           else
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: mornye && !edgeAligned ? (compact ? 16 : 32) : 0,
+                horizontal: muses && !edgeAligned ? (compact ? 16 : 32) : 0,
               ),
               child: Row(
                 // Edge to edge, the shuffle and repeat buttons line up with
@@ -465,8 +465,8 @@ class PlayerPlaybackControls extends ConsumerWidget {
                     ),
                   // Previous and next stay at the row's ends, smaller, and
                   // move by chapter when the item has chapters.
-                  if (spoken && mornye)
-                    MornyePlaybackButton(
+                  if (spoken && muses)
+                    MusesPlaybackButton(
                       icon: CupertinoIcons.backward_fill,
                       color: colorScheme.onSurfaceVariant,
                       iconSize: skipSize * 0.6,
@@ -480,8 +480,8 @@ class PlayerPlaybackControls extends ConsumerWidget {
                       icon: const Icon(Icons.skip_previous),
                       onPressed: controller.previous,
                     ),
-                  if (skip != null && mornye)
-                    MornyePlaybackButton(
+                  if (skip != null && muses)
+                    MusesPlaybackButton(
                       icon: SkipSecondsIcon.cupertinoGlyph(
                         skip.back,
                         forward: false,
@@ -499,8 +499,8 @@ class PlayerPlaybackControls extends ConsumerWidget {
                       icon: SkipSecondsIcon(seconds: skip.back, forward: false),
                       onPressed: controller.skipBack,
                     )
-                  else if (mornye)
-                    MornyePlaybackButton(
+                  else if (muses)
+                    MusesPlaybackButton(
                       icon: CupertinoIcons.backward_fill,
                       color: colorScheme.onSurface,
                       iconSize: skipSize,
@@ -515,8 +515,8 @@ class PlayerPlaybackControls extends ConsumerWidget {
                       icon: const Icon(Icons.skip_previous),
                       onPressed: controller.previous,
                     ),
-                  if (mornye)
-                    MornyePlaybackButton(
+                  if (muses)
+                    MusesPlaybackButton(
                       icon: isPlaying
                           ? CupertinoIcons.pause_fill
                           : CupertinoIcons.play_fill,
@@ -550,8 +550,8 @@ class PlayerPlaybackControls extends ConsumerWidget {
                           ? null
                           : () => controller.togglePlayPause(isPlaying),
                     ),
-                  if (skip != null && mornye)
-                    MornyePlaybackButton(
+                  if (skip != null && muses)
+                    MusesPlaybackButton(
                       icon: SkipSecondsIcon.cupertinoGlyph(
                         skip.forward,
                         forward: true,
@@ -572,8 +572,8 @@ class PlayerPlaybackControls extends ConsumerWidget {
                       ),
                       onPressed: controller.skipForward,
                     )
-                  else if (mornye)
-                    MornyePlaybackButton(
+                  else if (muses)
+                    MusesPlaybackButton(
                       icon: CupertinoIcons.forward_fill,
                       color: colorScheme.onSurface,
                       iconSize: skipSize,
@@ -588,8 +588,8 @@ class PlayerPlaybackControls extends ConsumerWidget {
                       icon: const Icon(Icons.skip_next),
                       onPressed: controller.next,
                     ),
-                  if (spoken && mornye)
-                    MornyePlaybackButton(
+                  if (spoken && muses)
+                    MusesPlaybackButton(
                       icon: CupertinoIcons.forward_fill,
                       color: colorScheme.onSurfaceVariant,
                       iconSize: skipSize * 0.6,
@@ -689,7 +689,7 @@ class PlayerPlaybackModeButton extends ConsumerWidget {
     this.secondary = false,
     this.size = 48,
     this.iconSize = 24,
-    this.mornyeIconSize = 20,
+    this.musesIconSize = 20,
     this.dimWhenOff = false,
     this.enabled = true,
   });
@@ -702,10 +702,10 @@ class PlayerPlaybackModeButton extends ConsumerWidget {
   final double size;
   final double iconSize;
 
-  /// The glyph's size in Mornye, which keeps the plain icon button.
-  final double mornyeIconSize;
+  /// The glyph's size in Muses, which keeps the plain icon button.
+  final double musesIconSize;
 
-  /// Mornye only: an off mode draws at 55%, as the reference app's desktop
+  /// Muses only: an off mode draws at 55%, as the reference app's desktop
   /// player draws it.
   final bool dimWhenOff;
   final bool enabled;
@@ -718,14 +718,14 @@ class PlayerPlaybackModeButton extends ConsumerWidget {
       mode,
     );
     final onPressed = enabled ? toggle : null;
-    if (context.isMornye) {
+    if (context.isMuses) {
       // Plain over the player's backdrop; a fill marks the active mode, as
       // on the capsule.
       return Semantics(
         toggled: selected,
         child: AppIconButton(
           tooltip: tooltip,
-          iconSize: mornyeIconSize,
+          iconSize: musesIconSize,
           isSelected: selected,
           color: dimWhenOff && !selected
               ? colorScheme.onSurface.withValues(alpha: 0.55)
@@ -935,36 +935,36 @@ class _QualityBadge extends ConsumerWidget {
   }
 
   Widget _buildBadge(BuildContext context, {required bool simple}) {
-    final mornye = context.isMornye;
-    // Mornye names a lossless tier in a small plate (Lossless, Hi-Res
+    final muses = context.isMuses;
+    // Muses names a lossless tier in a small plate (Lossless, Hi-Res
     // Lossless); its bit depth and sample rate are one tap away in the Audio
     // info sheet. Any other format keeps its figures.
     final word = metadata.simpleQualityLabel;
     final tier = word == simpleQualityLossless || word == simpleQualityHiRes;
-    final text = mornye && tier
+    final text = muses && tier
         ? playerQualityBadgeLabel(word)
         : simple
         ? word
         : metadata.qualityLabel;
     if (text == null || text.isEmpty) return const SizedBox.shrink();
-    final radius = BorderRadius.circular(mornye ? 6 : 20);
+    final radius = BorderRadius.circular(muses ? 6 : 20);
     final badge = Container(
       padding: EdgeInsets.symmetric(
         horizontal: plain
             ? 4
-            : mornye
+            : muses
             ? 8
             : 10,
         vertical: plain
             ? 0
-            : mornye
+            : muses
             ? 3
             : 5,
       ),
       decoration: BoxDecoration(
         color: plain
             ? null
-            : mornye
+            : muses
             ? colorScheme.onSurface.withValues(alpha: 0.10)
             : colorScheme.surfaceContainerHigh,
         borderRadius: radius,
@@ -972,7 +972,7 @@ class _QualityBadge extends ConsumerWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (mornye && tier)
+          if (muses && tier)
             LosslessMark(
               size: plain ? 10 : 11,
               color: colorScheme.onSurfaceVariant,
@@ -980,10 +980,10 @@ class _QualityBadge extends ConsumerWidget {
           else
             AppIcon.adaptive(
               Icons.graphic_eq,
-              size: mornye ? 13 : 14,
+              size: muses ? 13 : 14,
               color: colorScheme.onSurfaceVariant,
             ),
-          SizedBox(width: mornye ? 5 : 6),
+          SizedBox(width: muses ? 5 : 6),
           Flexible(
             child: Text(
               text,
@@ -991,7 +991,7 @@ class _QualityBadge extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 fontSize: plain ? 10 : 12,
-                fontWeight: mornye ? FontWeight.w500 : null,
+                fontWeight: muses ? FontWeight.w500 : null,
                 color: colorScheme.onSurfaceVariant,
                 letterSpacing: 0.2,
               ),

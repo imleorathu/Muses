@@ -1,6 +1,6 @@
 # Network storage
 
-Open Settings → Network storage in Material or Mornye. Add a named connection,
+Open Settings → Network storage in Material or Muses. Add a named connection,
 choose the protocol, enter its address and optional credentials, then choose
 **Connect and save**. The app checks access before saving. Edit the connection
 to change credentials or remove it. Removing a connection never deletes files
@@ -42,7 +42,7 @@ file). A song opens from its copy only once the copy is complete, so the next
 song starts without waiting for the server and gapless playback holds; until
 then it streams. Copies are checked against the server's size and modification
 time or entity tag, and an edit or deletion made in the app drops its copy.
-Saved offline copies take priority, and Mornye Link songs are not cached.
+Saved offline copies take priority, and Muses Link songs are not cached.
 
 Browsing alone does not add anything to the Library. Inside an SMB or WebDAV
 folder, choose **Add folder to Library** to index that folder and its subfolders.
@@ -130,7 +130,7 @@ part of this browser.
 For ALAC playback, the Android player can use its bundled FFmpeg decoder
 when the device lacks one. Windows and Linux play ALAC through libmpv.
 On iOS and macOS, AVPlayer opens ALAC directly. If it cannot open a song,
-Mornye can retry from a temporary FLAC copy. Formats such as APE, WavPack
+Muses can retry from a temporary FLAC copy. Formats such as APE, WavPack
 and DSD use a playback copy up front. A song that still cannot play is
 named in a notice and skipped.
 
@@ -206,7 +206,7 @@ range transfers and cache reuse. It also exercises the platform decoder with
 silent WAV data through the loopback proxy, including preparation, playback
 and seeking.
 
-`cargo test -p mornye-mobile network_tags --lib` from `rust_backend` checks
+`cargo test -p muses-mobile network_tags --lib` from `rust_backend` checks
 FLAC metadata/cover extraction, seeking past M4A audio to tail tags, and rejection
 of external URLs and large non-range responses. Flutter metadata service tests
 cover shared reads, recoverable failures, and embedded cover caching; the Now

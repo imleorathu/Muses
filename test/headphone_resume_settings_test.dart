@@ -4,24 +4,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 const _title = 'Play when headphones or a car connect';
 
 Future<ProviderContainer> _pumpPage(
   WidgetTester tester, {
-  bool mornye = false,
+  bool muses = false,
   AppSettings settings = const AppSettings(),
   String locale = 'en',
 }) async {
@@ -38,8 +38,8 @@ Future<ProviderContainer> _pumpPage(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: mornye
-            ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+        theme: muses
+            ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
             : AppTheme.light(),
         locale: Locale(locale),
         localizationsDelegates: appLocalizationsDelegates,
@@ -87,18 +87,18 @@ void main() {
     debugDesktopPlatformOverride = null;
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('one three-way choice, off by default ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('one three-way choice, off by default ($muses)', (
       tester,
     ) async {
-      final container = await _pumpPage(tester, mornye: mornye);
+      final container = await _pumpPage(tester, muses: muses);
       await _scrollToChoice(tester);
       // The page has other choices of this kind: this is the one with Always.
       expect(
         find.ancestor(
           of: _option('Always'),
-          matching: mornye
-              ? find.byType(MornyeSegmentedControl)
+          matching: muses
+              ? find.byType(MusesSegmentedControl)
               : find.byType(SettingsSegmentedChoice<String>),
         ),
         findsOneWidget,
@@ -133,8 +133,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Indonesian shows its own choices ($mornye)', (tester) async {
-      await _pumpPage(tester, mornye: mornye, locale: 'id');
+    testWidgets('Indonesian shows its own choices ($muses)', (tester) async {
+      await _pumpPage(tester, muses: muses, locale: 'id');
       // By its title: the page holds other segmented controls above it.
       await tester.scrollUntilVisible(
         find.text('Putar saat earphone atau mobil terhubung'),
@@ -148,12 +148,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the external player hides the choice ($mornye)', (
+    testWidgets('the external player hides the choice ($muses)', (
       tester,
     ) async {
       await _pumpPage(
         tester,
-        mornye: mornye,
+        muses: muses,
         settings: const AppSettings(playerMode: 'external'),
       );
       expect(find.text(_title), findsNothing);

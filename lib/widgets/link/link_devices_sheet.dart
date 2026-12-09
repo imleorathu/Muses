@@ -4,28 +4,28 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/link/features/link_desktop_remote.dart';
-import 'package:mornye/services/link/features/link_downloads.dart';
-import 'package:mornye/services/link/features/link_connect_devices.dart';
-import 'package:mornye/services/link/features/link_remote_playback.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/link/together/link_together_controller.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/expressive_icon_button.dart';
-import 'package:mornye/widgets/link/link_actions.dart';
-import 'package:mornye/widgets/link/link_library_actions.dart';
-import 'package:mornye/widgets/link/link_play_together.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/link/features/link_desktop_remote.dart';
+import 'package:muses/services/link/features/link_downloads.dart';
+import 'package:muses/services/link/features/link_connect_devices.dart';
+import 'package:muses/services/link/features/link_remote_playback.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/link/together/link_together_controller.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/expressive_icon_button.dart';
+import 'package:muses/widgets/link/link_actions.dart';
+import 'package:muses/widgets/link/link_library_actions.dart';
+import 'package:muses/widgets/link/link_play_together.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// Opens the Devices sheet: where the music plays, this phone or the paired
 /// desktop, and the desktop's downloads.
@@ -58,10 +58,10 @@ class LinkDevicesButton extends ConsumerWidget {
     final remote = ref.watch(activeRemotePlaybackProvider);
     final color =
         this.color ??
-        (remote != null && !context.isMornye
+        (remote != null && !context.isMuses
             ? Theme.of(context).colorScheme.primary
             : null);
-    final icon = AppIcon(switch ((remote == null, context.isMornye)) {
+    final icon = AppIcon(switch ((remote == null, context.isMuses)) {
       (true, true) => CupertinoIcons.device_phone_portrait,
       (true, false) => Icons.phone_android,
       (false, true) => CupertinoIcons.desktopcomputer,
@@ -286,7 +286,7 @@ IconData _connectDeviceIcon(String kind) => switch (kind) {
   'phone' => Icons.phone_android,
   'cast' => Icons.cast,
   'server' => Icons.speaker,
-  'window' || 'browser' || 'mornye' => Icons.computer,
+  'window' || 'browser' || 'muses' => Icons.computer,
   _ => Icons.devices_other,
 };
 
@@ -296,7 +296,7 @@ String? _connectDeviceKind(AppLocalizations l10n, String kind) =>
       'cast' => l10n.linkDeviceKindCast,
       'server' => l10n.linkDeviceKindSpeaker,
       'browser' => l10n.linkDeviceKindBrowser,
-      'window' || 'mornye' => l10n.linkDeviceKindComputer,
+      'window' || 'muses' => l10n.linkDeviceKindComputer,
       _ => null,
     };
 
@@ -307,7 +307,7 @@ String _connectDeviceName(AppLocalizations l10n, LinkConnectDevice device) {
 }
 
 /// One device a `connect.devices` host lists: its kind under the name (the
-/// Mornye style shows no row icons), or why it cannot play.
+/// Muses style shows no row icons), or why it cannot play.
 SettingsItem _connectDeviceItem(
   BuildContext context,
   LinkConnectDevice device, {
@@ -409,17 +409,17 @@ class LinkPlayingOnLabel extends ConsumerWidget {
     }
     final color = this.color ?? Theme.of(context).colorScheme.primary;
     final textTheme = Theme.of(context).textTheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     // Music names the playback route in small footnote type under the
     // player's actions.
     final label = LinkPlayingOnText(
       color: color,
-      style: mornye
+      style: muses
           ? textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600)
           : textTheme.labelLarge,
-      glyphSize: mornye ? 13 : 16,
+      glyphSize: muses ? 13 : 16,
     );
-    if (mornye) {
+    if (muses) {
       return CupertinoButton(
         key: const ValueKey('link-playing-on'),
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -476,7 +476,7 @@ class LinkPlayingOnText extends ConsumerWidget {
         if (transfer == null)
           AppIcon(
             // The computer follows a phone; a phone, the computer.
-            switch ((isDesktopPlatform, context.isMornye)) {
+            switch ((isDesktopPlatform, context.isMuses)) {
               (true, true) => CupertinoIcons.device_phone_portrait,
               (true, false) => Icons.phone_android,
               (false, true) => CupertinoIcons.desktopcomputer,

@@ -5,17 +5,17 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/models/extension.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/extension_storage_service.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/providers/repo_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
+import 'package:muses/models/extension.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/extension_storage_service.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/providers/repo_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
 
-export 'package:mornye/models/extension.dart';
+export 'package:muses/models/extension.dart';
 
 part 'extension_provider_priority.dart';
 
@@ -752,7 +752,7 @@ class ExtensionNotifier extends Notifier<ExtensionState> {
       if (repoState.isInitialized) configuredUrls = repoState.registryUrls;
       final tmp = await getTemporaryDirectory();
       destDir = await Directory(
-        '${tmp.path}/mornye_restore_ext',
+        '${tmp.path}/muses_restore_ext',
       ).create(recursive: true);
     } catch (e) {
       _log.w('Restore: failed to prepare extension store: $e');

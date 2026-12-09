@@ -3,16 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/track_provider.dart';
-import 'package:mornye/screens/artist_screen.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/desktop/desktop_scroll_arrows.dart';
-import 'package:mornye/widgets/selection_bottom_bar.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/track_provider.dart';
+import 'package:muses/screens/artist_screen.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
+import 'package:muses/widgets/selection_bottom_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/tooltip_finder.dart';
@@ -32,7 +32,7 @@ final _albums = [
 
 Future<void> _pumpArtist(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   List<ArtistAlbum>? albums,
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -40,7 +40,7 @@ Future<void> _pumpArtist(
   tester.view.physicalSize = const Size(1200, 1800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(channel, (_) async => null);
@@ -48,7 +48,7 @@ Future<void> _pumpArtist(
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: ArtistScreen(
@@ -117,14 +117,14 @@ void main() {
     debugDesktopPlatformOverride = null;
   });
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
     for (final platform in [TargetPlatform.windows, TargetPlatform.macOS]) {
       testWidgets(
         '$style $platform: modifier clicks select albums and keyboard clears them',
         (tester) async {
           debugDesktopPlatformOverride = true;
-          await _pumpArtist(tester, mornye: mornye);
+          await _pumpArtist(tester, muses: muses);
           final modifier = platform == TargetPlatform.macOS
               ? LogicalKeyboardKey.metaLeft
               : LogicalKeyboardKey.controlLeft;
@@ -163,7 +163,7 @@ void main() {
       tester,
     ) async {
       debugDesktopPlatformOverride = true;
-      await _pumpArtist(tester, mornye: mornye);
+      await _pumpArtist(tester, muses: muses);
       await _click(tester, 2, secondary: true);
       expect(find.byType(SelectionBottomBar), findsNothing);
       expect(find.byType(AnimatedSelectionCheckbox), findsNothing);
@@ -204,8 +204,8 @@ void main() {
             artists: 'Example Artist',
           ),
       ];
-      await _pumpArtist(tester, mornye: mornye, albums: albums);
-      // Mornye's highlights row scrolls too; the albums are the last shelf.
+      await _pumpArtist(tester, muses: muses, albums: albums);
+      // Muses's highlights row scrolls too; the albums are the last shelf.
       final shelf = find.byType(DesktopScrollArrows).last;
       final list = find.descendant(of: shelf, matching: find.byType(ListView));
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -247,7 +247,7 @@ void main() {
       tester,
     ) async {
       debugDesktopPlatformOverride = false;
-      await _pumpArtist(tester, mornye: mornye);
+      await _pumpArtist(tester, muses: muses);
       await tester.longPress(_card(2));
       await tester.pumpAndSettle();
       _expectSelection(tester, {2});
@@ -261,7 +261,7 @@ void main() {
       tester,
     ) async {
       debugDesktopPlatformOverride = false;
-      await _pumpArtist(tester, mornye: mornye);
+      await _pumpArtist(tester, muses: muses);
       await tester.longPress(_card(2));
       await tester.pumpAndSettle();
       SelectionBottomBar bar() =>

@@ -7,66 +7,66 @@ import 'package:flutter/foundation.dart'
     show ValueListenable, ValueNotifier, compute, visibleForTesting;
 import 'package:flutter/widgets.dart'
     show AppLifecycleState, WidgetsBinding, WidgetsBindingObserver;
-import 'package:mornye/services/playback_notification.dart';
+import 'package:muses/services/playback_notification.dart';
 import 'package:audio_session/audio_session.dart'
     show
         AudioDevice,
         AudioSession,
         AudioSessionConfiguration,
         AudioInterruptionType;
-import 'package:mornye/services/listening_statistics.dart' show ListeningTrack;
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/app_state_database.dart';
-import 'package:mornye/services/media_chapters.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_library_browser.dart';
-import 'package:mornye/services/sqlite_helpers.dart' show normalizeLookupText;
-import 'package:mornye/services/stream_gateway.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/playback_normalization.dart';
-import 'package:mornye/services/playback_automation.dart';
-import 'package:mornye/services/playback_session_writer.dart';
-import 'package:mornye/services/content_uri_playback_cache.dart';
-import 'package:mornye/services/direct_usb_handover.dart';
-import 'package:mornye/services/file_access_check.dart';
-import 'package:mornye/services/avplayer_formats.dart';
-import 'package:mornye/services/cast_output.dart';
-import 'package:mornye/services/cast_playback_deck.dart'
+import 'package:muses/services/listening_statistics.dart' show ListeningTrack;
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/app_state_database.dart';
+import 'package:muses/services/media_chapters.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_library_browser.dart';
+import 'package:muses/services/sqlite_helpers.dart' show normalizeLookupText;
+import 'package:muses/services/stream_gateway.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/playback_normalization.dart';
+import 'package:muses/services/playback_automation.dart';
+import 'package:muses/services/playback_session_writer.dart';
+import 'package:muses/services/content_uri_playback_cache.dart';
+import 'package:muses/services/direct_usb_handover.dart';
+import 'package:muses/services/file_access_check.dart';
+import 'package:muses/services/avplayer_formats.dart';
+import 'package:muses/services/cast_output.dart';
+import 'package:muses/services/cast_playback_deck.dart'
     show CastSongRefused, CastUnsupportedMedia;
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/services/music_player_runtime.dart';
-import 'package:mornye/services/media3_playback_deck.dart'
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/services/music_player_runtime.dart';
+import 'package:muses/services/media3_playback_deck.dart'
     show Media3EngineDeck, Media3PlaybackDeck;
-import 'package:mornye/services/media_kit_playback_deck.dart'
+import 'package:muses/services/media_kit_playback_deck.dart'
     show MediaKitPlaybackDeck;
-import 'package:mornye/services/music_playback_deck.dart';
-import 'package:mornye/services/network_playback_cache.dart';
-import 'package:mornye/services/network_storage_service.dart'
+import 'package:muses/services/music_playback_deck.dart';
+import 'package:muses/services/network_playback_cache.dart';
+import 'package:muses/services/network_storage_service.dart'
     show subsonicSongIdFromPath;
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/playback_equalizer.dart';
-import 'package:mornye/services/queue_dedup.dart';
-import 'package:mornye/services/switching_playback_deck.dart';
-import 'package:mornye/services/automix_analysis.dart';
-import 'package:mornye/services/automix_phase_lock.dart';
-import 'package:mornye/services/autoplay_personalization.dart';
-import 'package:mornye/services/autoplay_history.dart';
-import 'package:mornye/services/autoplay_signal.dart';
-import 'package:mornye/services/automix_analyzer.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/automix_effect_renderer.dart';
-import 'package:mornye/services/automix_status.dart';
-import 'package:mornye/services/music_haptics.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/int_utils.dart';
-import 'package:mornye/utils/playback_artwork.dart';
-import 'package:mornye/services/track_artwork_folder.dart';
-import 'package:mornye/services/downloaded_embedded_cover_resolver.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/utils/file_access.dart'
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/services/playback_equalizer.dart';
+import 'package:muses/services/queue_dedup.dart';
+import 'package:muses/services/switching_playback_deck.dart';
+import 'package:muses/services/automix_analysis.dart';
+import 'package:muses/services/automix_phase_lock.dart';
+import 'package:muses/services/autoplay_personalization.dart';
+import 'package:muses/services/autoplay_history.dart';
+import 'package:muses/services/autoplay_signal.dart';
+import 'package:muses/services/automix_analyzer.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/automix_effect_renderer.dart';
+import 'package:muses/services/automix_status.dart';
+import 'package:muses/services/music_haptics.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/int_utils.dart';
+import 'package:muses/utils/playback_artwork.dart';
+import 'package:muses/services/track_artwork_folder.dart';
+import 'package:muses/services/downloaded_embedded_cover_resolver.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/utils/file_access.dart'
     show fileExists, isCueVirtualPath;
-import 'package:mornye/services/playback_clip.dart';
+import 'package:muses/services/playback_clip.dart';
 
 export 'autoplay_signal.dart';
 export 'music_player_runtime.dart';
@@ -2348,7 +2348,7 @@ class MusicPlayerHandler extends BaseAudioHandler
   }
 
   /// Loads queue entry [index] at [position] without starting it, so a
-  /// following play starts it at once (Mornye Link Play together).
+  /// following play starts it at once (Muses Link Play together).
   Future<void> prepareQueueItem(
     int index, {
     Duration position = Duration.zero,

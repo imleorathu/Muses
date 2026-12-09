@@ -1,6 +1,6 @@
 use crate::cancellation::RequestLease;
 use crate::manager::{ExtensionManager, ExtensionManagerError};
-use mornye_extensions::backend::LyricsRequest as CoreRequest;
+use muses_extensions::backend::LyricsRequest as CoreRequest;
 use std::sync::Arc;
 
 #[cfg_attr(feature = "uniffi", derive(uniffi::Record))]

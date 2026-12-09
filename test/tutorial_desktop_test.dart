@@ -4,14 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/tutorial_screen.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_step_panel.dart';
-import 'package:mornye/widgets/expressive_button.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/tutorial_screen.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_step_panel.dart';
+import 'package:muses/widgets/expressive_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -26,7 +26,7 @@ void main() {
 
   Future<ProviderContainer> pumpTutorial(
     WidgetTester tester, {
-    required bool mornye,
+    required bool muses,
   }) async {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1;
@@ -50,7 +50,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp.router(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -73,10 +73,10 @@ void main() {
   double page(WidgetTester tester) =>
       tester.widget<PageView>(find.byType(PageView)).controller!.page!;
 
-  testWidgets('a Mornye computer shows the tutorial in setup\'s panel', (
+  testWidgets('a Muses computer shows the tutorial in setup\'s panel', (
     tester,
   ) async {
-    await pumpTutorial(tester, mornye: true);
+    await pumpTutorial(tester, muses: true);
     final strings = l10n(tester);
 
     final pages = tester.getRect(find.byType(PageView));
@@ -115,7 +115,7 @@ void main() {
   testWidgets('the demos and the closing line carry no filled card', (
     tester,
   ) async {
-    await pumpTutorial(tester, mornye: true);
+    await pumpTutorial(tester, muses: true);
     final strings = l10n(tester);
     final controller = tester
         .widget<PageView>(find.byType(PageView))
@@ -145,7 +145,7 @@ void main() {
   testWidgets('the download demo turns its glyph into a ring and back', (
     tester,
   ) async {
-    await pumpTutorial(tester, mornye: true);
+    await pumpTutorial(tester, muses: true);
     final strings = l10n(tester);
     tester.widget<PageView>(find.byType(PageView)).controller!.jumpToPage(2);
     await tester.pumpAndSettle();
@@ -178,7 +178,7 @@ void main() {
   testWidgets('Enter moves on and Skip stores the finished tutorial', (
     tester,
   ) async {
-    final container = await pumpTutorial(tester, mornye: true);
+    final container = await pumpTutorial(tester, muses: true);
     final strings = l10n(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
@@ -194,7 +194,7 @@ void main() {
   testWidgets('Material on a computer keeps the walkthrough layout', (
     tester,
   ) async {
-    await pumpTutorial(tester, mornye: false);
+    await pumpTutorial(tester, muses: false);
     final strings = l10n(tester);
     expect(find.byType(DesktopStepPanel), findsNothing);
     expect(find.byType(DesktopPushButton), findsNothing);

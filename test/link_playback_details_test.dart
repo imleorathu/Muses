@@ -5,17 +5,17 @@ import 'dart:typed_data';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/services/link/desktop/link_catalog_index.dart';
-import 'package:mornye/services/link/desktop/link_desktop_ops.dart';
-import 'package:mornye/services/link/desktop/link_player.dart';
-import 'package:mornye/services/link/link_host_router.dart';
-import 'package:mornye/services/link/link_playback_details.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/music_player_runtime.dart';
-import 'package:mornye/services/music_player_service.dart'
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/services/link/desktop/link_catalog_index.dart';
+import 'package:muses/services/link/desktop/link_desktop_ops.dart';
+import 'package:muses/services/link/desktop/link_player.dart';
+import 'package:muses/services/link/link_host_router.dart';
+import 'package:muses/services/link/link_playback_details.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/music_player_runtime.dart';
+import 'package:muses/services/music_player_service.dart'
     show MusicPlayerHandler;
 
 import 'support/link_desktop_fakes.dart';

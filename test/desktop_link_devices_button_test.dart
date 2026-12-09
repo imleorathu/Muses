@@ -1,23 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/services/link/desktop/link_phone_playback.dart';
-import 'package:mornye/services/link/desktop/link_player.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/link/link_transfers.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_link_devices_button.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/link/link_devices_sheet.dart';
-import 'package:mornye/widgets/link/link_transfers_view.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/services/link/desktop/link_phone_playback.dart';
+import 'package:muses/services/link/desktop/link_player.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/link/link_transfers.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_link_devices_button.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/link/link_devices_sheet.dart';
+import 'package:muses/widgets/link/link_transfers_view.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/link_desktop_fakes.dart';
@@ -60,7 +60,7 @@ void main() {
   Finder button() => find.byKey(const ValueKey('desktop-link-devices-button'));
   Finder sheet() => find.byKey(const ValueKey('desktop-link-devices-sheet'));
   Finder phone() => find.byKey(const ValueKey('link-device-phone-p1'));
-  // Mornye on a computer draws plain rows; Material keeps settings rows.
+  // Muses on a computer draws plain rows; Material keeps settings rows.
   bool? selected(WidgetTester tester, Finder finder) =>
       switch (tester.widget(finder)) {
         SettingsItem(:final selected) => selected,
@@ -70,7 +70,7 @@ void main() {
 
   Future<void> pumpButton(
     WidgetTester tester, {
-    bool mornye = false,
+    bool muses = false,
     bool enabled = true,
   }) async {
     SharedPreferences.setMockInitialValues({
@@ -90,8 +90,8 @@ void main() {
           ...linkHostOverrides(backend: backend, player: player),
         ],
         child: MaterialApp(
-          theme: mornye
-              ? MornyeTheme.build(Brightness.light)
+          theme: muses
+              ? MusesTheme.build(Brightness.light)
               : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -156,13 +156,13 @@ void main() {
     expect(button(), findsNothing);
   });
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style: device choices replace the phone command menu', (
       tester,
     ) async {
-      await pumpButton(tester, mornye: mornye);
+      await pumpButton(tester, muses: muses);
       await connectPhone(tester);
       await tester.tap(button());
       await settle(tester);
@@ -201,7 +201,7 @@ void main() {
     testWidgets('$style: This computer requests the phone current queue', (
       tester,
     ) async {
-      await pumpButton(tester, mornye: mornye);
+      await pumpButton(tester, muses: muses);
       await connectPhone(tester, playing: true);
       expect(find.text('Playing on Pixel'), findsOneWidget);
       await tester.tap(button());
@@ -226,7 +226,7 @@ void main() {
     testWidgets('$style: File changes opens the activity sheet', (
       tester,
     ) async {
-      await pumpButton(tester, mornye: mornye);
+      await pumpButton(tester, muses: muses);
       await connectPhone(tester);
       await tester.tap(button());
       await settle(tester);
@@ -240,7 +240,7 @@ void main() {
     testWidgets('$style: transfer ring keeps its size and opens Transfers', (
       tester,
     ) async {
-      await pumpButton(tester, mornye: mornye);
+      await pumpButton(tester, muses: muses);
       await connectPhone(tester);
       final size = tester.getSize(button());
       final store = ProviderScope.containerOf(

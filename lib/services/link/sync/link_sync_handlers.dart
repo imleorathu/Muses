@@ -3,21 +3,21 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/models/download_history.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/link/link_host_router.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/link/sync/link_collection_sync_store.dart';
-import 'package:mornye/services/link/sync/link_history_sync_store.dart';
-import 'package:mornye/services/link/sync/link_history_artwork.dart';
-import 'package:mornye/services/link/sync/link_sync_protocol.dart';
-import 'package:mornye/services/link/sync/link_sync_runner.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/download_history.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/link/link_host_router.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/link/sync/link_collection_sync_store.dart';
+import 'package:muses/services/link/sync/link_history_sync_store.dart';
+import 'package:muses/services/link/sync/link_history_artwork.dart';
+import 'package:muses/services/link/sync/link_sync_protocol.dart';
+import 'package:muses/services/link/sync/link_sync_runner.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('LinkSyncHandlers');
 

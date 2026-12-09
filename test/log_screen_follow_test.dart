@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/screens/settings/log_screen.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/screens/settings/log_screen.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -19,8 +19,8 @@ LogEntry _entry(int index) => LogEntry(
 );
 
 void main() {
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     Future<void> open(WidgetTester tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -35,8 +35,8 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -142,10 +142,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const MornyeSettingsForm(child: LogScreen()),
+          home: const MusesSettingsForm(child: LogScreen()),
         ),
       ),
     );

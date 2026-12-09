@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/audiobooks/audiobook_chapters.dart';
-import 'package:mornye/services/audiobooks/audiobook_database.dart';
-import 'package:mornye/services/audiobooks/audiobook_models.dart';
-import 'package:mornye/services/audiobooks/audiobook_probe.dart';
-import 'package:mornye/services/media_chapters.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/playable_media.dart';
+import 'package:muses/services/audiobooks/audiobook_chapters.dart';
+import 'package:muses/services/audiobooks/audiobook_database.dart';
+import 'package:muses/services/audiobooks/audiobook_models.dart';
+import 'package:muses/services/audiobooks/audiobook_probe.dart';
+import 'package:muses/services/media_chapters.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/playable_media.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 Audiobook _book(String id, String folderId, {String title = 'Book'}) =>

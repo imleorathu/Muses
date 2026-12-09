@@ -2,28 +2,28 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/playback_seek_preview.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart'
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/playback_seek_preview.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
     show DesktopSheetChoiceRow;
-import 'package:mornye/widgets/mini_player.dart';
-import 'package:mornye/widgets/mornye_player_actions_sheet.dart';
-import 'package:mornye/widgets/playback_seek_slider.dart';
-import 'package:mornye/widgets/playback_tempo_sheet.dart';
-import 'package:mornye/widgets/player_kinds/player_chapters_sheet.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_state.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_widgets.dart';
-import 'package:mornye/widgets/player_kinds/player_sleep_timer.dart';
-import 'package:mornye/widgets/player_playback_controls.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/mini_player.dart';
+import 'package:muses/widgets/muses_player_actions_sheet.dart';
+import 'package:muses/widgets/playback_seek_slider.dart';
+import 'package:muses/widgets/playback_tempo_sheet.dart';
+import 'package:muses/widgets/player_kinds/player_chapters_sheet.dart';
+import 'package:muses/widgets/player_kinds/player_kind_state.dart';
+import 'package:muses/widgets/player_kinds/player_kind_widgets.dart';
+import 'package:muses/widgets/player_kinds/player_sleep_timer.dart';
+import 'package:muses/widgets/player_playback_controls.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/tooltip_finder.dart';
@@ -125,8 +125,8 @@ const _chapters = [
   MediaChapter(title: '', start: Duration(seconds: 120)),
 ];
 
-ThemeData _theme(bool mornye) =>
-    mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light();
+ThemeData _theme(bool muses) =>
+    muses ? MusesTheme.build(Brightness.dark) : AppTheme.light();
 
 const _settings = AppSettings(skipBackSeconds: 15, skipForwardSeconds: 45);
 
@@ -134,7 +134,7 @@ const _settings = AppSettings(skipBackSeconds: 15, skipForwardSeconds: 45);
 /// given directly.
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required MediaItem item,
   required _Player player,
   required Widget child,
@@ -165,7 +165,7 @@ Future<ProviderContainer> _pump(
       playerSleepModeProvider.overrideWithValue(player.mode),
       playerStationProvider.overrideWith((ref, id) => null),
       playerStationFavoriteProvider.overrideWith((ref, id) => false),
-      mornyeLiquidGlassProvider.overrideWithValue(false),
+      musesLiquidGlassProvider.overrideWithValue(false),
       backdropBlurEnabledProvider.overrideWithValue(false),
     ],
   );
@@ -174,7 +174,7 @@ Future<ProviderContainer> _pump(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: _theme(mornye),
+        theme: _theme(muses),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -228,8 +228,8 @@ Widget _opener(Future<void> Function(BuildContext context) open) => Builder(
 );
 
 void main() {
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style: a song keeps its timeline and track buttons', (
       tester,
@@ -237,7 +237,7 @@ void main() {
       final player = _Player();
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _song,
         player: player,
         child: _controls(_song),
@@ -259,7 +259,7 @@ void main() {
       final player = _Player(itemEnd: false);
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _station,
         player: player,
         child: _controls(_station),
@@ -279,7 +279,7 @@ void main() {
     testWidgets('$style: a station line shows what is on air', (tester) async {
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _station,
         player: _Player(itemEnd: false),
         child: PlayerKindSubtitle(item: _station),
@@ -297,7 +297,7 @@ void main() {
       );
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: quiet,
         player: _Player(itemEnd: false),
         child: PlayerKindSubtitle(item: quiet),
@@ -309,7 +309,7 @@ void main() {
       final player = _Player();
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _episode,
         player: player,
         child: _controls(_episode),
@@ -324,7 +324,7 @@ void main() {
       await tester.tap(findByTooltip(l10n.playerNextEpisode));
       expect(player.calls, ['back', 'forward', 'previous', 'next']);
       expect(findByTooltip(l10n.nowPlayingNextTrack), findsNothing);
-      if (!mornye) {
+      if (!muses) {
         // Hours count for a long episode.
         expect(find.text('1:30:00'), findsOneWidget);
         expect(find.text('1:30'), findsOneWidget);
@@ -337,7 +337,7 @@ void main() {
     ) async {
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _bookPart,
         player: _Player(),
         chapters: _chapters,
@@ -353,7 +353,7 @@ void main() {
     ) async {
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _episode,
         player: _Player(),
         child: const PlayerChapterLine(color: Colors.grey),
@@ -365,7 +365,7 @@ void main() {
       final player = _Player();
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _episode,
         player: player,
         chapters: _chapters,
@@ -388,20 +388,20 @@ void main() {
     });
 
     testWidgets('$style: a computer lists chapters as small rows only in '
-        'Mornye', (tester) async {
+        'Muses', (tester) async {
       debugDesktopPlatformOverride = true;
       addTearDown(() => debugDesktopPlatformOverride = null);
       final player = _Player();
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _episode,
         player: player,
         chapters: _chapters,
         child: const PlayerChaptersList(),
       );
       final rows = find.byType(DesktopSheetChoiceRow);
-      if (!mornye) {
+      if (!muses) {
         expect(rows, findsNothing);
         expect(find.byType(SettingsItem), findsNWidgets(_chapters.length));
         return;
@@ -427,7 +427,7 @@ void main() {
       final player = _Player();
       final container = await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _episode,
         player: player,
         child: _opener(showPlaybackTempoSheet),
@@ -453,7 +453,7 @@ void main() {
       final player = _Player();
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _bookPart,
         player: player,
         collectionSpeed: 1.25,
@@ -477,7 +477,7 @@ void main() {
       final player = _Player();
       final container = await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _song,
         player: player,
         child: _opener(showPlaybackTempoSheet),
@@ -524,7 +524,7 @@ void main() {
         final player = _Player(itemEnd: itemEnd);
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           item: item,
           player: player,
           child: _opener(
@@ -561,7 +561,7 @@ void main() {
       final player = _Player(mode: SleepTimerMode.endOfChapter);
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _episode,
         player: player,
         chapters: _chapters,
@@ -590,7 +590,7 @@ void main() {
       final player = _Player(itemEnd: false);
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _station,
         player: player,
         settle: true,
@@ -617,7 +617,7 @@ void main() {
       final player = _Player();
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _episode,
         player: player,
         settle: true,
@@ -639,7 +639,7 @@ void main() {
       final player = _Player();
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         item: _song,
         player: player,
         settle: true,
@@ -655,16 +655,16 @@ void main() {
     });
   }
 
-  testWidgets('the Mornye menu of a station has no song or speed entries', (
+  testWidgets('the Muses menu of a station has no song or speed entries', (
     tester,
   ) async {
     await _pump(
       tester,
-      mornye: true,
+      muses: true,
       item: _station,
       player: _Player(itemEnd: false),
       child: const SingleChildScrollView(
-        child: MornyePlayerActionsSheet(mediaItem: _station),
+        child: MusesPlayerActionsSheet(mediaItem: _station),
       ),
     );
     final l10n = _l10n(tester);
@@ -676,16 +676,16 @@ void main() {
     expect(find.text(l10n.nowPlayingDetails), findsNothing);
   });
 
-  testWidgets('the Mornye menu of a book offers a bookmark and the book', (
+  testWidgets('the Muses menu of a book offers a bookmark and the book', (
     tester,
   ) async {
     await _pump(
       tester,
-      mornye: true,
+      muses: true,
       item: _bookPart,
       player: _Player(),
       child: const SingleChildScrollView(
-        child: MornyePlayerActionsSheet(mediaItem: _bookPart),
+        child: MusesPlayerActionsSheet(mediaItem: _bookPart),
       ),
     );
     final l10n = _l10n(tester);
@@ -701,7 +701,7 @@ void main() {
     late WidgetRef captured;
     await _pump(
       tester,
-      mornye: false,
+      muses: false,
       item: _bookPart,
       player: _Player(),
       child: Consumer(
@@ -728,7 +728,7 @@ void main() {
     );
     await _pump(
       tester,
-      mornye: false,
+      muses: false,
       item: _bookPart,
       player: _Player(),
       queue: const [_bookPart, second],

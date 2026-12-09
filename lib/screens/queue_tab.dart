@@ -2,139 +2,139 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' show Random;
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
-import 'package:mornye/widgets/open_audio_button.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/widgets/open_audio_button.dart';
+import 'package:muses/utils/logger.dart';
 import 'package:flutter/foundation.dart'
     show ValueListenable, listEquals, setEquals;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_choice_chip.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/queue_swipe.dart';
-import 'package:mornye/widgets/swipe_delete_dismissible.dart';
-import 'package:mornye/widgets/download_state_switcher.dart';
-import 'package:mornye/widgets/track_card.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/page_transitions.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/pinned_section_sliver_list.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/album_detail_header.dart'
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_choice_chip.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/queue_swipe.dart';
+import 'package:muses/widgets/swipe_delete_dismissible.dart';
+import 'package:muses/widgets/download_state_switcher.dart';
+import 'package:muses/widgets/track_card.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/page_transitions.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/pinned_section_sliver_list.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/album_detail_header.dart'
     show HeaderFilledButton;
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/library_artist_picture.dart';
-import 'package:mornye/widgets/library_directory_view.dart';
-import 'package:mornye/widgets/library_search_results.dart';
-import 'package:mornye/widgets/library_track_selection_bar.dart';
-import 'package:mornye/widgets/library_view_toggle.dart';
-import 'package:mornye/widgets/library_selection_playback_actions.dart';
-import 'package:mornye/widgets/local_library_artwork_builder.dart';
-import 'package:mornye/widgets/drag_select.dart';
-import 'package:mornye/widgets/library_playlist_drag_source.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
-import 'package:mornye/widgets/create_playlist_sheet.dart';
-import 'package:mornye/widgets/tool_button_group.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/library_artist_picture.dart';
+import 'package:muses/widgets/library_directory_view.dart';
+import 'package:muses/widgets/library_search_results.dart';
+import 'package:muses/widgets/library_track_selection_bar.dart';
+import 'package:muses/widgets/library_view_toggle.dart';
+import 'package:muses/widgets/library_selection_playback_actions.dart';
+import 'package:muses/widgets/local_library_artwork_builder.dart';
+import 'package:muses/widgets/drag_select.dart';
+import 'package:muses/widgets/library_playlist_drag_source.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/widgets/create_playlist_sheet.dart';
+import 'package:muses/widgets/tool_button_group.dart';
 import 'package:flutter/rendering.dart' show RenderSliver;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/library_genres_provider.dart';
-import 'package:mornye/providers/library_counts_provider.dart';
-import 'package:mornye/providers/library_directory_provider.dart';
-import 'package:mornye/providers/library_search_provider.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/widgets/app_shape.dart';
-import 'package:mornye/widgets/library_fast_scroller.dart';
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/audio_quality_badge_policy.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/library_format_filters.dart';
-import 'package:mornye/utils/ordered_range_selection.dart';
-import 'package:mornye/utils/saf_download_tree.dart';
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/models/home_pin.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/widgets/network_offline_actions.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/album_completeness.dart';
-import 'package:mornye/services/local_track_redownload_service.dart';
-import 'package:mornye/services/batch_track_actions.dart';
-import 'package:mornye/services/downloaded_embedded_cover_resolver.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_collections_database.dart';
-import 'package:mornye/services/track_file_resolver.dart';
-import 'package:mornye/screens/track_metadata_screen.dart';
-import 'package:mornye/screens/listening_rewind_screen.dart';
-import 'package:mornye/screens/favorite_artists_screen.dart';
-import 'package:mornye/screens/downloaded_album_screen.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/track_artwork_thumbnail.dart';
-import 'package:mornye/screens/library_artist_screen.dart';
-import 'package:mornye/screens/library_tracks_folder_screen.dart';
-import 'package:mornye/screens/library_mix_screen.dart';
-import 'package:mornye/screens/local_album_screen.dart';
-import 'package:mornye/screens/mornye_library_screen.dart';
-import 'package:mornye/screens/settings/library_settings_page.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/controllers/completion_bridge_tracker.dart';
-import 'package:mornye/controllers/embedded_cover_versions.dart';
-import 'package:mornye/controllers/extension_auth_launcher.dart'
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/library_genres_provider.dart';
+import 'package:muses/providers/library_counts_provider.dart';
+import 'package:muses/providers/library_directory_provider.dart';
+import 'package:muses/providers/library_search_provider.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/widgets/app_shape.dart';
+import 'package:muses/widgets/library_fast_scroller.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/audio_quality_badge_policy.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/library_format_filters.dart';
+import 'package:muses/utils/ordered_range_selection.dart';
+import 'package:muses/utils/saf_download_tree.dart';
+import 'package:muses/models/download_item.dart';
+import 'package:muses/models/home_pin.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/widgets/network_offline_actions.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/album_completeness.dart';
+import 'package:muses/services/local_track_redownload_service.dart';
+import 'package:muses/services/batch_track_actions.dart';
+import 'package:muses/services/downloaded_embedded_cover_resolver.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_collections_database.dart';
+import 'package:muses/services/track_file_resolver.dart';
+import 'package:muses/screens/track_metadata_screen.dart';
+import 'package:muses/screens/listening_rewind_screen.dart';
+import 'package:muses/screens/favorite_artists_screen.dart';
+import 'package:muses/screens/downloaded_album_screen.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/track_artwork_thumbnail.dart';
+import 'package:muses/screens/library_artist_screen.dart';
+import 'package:muses/screens/library_tracks_folder_screen.dart';
+import 'package:muses/screens/library_mix_screen.dart';
+import 'package:muses/screens/local_album_screen.dart';
+import 'package:muses/screens/muses_library_screen.dart';
+import 'package:muses/screens/settings/library_settings_page.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/controllers/completion_bridge_tracker.dart';
+import 'package:muses/controllers/embedded_cover_versions.dart';
+import 'package:muses/controllers/extension_auth_launcher.dart'
     show extensionVerificationName;
-import 'package:mornye/controllers/local_track_batch_actions.dart';
-import 'package:mornye/controllers/queue_library_pager.dart';
-import 'package:mornye/controllers/queue_library_refresh_policy.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/widgets/download_service_picker.dart';
-import 'package:mornye/widgets/animated_library_sliver_grid.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/selection_bottom_bar.dart';
-import 'package:mornye/widgets/smoothed_progress.dart';
-import 'package:mornye/widgets/song_row_tap.dart';
-import 'package:mornye/widgets/track_collection_quick_actions.dart';
-import 'package:mornye/widgets/two_finger_pinch_listener.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/compact_menu.dart' show CompactMenuPress;
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_album_grid.dart';
-import 'package:mornye/widgets/home_pin_action.dart';
-import 'package:mornye/widgets/desktop/desktop_download_row.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart'
+import 'package:muses/controllers/local_track_batch_actions.dart';
+import 'package:muses/controllers/queue_library_pager.dart';
+import 'package:muses/controllers/queue_library_refresh_policy.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/widgets/download_service_picker.dart';
+import 'package:muses/widgets/animated_library_sliver_grid.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/selection_bottom_bar.dart';
+import 'package:muses/widgets/smoothed_progress.dart';
+import 'package:muses/widgets/song_row_tap.dart';
+import 'package:muses/widgets/track_collection_quick_actions.dart';
+import 'package:muses/widgets/two_finger_pinch_listener.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/compact_menu.dart' show CompactMenuPress;
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_album_grid.dart';
+import 'package:muses/widgets/home_pin_action.dart';
+import 'package:muses/widgets/desktop/desktop_download_row.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart'
     show desktopInfoLabelGap, desktopInfoLabelWidth, desktopInfoNoteStyle;
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_selection.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart'
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_selection.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
     show DesktopSheetButtons;
-import 'package:mornye/widgets/settings_form_choice.dart'
+import 'package:muses/widgets/settings_form_choice.dart'
     show SettingsFormPopUp;
-import 'package:mornye/widgets/desktop/desktop_table_columns.dart';
-import 'package:mornye/widgets/desktop/hover_play_button.dart';
-import 'package:mornye/widgets/desktop/library_track_menu.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/desktop/desktop_table_columns.dart';
+import 'package:muses/widgets/desktop/hover_play_button.dart';
+import 'package:muses/widgets/desktop/library_track_menu.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
 
 part 'queue_tab_helpers.dart';
 part 'queue_tab_widgets.dart';
@@ -588,7 +588,7 @@ class _QueueTabState extends ConsumerState<QueueTab> {
             ? AppIconButton(
                 key: const ValueKey('library-search-action'),
                 icon: const AppIcon(Icons.search),
-                tooltip: context.l10n.mornyeSearch,
+                tooltip: context.l10n.musesSearch,
                 onPressed: _revealSearchField,
               )
             : const SizedBox.shrink(),
@@ -596,11 +596,11 @@ class _QueueTabState extends ConsumerState<QueueTab> {
     },
   );
 
-  /// Mornye on a computer lists Songs in a desktop music library app's
+  /// Muses on a computer lists Songs in a desktop music library app's
   /// striped table, with the page's tools in the toolbar, unless the
   /// earlier list was chosen in Appearance.
   bool _songsTableLayout(BuildContext context, String filterMode) =>
-      context.isMornye &&
+      context.isMuses &&
       isDesktopPlatform &&
       widget.librarySection != null &&
       (filterMode == 'all' || filterMode == 'singles') &&
@@ -919,15 +919,15 @@ class _QueueTabState extends ConsumerState<QueueTab> {
 
   @override
   Widget build(BuildContext context) {
-    if (context.isMornye && widget.librarySection == null) {
-      // Like search results, Mornye's root replaces the Material pager.
+    if (context.isMuses && widget.librarySection == null) {
+      // Like search results, Muses's root replaces the Material pager.
       if (_isPageControllerInitialized) _pagerReplacedBySearch = true;
-      return MornyeLibraryScreen(
+      return MusesLibraryScreen(
         // The desktop sidebar lists the sections, so its root is Recently
         // Added, as in the reference app.
         page: isDesktopPlatform
-            ? MornyeLibraryPage.recent
-            : MornyeLibraryPage.overview,
+            ? MusesLibraryPage.recent
+            : MusesLibraryPage.overview,
         onOpenSection: (section) => pushPage<void>(
           context,
           (_) => Scaffold(body: QueueTab(librarySection: section)),
@@ -983,8 +983,8 @@ class _QueueTabState extends ConsumerState<QueueTab> {
         downloadQueueLookupProvider.select((s) => s.notCompletedItemIds),
       );
       final colors = Theme.of(context).colorScheme;
-      // Mornye on a computer keeps the queue's tools in the page toolbar.
-      final desktopList = context.isMornye && isDesktopPlatform;
+      // Muses on a computer keeps the queue's tools in the page toolbar.
+      final desktopList = context.isMuses && isDesktopPlatform;
       return CustomScrollView(
         slivers: [
           AppSliverHeader.page(
@@ -1260,7 +1260,7 @@ class _QueueTabState extends ConsumerState<QueueTab> {
     final songsTable = _songsTableLayout(context, historyFilterMode);
     // A computer's other section pages keep the search in the toolbar too.
     final toolbarSearch =
-        context.isMornye &&
+        context.isMuses &&
         isDesktopPlatform &&
         widget.librarySection != null &&
         !songsTable;
@@ -1558,7 +1558,7 @@ class _QueueTabState extends ConsumerState<QueueTab> {
     );
   }
 
-  /// The Mornye desktop Downloads toolbar: Retry all while failed downloads
+  /// The Muses desktop Downloads toolbar: Retry all while failed downloads
   /// wait, Pause or Resume, then Clear All, as round toolbar buttons.
   List<Widget> _buildDesktopQueueToolbar(BuildContext context) => [
     Consumer(
@@ -1644,12 +1644,12 @@ class _QueueTabState extends ConsumerState<QueueTab> {
         final reveal = AppMotion.spatial(
           context,
           still,
-          mornye: MornyeMotion.standard,
+          muses: MusesMotion.standard,
         );
         final fade = AppMotion.effects(
           context,
           still,
-          mornye: MornyeMotion.effects,
+          muses: MusesMotion.effects,
         );
         final length = reveal.duration > fade.duration
             ? reveal.duration
@@ -1675,7 +1675,7 @@ class _QueueTabState extends ConsumerState<QueueTab> {
               exitCurve: fade.leaving,
               child: queueCount == 0
                   ? const SizedBox(width: double.infinity)
-                  : context.isMornye && isDesktopPlatform
+                  : context.isMuses && isDesktopPlatform
                   // A section heading, as Home's; the tools sit in the toolbar.
                   ? Padding(
                       padding: EdgeInsetsDirectional.fromSTEB(

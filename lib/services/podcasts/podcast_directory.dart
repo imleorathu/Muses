@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:mornye/services/podcasts/podcast_models.dart';
-import 'package:mornye/utils/ttl_cache.dart';
+import 'package:muses/services/podcasts/podcast_models.dart';
+import 'package:muses/utils/ttl_cache.dart';
 
 /// The public podcast search index the directory reads.
 const _directoryHost = 'itunes.apple.com';

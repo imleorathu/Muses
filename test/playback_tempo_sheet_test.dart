@@ -2,32 +2,32 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/playback_tempo_sheet.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/slider_value_header.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/playback_tempo_sheet.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/slider_value_header.dart';
 
 const _speedSlider = ValueKey('playback-speed-slider');
 const _pitchSlider = ValueKey('playback-pitch-slider');
 
-ThemeData _theme(bool mornye) => mornye
-    ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+ThemeData _theme(bool muses) => muses
+    ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
     : AppTheme.light();
 
 /// Pumps a page whose button opens the sheet, and opens it.
 Future<ProviderContainer> _openSheet(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   AppSettings settings = const AppSettings(),
 }) async {
   tester.view.physicalSize = const Size(420, 1000);
@@ -41,7 +41,7 @@ Future<ProviderContainer> _openSheet(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: _theme(mornye),
+        theme: _theme(muses),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -183,8 +183,8 @@ void main() {
     );
   });
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style badge shows only what the output applies', (
       tester,
@@ -197,7 +197,7 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      final theme = _theme(mornye);
+      final theme = _theme(muses);
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
@@ -227,7 +227,7 @@ void main() {
     ) async {
       final container = await _openSheet(
         tester,
-        mornye: mornye,
+        muses: muses,
         settings: const AppSettings(
           playbackSpeed: 1.25,
           playbackKeepPitch: false,
@@ -261,7 +261,7 @@ void main() {
     testWidgets('$style speed slider previews live and saves on release', (
       tester,
     ) async {
-      final container = await _openSheet(tester, mornye: mornye);
+      final container = await _openSheet(tester, muses: muses);
       expect(_reset(tester).onPressed, isNull);
       await _drag(
         tester,
@@ -285,7 +285,7 @@ void main() {
     ) async {
       final container = await _openSheet(
         tester,
-        mornye: mornye,
+        muses: muses,
         settings: const AppSettings(playbackKeepPitch: false),
       );
       await _drag(
@@ -313,7 +313,7 @@ void main() {
     testWidgets('$style quick choices and Keep pitch save at once', (
       tester,
     ) async {
-      final container = await _openSheet(tester, mornye: mornye);
+      final container = await _openSheet(tester, muses: muses);
       await tester.tap(_choice('1.5x'));
       await tester.pumpAndSettle();
       expect(container.read(settingsProvider).playbackSpeed, 1.5);
@@ -329,7 +329,7 @@ void main() {
     ) async {
       final container = await _openSheet(
         tester,
-        mornye: mornye,
+        muses: muses,
         settings: const AppSettings(playbackSpeed: 1.25),
       );
       final l10n = AppLocalizations.of(
@@ -385,7 +385,7 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: _theme(mornye),
+            theme: _theme(muses),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

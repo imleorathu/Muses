@@ -22,7 +22,7 @@ void main() {
     tester,
   ) async {
     if (!Platform.isAndroid) return;
-    const type = '_mornye-test._tcp';
+    const type = '_muses-test._tcp';
     final peer = BonsoirService(
       name: 'link-test-${DateTime.now().microsecondsSinceEpoch}',
       type: type,

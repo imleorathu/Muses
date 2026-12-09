@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:mornye/services/audiobooks/audiobook_models.dart';
-import 'package:mornye/services/media_progress.dart';
+import 'package:muses/services/audiobooks/audiobook_models.dart';
+import 'package:muses/services/media_progress.dart';
 
 /// How far the listener is through a whole book, from the stored progress
 /// of its parts.

@@ -6,20 +6,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/album_track_time.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/local_album_screen.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/album_track_tile.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart';
-import 'package:mornye/widgets/song_row_tap.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/album_track_time.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/local_album_screen.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/album_track_tile.dart';
+import 'package:muses/widgets/muses_context_menu.dart';
+import 'package:muses/widgets/song_row_tap.dart';
+import 'package:muses/widgets/track_card.dart';
 
 import 'support/app_icon_finder.dart';
 import 'support/tooltip_finder.dart';
@@ -74,12 +74,12 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final tapPlays in [false, true]) {
       testWidgets(
         'local album controls pause and resume without restarting '
-        '($mornye, tapPlays: $tapPlays)',
-        (tester) => _pauseAndResume(tester, mornye: mornye, tapPlays: tapPlays),
+        '($muses, tapPlays: $tapPlays)',
+        (tester) => _pauseAndResume(tester, muses: muses, tapPlays: tapPlays),
       );
     }
   }
@@ -87,11 +87,11 @@ void main() {
 
 /// With [tapPlays] the row tap does what the row's Play button does
 /// otherwise, and the row shows a details button instead of a play glyph.
-/// A Mornye phone row shows a More glyph instead, whose menu starts with
+/// A Muses phone row shows a More glyph instead, whose menu starts with
 /// Play or Pause.
 Future<void> _pauseAndResume(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required bool tapPlays,
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -142,7 +142,7 @@ Future<void> _pauseAndResume(
         librarySongTapPlaysProvider.overrideWithValue(tapPlays),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: LocalAlbumScreen(
@@ -163,18 +163,18 @@ Future<void> _pauseAndResume(
   );
   Finder rowText(int number, String value) =>
       find.descendant(of: row(number), matching: find.text(value));
-  // A Mornye phone row leaves out the album's own artist.
-  expect(rowText(1, 'Artist'), mornye ? findsNothing : findsOneWidget);
+  // A Muses phone row leaves out the album's own artist.
+  expect(rowText(1, 'Artist'), muses ? findsNothing : findsOneWidget);
   expect(rowText(1, '3:46'), findsOneWidget);
   final settings = container.read(settingsProvider.notifier);
   settings.setAlbumTrackTime(AlbumTrackTime.padded);
   settings.setShowAlbumTrackFormat(true);
   await tester.pump();
-  expect(rowText(1, mornye ? 'FLAC' : 'Artist • FLAC'), findsOneWidget);
+  expect(rowText(1, muses ? 'FLAC' : 'Artist • FLAC'), findsOneWidget);
   expect(rowText(1, '03:46'), findsOneWidget);
   expect(rowText(2, '00:00'), findsNothing);
   Future<void> tapRow(int number, String menuLabel) async {
-    if (tapPlays || !mornye) {
+    if (tapPlays || !muses) {
       final target = tapPlays
           ? find.text('Song $number')
           : find.descendant(of: row(number), matching: find.byType(IconButton));
@@ -191,21 +191,21 @@ Future<void> _pauseAndResume(
     await _settle(tester);
     await tester.tap(
       find.descendant(
-        of: find.byType(MornyeContextMenu),
+        of: find.byType(MusesContextMenu),
         matching: find.text(menuLabel),
       ),
     );
   }
 
-  final rowGlyph = tapPlays || mornye ? findsNothing : findsOneWidget;
+  final rowGlyph = tapPlays || muses ? findsNothing : findsOneWidget;
   expect(
     find.descendant(
       of: find.byType(AlbumTrackTile),
       matching: findByTooltip('Show menu'),
     ),
-    mornye ? findsNWidgets(2) : findsNothing,
+    muses ? findsNWidgets(2) : findsNothing,
   );
-  // Material joins the album's rows as the Library does; Mornye rows stay
+  // Material joins the album's rows as the Library does; Muses rows stay
   // flat.
   TrackCard card(int number) => tester.widget(
     find.descendant(of: row(number), matching: find.byType(TrackCard)),
@@ -216,17 +216,17 @@ Future<void> _pauseAndResume(
   for (final number in [1, 2]) {
     expect(
       card(number).style,
-      mornye ? TrackCardStyle.flat : TrackCardStyle.filled,
+      muses ? TrackCardStyle.flat : TrackCardStyle.filled,
     );
   }
   expect((segment(1).first, segment(1).last), (true, false));
   expect((segment(2).first, segment(2).last), (false, true));
   expect(
     findByTooltip('Show details'),
-    tapPlays && !mornye ? findsNWidgets(2) : findsNothing,
+    tapPlays && !muses ? findsNWidgets(2) : findsNothing,
   );
-  final pauseIcon = mornye ? CupertinoIcons.pause_fill : Icons.pause;
-  final playIcon = mornye ? CupertinoIcons.play_fill : Icons.play_arrow;
+  final pauseIcon = muses ? CupertinoIcons.pause_fill : Icons.pause;
+  final playIcon = muses ? CupertinoIcons.play_fill : Icons.play_arrow;
 
   await tester.tap(find.descendant(of: header, matching: find.text('Play')));
   await _settle(tester);

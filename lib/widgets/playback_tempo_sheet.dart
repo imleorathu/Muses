@@ -1,24 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_state.dart';
-import 'package:mornye/widgets/player_timeline_pill.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/slider_value_header.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/player_kinds/player_kind_state.dart';
+import 'package:muses/widgets/player_timeline_pill.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/slider_value_header.dart';
 
 /// The quick speed choices under the speed slider.
 const playbackTempoQuickSpeeds = [0.75, 1.0, 1.25, 1.5];
@@ -147,10 +147,10 @@ Future<void> showPlaybackTempoSheet(BuildContext context) =>
           maxHeightFactor: 0.85,
           child: child!,
         ),
-        // Mornye's computer layout ends in its own button row.
+        // Muses's computer layout ends in its own button row.
         child: SingleChildScrollView(
           padding: EdgeInsets.only(
-            bottom: context.isMornye && isDesktopPlatform ? 0 : 16,
+            bottom: context.isMuses && isDesktopPlatform ? 0 : 16,
           ),
           child: const PlaybackTempoControls(),
         ),
@@ -265,7 +265,7 @@ class _PlaybackTempoControlsState extends ConsumerState<PlaybackTempoControls> {
         ? l10n.playerSpeedForBook
         : l10n.playerSpeedForShow;
     final canReset = speedEnabled && !_isDefaultTempo(speed, keepPitch, pitch);
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       // A small panel: thin sliders, a compact segmented control, a
       // checkbox and push buttons at the bottom end, with no cards.
       return Padding(
@@ -615,14 +615,14 @@ class PlaybackTempoBadge extends ConsumerWidget {
       ),
     ].join(', ');
     // Styled like the audio format label beside it.
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final radius = BorderRadius.circular(20);
     final pill = Container(
       padding: EdgeInsets.symmetric(
-        horizontal: mornye ? 8 : 10,
-        vertical: mornye ? 2 : 5,
+        horizontal: muses ? 8 : 10,
+        vertical: muses ? 2 : 5,
       ),
-      decoration: mornye
+      decoration: muses
           ? null
           : BoxDecoration(
               color: colorScheme.surfaceContainerHigh,
@@ -633,17 +633,17 @@ class PlaybackTempoBadge extends ConsumerWidget {
         children: [
           AppIcon.adaptive(
             Icons.speed,
-            size: mornye ? 12 : 14,
+            size: muses ? 12 : 14,
             color: colorScheme.onSurfaceVariant,
           ),
-          SizedBox(width: mornye ? 5 : 6),
+          SizedBox(width: muses ? 5 : 6),
           Flexible(
             child: Text(
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontSize: mornye ? 11 : 12,
+                fontSize: muses ? 11 : 12,
                 color: colorScheme.onSurfaceVariant,
                 letterSpacing: 0.2,
               ),

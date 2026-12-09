@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/listenbrainz/listenbrainz_api.dart';
-import 'package:mornye/services/listenbrainz/listenbrainz_service.dart';
-import 'package:mornye/services/scrobbling/scrobbler.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_text_field.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/listenbrainz/listenbrainz_api.dart';
+import 'package:muses/services/listenbrainz/listenbrainz_service.dart';
+import 'package:muses/services/scrobbling/scrobbler.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_text_field.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// The words a scrobbling service's settings use. Last.fm keeps its own
@@ -320,18 +320,18 @@ class _ListenBrainzConnectSheetState extends State<_ListenBrainzConnectSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final paste = IconButton(
       tooltip: l10n.actionPaste,
       icon: const AppIcon(Icons.content_paste_outlined),
       onPressed: _paste,
     );
     final fieldDecoration = BoxDecoration(
-      color: mornye ? MornyeTheme.controlFill(context) : null,
+      color: muses ? MusesTheme.controlFill(context) : null,
       borderRadius: BorderRadius.circular(12),
     );
     // The token keeps a dedicated secret field, as other credentials do.
-    final token = mornye
+    final token = muses
         ? CupertinoTextField(
             controller: _token,
             autofocus: true,
@@ -359,7 +359,7 @@ class _ListenBrainzConnectSheetState extends State<_ListenBrainzConnectSheet> {
             ),
             textInputAction: TextInputAction.next,
           );
-    final server = mornye
+    final server = muses
         ? CupertinoTextField(
             controller: _server,
             autocorrect: false,
@@ -398,10 +398,10 @@ class _ListenBrainzConnectSheetState extends State<_ListenBrainzConnectSheet> {
             padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
             child: Text(
               // Material fields show the error themselves.
-              _serverError != null && mornye
+              _serverError != null && muses
                   ? _serverError!
                   : l10n.listenBrainzServerHelp,
-              style: _serverError != null && mornye
+              style: _serverError != null && muses
                   ? note?.copyWith(color: theme.colorScheme.error)
                   : note,
             ),

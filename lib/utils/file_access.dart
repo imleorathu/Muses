@@ -5,12 +5,12 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/source_deletion_events.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/ios_container_paths.dart';
-import 'package:mornye/utils/mime_utils.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/source_deletion_events.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/ios_container_paths.dart';
+import 'package:muses/utils/mime_utils.dart';
 
 /// Returns whether [path] is an absolute local filesystem path (POSIX `/...`
 /// or Windows drive/UNC path, excluding root-relative `\...` paths).
@@ -120,7 +120,7 @@ bool isValidIosWritablePath(String path) {
 /// Returns a valid Documents subdirectory path if the input is invalid.
 Future<String> validateOrFixIosPath(
   String path, {
-  String subfolder = 'Mornye',
+  String subfolder = 'Muses',
 }) async {
   if (!Platform.isIOS) return path;
 

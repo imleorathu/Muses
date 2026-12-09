@@ -2,16 +2,16 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
-import 'package:mornye/services/update_checker.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_announcement_dialog.dart';
-import 'package:mornye/widgets/desktop/desktop_alert_panel.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/update_dialog.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/app_remote_config_service.dart';
+import 'package:muses/services/update_checker.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_announcement_dialog.dart';
+import 'package:muses/widgets/desktop/desktop_alert_panel.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/update_dialog.dart';
 
 const _update = UpdateInfo(
   version: '9.0.0',
@@ -31,7 +31,7 @@ const _notice = RemoteAnnouncement(
 
 Future<void> _open(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required void Function(BuildContext context) show,
 }) async {
   tester.view.physicalSize = const Size(1200, 800);
@@ -40,7 +40,7 @@ Future<void> _open(
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -68,13 +68,13 @@ void main() {
   setUp(() => debugDesktopPlatformOverride = true);
   tearDown(() => debugDesktopPlatformOverride = null);
 
-  testWidgets('a Mornye computer shows the update as an alert panel', (
+  testWidgets('a Muses computer shows the update as an alert panel', (
     tester,
   ) async {
     var disabled = 0;
     await _open(
       tester,
-      mornye: true,
+      muses: true,
       show: (context) => showUpdateDialog(
         context,
         updateInfo: _update,
@@ -101,7 +101,7 @@ void main() {
           .getSize(
             find.descendant(
               of: find.byType(DesktopAlertPanel),
-              matching: find.byType(MornyeGlassPanel),
+              matching: find.byType(MusesGlassPanel),
             ),
           )
           .width,
@@ -116,7 +116,7 @@ void main() {
   testWidgets('a required update offers no way to put it off', (tester) async {
     await _open(
       tester,
-      mornye: true,
+      muses: true,
       show: (context) => showUpdateDialog(
         context,
         updateInfo: const UpdateInfo(
@@ -135,13 +135,13 @@ void main() {
     expect(_push('View Release'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  testWidgets('a Mornye computer closes a notice with a push button', (
+  testWidgets('a Muses computer closes a notice with a push button', (
     tester,
   ) async {
     var dismissals = 0;
     await _open(
       tester,
-      mornye: true,
+      muses: true,
       show: (context) => showAppAnnouncementDialog(
         context,
         announcement: _notice,
@@ -157,15 +157,15 @@ void main() {
     expect(find.byType(AppAnnouncementDialog), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  for (final mornye in [false, true]) {
-    testWidgets('other layouts keep their dialogs (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('other layouts keep their dialogs (Muses: $muses)', (
       tester,
     ) async {
-      // Material on a computer, or Mornye on a phone.
-      if (mornye) debugDesktopPlatformOverride = false;
+      // Material on a computer, or Muses on a phone.
+      if (muses) debugDesktopPlatformOverride = false;
       await _open(
         tester,
-        mornye: mornye,
+        muses: muses,
         show: (context) => showUpdateDialog(
           context,
           updateInfo: _update,

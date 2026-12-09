@@ -1,20 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/files_settings_page.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/files_settings_page.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('Files scrolls its last row above floating chrome ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('Files scrolls its last row above floating chrome ($muses)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -28,8 +28,8 @@ void main() {
         ProviderScope(
           overrides: [settingsProvider.overrideWith(FixedSettingsNotifier.new)],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -41,7 +41,7 @@ void main() {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    const MornyeSettingsTheme(child: FilesSettingsPage()),
+                    const MusesSettingsTheme(child: FilesSettingsPage()),
                     const Positioned(
                       left: 0,
                       right: 0,

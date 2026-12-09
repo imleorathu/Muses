@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/album_completeness.dart';
-import 'package:mornye/services/library_database.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/album_completeness.dart';
+import 'package:muses/services/library_database.dart';
 
 typedef LibraryBrowseRequest = ({
   bool artists,

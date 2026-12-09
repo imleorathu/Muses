@@ -3,22 +3,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/audiobook_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/audiobooks/audiobook_screen.dart';
-import 'package:mornye/services/media_chapters.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/audiobooks/audiobook_view_data.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/audiobook_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/audiobooks/audiobook_screen.dart';
+import 'package:muses/services/media_chapters.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/audiobooks/audiobook_view_data.dart';
+import 'package:muses/widgets/track_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart' show Database;
 
@@ -228,7 +228,7 @@ class _Harness {
 
 Future<_Harness> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required Audiobook book,
   List<MediaChapter> chapters = const [],
   Set<String> missing = const {},
@@ -292,7 +292,7 @@ Future<_Harness> _pump(
         playbackPositionProvider.overrideWithValue(position),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: AudiobookScreen(bookId: book.id),
@@ -309,13 +309,13 @@ Finder _row(String text) =>
 
 void _forBothStyles(
   String description,
-  Future<void> Function(WidgetTester tester, bool mornye) body,
+  Future<void> Function(WidgetTester tester, bool muses) body,
 ) {
-  for (final mornye in [false, true]) {
-    testWidgets('$description (${mornye ? 'Mornye' : 'Material'})', (
+  for (final muses in [false, true]) {
+    testWidgets('$description (${muses ? 'Muses' : 'Material'})', (
       tester,
     ) async {
-      await body(tester, mornye);
+      await body(tester, muses);
     });
   }
 }
@@ -323,12 +323,12 @@ void _forBothStyles(
 void main() {
   _forBothStyles('a book of many files lists each file as a chapter', (
     tester,
-    mornye,
+    muses,
   ) async {
     final book = _book();
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       book: book,
       missing: {book.parts[2].source},
       progress: (store) {
@@ -380,12 +380,12 @@ void main() {
 
   _forBothStyles('a book of one file lists the chapters inside it', (
     tester,
-    mornye,
+    muses,
   ) async {
     final book = _book(parts: 1);
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       book: book,
       chapters: const [
         MediaChapter(title: 'Opening', start: Duration.zero),
@@ -417,12 +417,12 @@ void main() {
 
   _forBothStyles('the chapter playing now is marked and a bookmark is added', (
     tester,
-    mornye,
+    muses,
   ) async {
     final book = _book();
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       book: book,
       playingPart: 1,
       position: const Duration(minutes: 5),
@@ -443,12 +443,12 @@ void main() {
 
   _forBothStyles('bookmarks play, take a note and can be deleted', (
     tester,
-    mornye,
+    muses,
   ) async {
     final book = _book();
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       book: book,
       bookmarks: [
         AudiobookBookmark(
@@ -507,10 +507,10 @@ void main() {
 
   _forBothStyles('More marks the book finished and starts it over', (
     tester,
-    mornye,
+    muses,
   ) async {
     final book = _book();
-    final harness = await _pump(tester, mornye: mornye, book: book);
+    final harness = await _pump(tester, muses: muses, book: book);
 
     await tester.tap(find.byType(HeaderMoreButton));
     await tester.pumpAndSettle();

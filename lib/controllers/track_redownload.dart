@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/local_track_redownload_service.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/batch_progress_dialog.dart';
-import 'package:mornye/widgets/track_detail_actions.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/local_track_redownload_service.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/batch_progress_dialog.dart';
+import 'package:muses/widgets/track_detail_actions.dart';
 
 final _log = AppLogger('TrackRedownload');
 

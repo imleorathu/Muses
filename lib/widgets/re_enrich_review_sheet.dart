@@ -4,32 +4,32 @@ import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoColors, CupertinoDynamicColor, CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/batch_metadata_re_enrich.dart';
-import 'package:mornye/services/library_database.dart' show LocalLibraryItem;
-import 'package:mornye/services/metadata_cover_resources.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_icons.dart' show mornyeArrowForward;
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/batch_metadata_re_enrich.dart';
+import 'package:muses/services/library_database.dart' show LocalLibraryItem;
+import 'package:muses/services/metadata_cover_resources.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_icons.dart' show musesArrowForward;
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart'
     show desktopInfoNoteStyle;
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopCheckRow, DesktopHairline;
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/mornye_squircle_border.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/re_enrich_candidate_sheet.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/muses_squircle_border.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/re_enrich_candidate_sheet.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 /// Results belong above the Library selection card and metadata sheets.
 /// A page snackbar can be painted behind either of those surfaces. With
@@ -385,7 +385,7 @@ class _ReEnrichReviewContentState extends State<_ReEnrichReviewContent> {
   }
 
   IconData get _arrow =>
-      context.isMornye ? mornyeArrowForward : Icons.arrow_forward_rounded;
+      context.isMuses ? musesArrowForward : Icons.arrow_forward_rounded;
 
   /// A change with its own switch: the current value beside the new one,
   /// or above it when the row is narrow.
@@ -567,7 +567,7 @@ class _ReEnrichReviewContentState extends State<_ReEnrichReviewContent> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipPath(
-            clipper: const ShapeBorderClipper(shape: MornyeSquircleBorder(5)),
+            clipper: const ShapeBorderClipper(shape: MusesSquircleBorder(5)),
             child: SizedBox.square(dimension: size, child: image),
           ),
           const SizedBox(height: 4),
@@ -941,8 +941,8 @@ class _ReEnrichReviewContentState extends State<_ReEnrichReviewContent> {
 
   Widget _footer(BuildContext context, {required VoidCallback? onApply}) {
     final l10n = context.l10n;
-    final mornye = context.isMornye;
-    final cancel = mornye
+    final muses = context.isMuses;
+    final cancel = muses
         ? AppActionButton(
             outlined: true,
             glass: false,
@@ -1020,7 +1020,7 @@ class _ReEnrichReviewContentState extends State<_ReEnrichReviewContent> {
                 : _previews,
           );
 
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _desktopReview(
         context,
         visible: visible,
@@ -1156,7 +1156,7 @@ class _ReEnrichReviewContentState extends State<_ReEnrichReviewContent> {
                     ),
                   ],
                 ];
-                return context.isMornye
+                return context.isMuses
                     ? Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -1208,7 +1208,7 @@ class _DesktopReviewSong extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: ClipPath(
-              clipper: const ShapeBorderClipper(shape: MornyeSquircleBorder(4)),
+              clipper: const ShapeBorderClipper(shape: MusesSquircleBorder(4)),
               child: SizedBox.square(
                 dimension: cover,
                 child: path == null || path.isEmpty

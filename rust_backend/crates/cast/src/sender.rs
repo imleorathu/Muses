@@ -63,7 +63,7 @@ impl Status {
             self.token = Some(token);
         }
         let media = &entry["media"];
-        if let Some(token) = media["customData"]["mornyeToken"].as_i64() {
+        if let Some(token) = media["customData"]["musesToken"].as_i64() {
             self.token = Some(token);
         }
         if let Some(duration) = media["duration"].as_f64().filter(|value| *value > 0.0) {
@@ -119,7 +119,7 @@ impl Sender {
             "streamType": "BUFFERED",
             "contentType": item.mime,
             "metadata": metadata,
-            "customData": {"mornyeToken": item.token},
+            "customData": {"musesToken": item.token},
         });
         if item.duration.is_some() {
             media["duration"] = json!(item.duration_seconds());
@@ -626,7 +626,7 @@ mod tests {
                 "mediaSessionId": 7,
                 "playerState": "PAUSED",
                 "currentTime": 12.5,
-                "media": {"duration": 200.0, "customData": {"mornyeToken": 9}},
+                "media": {"duration": 200.0, "customData": {"musesToken": 9}},
             }),
             None,
         );

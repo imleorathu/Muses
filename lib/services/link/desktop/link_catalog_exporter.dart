@@ -5,14 +5,14 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/link/desktop/link_catalog_index.dart';
-import 'package:mornye/services/link/desktop/link_web_covers.dart';
-import 'package:mornye/services/link/link_host_router.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/sqlite_helpers.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/isrc_utils.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/link/desktop/link_catalog_index.dart';
+import 'package:muses/services/link/desktop/link_web_covers.dart';
+import 'package:muses/services/link/link_host_router.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/sqlite_helpers.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/isrc_utils.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// The catalog format the exporter writes (contract section 5).
@@ -350,7 +350,7 @@ Future<LinkCatalogPage> _mapInIsolate(
 ) => compute(_mapMessage, (rows, webCovers, pictures));
 
 Future<Directory> _defaultDirectory() async =>
-    Directory('${(await getTemporaryDirectory()).path}/mornye-link');
+    Directory('${(await getTemporaryDirectory()).path}/muses-link');
 
 /// Writes what the Library Songs view shows (downloads plus enabled scanned
 /// sources, deduplicated by the queue store) as the NDJSON catalog the

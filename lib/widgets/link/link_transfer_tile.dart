@@ -5,21 +5,21 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/link/link_transfers.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/desktop/desktop_download_row.dart';
-import 'package:mornye/widgets/mornye_squircle_border.dart';
-import 'package:mornye/widgets/track_card.dart' show TrackCoverPlaceholder;
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/link/link_transfers.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/desktop/desktop_download_row.dart';
+import 'package:muses/widgets/muses_squircle_border.dart';
+import 'package:muses/widgets/track_card.dart' show TrackCoverPlaceholder;
 
 /// Separates the parts of a transfer's status line.
 const _separator = ' · ';
@@ -176,7 +176,7 @@ class LinkTransferRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     return ExcludeSemantics(
       child: _Eased(
         value: value,
@@ -186,7 +186,7 @@ class LinkTransferRing extends StatelessWidget {
           strokeCap: StrokeCap.round,
           wavy: false,
           color: scheme.primary,
-          trackColor: mornye
+          trackColor: muses
               ? scheme.surfaceContainerHighest
               : scheme.secondaryContainer,
         ),
@@ -196,7 +196,7 @@ class LinkTransferRing extends StatelessWidget {
 }
 
 /// The linear progress of transfers, easing between status updates: the
-/// expressive track on Material, a thin capsule on Mornye.
+/// expressive track on Material, a thin capsule on Muses.
 class LinkTransferProgressBar extends StatelessWidget {
   const LinkTransferProgressBar({super.key, required this.value});
 
@@ -208,7 +208,7 @@ class LinkTransferProgressBar extends StatelessWidget {
     return ExcludeSemantics(
       child: _Eased(
         value: value,
-        builder: (value) => context.isMornye
+        builder: (value) => context.isMuses
             ? AppProgressIndicator.linear(
                 value: value,
                 minHeight: 4,
@@ -237,7 +237,7 @@ class LinkTransferGlyph extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final status = transfer.status;
     final active = transfer.active;
     final failed =
@@ -245,16 +245,16 @@ class LinkTransferGlyph extends StatelessWidget {
         status.state == LinkTransferState.done &&
             status.total > 0 &&
             status.failed.length >= status.total;
-    // Mornye's accent may be red, so only a failure is colored once the
+    // Muses's accent may be red, so only a failure is colored once the
     // transfer stopped.
     final (Color fill, Color ink) = active
         ? (Colors.transparent, scheme.primary)
         : failed
-        ? mornye
+        ? muses
               ? (scheme.surfaceContainerHighest, scheme.error)
               : (scheme.errorContainer, scheme.onErrorContainer)
         : status.state == LinkTransferState.done
-        ? mornye
+        ? muses
               ? (scheme.surfaceContainerHighest, scheme.onSurface)
               : (scheme.secondaryContainer, scheme.onSecondaryContainer)
         : (scheme.surfaceContainerHighest, scheme.onSurfaceVariant);
@@ -302,7 +302,7 @@ class LinkTransferGlyph extends StatelessWidget {
                   color: ink,
                 ),
                 AppIcon(
-                  mornye ? mornyeArrowForward : Icons.arrow_forward_rounded,
+                  muses ? musesArrowForward : Icons.arrow_forward_rounded,
                   size: size * 0.2,
                   color: ink,
                 ),
@@ -340,12 +340,12 @@ class LinkTransferTile extends ConsumerWidget {
   /// Clips the tap feedback to the row's surface.
   final BorderRadius inkRadius;
 
-  /// Draws a hairline under the row; Mornye on a computer only.
+  /// Draws a hairline under the row; Muses on a computer only.
   final bool rule;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (isDesktopPlatform && context.isMornye) {
+    if (isDesktopPlatform && context.isMuses) {
       return _LinkTransferDesktopRow(
         transfer: transfer,
         expanded: expanded,
@@ -359,12 +359,12 @@ class LinkTransferTile extends ConsumerWidget {
     final tokens = context.tokens;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final status = transfer.status;
     final active = transfer.active;
     final running = status.state == LinkTransferState.running;
     final subtitleStyle =
-        (mornye ? theme.textTheme.bodySmall : theme.textTheme.bodyMedium)
+        (muses ? theme.textTheme.bodySmall : theme.textTheme.bodyMedium)
             ?.copyWith(
               color: status.state == LinkTransferState.failed
                   ? scheme.error
@@ -464,7 +464,7 @@ class LinkTransferTile extends ConsumerWidget {
                     duration: turn.duration,
                     curve: turn.curve,
                     child: AppIcon(
-                      mornye
+                      muses
                           ? CupertinoIcons.chevron_down
                           : Icons.expand_more_rounded,
                       size: tokens.rowChevronSize,
@@ -489,7 +489,7 @@ class _StopButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tooltip = context.l10n.linkTransfersStop;
-    if (!context.isMornye) {
+    if (!context.isMuses) {
       return AppIconButton(
         key: const ValueKey('link-transfer-stop'),
         tooltip: tooltip,
@@ -515,14 +515,14 @@ class _StopButton extends StatelessWidget {
   }
 }
 
-/// Where an open transfer's songs start on a Mornye computer: under the
+/// Where an open transfer's songs start on a Muses computer: under the
 /// transfer's title.
 const double _desktopSongIndent =
     DesktopDownloadLayout.gutter +
     DesktopDownloadLayout.cover +
     DesktopDownloadLayout.coverGap;
 
-/// A transfer on a Mornye computer, as a Downloads row: a gray direction
+/// A transfer on a Muses computer, as a Downloads row: a gray direction
 /// glyph in the cover slot, a 13 pt title over an 11 pt gray line, the
 /// 3 pt bar in the status column, a gray stop glyph and the disclosure
 /// chevron. No ripple or fill.
@@ -730,7 +730,7 @@ class LinkTransferSliver extends StatefulWidget {
   final bool expanded;
   final VoidCallback onToggle;
 
-  /// Draws a hairline under the transfer's row on a Mornye computer.
+  /// Draws a hairline under the transfer's row on a Muses computer.
   final bool rule;
 
   /// The transfer's own surface; null when its group draws one.
@@ -789,7 +789,7 @@ class _LinkTransferSliverState extends State<LinkTransferSliver>
     final transfer = widget.transfer;
     final tokens = context.tokens;
     final radius = widget.borderRadius;
-    final desktop = isDesktopPlatform && context.isMornye;
+    final desktop = isDesktopPlatform && context.isMuses;
     final songs = SliverPadding(
       padding: EdgeInsets.only(bottom: tokens.gapSm),
       sliver: SliverList.builder(
@@ -874,7 +874,7 @@ class _TransferSongRow extends StatelessWidget {
     final tokens = context.tokens;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final fraction = this.fraction;
     final label = switch (state) {
       LinkTransferEntryState.saved => l10n.linkTransfersSongSaved,
@@ -892,22 +892,22 @@ class _TransferSongRow extends StatelessWidget {
       LinkTransferEntryState.pending =>
         stopped ? l10n.linkTransfersSongNotCopied : l10n.linkTransfersWaiting,
     };
-    final desktop = isDesktopPlatform && mornye;
+    final desktop = isDesktopPlatform && muses;
     final glyph = desktop ? 14.0 : 20.0;
     final Widget? trailing = switch (state) {
-      // Mornye's accent may be red, which would read as a failure.
+      // Muses's accent may be red, which would read as a failure.
       LinkTransferEntryState.saved => AppIcon(
-        mornye ? CupertinoIcons.checkmark_circle_fill : Icons.check_circle,
+        muses ? CupertinoIcons.checkmark_circle_fill : Icons.check_circle,
         size: glyph,
-        color: mornye ? scheme.onSurface : scheme.primary,
+        color: muses ? scheme.onSurface : scheme.primary,
       ),
       LinkTransferEntryState.skipped => AppIcon(
-        mornye ? CupertinoIcons.checkmark_circle : Icons.check_circle_outline,
+        muses ? CupertinoIcons.checkmark_circle : Icons.check_circle_outline,
         size: glyph,
         color: scheme.onSurfaceVariant,
       ),
       LinkTransferEntryState.failed => AppIcon(
-        mornye
+        muses
             ? CupertinoIcons.exclamationmark_circle_fill
             : Icons.error_outline,
         size: glyph,
@@ -938,7 +938,7 @@ class _TransferSongRow extends StatelessWidget {
             children: [
               ClipPath(
                 clipper: const ShapeBorderClipper(
-                  shape: MornyeSquircleBorder(3),
+                  shape: MusesSquircleBorder(3),
                 ),
                 child: _TransferCover(path: entry.coverPath, size: 24),
               ),

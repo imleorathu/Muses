@@ -6,14 +6,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/files_settings_page.dart';
-import 'package:mornye/screens/setup_screen.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/files_settings_page.dart';
+import 'package:muses/screens/setup_screen.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
 
 import 'support/app_icon_finder.dart';
 
@@ -27,7 +27,7 @@ class _SetupSettings extends SettingsNotifier {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const backend = MethodChannel('com.zarz.mornye/backend');
+  const backend = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late Completer<Map<String, String>?> picker;
@@ -51,7 +51,7 @@ void main() {
 
   Future<ProviderContainer> openPicker(
     WidgetTester tester, {
-    bool mornye = false,
+    bool muses = false,
   }) async {
     picker = Completer<Map<String, String>?>();
     tester.view.physicalSize = const Size(820, 1180);
@@ -69,7 +69,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.light) : ThemeData(),
+          theme: muses ? MusesTheme.build(Brightness.light) : ThemeData(),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -89,11 +89,11 @@ void main() {
     return container;
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'picker failure stays visible after the sheet closes ($mornye)',
+      'picker failure stays visible after the sheet closes ($muses)',
       (tester) async {
-        final container = await openPicker(tester, mornye: mornye);
+        final container = await openPicker(tester, muses: muses);
         picker.completeError(
           PlatformException(code: 'BOOKMARK_FAILED', message: 'Access denied'),
         );
@@ -112,8 +112,8 @@ void main() {
     );
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('the location sheet marks the folder in use ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('the location sheet marks the folder in use ($muses)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(820, 1180);
@@ -128,7 +128,7 @@ void main() {
           UncontrolledProviderScope(
             container: container,
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.light) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.light) : ThemeData(),
               locale: const Locale('en'),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -146,8 +146,8 @@ void main() {
           of: find.text(title),
           matching: find.byType(AppSheetOption),
         ),
-        matching: mornye
-            ? find.byIcon(mornyeIconFor(Icons.check))
+        matching: muses
+            ? find.byIcon(musesIconFor(Icons.check))
             : findAppIcon(Icons.check),
       );
 

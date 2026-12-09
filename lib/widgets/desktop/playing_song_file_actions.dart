@@ -4,21 +4,21 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/confirm_and_delete_tracks.dart'
+import 'package:muses/controllers/confirm_and_delete_tracks.dart'
     show trackDeletionResultMessage;
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/deleted_library_files.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/song_leftovers_provider.dart';
-import 'package:mornye/services/downloaded_embedded_cover_resolver.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/cross_extension_share_sheet.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/deleted_library_files.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/song_leftovers_provider.dart';
+import 'package:muses/services/downloaded_embedded_cover_resolver.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/cross_extension_share_sheet.dart'
     show shareOriginOf;
-import 'package:mornye/widgets/song_share_sheet.dart' show songShareText;
+import 'package:muses/widgets/song_share_sheet.dart' show songShareText;
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus, XFile;
 

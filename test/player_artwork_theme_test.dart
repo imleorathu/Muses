@@ -5,22 +5,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/system_volume_provider.dart';
-import 'package:mornye/screens/now_playing_screen.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/player_artwork_theme.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/desktop/desktop_downloads_button.dart';
-import 'package:mornye/widgets/desktop/desktop_player_bar.dart';
-import 'package:mornye/widgets/expressive_playback_transport.dart';
-import 'package:mornye/widgets/mini_player.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/system_volume_provider.dart';
+import 'package:muses/screens/now_playing_screen.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/player_artwork_theme.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/desktop/desktop_downloads_button.dart';
+import 'package:muses/widgets/desktop/desktop_player_bar.dart';
+import 'package:muses/widgets/expressive_playback_transport.dart';
+import 'package:muses/widgets/mini_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Hands out cover schemes without decoding images: [cached] answers a peek
@@ -440,7 +440,7 @@ void main() {
 
     Widget app(
       Widget home, {
-      required bool mornye,
+      required bool muses,
       Stream<MediaItem?>? items,
     }) => ProviderScope(
       overrides: [
@@ -451,7 +451,7 @@ void main() {
           (ref) => Stream.value(PlaybackState()),
         ),
         musicPlayerControllerProvider.overrideWithValue(_Controller()),
-        mornyeLiquidGlassProvider.overrideWithValue(false),
+        musesLiquidGlassProvider.overrideWithValue(false),
         backdropBlurEnabledProvider.overrideWithValue(false),
         systemVolumeProvider.overrideWith((ref) => Stream.value(0.5)),
         systemVolumeWriterProvider.overrideWithValue((value) async {}),
@@ -469,7 +469,7 @@ void main() {
         playQueueProvider.overrideWith((ref) => Stream.value(const [])),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home,
@@ -483,7 +483,7 @@ void main() {
       await tester.pumpWidget(
         app(
           const Scaffold(bottomNavigationBar: DesktopPlayerBar()),
-          mornye: false,
+          muses: false,
         ),
       );
       await tester.pumpAndSettle();
@@ -519,7 +519,7 @@ void main() {
       await tester.pumpWidget(
         app(
           const Scaffold(bottomNavigationBar: DesktopPlayerBar()),
-          mornye: false,
+          muses: false,
           items: items.stream,
         ),
       );
@@ -550,7 +550,7 @@ void main() {
     ) async {
       palette.cached[_coverA] = cover;
       await tester.pumpWidget(
-        app(const Scaffold(bottomNavigationBar: MiniPlayer()), mornye: false),
+        app(const Scaffold(bottomNavigationBar: MiniPlayer()), muses: false),
       );
       await tester.pumpAndSettle();
       expect(Theme.of(tester.element(find.text('Song'))).colorScheme, cover);
@@ -571,7 +571,7 @@ void main() {
                 child: const MiniPlayer(),
               ),
             ),
-            mornye: false,
+            muses: false,
           ),
         );
         await tester.pumpAndSettle();
@@ -593,7 +593,7 @@ void main() {
               child: MiniPlayer(),
             ),
           ),
-          mornye: false,
+          muses: false,
         ),
       );
       await tester.pumpAndSettle();
@@ -630,7 +630,7 @@ void main() {
               ),
             ),
           ),
-          mornye: false,
+          muses: false,
           items: items.stream,
         ),
       );
@@ -678,18 +678,18 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-            const MethodChannel('com.zarz.mornye/backend'),
+            const MethodChannel('com.musesapp.muses/backend'),
             (_) async => null,
           );
       addTearDown(
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
-              const MethodChannel('com.zarz.mornye/backend'),
+              const MethodChannel('com.musesapp.muses/backend'),
               null,
             ),
       );
       palette.cached[_coverA] = cover;
-      await tester.pumpWidget(app(const NowPlayingScreen(), mornye: false));
+      await tester.pumpWidget(app(const NowPlayingScreen(), muses: false));
       // The card, whose page shows the scheme's surface.
       ProviderScope.containerOf(
         tester.element(find.byType(NowPlayingScreen)),
@@ -713,9 +713,9 @@ void main() {
       ('player bar', const Scaffold(bottomNavigationBar: DesktopPlayerBar())),
       ('mini player', const Scaffold(bottomNavigationBar: MiniPlayer())),
     ]) {
-      testWidgets('the Mornye $name keeps its own theme', (tester) async {
+      testWidgets('the Muses $name keeps its own theme', (tester) async {
         palette.cached[_coverA] = cover;
-        await tester.pumpWidget(app(home, mornye: true));
+        await tester.pumpWidget(app(home, muses: true));
         await tester.pumpAndSettle();
         expect(find.byType(PlayerArtworkTheme), findsNothing);
         expect(palette.requests, isEmpty);

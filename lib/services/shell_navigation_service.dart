@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
 enum ShellTab { home, library, radio, repository, settings, search }
 
 /// Whether Settings is a destination. Desktop and TV always list it, Material
-/// phones while Radio leaves the bar room, Mornye phones never.
-bool shellSettingsIsTab({required bool mornye, required bool showRadio}) =>
-    isDesktopPlatform || isAndroidTv || (!mornye && !showRadio);
+/// phones while Radio leaves the bar room, Muses phones never.
+bool shellSettingsIsTab({required bool muses, required bool showRadio}) =>
+    isDesktopPlatform || isAndroidTv || (!muses && !showRadio);
 
 /// The destinations in order: Home, Library, Radio when switched on, the
 /// Store when shown, Search, then Settings where it is a destination.
@@ -192,7 +192,7 @@ class ShellNavigationService {
   }
 
   /// Opens a Library sidebar link (`downloads`, `songs`, ...) where the
-  /// shell has them, the Mornye desktop sidebar. Returns false elsewhere, so
+  /// shell has them, the Muses desktop sidebar. Returns false elsewhere, so
   /// callers fall back to [requestTab].
   static bool requestLibraryLink(String id) =>
       _libraryLinkHandler?.call(id) ?? false;

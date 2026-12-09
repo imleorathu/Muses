@@ -7,24 +7,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/controllers/selection_mode_mixin.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_selection.dart';
-import 'package:mornye/widgets/desktop/hover_play_button.dart';
-import 'package:mornye/widgets/desktop/library_drop_target.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/controllers/selection_mode_mixin.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_selection.dart';
+import 'package:muses/widgets/desktop/hover_play_button.dart';
+import 'package:muses/widgets/desktop/library_drop_target.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/muses_context_menu.dart';
+import 'package:muses/widgets/track_card.dart';
 
 import 'support/tooltip_finder.dart';
 
-Widget _app(Widget child, {bool mornye = false}) => ProviderScope(
+Widget _app(Widget child, {bool muses = false}) => ProviderScope(
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+    theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: child),
@@ -290,20 +290,20 @@ void main() {
       });
     }
 
-    testWidgets('Mornye right-click opens the Mornye context menu', (
+    testWidgets('Muses right-click opens the Muses context menu', (
       tester,
     ) async {
       final log = <String>[];
-      await tester.pumpWidget(_app(card(log), mornye: true));
+      await tester.pumpWidget(_app(card(log), muses: true));
 
       await _rightClick(tester, find.text('Song'));
-      expect(find.byType(MornyeContextMenu), findsOneWidget);
+      expect(find.byType(MusesContextMenu), findsOneWidget);
       expect(find.text('Play'), findsOneWidget);
 
       await tester.tap(find.text('Play'));
       await tester.pumpAndSettle();
       expect(log, ['play']);
-      expect(find.byType(MornyeContextMenu), findsNothing);
+      expect(find.byType(MusesContextMenu), findsNothing);
     });
 
     testWidgets('Shift+F10 opens the menu of the item clicked last', (
@@ -526,7 +526,7 @@ void main() {
       ),
     );
 
-    testWidgets('Mornye dims the artwork under a small corner button', (
+    testWidgets('Muses dims the artwork under a small corner button', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -542,7 +542,7 @@ void main() {
               ),
             ),
           ),
-          mornye: true,
+          muses: true,
         ),
       );
       final scrim = find.byKey(const ValueKey('desktop-hover-scrim'));

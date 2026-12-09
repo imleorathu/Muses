@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_inspector.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/mornye_glass_press.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_inspector.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/muses_glass_press.dart';
 
 /// Builds a horizontal list that scrolls with [controller].
 typedef DesktopScrollArrowsBuilder =
@@ -97,12 +97,12 @@ class _DesktopScrollArrowsState extends State<DesktopScrollArrows> {
           ValueListenableBuilder<bool>(
             valueListenable: _hovered,
             builder: (context, hovered, _) {
-              // Mornye fades on its effects springs and leaves faster.
-              if (context.isMornye) {
+              // Muses fades on its effects springs and leaves faster.
+              if (context.isMuses) {
                 return _ArrowsFade(
                   hovered: hovered,
-                  enter: MornyeMotion.effects,
-                  exit: MornyeMotion.effectsFast,
+                  enter: MusesMotion.effects,
+                  exit: MusesMotion.effectsFast,
                   child: _arrows(context),
                 );
               }
@@ -145,7 +145,7 @@ class _DesktopScrollArrowsState extends State<DesktopScrollArrows> {
     );
   }
 
-  /// How far Mornye's glass inspector reaches over this shelf, so the forward
+  /// How far Muses's glass inspector reaches over this shelf, so the forward
   /// paddle stays beside it instead of beneath it.
   double _glassCover(BuildContext context) {
     if (desktopInspectorPanel.value == null) return 0;
@@ -155,17 +155,17 @@ class _DesktopScrollArrowsState extends State<DesktopScrollArrows> {
     if (!desktopInspectorOverlays(windowWidth)) return 0;
     if (Directionality.of(context) == TextDirection.rtl) {
       final shelfStart = box.localToGlobal(Offset.zero).dx;
-      return math.max(0, mornyeGlassInspectorWidth - shelfStart);
+      return math.max(0, musesGlassInspectorWidth - shelfStart);
     }
     final shelfEnd = box.localToGlobal(Offset(box.size.width, 0)).dx;
-    return math.max(0, shelfEnd - (windowWidth - mornyeGlassInspectorWidth));
+    return math.max(0, shelfEnd - (windowWidth - musesGlassInspectorWidth));
   }
 
   Widget _arrow(BuildContext context, {required bool forward}) {
     final l10n = context.l10n;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final colorScheme = Theme.of(context).colorScheme;
-    if (mornye) {
+    if (muses) {
       // A tall glass paddle stays close to the edge of the shelf.
       return PositionedDirectional(
         start: forward ? null : 6,
@@ -180,9 +180,9 @@ class _DesktopScrollArrowsState extends State<DesktopScrollArrows> {
             child: SizedBox(
               width: 28,
               height: 52,
-              child: MornyeGlassPress(
+              child: MusesGlassPress(
                 radius: 14,
-                child: MornyeGlassPanel(
+                child: MusesGlassPanel(
                   radius: 14,
                   child: Material(
                     type: MaterialType.transparency,

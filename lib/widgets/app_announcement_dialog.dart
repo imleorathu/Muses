@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/desktop_alert_panel.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/app_remote_config_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/desktop_alert_panel.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
 
 class AppAnnouncementDialog extends StatelessWidget {
   final RemoteAnnouncement announcement;
@@ -75,9 +75,9 @@ class AppAnnouncementDialog extends StatelessWidget {
     // so the user can never get permanently trapped.
     final showCloseButton = announcement.dismissible || !announcement.hasCta;
 
-    // A Mornye computer shows an alert panel: Close and the link as push
+    // A Muses computer shows an alert panel: Close and the link as push
     // buttons at the bottom right instead of an X in the corner.
-    if (isDesktopPlatform && context.isMornye) {
+    if (isDesktopPlatform && context.isMuses) {
       return PopScope(
         canPop: false,
         child: DesktopAlertPanel(

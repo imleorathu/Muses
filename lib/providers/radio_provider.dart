@@ -3,17 +3,17 @@ import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/providers/music_player_provider.dart'
+import 'package:muses/providers/music_player_provider.dart'
     show musicPlayerControllerProvider;
-import 'package:mornye/services/radio/radio_database.dart';
-import 'package:mornye/services/radio/radio_directory.dart';
-import 'package:mornye/services/radio/radio_station.dart';
-import 'package:mornye/services/radio/radio_station_lists.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/radio/radio_database.dart';
+import 'package:muses/services/radio/radio_directory.dart';
+import 'package:muses/services/radio/radio_station.dart';
+import 'package:muses/services/radio/radio_station_lists.dart';
+import 'package:muses/utils/logger.dart';
 
-export 'package:mornye/services/radio/radio_directory.dart';
-export 'package:mornye/services/radio/radio_station.dart';
-export 'package:mornye/services/radio/radio_station_lists.dart';
+export 'package:muses/services/radio/radio_directory.dart';
+export 'package:muses/services/radio/radio_station.dart';
+export 'package:muses/services/radio/radio_station_lists.dart';
 
 final _log = AppLogger('Radio');
 

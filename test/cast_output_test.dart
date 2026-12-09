@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/services/cast_output.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/cast_device_picker.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/services/cast_output.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/cast_device_picker.dart';
 
 /// Records every call; closed by the test that made it.
 class _FakeTransport implements CastTransport {

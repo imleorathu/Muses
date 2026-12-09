@@ -4,29 +4,29 @@ import 'dart:math';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/album_track_order.dart';
-import 'package:mornye/models/download_history.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/services/audiobooks/audiobook_database.dart';
-import 'package:mornye/services/audiobooks/audiobook_models.dart';
-import 'package:mornye/services/audiobooks/audiobook_names.dart';
-import 'package:mornye/services/audiobooks/audiobook_progress.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_collections_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_search.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/podcasts/podcast_database.dart';
-import 'package:mornye/services/podcasts/podcast_models.dart';
-import 'package:mornye/services/radio/radio_database.dart';
-import 'package:mornye/services/radio/radio_station.dart';
-import 'package:mornye/services/spoken_playables.dart';
-import 'package:mornye/services/track_file_resolver.dart';
-import 'package:mornye/utils/file_access.dart' show fileExists;
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/album_track_order.dart';
+import 'package:muses/models/download_history.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/services/audiobooks/audiobook_database.dart';
+import 'package:muses/services/audiobooks/audiobook_models.dart';
+import 'package:muses/services/audiobooks/audiobook_names.dart';
+import 'package:muses/services/audiobooks/audiobook_progress.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_collections_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_search.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/podcasts/podcast_database.dart';
+import 'package:muses/services/podcasts/podcast_models.dart';
+import 'package:muses/services/radio/radio_database.dart';
+import 'package:muses/services/radio/radio_station.dart';
+import 'package:muses/services/spoken_playables.dart';
+import 'package:muses/services/track_file_resolver.dart';
+import 'package:muses/utils/file_access.dart' show fileExists;
 import 'package:path/path.dart' as p;
 
 part 'media_library_browser_spoken.dart';
@@ -57,7 +57,7 @@ class BrowserCoverProvider {
   /// `/data/data/<package>`, and stored cover paths use either.
   final Map<String, List<String>> aliases;
 
-  static const _channel = MethodChannel('com.zarz.mornye/covers');
+  static const _channel = MethodChannel('com.musesapp.muses/covers');
 
   /// This app's cover provider, or null where there is none or it could
   /// not be reached.
@@ -127,7 +127,7 @@ class BrowserCoverProvider {
 /// The Library as media browsers such as Android Auto show it: tabs for
 /// songs, albums, artists and playlists, a search, and the queue each item
 /// plays. With radio, podcasts or audiobooks to show, those get the tabs
-/// and the Library becomes one. Item ids are `mornye-browse:` URIs, apart
+/// and the Library becomes one. Item ids are `muses-browse:` URIs, apart
 /// from the queue's own ids.
 class MediaLibraryBrowser {
   MediaLibraryBrowser({
@@ -186,7 +186,7 @@ class MediaLibraryBrowser {
 
   CoverStore get _covers => _coverStore ?? CoverStore.instance;
 
-  static const _scheme = 'mornye-browse';
+  static const _scheme = 'muses-browse';
 
   /// The most items one list shows. Cars cut long lists short while driving,
   /// and a search reaches the rest.
@@ -723,7 +723,7 @@ class MediaLibraryBrowser {
       ? null
       : (items: songs, index: Random().nextInt(songs.length), shuffle: true);
 
-  /// What a spoken request such as "play Blue on Mornye" plays: matching
+  /// What a spoken request such as "play Blue on Muses" plays: matching
   /// songs, else the first matching album, artist or playlist, else a
   /// station, audiobook or show. [extras] can name the kind asked for
   /// first. An empty request shuffles the Library.

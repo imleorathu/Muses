@@ -1,30 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_link_transfer_actions.dart';
-import 'package:mornye/widgets/desktop/reveal_action.dart';
-import 'package:mornye/widgets/hires_batch_check_sheet.dart';
-import 'package:mornye/widgets/library_selection_playback_actions.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
-import 'package:mornye/widgets/song_share_sheet.dart' show showSongShare;
-import 'package:mornye/widgets/track_collection_quick_actions.dart';
-import 'package:mornye/services/network_offline_saver.dart';
-import 'package:mornye/widgets/network_offline_actions.dart';
-import 'package:mornye/providers/network_upload_provider.dart';
-import 'package:mornye/widgets/network_upload_actions.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_link_transfer_actions.dart';
+import 'package:muses/widgets/desktop/reveal_action.dart';
+import 'package:muses/widgets/hires_batch_check_sheet.dart';
+import 'package:muses/widgets/library_selection_playback_actions.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/widgets/song_share_sheet.dart' show showSongShare;
+import 'package:muses/widgets/track_collection_quick_actions.dart';
+import 'package:muses/services/network_offline_saver.dart';
+import 'package:muses/widgets/network_offline_actions.dart';
+import 'package:muses/providers/network_upload_provider.dart';
+import 'package:muses/widgets/network_upload_actions.dart';
 
 /// Context menu groups for library files (downloaded or scanned), acting on
 /// [items]: the selection the menu was opened on.
 ///
 /// The playback and playlist actions match [LibrarySelectionPlaybackActions];
 /// the screen passes its own selection-bar callbacks for the rest, and omits
-/// those it does not offer. Mornye Link adds "Send to (phone)" and "Save to
+/// those it does not offer. Muses Link adds "Send to (phone)" and "Save to
 /// this computer" while a phone is connected. Actions that finish with the
 /// menu (play, queue, playlist, transfers, album, copy, details) call
 /// [onDone] to end the selection; the bulk actions keep it and end it
@@ -225,11 +225,11 @@ ContextMenuAction _favoriteAction(
   final l10n = context.l10n;
   final track = item.toTrack();
   final loved = ref.read(libraryCollectionsProvider).isLoved(track);
-  final mornye = context.isMornye;
+  final muses = context.isMuses;
   return ContextMenuAction(
     icon: loved ? Icons.star_rounded : Icons.star_outline_rounded,
-    label: mornye
-        ? (loved ? l10n.mornyeFavorited : l10n.mornyeFavorite)
+    label: muses
+        ? (loved ? l10n.musesFavorited : l10n.musesFavorite)
         : (loved
               ? l10n.trackOptionRemoveFromLoved
               : l10n.trackOptionAddToLoved),

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/audiobooks/audiobook_models.dart';
-import 'package:mornye/services/audiobooks/audiobook_progress.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
+import 'package:muses/services/audiobooks/audiobook_models.dart';
+import 'package:muses/services/audiobooks/audiobook_progress.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
 
 final _book = Audiobook(
   id: 'book:0000000000000001',

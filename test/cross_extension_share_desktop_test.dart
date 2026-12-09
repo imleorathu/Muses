@@ -4,16 +4,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/cross_extension_share_sheet.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/cross_extension_share_sheet.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
 
 void main() {
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
 
   Future<void> pump(WidgetTester tester, {required bool desktop}) async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -39,7 +39,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
@@ -57,7 +57,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a Mornye computer lists services as small ruled rows', (
+  testWidgets('a Muses computer lists services as small ruled rows', (
     tester,
   ) async {
     await pump(tester, desktop: true);

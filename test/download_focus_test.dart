@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/home_shortcut.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/lyrics_settings_page.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/home_shortcut.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/lyrics_settings_page.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _external = AppSettings(playerMode: 'external');
@@ -19,7 +19,7 @@ Future<void> _pump(
   WidgetTester tester,
   Widget page, {
   required AppSettings settings,
-  bool mornye = false,
+  bool muses = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = const Size(400, 2400);
@@ -33,8 +33,8 @@ Future<void> _pump(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: mornye
-            ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+        theme: muses
+            ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
             : AppTheme.light(),
         locale: const Locale('en'),
         localizationsDelegates: appLocalizationsDelegates,
@@ -125,14 +125,14 @@ void main() {
   });
 
   group('Playback settings', () {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets('another app leaves only the player choice '
-          '(Mornye=$mornye)', (tester) async {
+          '(Muses=$muses)', (tester) async {
         await _pump(
           tester,
           const PlaybackSettingsPage(),
           settings: _external,
-          mornye: mornye,
+          muses: muses,
         );
         final l10n = AppLocalizations.of(
           tester.element(find.byType(PlaybackSettingsPage)),

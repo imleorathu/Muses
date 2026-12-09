@@ -1,26 +1,26 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/cast_output.dart';
-import 'package:mornye/services/local_network_access.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/cast_device_picker.dart';
-import 'package:mornye/widgets/expressive_icon_button.dart';
-import 'package:mornye/widgets/output_waves_glyph.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/cast_output.dart';
+import 'package:muses/services/local_network_access.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/cast_device_picker.dart';
+import 'package:muses/widgets/expressive_icon_button.dart';
+import 'package:muses/widgets/output_waves_glyph.dart';
 
 enum _OutputChoice { system, cast, otherCast, disconnect }
 
 /// The glyph for this device's own outputs: the pointer under rings on iOS
-/// and in the Mornye style, the speaker group in Material on Android.
+/// and in the Muses style, the speaker group in Material on Android.
 Widget systemOutputGlyph(BuildContext context, {double? size, Color? color}) =>
-    defaultTargetPlatform == TargetPlatform.iOS || context.isMornye
+    defaultTargetPlatform == TargetPlatform.iOS || context.isMuses
     ? OutputWavesGlyph(size: size, color: color)
     : AppIcon(Icons.speaker_group_outlined, size: size, color: color);
 
@@ -54,7 +54,7 @@ class AudioOutputButton extends StatefulWidget {
 }
 
 class _AudioOutputButtonState extends State<AudioOutputButton> {
-  static const _systemChannel = MethodChannel('com.zarz.mornye/audio_output');
+  static const _systemChannel = MethodChannel('com.musesapp.muses/audio_output');
   bool _opening = false;
 
   CastOutput get _output => widget.output ?? CastOutput.instance;

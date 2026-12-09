@@ -12,7 +12,7 @@ class _Footnote extends StatelessWidget {
       final inset = settingsHorizontalInset(context, constraints.maxWidth) + 16;
       final theme = Theme.of(context);
       // The form's notes sit on its control column.
-      final column = MornyeSettingsForm.of(context)
+      final column = MusesSettingsForm.of(context)
           ? settingsFormColumn(constraints.maxWidth)
           : null;
       return Padding(
@@ -126,7 +126,7 @@ class _ActionRow extends StatelessWidget {
         : destructive
         ? colors.error
         : colors.primary;
-    if (MornyeSettingsForm.of(context)) {
+    if (MusesSettingsForm.of(context)) {
       return SettingsFormButtonRow(
         title: label,
         titleColor: destructive ? colors.error : null,
@@ -175,7 +175,7 @@ class _ActionRow extends StatelessWidget {
 class _EqualizerOverview extends ConsumerWidget {
   const _EqualizerOverview({this.onEnabledChanged});
 
-  /// Shows the master switch beside the title; Mornye keeps it in its own
+  /// Shows the master switch beside the title; Muses keeps it in its own
   /// row above.
   final ValueChanged<bool>? onEnabledChanged;
 
@@ -466,10 +466,10 @@ class _BandEditor extends ConsumerWidget {
         .update(
           ref.read(equalizerProvider).settings.withBandCount(counts[index]),
         );
-    if (context.isMornye) {
+    if (context.isMuses) {
       return Semantics(
         label: context.l10n.equalizerBands,
-        child: MornyeSegmentedControl(
+        child: MusesSegmentedControl(
           labels: [for (final value in counts) '$value'],
           selectedIndex: counts.indexOf(count),
           onChanged: select,
@@ -714,7 +714,7 @@ class _BandFader extends StatelessWidget {
     final colors = theme.colorScheme;
     final tokens = context.tokens;
     final active = gain != 0;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final hz = _frequency(frequency);
     if (_desktopEqualizer(context)) return _desktop(context, hz);
     final valueStyle = theme.textTheme.labelMedium?.copyWith(
@@ -722,7 +722,7 @@ class _BandFader extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
       color: !active
           ? colors.onSurfaceVariant
-          : mornye
+          : muses
           ? colors.primary
           : colors.onSecondaryContainer,
     );
@@ -737,7 +737,7 @@ class _BandFader extends StatelessWidget {
             child: Center(
               child: Material(
                 // iOS shows the gain as plain tinted text, Material as a badge.
-                color: active && !mornye
+                color: active && !muses
                     ? colors.secondaryContainer
                     : Colors.transparent,
                 shape: const StadiumBorder(),
@@ -763,8 +763,8 @@ class _BandFader extends StatelessWidget {
         const SizedBox(height: 4),
         SizedBox(
           height: height,
-          child: mornye
-              ? MornyeLevelSlider(
+          child: muses
+              ? MusesLevelSlider(
                   vertical: true,
                   value: gain,
                   min: -15,
@@ -772,7 +772,7 @@ class _BandFader extends StatelessWidget {
                   origin: 0,
                   step: 0.5,
                   // The form's knobs are 14.5 pt, as its other sliders'.
-                  knobRadius: MornyeSettingsForm.of(context)
+                  knobRadius: MusesSettingsForm.of(context)
                       ? 7.25
                       : ((width - 8) / 2).clamp(9.0, 14.0),
                   semanticLabel: semanticLabel,
@@ -849,7 +849,7 @@ extension on _BandFader {
         const SizedBox(height: 4),
         SizedBox(
           height: height,
-          child: MornyeLevelSlider(
+          child: MusesLevelSlider(
             vertical: true,
             value: gain,
             min: -15,
@@ -935,7 +935,7 @@ class _SliderTile extends ConsumerWidget {
   /// Aligns an icon-less sub-setting with the text of the rows above it.
   final bool indented;
 
-  /// Ends a Mornye group, which separates rows with hairlines.
+  /// Ends a Muses group, which separates rows with hairlines.
   final bool last;
 
   String _format(double v) {
@@ -1000,7 +1000,7 @@ class _SliderTile extends ConsumerWidget {
               Expanded(
                 child: SizedBox(
                   height: 26,
-                  child: MornyeLevelSlider(
+                  child: MusesLevelSlider(
                     value: value.clamp(min, max),
                     min: min,
                     max: max,
@@ -1033,12 +1033,12 @@ class _SliderTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final tokens = context.tokens;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     // The desktop form draws its own slider and no hairlines between rows.
-    final levelSlider = mornye && !MornyeSettingsForm.of(context);
+    final levelSlider = muses && !MusesSettingsForm.of(context);
     final content = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
-        tokens.rowPaddingH + (indented && !mornye ? 24 + tokens.rowIconGap : 0),
+        tokens.rowPaddingH + (indented && !muses ? 24 + tokens.rowIconGap : 0),
         tokens.rowPaddingVCompact,
         tokens.rowPaddingH,
         levelSlider ? 0 : tokens.gapXs,
@@ -1050,8 +1050,8 @@ class _SliderTile extends ConsumerWidget {
             title: title,
             subtitle: subtitle,
             value: format(value),
-            // Mornye rows, like iOS Settings, carry no leading glyphs.
-            leading: icon == null || mornye
+            // Muses rows, like iOS Settings, carry no leading glyphs.
+            leading: icon == null || muses
                 ? null
                 : AppIcon.adaptive(
                     icon!,
@@ -1060,7 +1060,7 @@ class _SliderTile extends ConsumerWidget {
                   ),
           ),
           if (levelSlider)
-            MornyeLevelSlider(
+            MusesLevelSlider(
               value: value.clamp(min, max),
               min: min,
               max: max,

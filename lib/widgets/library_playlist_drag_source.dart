@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/widgets/app_icon.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/widgets/app_icon.dart';
 
 /// The chip under the finger while songs are dragged onto a playlist: the
 /// song's name, or how many songs when several are dragged.
@@ -34,7 +34,7 @@ class LibraryPlaylistDragChip extends StatelessWidget {
                 count > 1 ? context.l10n.tracksCount(count) : trackName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                // Mornye's small body text is the secondary colour.
+                // Muses's small body text is the secondary colour.
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurface,

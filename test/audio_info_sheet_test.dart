@@ -5,18 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/equalizer_settings.dart';
-import 'package:mornye/services/audio_route_info.dart';
-import 'package:mornye/services/music_playback_deck.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/playback_equalizer.dart';
-import 'package:mornye/services/saf_siblings.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/audio_info_sheet.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/equalizer_settings.dart';
+import 'package:muses/services/audio_route_info.dart';
+import 'package:muses/services/music_playback_deck.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/services/playback_equalizer.dart';
+import 'package:muses/services/saf_siblings.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/audio_info_sheet.dart';
 
-const _route = MethodChannel('com.zarz.mornye/audio_route');
+const _route = MethodChannel('com.musesapp.muses/audio_route');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -117,9 +117,9 @@ void main() {
     );
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'exclusive path and bit-perfect facts stay consistent (Mornye=$mornye)',
+      'exclusive path and bit-perfect facts stay consistent (Muses=$muses)',
       (tester) async {
         playbackExclusiveOutput.value = true;
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -152,7 +152,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Builder(
@@ -251,9 +251,9 @@ void main() {
     }
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'Bluetooth transport is separate from PCM defaults (Mornye=$mornye)',
+      'Bluetooth transport is separate from PCM defaults (Muses=$muses)',
       (tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
@@ -293,7 +293,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Builder(
@@ -499,8 +499,8 @@ void main() {
     expect(find.text('44.1 kHz → 48 kHz'), findsOneWidget);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('USB changes refresh an open audio sheet (Mornye=$mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('USB changes refresh an open audio sheet (Muses=$muses)', (
       tester,
     ) async {
       var device = 'First DAC';
@@ -528,7 +528,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Builder(
@@ -590,12 +590,12 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Studio Mac via Mornye Link'), findsOneWidget);
+    expect(find.text('Studio Mac via Muses Link'), findsOneWidget);
     expect(find.text('Network storage'), findsNothing);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('Copy report confirms on its button (Mornye=$mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('Copy report confirms on its button (Muses=$muses)', (
       tester,
     ) async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -625,7 +625,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : null,
+            theme: muses ? MusesTheme.build(Brightness.dark) : null,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Builder(
@@ -655,15 +655,15 @@ void main() {
     });
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'SAF ReplayGain is loaded on opening Audio info (Mornye=$mornye)',
+      'SAF ReplayGain is loaded on opening Audio info (Muses=$muses)',
       (tester) async {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(_route, (call) async => null);
         // The song has no .lrc file. An unanswered platform call never
         // completes under fake time and would keep the tags loading.
-        const backend = MethodChannel('com.zarz.mornye/backend');
+        const backend = MethodChannel('com.musesapp.muses/backend');
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(backend, (call) async => null);
         addTearDown(
@@ -698,7 +698,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Builder(

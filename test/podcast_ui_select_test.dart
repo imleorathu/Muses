@@ -4,17 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/podcasts/podcast_show_screen.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/podcasts/podcast_common.dart';
-import 'package:mornye/widgets/selection_bottom_bar.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/podcasts/podcast_show_screen.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/podcasts/podcast_common.dart';
+import 'package:muses/widgets/selection_bottom_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -160,7 +160,7 @@ _World _followedWorld() {
 Future<void> _pump(
   WidgetTester tester,
   _World world, {
-  required bool mornye,
+  required bool muses,
   required int show,
   // Tall, so the selection toolbar leaves every row free to tap.
   Size size = const Size(390, 1600),
@@ -173,7 +173,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: world.overrides,
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: PodcastShowScreen(feedUrl: _feed(show)),
@@ -204,13 +204,13 @@ String _id(int show, int n) =>
     podcastEpisodeId(podcastShowId(_feed(show)), 'guid-$n');
 
 void main() {
-  for (final mornye in [false, true]) {
-    group(mornye ? 'Mornye' : 'Material', () {
+  for (final muses in [false, true]) {
+    group(muses ? 'Muses' : 'Material', () {
       testWidgets('Download queues the selected episodes not downloaded yet', (
         tester,
       ) async {
         final world = _followedWorld();
-        await _pump(tester, world, mornye: mornye, show: 1);
+        await _pump(tester, world, muses: muses, show: 1);
         expect(find.byType(SelectionBottomBar), findsNothing);
 
         await _selectFromMenu(tester, 'Episode 2');
@@ -244,7 +244,7 @@ void main() {
         tester,
       ) async {
         final world = _followedWorld();
-        await _pump(tester, world, mornye: mornye, show: 1);
+        await _pump(tester, world, muses: muses, show: 1);
 
         await tester.tap(findByTooltip('Show menu').last);
         await tester.pumpAndSettle();
@@ -277,7 +277,7 @@ void main() {
             episodes: [_episode(show, 2), _episode(show, 1)],
           ),
         );
-        await _pump(tester, world, mornye: mornye, show: 5);
+        await _pump(tester, world, muses: muses, show: 5);
 
         await _selectFromMenu(tester, 'Episode 2');
         await tester.tap(_row('Episode 1'));
@@ -298,16 +298,16 @@ void main() {
     setUp(() => debugDesktopPlatformOverride = true);
     tearDown(() => debugDesktopPlatformOverride = null);
 
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: a click plays, modifier clicks '
+        '${muses ? 'Muses' : 'Material'}: a click plays, modifier clicks '
         'select',
         (tester) async {
           final world = _followedWorld();
           await _pump(
             tester,
             world,
-            mornye: mornye,
+            muses: muses,
             show: 1,
             size: const Size(1200, 900),
           );

@@ -2,12 +2,12 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 const _choices = [
   AppChoice('a', Icons.looks_one, 'First'),
@@ -17,13 +17,13 @@ const _choices = [
 
 Future<void> _open(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required void Function(BuildContext context) show,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
@@ -81,7 +81,7 @@ void main() {
   ) async {
     await _open(
       tester,
-      mornye: false,
+      muses: false,
       show: (context) => showAppChoiceSheet<String>(
         context: context,
         title: 'Pick',
@@ -100,7 +100,7 @@ void main() {
   ) async {
     await _open(
       tester,
-      mornye: false,
+      muses: false,
       show: (context) => showAppScrollableBottomSheet<void>(
         context: context,
         title: 'Pick',
@@ -128,10 +128,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Mornye keeps its options on the sheet itself', (tester) async {
+  testWidgets('Muses keeps its options on the sheet itself', (tester) async {
     await _open(
       tester,
-      mornye: true,
+      muses: true,
       show: (context) => showAppChoiceSheet<String>(
         context: context,
         title: 'Pick',
@@ -152,14 +152,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a Mornye computer sets its options as small ruled rows', (
+  testWidgets('a Muses computer sets its options as small ruled rows', (
     tester,
   ) async {
     debugDesktopPlatformOverride = true;
     addTearDown(() => debugDesktopPlatformOverride = null);
     await _open(
       tester,
-      mornye: true,
+      muses: true,
       show: (context) => showAppChoiceSheet<String>(
         context: context,
         title: 'Pick',

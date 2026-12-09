@@ -7,14 +7,14 @@ import 'package:ffmpeg_kit_flutter_new_audio/ffprobe_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_audio/media_information.dart';
 import 'package:ffmpeg_kit_flutter_new_audio/return_code.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/services/ffmpeg_desktop.dart';
-import 'package:mornye/services/ffmpeg_metadata_input.dart';
-import 'package:mornye/services/ffmpeg_models.dart';
-import 'package:mornye/services/ffmpeg_probe.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/ffmpeg_desktop.dart';
+import 'package:muses/services/ffmpeg_metadata_input.dart';
+import 'package:muses/services/ffmpeg_models.dart';
+import 'package:muses/services/ffmpeg_probe.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/logger.dart';
 
-export 'package:mornye/services/ffmpeg_desktop.dart'
+export 'package:muses/services/ffmpeg_desktop.dart'
     show FFmpegUnavailableException;
 
 final _log = AppLogger('FFmpeg');
@@ -202,7 +202,7 @@ abstract final class FFmpegOutput {
       // through the rename onto the song. Library scans skip `.partial.<ext>`.
       return FFmpegOutputPlan(
         workingPath: await reserve(
-          '${file.parent.path}${Platform.pathSeparator}$base.mornye-${DateTime.now().microsecondsSinceEpoch}.partial$ext',
+          '${file.parent.path}${Platform.pathSeparator}$base.muses-${DateTime.now().microsecondsSinceEpoch}.partial$ext',
         ),
         finalPath: inputPath,
       );
@@ -242,7 +242,7 @@ abstract final class FFmpegOutput {
     if (plan.workingPath != plan.finalPath) {
       final source = File(inputPath);
       final backupPath =
-          '$inputPath.mornye-backup-${DateTime.now().microsecondsSinceEpoch}';
+          '$inputPath.muses-backup-${DateTime.now().microsecondsSinceEpoch}';
       final backup = File(backupPath);
       var backedUp = false;
       try {
@@ -294,7 +294,7 @@ abstract final class FFmpegOutput {
         return false;
       }
       staging = await reserve(
-        '$targetPath.mornye-staging-${DateTime.now().microsecondsSinceEpoch}',
+        '$targetPath.muses-staging-${DateTime.now().microsecondsSinceEpoch}',
       );
       await temp.copy(staging);
       return await finalize(

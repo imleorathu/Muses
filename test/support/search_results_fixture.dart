@@ -2,20 +2,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/track_provider.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/track_provider.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixed_settings.dart';
@@ -160,7 +160,7 @@ class SearchFixtureResults extends TrackNotifier {
 Future<void> pumpSearchFixture(
   WidgetTester tester, {
   required Size size,
-  required bool mornye,
+  required bool muses,
   bool desktop = false,
   Brightness brightness = Brightness.dark,
   SearchFixtureResults? results,
@@ -206,8 +206,8 @@ Future<void> pumpSearchFixture(
         ...overrides,
       ],
       child: MaterialApp(
-        theme: mornye
-            ? MornyeTheme.build(brightness)
+        theme: muses
+            ? MusesTheme.build(brightness)
             : (brightness == Brightness.dark
                   ? AppTheme.dark()
                   : AppTheme.light()),

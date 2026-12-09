@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/services/link/features/link_downloads.dart';
-import 'package:mornye/services/link/link_protocol.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/services/link/features/link_downloads.dart';
+import 'package:muses/services/link/link_protocol.dart';
 
 import 'support/link_fakes.dart';
 

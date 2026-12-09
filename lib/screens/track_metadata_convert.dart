@@ -239,7 +239,7 @@ extension _TrackMetadataConvertAndCueSplit on _TrackMetadataScreenState {
       useRootNavigator: true,
       isScrollControlled: true,
       // The sheet draws its own glass.
-      mornyeGlass: false,
+      musesGlass: false,
       builder: (sheetContext) => BatchConvertSheet(
         formats: formats,
         title: context.l10n.trackConvertTitle,
@@ -429,7 +429,7 @@ extension _TrackMetadataConvertAndCueSplit on _TrackMetadataScreenState {
         final musicDir = Directory(
           '${externalDir.parent.parent.parent.parent.path}'
           '${Platform.pathSeparator}Music'
-          '${Platform.pathSeparator}Mornye',
+          '${Platform.pathSeparator}Muses',
         );
         await musicDir.create(recursive: true);
         return musicDir;
@@ -438,7 +438,7 @@ extension _TrackMetadataConvertAndCueSplit on _TrackMetadataScreenState {
 
     final docsDir = await getApplicationDocumentsDirectory();
     final fallbackDir = Directory(
-      '${docsDir.path}${Platform.pathSeparator}Mornye',
+      '${docsDir.path}${Platform.pathSeparator}Muses',
     );
     await fallbackDir.create(recursive: true);
     return fallbackDir;
@@ -828,7 +828,7 @@ class CueSplitSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.isMornye && isDesktopPlatform) return _desktop(context);
+    if (context.isMuses && isDesktopPlatform) return _desktop(context);
     final colorScheme = Theme.of(context).colorScheme;
     return SafeArea(
       child: Padding(

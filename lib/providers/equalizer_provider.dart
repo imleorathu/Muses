@@ -3,9 +3,9 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/models/equalizer_filter_text.dart';
-import 'package:mornye/models/equalizer_settings.dart';
-import 'package:mornye/services/playback_equalizer.dart';
+import 'package:muses/models/equalizer_filter_text.dart';
+import 'package:muses/models/equalizer_settings.dart';
+import 'package:muses/services/playback_equalizer.dart';
 
 class EqualizerState {
   const EqualizerState({
@@ -100,7 +100,7 @@ class EqualizerController extends Notifier<EqualizerState> {
 
   void update(EqualizerSettings settings) => _commit(settings, state.presets);
 
-  /// Replaces the custom presets with [presets] (Mornye Link sound sync).
+  /// Replaces the custom presets with [presets] (Muses Link sound sync).
   /// The curve playing now stays as it is.
   void replacePresets(List<EqualizerPreset> presets) {
     final names = {for (final preset in presets) preset.name};
@@ -138,7 +138,7 @@ class EqualizerController extends Notifier<EqualizerState> {
 
   String exportPreset(String name) =>
       const JsonEncoder.withIndent('  ').convert({
-        'format': 'mornye-equalizer',
+        'format': 'muses-equalizer',
         'version': 1,
         ...EqualizerPreset(name, state.settings).toJson(),
       });
@@ -185,7 +185,7 @@ class EqualizerController extends Notifier<EqualizerState> {
     }
     final decoded = jsonDecode(source);
     if (decoded is! Map ||
-        (decoded['format'] != 'mornye-equalizer' &&
+        (decoded['format'] != 'muses-equalizer' &&
             decoded['format'] != 'spotiflac-equalizer') ||
         decoded['version'] != 1) {
       throw const FormatException('Unsupported equalizer preset.');

@@ -4,22 +4,22 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/link/features/link_phone_client.dart';
-import 'package:mornye/services/link/together/link_together_controller.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/beta_badge.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/download_state_switcher.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/slider_value_header.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/link/features/link_phone_client.dart';
+import 'package:muses/services/link/together/link_together_controller.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/beta_badge.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/download_state_switcher.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/slider_value_header.dart';
 
 /// The Play together choice of the Devices sheet, a [SettingsItem] so it
 /// joins the device choices' group: [check]ed while it runs, a spinner while
@@ -47,7 +47,7 @@ SettingsItem linkPlayTogetherItem(
     LinkTogetherPhase.idle when onTap != null => (
       'off',
       AppIcon(
-        context.isMornye ? CupertinoIcons.forward : Icons.chevron_right,
+        context.isMuses ? CupertinoIcons.forward : Icons.chevron_right,
         size: context.tokens.rowChevronSize,
         color: colorScheme.onSurfaceVariant,
       ),
@@ -138,8 +138,8 @@ class LinkDesktopPlayTogether extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = this.name;
-    // Mornye on a computer: a plain row under the devices, no card.
-    if (name != null && context.isMornye && isDesktopPlatform) {
+    // Muses on a computer: a plain row under the devices, no card.
+    if (name != null && context.isMuses && isDesktopPlatform) {
       return LinkTogetherReveal(
         child: Column(
           key: const ValueKey('desktop-link-together'),

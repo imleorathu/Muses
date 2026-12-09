@@ -1,7 +1,7 @@
-import 'package:mornye/models/download_result.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/int_utils.dart';
+import 'package:muses/models/download_result.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/int_utils.dart';
 
 typedef DownloadCompletionAudio = ({
   String quality,

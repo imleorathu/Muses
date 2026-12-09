@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/weekly_releases.dart';
-import 'package:mornye/utils/provider_resource_ids.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/weekly_releases.dart';
+import 'package:muses/utils/provider_resource_ids.dart';
 
 const homeReleaseDays = 30;
 const _homeReleaseLimit = 20;

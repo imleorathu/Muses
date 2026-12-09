@@ -11,31 +11,31 @@ import 'package:material_3_expressive/material_3_expressive.dart'
     show M3EShapeKind;
 import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus, XFile;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/page_transitions.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/utils/lyrics_timeline.dart';
-import 'package:mornye/utils/text_direction.dart';
-import 'package:mornye/utils/widget_capture.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_shape.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/page_transitions.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/utils/lyrics_timeline.dart';
+import 'package:muses/utils/text_direction.dart';
+import 'package:muses/utils/widget_capture.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_shape.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart'
     show desktopPlainRule;
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart'
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
     show DesktopSegmentedControl;
-import 'package:mornye/widgets/desktop/desktop_window.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// Story-sized lyric cards stay short, like quoting a song rather than
 /// reproducing its lyrics.
@@ -350,7 +350,7 @@ class _LyricsShareScreenState extends State<LyricsShareScreen> {
     final file = await captureBoundaryToPngFile(
       _cardKey,
       pixelRatio: _style.shape.pixelRatio,
-      fileName: 'mornye_lyrics.png',
+      fileName: 'muses_lyrics.png',
       opaque: true,
     );
     if (file == null) throw StateError('Card could not be captured');
@@ -419,7 +419,7 @@ class _LyricsShareScreenState extends State<LyricsShareScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (isDesktopPlatform && context.isMornye) return _desktopPage(context);
+    if (isDesktopPlatform && context.isMuses) return _desktopPage(context);
     final theme = Theme.of(context);
     final tokens = context.tokens;
     final l10n = context.l10n;
@@ -584,7 +584,7 @@ class _LyricsShareScreenState extends State<LyricsShareScreen> {
     );
   }
 
-  /// A Mornye computer: the card beside one column with the lines, the
+  /// A Muses computer: the card beside one column with the lines, the
   /// style and the two actions, under the window's title bar row.
   Widget _desktopPage(BuildContext context) {
     final theme = Theme.of(context);
@@ -727,7 +727,7 @@ class _LyricsShareScreenState extends State<LyricsShareScreen> {
   );
 }
 
-/// The lyric card page's top row on a Mornye computer: it drags the window,
+/// The lyric card page's top row on a Muses computer: it drags the window,
 /// with close after the window controls and the title centered.
 class _DesktopShareBar extends StatelessWidget {
   const _DesktopShareBar({required this.title});
@@ -782,7 +782,7 @@ class _DesktopShareBar extends StatelessWidget {
   }
 }
 
-/// One lyric line of a Mornye computer: a small checkbox, 13 pt text that
+/// One lyric line of a Muses computer: a small checkbox, 13 pt text that
 /// wraps, and a hairline under the text.
 class _DesktopLineChoice extends StatelessWidget {
   const _DesktopLineChoice({
@@ -826,7 +826,7 @@ class _DesktopLineChoice extends StatelessWidget {
   );
 }
 
-/// The card's look on a Mornye computer: a gray label beside each small
+/// The card's look on a Muses computer: a gray label beside each small
 /// control.
 class _DesktopStylePane extends StatelessWidget {
   const _DesktopStylePane({required this.style, required this.onChanged});
@@ -1142,11 +1142,11 @@ class ShareCardBackgroundPicker extends StatelessWidget {
     final labels = _backgroundLabels(l10n);
     final swatches = _backgroundSwatches(colors);
     // A small control: the fast spatial spring overshoots by itself in
-    // Material, Mornye settles without a bounce, reduced motion jumps.
+    // Material, Muses settles without a bounce, reduced motion jumps.
     final morph = AppMotion.spatialFast(
       context,
       _still,
-      mornye: MornyeMotion.fast,
+      muses: MusesMotion.fast,
     );
     return Container(
       height: 64,
@@ -1246,7 +1246,7 @@ class _SelectionCount extends StatelessWidget {
     final tint = AppMotion.effectsFast(
       context,
       _still,
-      mornye: MornyeMotion.effectsFast,
+      muses: MusesMotion.effectsFast,
     );
     return AnimatedContainer(
       duration: tint.duration,
@@ -1302,12 +1302,12 @@ class _LineChoice extends StatelessWidget {
     final reshape = AppMotion.spatial(
       context,
       _still,
-      mornye: MornyeMotion.standard,
+      muses: MusesMotion.standard,
     );
     final check = AppMotion.spatialFast(
       context,
       _still,
-      mornye: MornyeMotion.fast,
+      muses: MusesMotion.fast,
     );
     return Padding(
       padding: EdgeInsets.only(bottom: last ? 0 : 2),

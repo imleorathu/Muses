@@ -17,7 +17,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
     if (_service == 'local')
       HeaderMetaItem(
         context.l10n.librarySourceLocal,
-        icon: context.isMornye ? CupertinoIcons.folder : Icons.folder,
+        icon: context.isMuses ? CupertinoIcons.folder : Icons.folder,
       )
     else if (_service.isNotEmpty)
       HeaderMetaItem(_service[0].toUpperCase() + _service.substring(1)),
@@ -36,7 +36,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
   ) {
     final push = direction == HeroFlightDirection.push;
     final header = push ? to : from;
-    // The desktop Mornye header clips with continuous corners instead.
+    // The desktop Muses header clips with continuous corners instead.
     final headerCorners =
         header.findAncestorWidgetOfExactType<ClipRRect>()?.borderRadius ??
         header.findAncestorWidgetOfExactType<ClipRSuperellipse>()?.borderRadius;
@@ -185,7 +185,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
     // An info page keeps the album pages' toolbar: a 36pt back button and a
     // More button that opens its menu on the press.
     final back = HeaderCircleButton(
-      icon: context.isMornye ? CupertinoIcons.back : Icons.arrow_back,
+      icon: context.isMuses ? CupertinoIcons.back : Icons.arrow_back,
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
       buttonSize: info ? 36 : null,
       iconSize: info ? 18 : 22,
@@ -230,7 +230,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
         if (!info)
           Builder(
             builder: (buttonContext) => HeaderCircleButton(
-              icon: context.isMornye
+              icon: context.isMuses
                   ? CupertinoIcons.ellipsis
                   : Icons.more_vert,
               tooltip: MaterialLocalizations.of(context).showMenuTooltip,
@@ -238,13 +238,13 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
                 context,
                 ref,
                 colorScheme,
-                anchor: mornyeMenuAnchor(buttonContext),
+                anchor: musesMenuAnchor(buttonContext),
               ),
             ),
           ),
       ],
       // Centered so the tight leading slot of Material cannot stretch it.
-      leading: context.isMornye || isDesktopPlatform
+      leading: context.isMuses || isDesktopPlatform
           ? back
           : Center(child: back),
     ).buildSlivers(context);
@@ -254,7 +254,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
   /// own so a long artist does not push the album out.
   Widget _buildHeaderSubtitle(BuildContext header) {
     final scheme = HeaderPalette.of(header);
-    final mornye = header.isMornye;
+    final muses = header.isMuses;
     final info = desktopInfoLayout(header);
     final artistStyle = info
         ? desktopDetailSubtitleStyle(
@@ -263,10 +263,10 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
         : isDesktopPlatform
         ? desktopDetailSubtitleStyle(header)
         : Theme.of(header).textTheme.titleMedium?.copyWith(
-            color: mornye
+            color: muses
                 ? Theme.of(header).colorScheme.primary
                 : scheme.onSurfaceVariant,
-            fontWeight: mornye ? FontWeight.w400 : FontWeight.w600,
+            fontWeight: muses ? FontWeight.w400 : FontWeight.w600,
           );
     final album = albumName.trim();
     Text line(String text, {TextStyle? style}) => Text(
@@ -344,7 +344,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
         children: [play, ?edit, ?queue],
       );
     }
-    if (header.isMornye) {
+    if (header.isMuses) {
       return Row(
         spacing: tokens.gapMd,
         children: [
@@ -385,15 +385,15 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
     required Widget child,
   }) {
     if (desktopInfoLayout(context)) return child;
-    if (context.isMornye) {
+    if (context.isMuses) {
       return Material(
-        color: MornyeTheme.controlFill(context),
+        color: MusesTheme.controlFill(context),
         borderRadius: BorderRadius.circular(28),
         clipBehavior: Clip.antiAlias,
         child: DividerTheme(
           data: DividerTheme.of(
             context,
-          ).copyWith(color: MornyeTheme.metadataDividerColor(context)),
+          ).copyWith(color: MusesTheme.metadataDividerColor(context)),
           child: child,
         ),
       );

@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/desktop/desktop_commands.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/desktop/desktop_commands.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// Lists the desktop keyboard shortcuts, read from the same bindings the app
 /// registers, so the page cannot drift from what the keys do.
@@ -46,7 +46,7 @@ class KeyboardShortcutsPage extends ConsumerWidget {
       ShellTab.library => l10n.navLibrary,
       ShellTab.radio => l10n.navRadio,
       ShellTab.repository => l10n.navStore,
-      ShellTab.search => l10n.mornyeSearch,
+      ShellTab.search => l10n.musesSearch,
       ShellTab.settings => l10n.navSettings,
     };
 
@@ -101,7 +101,7 @@ class KeyboardShortcutsPage extends ConsumerWidget {
       ),
     ];
 
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: Scaffold(
         body: CustomScrollView(
           slivers: [

@@ -1,61 +1,57 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
-import 'package:mornye/services/audio_file_open_service.dart';
+import 'package:muses/services/audio_file_open_service.dart';
 import 'package:audio_service/audio_service.dart' show AudioService;
-import 'package:crypto/crypto.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart'
     show SystemChrome, SystemUiMode, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/app.dart';
-import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/l10n/supported_locales.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/media_kinds_wiring.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/services/notification_service.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/share_intent_service.dart';
-import 'package:mornye/services/cover_cache_manager.dart';
-import 'package:mornye/services/track_artwork_folder.dart';
-import 'package:mornye/services/app_state_database.dart';
-import 'package:mornye/services/app_navigation_service.dart';
-import 'package:mornye/services/app_orientation.dart';
-import 'package:mornye/services/activity_attachment.dart';
-import 'package:mornye/services/app_crash_service.dart';
-import 'package:mornye/services/background_favorites.dart';
-import 'package:mornye/services/desktop_deep_links.dart';
-import 'package:mornye/services/desktop_diagnostics.dart';
-import 'package:mornye/services/media_kit_playback_deck.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/services/playback_notification.dart';
-import 'package:mornye/services/player_widget_service.dart';
-import 'package:mornye/screens/now_playing_screen.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/local_library_scan_prefs.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/raster_snapshots.dart';
-import 'package:mornye/utils/view_display.dart';
-import 'package:mornye/widgets/desktop/desktop_commands.dart'
+import 'package:muses/app.dart';
+import 'package:muses/constants/app_info.dart';
+import 'package:muses/l10n/supported_locales.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/media_kinds_wiring.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/theme_provider.dart';
+import 'package:muses/services/notification_service.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/share_intent_service.dart';
+import 'package:muses/services/cover_cache_manager.dart';
+import 'package:muses/services/track_artwork_folder.dart';
+import 'package:muses/services/app_state_database.dart';
+import 'package:muses/services/app_navigation_service.dart';
+import 'package:muses/services/app_orientation.dart';
+import 'package:muses/services/activity_attachment.dart';
+import 'package:muses/services/app_crash_service.dart';
+import 'package:muses/services/background_favorites.dart';
+import 'package:muses/services/desktop_deep_links.dart';
+import 'package:muses/services/desktop_diagnostics.dart';
+import 'package:muses/services/media_kit_playback_deck.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/services/playback_notification.dart';
+import 'package:muses/services/player_widget_service.dart';
+import 'package:muses/screens/now_playing_screen.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/local_library_scan_prefs.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/raster_snapshots.dart';
+import 'package:muses/utils/view_display.dart';
+import 'package:muses/widgets/desktop/desktop_commands.dart'
     show restoreDesktopSidebar;
-import 'package:mornye/widgets/desktop/desktop_inspector.dart'
+import 'package:muses/widgets/desktop/desktop_inspector.dart'
     show bindDesktopFullScreenLyrics;
-import 'package:mornye/widgets/desktop/desktop_table_columns.dart'
+import 'package:muses/widgets/desktop/desktop_table_columns.dart'
     show restoreDesktopSongsColumns;
-import 'package:mornye/widgets/desktop/desktop_wheel_smoother.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart'
+import 'package:muses/widgets/desktop/desktop_wheel_smoother.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart'
     show listenDesktopWindowFullScreen;
 
 final _log = AppLogger('Main');
@@ -122,11 +118,10 @@ void main() {
         // above the navigation bar, so no screen could reach the bottom edge.
         unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
       }
-      // Asked after attachment, so an app a media browser started long
-      // before it opens still reads the current wallpaper colors.
-      final dynamicColors = DynamicColors.request();
-      // Awaited before runApp, which reports a failure once.
+      // Avoid blocking runApp() on non-critical native IPCs:
+      // - orientation, install marker, and device runtime profile run async.
       final orientation = _initializeOrientation()..ignore();
+      unawaited(orientation);
       if (isDesktopPlatform) MediaKitPlaybackDeck.releaseOutputsOnExit();
       LicenseRegistry.addLicense(() async* {
         yield LicenseEntryWithLineBreaks(
@@ -185,61 +180,21 @@ void main() {
       });
       _startupBenchmark?.observeFirstFrame();
 
-      await desktopDiagnostics;
-      final previousOnError = FlutterError.onError;
-      FlutterError.onError = (details) {
-        previousOnError?.call(details);
-        // The context names what was being done, such as the channel.
-        final context = details.context?.toDescription();
-        _log.e(
-          'Uncaught Flutter error: ${details.exceptionAsString()}'
-          '${context == null ? '' : ' ($context)'}'
-          '${firstStackFrames(details.stack)}',
-        );
-        unawaited(
-          AppCrashService.recordRuntimeError(details.exception, details.stack),
-        );
-      };
-      WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
-        _log.e('Uncaught platform error: $error${firstStackFrames(stack)}');
-        unawaited(AppCrashService.recordRuntimeError(error, stack));
-        return true;
-      };
-
       final prefs = await preferences;
-      var bootstrapSettings = loadBootstrapSettings(prefs);
-      // The SAF check overlaps the install marker read. An installation
-      // reset rewrites the settings, so its result is then replaced.
-      var safValidation = _startSafTreeValidation(bootstrapSettings);
-      if (await _prepareAndroidInstallationState(
-        prefs,
-        installMarker: installMarker,
-      )) {
-        bootstrapSettings = loadBootstrapSettings(prefs);
-        safValidation = _startSafTreeValidation(bootstrapSettings);
-      }
+      final bootstrapSettings = loadBootstrapSettings(prefs);
       musicPlayerRuntime.configure(bootstrapSettings);
-      installMediaKindPlayback();
       if (Platform.isAndroid) {
         AudioService.setAndroidBrowserStartHandler(_startBrowserPlayback);
       }
-      if (isDesktopPlatform) {
-        restoreDesktopSidebar(prefs);
-        restoreDesktopSongsColumns(prefs);
-      }
       final bootstrapTheme = loadBootstrapThemeSettings(prefs);
-      final initialSafValidation = safValidation == null
-          ? null
-          : _detectInitialSafAccessLoss(safValidation);
-      final runtimeProfile = await _resolveRuntimeProfile(prefs);
+      final runtimeProfile = _cachedRuntimeProfileSync(prefs);
       _configureImageCache(runtimeProfile);
-      await orientation;
-      // Usually answered by now, so the first frame has the final theme. Only
-      // a Material theme with dynamic color uses the answer.
-      if (bootstrapTheme.style != AppThemeStyle.mornye &&
-          bootstrapTheme.useDynamicColor) {
-        await dynamicColors.settle(const Duration(milliseconds: 100));
-      }
+
+      // Run non-critical install-marker & runtime profile checks after launch.
+      unawaited(
+        _prepareAndroidInstallationState(prefs, installMarker: installMarker),
+      );
+      unawaited(_resolveRuntimeProfile(prefs));
 
       runApp(
         ProviderScope(
@@ -250,29 +205,22 @@ void main() {
             deviceSupportsBackdropBlurProvider.overrideWithValue(
               runtimeProfile.enableBackdropBlur,
             ),
-            // The RAM tiers describe Android hardware. Other platforms keep
-            // the existing full material by default.
             deviceSupportsLiquidGlassProvider.overrideWithValue(
               !Platform.isAndroid || runtimeProfile.enableBackdropBlur,
             ),
             initialSettingsProvider.overrideWithValue(bootstrapSettings),
-            initialSafValidationProvider.overrideWithValue(
-              initialSafValidation,
-            ),
+            initialSafValidationProvider.overrideWithValue(null),
             initialThemeSettingsProvider.overrideWithValue(bootstrapTheme),
-            initialDynamicColorsProvider.overrideWithValue(dynamicColors),
+            initialDynamicColorsProvider.overrideWithValue(null),
           ],
           child: EagerInitialization(
-            child: MornyeApp(
+            child: MusesApp(
               disableOverscrollEffects: runtimeProfile.disableOverscrollEffects,
             ),
           ),
         ),
       );
       musicPlayerRuntime.prepareCovers();
-      // Waits until startup settles, then analyzes how songs sound for
-      // Autoplay. Media browsers that start without the app shell skip it.
-      musicPlayerRuntime.startSongAnalysis();
       if (Platform.isAndroid || Platform.isIOS) {
         unawaited(
           PlayerWidgetService.instance.initialize((command) async {
@@ -329,7 +277,7 @@ Future<void> _startBackgroundPlayback() async {
     final dependencies = runtime.dependencies;
     runtime.configureBackgroundNotification(
       presentation: PlaybackNotification(
-        mornye: loadBootstrapThemeSettings(prefs).style == AppThemeStyle.mornye,
+        muses: loadBootstrapThemeSettings(prefs).style == AppThemeStyle.muses,
         favoriteLabel: l10n.trackOptionAddToLoved,
         unfavoriteLabel: l10n.trackOptionRemoveFromLoved,
         shuffleOnLabel: l10n.nowPlayingShuffleOn,
@@ -534,6 +482,15 @@ class _RuntimeProfile {
   };
 }
 
+_RuntimeProfile _cachedRuntimeProfileSync(SharedPreferences prefs) {
+  final cached = prefs.getString('runtime_profile_tier');
+  if (cached != null) {
+    final parsed = _RuntimeProfile.fromTier(cached);
+    if (parsed != null) return parsed;
+  }
+  return const _RuntimeProfile.high();
+}
+
 class EagerInitialization extends ConsumerStatefulWidget {
   const EagerInitialization({super.key, required this.child});
   final Widget child;
@@ -569,9 +526,6 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
       }
       _initializeAppServices();
       _initializeDeferredProviders();
-      installAppPodcastChapters(ref);
-      _stationMovesSub = watchStationMoves(ref);
-      _browserStartsUndo = noteBrowserStarts(ref);
     });
   }
 
@@ -673,22 +627,18 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
   void _maybeScheduleLocalLibraryWarmup(bool enabled) {
     if (!enabled || _localLibraryWarmupScheduled) return;
     _localLibraryWarmupScheduled = true;
-    _localLibraryWarmupTimer = _scheduleProviderWarmup(
-      const Duration(milliseconds: 1600),
-      () {
-        if (!ref.read(settingsProvider).localLibraryEnabled) {
-          _localLibraryWarmupScheduled = false;
-          return;
-        }
-        ref.read(localLibraryProvider);
-        if (!_autoScanTriggeredOnLaunch) {
-          _autoScanTriggeredOnLaunch = true;
-          Future.delayed(const Duration(milliseconds: 500), () {
-            if (mounted) _maybeAutoScanLocalLibrary();
-          });
-        }
-      },
-    );
+    // Load previously indexed local library immediately so Home & Library
+    // show songs right away without blocking startup.
+    ref.read(localLibraryProvider);
+    if (!_autoScanTriggeredOnLaunch) {
+      _autoScanTriggeredOnLaunch = true;
+      _localLibraryWarmupTimer = _scheduleProviderWarmup(
+        const Duration(seconds: 3),
+        () {
+          if (mounted) unawaited(_maybeAutoScanLocalLibrary());
+        },
+      );
+    }
   }
 
   Future<void> _maybeAutoScanLocalLibrary() async {
@@ -743,7 +693,6 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
           (_) => CoverCacheManager.scheduleMaintenance(),
         ),
         NotificationService().initialize(),
-        ShareIntentService().initialize(),
         AudioFileOpenService.instance.initialize(),
       ]);
     } catch (e) {

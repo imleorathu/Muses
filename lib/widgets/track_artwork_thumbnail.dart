@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
-import 'package:mornye/services/track_artwork_folder.dart';
+import 'package:muses/services/track_artwork_folder.dart';
 
 /// A row keeps its normal cover until the first frame of its own artwork
 /// is ready. Lists and grids only ever decode this still image.

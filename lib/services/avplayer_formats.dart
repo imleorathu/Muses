@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:mornye/services/content_uri_playback_cache.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/content_uri_playback_cache.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/utils/logger.dart';
 
-export 'package:mornye/utils/audio_format_utils.dart' show fileExtension;
+export 'package:muses/utils/audio_format_utils.dart' show fileExtension;
 
 final _log = AppLogger('AVPlayerFormats');
 
@@ -253,7 +253,7 @@ class AvPlayerCopies {
     return _defaultFolder ??= _emptied(
       Directory(
         '${Directory.systemTemp.path}${Platform.pathSeparator}'
-        'mornye-playback-copies',
+        'muses-playback-copies',
       ),
     );
   }

@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/screens/podcasts/podcast_show_screen.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/cover_caption.dart';
-import 'package:mornye/widgets/desktop/desktop_media_row.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/podcasts/podcast_common.dart';
-import 'package:mornye/widgets/shelf_tile_ink.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/screens/podcasts/podcast_show_screen.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/cover_caption.dart';
+import 'package:muses/widgets/desktop/desktop_media_row.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/podcasts/podcast_common.dart';
+import 'package:muses/widgets/shelf_tile_ink.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// Opens the show behind [feedUrl], followed or not.
 Future<void> openPodcastShow(BuildContext context, String feedUrl) =>
@@ -23,7 +23,7 @@ class PodcastShowRow extends StatelessWidget {
 
   final PodcastSearchResult result;
 
-  /// The place in a chart, shown on a Mornye computer.
+  /// The place in a chart, shown on a Muses computer.
   final int? rank;
 
   @override
@@ -33,7 +33,7 @@ class PodcastShowRow extends StatelessWidget {
       if (result.genre case final genre? when genre.trim().isNotEmpty)
         genre.trim(),
     ];
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       final artwork = PodcastArtwork(
         url: result.imageUrl,
         size: DesktopMediaRowLayout.cover,
@@ -90,9 +90,9 @@ class PodcastShowRow extends StatelessWidget {
   }
 }
 
-/// The corner radius of a show cover in a grid or shelf: 6 on a Mornye
+/// The corner radius of a show cover in a grid or shelf: 6 on a Muses
 /// computer, as the reference app's station tiles.
-double podcastCoverRadius(BuildContext context) => !context.isMornye
+double podcastCoverRadius(BuildContext context) => !context.isMuses
     ? context.tokens.radiusCover
     : isDesktopPlatform
     ? 6
@@ -155,9 +155,9 @@ class PodcastShowTile extends StatelessWidget {
                   context,
                   theme.textTheme.labelLarge?.copyWith(
                     color: colorScheme.onSurface,
-                    // Small regular type under a cover in Mornye, as on Home.
-                    fontSize: context.isMornye ? 13 : null,
-                    fontWeight: context.isMornye ? FontWeight.w400 : null,
+                    // Small regular type under a cover in Muses, as on Home.
+                    fontSize: context.isMuses ? 13 : null,
+                    fontWeight: context.isMuses ? FontWeight.w400 : null,
                   ),
                 ),
               ),

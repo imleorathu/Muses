@@ -3,8 +3,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 /// A draggable scroll thumb for long library lists, with a bubble naming the
 /// section under the thumb (a letter or a month).
@@ -213,7 +213,7 @@ class _LibraryFastScrollerState extends State<LibraryFastScroller> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final reduced = MediaQuery.disableAnimationsOf(context);
     final motion = AppMotion.spatialFast(
       context,
@@ -323,7 +323,7 @@ class _LibraryFastScrollerState extends State<LibraryFastScroller> {
                                                           : colors
                                                                 .onSurfaceVariant
                                                                 .withValues(
-                                                                  alpha: mornye
+                                                                  alpha: muses
                                                                       ? 0.45
                                                                       : 0.6,
                                                                 ),
@@ -354,7 +354,7 @@ class _LibraryFastScrollerState extends State<LibraryFastScroller> {
                                                 'library-scroll-bubble',
                                               ),
                                               label: label,
-                                              mornye: mornye,
+                                              muses: muses,
                                               motion: motion,
                                             ),
                                           ),
@@ -418,17 +418,17 @@ class _BubbleLayout extends SingleChildLayoutDelegate {
 }
 
 /// The section bubble beside the thumb. Material uses a container-colored
-/// shape pointing at the thumb; Mornye a plain rounded tile.
+/// shape pointing at the thumb; Muses a plain rounded tile.
 class _Bubble extends StatelessWidget {
   const _Bubble({
     super.key,
     required this.label,
-    required this.mornye,
+    required this.muses,
     required this.motion,
   });
 
   final String label;
-  final bool mornye;
+  final bool muses;
   final AppMotionSpec motion;
 
   @override
@@ -448,12 +448,12 @@ class _Bubble extends StatelessWidget {
         constraints: const BoxConstraints(minWidth: 72, minHeight: 72),
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: mornye
+            color: muses
                 ? colors.surfaceContainerHighest
                 : colors.primaryContainer,
             shadows: kElevationToShadow[2],
             shape: RoundedRectangleBorder(
-              borderRadius: mornye
+              borderRadius: muses
                   ? BorderRadius.circular(18)
                   // The sharp corner points at the thumb.
                   : const BorderRadiusDirectional.only(
@@ -479,7 +479,7 @@ class _Bubble extends StatelessWidget {
                               : Theme.of(context).textTheme.titleMedium)
                           ?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: mornye
+                            color: muses
                                 ? colors.onSurface
                                 : colors.onPrimaryContainer,
                           ),

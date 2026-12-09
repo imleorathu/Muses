@@ -3,17 +3,17 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show GlassBackdropGroup;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_choice_chip.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_choice_chip.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
 
 /// Where a page's tiles and chips start, in line with its rows.
 double browseTileInset(BuildContext context) =>
-    context.isMornye ? 20 : context.tokens.gapLg;
+    context.isMuses ? 20 : context.tokens.gapLg;
 
 /// Single-choice filter chips in one row that scrolls, with [leading] before
 /// them. Desktop wraps the chips, since a mouse cannot swipe a clipped row.
@@ -37,12 +37,12 @@ class ChoiceChipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final chips = [
       ?leading,
       for (final (index, label) in labels.indexed)
-        mornye
-            ? MornyeFilterChip(
+        muses
+            ? MusesFilterChip(
                 label: label,
                 selected: index == selected,
                 onTap: () => onSelected(index),
@@ -96,11 +96,11 @@ class BrowseTileGrid extends StatelessWidget {
 
   static const _gap = 8.0;
 
-  /// The narrowest a Mornye column gets: two across a phone.
+  /// The narrowest a Muses column gets: two across a phone.
   static const _plainColumnWidth = 150.0;
   static const _plainColumnGap = 16.0;
 
-  /// Mornye lists what can be opened as plain rows in columns, each over a
+  /// Muses lists what can be opened as plain rows in columns, each over a
   /// hairline, where Material fills a tile. No chevron: in half a phone's
   /// width it cut the longer names short.
   Widget _plainRows(BuildContext context, double width) {
@@ -145,7 +145,7 @@ class BrowseTileGrid extends StatelessWidget {
     );
   }
 
-  /// A Mornye computer sets them as the reference app's explore buttons:
+  /// A Muses computer sets them as the reference app's explore buttons:
   /// filled 56pt capsules in columns, a chevron at the end, dimming while
   /// pressed.
   Widget _exploreButtons(BuildContext context, double width) {
@@ -197,21 +197,21 @@ class BrowseTileGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final mornye = context.isMornye;
-    final fill = mornye
-        ? MornyeTheme.controlFill(context)
+    final muses = context.isMuses;
+    final fill = muses
+        ? MusesTheme.controlFill(context)
         : settingsGroupColor(context);
-    final radius = BorderRadius.circular(mornye ? 12 : 16);
+    final radius = BorderRadius.circular(muses ? 12 : 16);
     final height = MediaQuery.textScalerOf(context).scale(20) + 32;
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: inset),
       sliver: SliverLayoutInfoBuilder<double>(
         select: (constraints) => constraints.crossAxisExtent,
         builder: (context, width) {
-          if (mornye && isDesktopPlatform) {
+          if (muses && isDesktopPlatform) {
             return _exploreButtons(context, width);
           }
-          if (mornye) return _plainRows(context, width);
+          if (muses) return _plainRows(context, width);
           final columns = ((width + _gap) / (minTileWidth + _gap))
               .floor()
               .clamp(2, 8);

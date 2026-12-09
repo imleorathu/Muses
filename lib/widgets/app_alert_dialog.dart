@@ -1,18 +1,18 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/desktop/desktop_alert_panel.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/player_underlay.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/desktop/desktop_alert_panel.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/player_underlay.dart';
 
 /// Dialog presentation follows the selected design, including on Android.
 Future<T?> showAppDialog<T>({
@@ -21,11 +21,11 @@ Future<T?> showAppDialog<T>({
   bool barrierDismissible = true,
   bool useRootNavigator = true,
 }) {
-  if (context.isMornye) {
+  if (context.isMuses) {
     final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
     return navigator.push<T>(
-      _MornyeDialogRoute<T>(
+      _MusesDialogRoute<T>(
         context: context,
         builder: (context) => themes.wrap(Builder(builder: builder)),
         barrierDismissible: barrierDismissible,
@@ -118,11 +118,11 @@ class AppDialogSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     return Dialog(
-      backgroundColor: mornye ? Colors.transparent : backgroundColor,
-      surfaceTintColor: mornye ? Colors.transparent : null,
-      elevation: mornye ? 0 : null,
+      backgroundColor: muses ? Colors.transparent : backgroundColor,
+      surfaceTintColor: muses ? Colors.transparent : null,
+      elevation: muses ? 0 : null,
       shape: shape,
       insetPadding: EdgeInsets.symmetric(
         horizontal: context.tokens.dialogInsetH,
@@ -130,8 +130,8 @@ class AppDialogSurface extends StatelessWidget {
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
-        child: mornye
-            ? MornyeGlassPanel.overlay(
+        child: muses
+            ? MusesGlassPanel.overlay(
                 child: SingleChildScrollView(child: child),
               )
             : child,
@@ -217,9 +217,9 @@ class _MaterialDialogRoute<T> extends RawDialogRoute<T> {
   }
 }
 
-class _MornyeDialogRoute<T> extends RawDialogRoute<T>
+class _MusesDialogRoute<T> extends RawDialogRoute<T>
     with OverlayUnderlayRoute<T> {
-  _MornyeDialogRoute({
+  _MusesDialogRoute({
     required BuildContext context,
     required WidgetBuilder builder,
     required super.barrierDismissible,
@@ -235,7 +235,7 @@ class _MornyeDialogRoute<T> extends RawDialogRoute<T>
          ).modalBarrierDismissLabel,
          transitionDuration: MediaQuery.disableAnimationsOf(context)
              ? Duration.zero
-             : MornyeMotion.fast.duration,
+             : MusesMotion.fast.duration,
        );
 
   // Use a short timed exit instead of the entrance's settling spring.
@@ -245,7 +245,7 @@ class _MornyeDialogRoute<T> extends RawDialogRoute<T>
       : MotionPace.duration(const Duration(milliseconds: 160));
 
   CurvedAnimation? _scaleAnimation;
-  Animation<double>? _mornyeScale;
+  Animation<double>? _musesScale;
 
   @override
   Widget buildTransitions(
@@ -261,10 +261,10 @@ class _MornyeDialogRoute<T> extends RawDialogRoute<T>
     // spring's leaving curve.
     final scaleAnimation = _scaleAnimation ??= CurvedAnimation(
       parent: animation,
-      curve: MornyeMotion.fast.curve,
-      reverseCurve: MornyeMotion.fast.leaving,
+      curve: MusesMotion.fast.curve,
+      reverseCurve: MusesMotion.fast.leaving,
     );
-    final scale = _mornyeScale ??= scaleAnimation.drive(
+    final scale = _musesScale ??= scaleAnimation.drive(
       Tween<double>(begin: 0.96, end: 1),
     );
     return ScaleTransition(scale: scale, child: child);
@@ -272,7 +272,7 @@ class _MornyeDialogRoute<T> extends RawDialogRoute<T>
 
   @override
   void dispose() {
-    _mornyeScale = null;
+    _musesScale = null;
     _scaleAnimation?.dispose();
     super.dispose();
   }
@@ -298,7 +298,7 @@ class AppAlertDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       // A computer alert panel: the app's mark beside a titled alert, the
       // content as its gray message, and the actions as push buttons.
       return DesktopAlertPanel.widgets(
@@ -311,7 +311,7 @@ class AppAlertDialog extends StatelessWidget {
         ],
       );
     }
-    if (!context.isMornye) {
+    if (!context.isMuses) {
       return AlertDialog(
         // M3 basic dialogs are 280 to 560dp wide; without a cap, a long
         // message stretches the dialog across a wide window. Desktop starts
@@ -347,7 +347,7 @@ class AppAlertDialog extends StatelessWidget {
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 320),
-        child: MornyeGlassPanel.overlay(
+        child: MusesGlassPanel.overlay(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -470,7 +470,7 @@ class AppDialogAction extends StatelessWidget {
         child: child,
       );
     }
-    if (context.isMornye) {
+    if (context.isMuses) {
       final theme = Theme.of(context);
       final scheme = theme.colorScheme;
       final destructiveColor = theme.brightness == Brightness.dark
@@ -486,8 +486,8 @@ class AppDialogAction extends StatelessWidget {
           : scheme.onSurface;
       return CupertinoButton(
         onPressed: onPressed,
-        color: emphasized ? scheme.primary : MornyeTheme.controlFill(context),
-        disabledColor: MornyeTheme.controlFill(context, enabled: false),
+        color: emphasized ? scheme.primary : MusesTheme.controlFill(context),
+        disabledColor: MusesTheme.controlFill(context, enabled: false),
         borderRadius: BorderRadius.circular(28),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: DefaultTextStyle(

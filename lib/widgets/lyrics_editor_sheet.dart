@@ -5,35 +5,35 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/lyrics_draft.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/utils/text_direction.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/lyrics_draft.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/utils/text_direction.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopGlyphButton, DesktopTextAction;
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart'
+import 'package:muses/widgets/desktop/desktop_plain_row.dart'
     show desktopPlainRule;
-import 'package:mornye/widgets/desktop/desktop_push_button.dart'
+import 'package:muses/widgets/desktop/desktop_push_button.dart'
     show DesktopPushButton;
-import 'package:mornye/widgets/discard_changes_dialog.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/expressive_button_group.dart';
-import 'package:mornye/widgets/playback_seek_slider.dart';
+import 'package:muses/widgets/discard_changes_dialog.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/expressive_button_group.dart';
+import 'package:muses/widgets/playback_seek_slider.dart';
 
 final _log = AppLogger('LyricsEditor');
 
@@ -206,11 +206,11 @@ class _LyricsEditorSheetState extends ConsumerState<LyricsEditorSheet> {
       if (context == null || !context.mounted) return;
       // The list moves as content, on a spring that stops at its place
       // instead of scrolling past it: Material's slow spatial spring is
-      // critically damped, and Mornye's standard one has no bounce.
+      // critically damped, and Muses's standard one has no bounce.
       final motion = AppMotion.spatialSlow(
         context,
         const AppMotionSpec(Duration.zero, Curves.linear),
-        mornye: MornyeMotion.standard,
+        muses: MusesMotion.standard,
       );
       Scrollable.ensureVisible(
         context,
@@ -527,7 +527,7 @@ class _LyricsEditorSheetState extends ConsumerState<LyricsEditorSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final controller = ref.read(musicPlayerControllerProvider);
     final active = _editingCurrentTrack;
     final playing = ref.watch(playbackPlayingProvider) && active;
@@ -661,10 +661,10 @@ class _LyricsEditorSheetState extends ConsumerState<LyricsEditorSheet> {
       isSelected: playing,
       onPressed: active ? () => controller.togglePlayPause(playing) : null,
       icon: AppIcon.adaptive(
-        mornye ? CupertinoIcons.play_fill : Icons.play_arrow,
+        muses ? CupertinoIcons.play_fill : Icons.play_arrow,
       ),
       selectedIcon: AppIcon.adaptive(
-        mornye ? CupertinoIcons.pause_fill : Icons.pause,
+        muses ? CupertinoIcons.pause_fill : Icons.pause,
       ),
     );
     final setTime = Tooltip(
@@ -672,7 +672,7 @@ class _LyricsEditorSheetState extends ConsumerState<LyricsEditorSheet> {
       child: AppActionButton(
         key: const ValueKey('lyrics-editor-set-time'),
         tonal: true,
-        outlined: mornye,
+        outlined: muses,
         onPressed: _saving || !active ? null : _setTime,
         icon: const AppIcon(Icons.timer_outlined),
         label: Text(l10n.lyricsEditSetTime),
@@ -732,7 +732,7 @@ class _LyricsEditorSheetState extends ConsumerState<LyricsEditorSheet> {
                 ),
               ),
             const SizedBox(height: 4),
-            if (mornye)
+            if (muses)
               Row(
                 children: [
                   for (final (index, tool) in tools.indexed) ...[
@@ -751,7 +751,7 @@ class _LyricsEditorSheetState extends ConsumerState<LyricsEditorSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                mornye
+                muses
                     ? AppActionButton(
                         outlined: true,
                         glass: false,
@@ -788,11 +788,11 @@ class _LyricsEditorSheetState extends ConsumerState<LyricsEditorSheet> {
   }
 
   static bool _desktop(BuildContext context) =>
-      context.isMornye && isDesktopPlatform;
+      context.isMuses && isDesktopPlatform;
 
-  /// Mornye's seek bar is white for the player: here it takes the sheet's ink.
+  /// Muses's seek bar is white for the player: here it takes the sheet's ink.
   Widget _seekInk(BuildContext context, Widget slider) {
-    if (!context.isMornye) return slider;
+    if (!context.isMuses) return slider;
     final ink = Theme.of(context).colorScheme.onSurface;
     return SliderTheme(
       data: SliderTheme.of(context).copyWith(
@@ -808,7 +808,7 @@ class _LyricsEditorSheetState extends ConsumerState<LyricsEditorSheet> {
     required IconData icon,
     required String label,
     required VoidCallback onPressed,
-  }) => context.isMornye
+  }) => context.isMuses
       ? AppActionButton(
           outlined: true,
           glass: false,
@@ -856,7 +856,7 @@ class _LyricsEditorRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tokens = context.tokens;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final outer = Radius.circular(tokens.radiusCard);
     final inner = Radius.circular(tokens.radiusThumb);
     final radius = selected
@@ -867,14 +867,14 @@ class _LyricsEditorRow extends StatelessWidget {
           );
     final fill = selected
         ? scheme.secondaryContainer
-        : mornye
-        ? MornyeTheme.controlFill(context)
+        : muses
+        ? MusesTheme.controlFill(context)
         : scheme.surfaceContainerHighest;
     final onFill = selected ? scheme.onSecondaryContainer : scheme.onSurface;
     final time = line.time;
     final timeLabel = time == null ? '--:--' : formatLyricsTime(time);
 
-    if (mornye && isDesktopPlatform) {
+    if (muses && isDesktopPlatform) {
       // A computer's row: gray time, 13 pt text, a hairline; the chosen
       // row takes the table's selection fill.
       final red = theme.brightness == Brightness.dark
@@ -1109,7 +1109,7 @@ class _LyricsEditorRow extends StatelessWidget {
                       contextMenuPositionBelow(buttonContext) ?? Offset.zero,
                     ),
                     icon: AppIcon.adaptive(
-                      mornye ? CupertinoIcons.ellipsis : Icons.more_vert,
+                      muses ? CupertinoIcons.ellipsis : Icons.more_vert,
                     ),
                   ),
                 ),

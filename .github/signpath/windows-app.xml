@@ -3,8 +3,8 @@
     <parameter name="version" required="true" />
   </parameters>
   <zip-file>
-    <pe-file path="mornye.exe" product-name="Mornye"
-             product-version="${version}" original-filename="mornye.exe">
+    <pe-file path="muses.exe" product-name="Muses"
+             product-version="${version}" original-filename="muses.exe">
       <authenticode-sign />
     </pe-file>
   </zip-file>

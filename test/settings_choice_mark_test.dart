@@ -1,23 +1,23 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/app_icon_finder.dart';
 
 void main() {
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
-    final arrow = mornye ? CupertinoIcons.forward : Icons.chevron_right;
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
+    final arrow = muses ? CupertinoIcons.forward : Icons.chevron_right;
 
     testWidgets('a choice row shows a check or nothing, never the page arrow '
         '($style)', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: mornye
-              ? MornyeTheme.build(Brightness.light)
+          theme: muses
+              ? MusesTheme.build(Brightness.light)
               : AppTheme.light(),
           home: Scaffold(
             body: SettingsGroup(

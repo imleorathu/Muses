@@ -4,18 +4,18 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/folder_cover_file.dart'
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/folder_cover_file.dart'
     show folderCoverFileNames;
-import 'package:mornye/services/lyrics_sidecar.dart' show mlrcExtension;
-import 'package:mornye/services/motion_artwork_folder.dart'
+import 'package:muses/services/lyrics_sidecar.dart' show mlrcExtension;
+import 'package:muses/services/motion_artwork_folder.dart'
     show motionArtworkFileName;
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('SongLeftovers');
 
@@ -120,7 +120,7 @@ final songLeftoversProvider = Provider<SongLeftovers>(SongLeftovers.new);
 /// their `.lrc` and `.mlrc` lyrics files, and, while Remove Empty Folders is
 /// on, the album and artist folders they leave empty inside the download
 /// and Local Library folders. A folder still counts as empty when it only
-/// holds system index files, Mornye's `cover.mp4` or lyrics files of songs
+/// holds system index files, Muses's `cover.mp4` or lyrics files of songs
 /// that are gone, or the `folder.jpg` downloads save while Save Album
 /// Covers is on. Folders are removed while the download queue is idle, so
 /// a download never loses the folder it is writing into. Network songs and
@@ -332,7 +332,7 @@ class SongLeftovers {
   }.contains(p.posix.extension(entry.name).toLowerCase());
 
   /// Whether [entry] is something of the user's that keeps its folder:
-  /// anything but system index files, Mornye's `cover.mp4` and lyrics files
+  /// anything but system index files, Muses's `cover.mp4` and lyrics files
   /// left by songs that are gone. With [covers], while downloads save
   /// `folder.jpg`, that cover is no longer the user's either.
   static bool _keepsFolder(SongFolderEntry entry, {required bool covers}) {

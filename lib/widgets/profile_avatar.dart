@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/user_profile_provider.dart';
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/widgets/mornye_bar_anchor.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/user_profile_provider.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/widgets/muses_bar_anchor.dart';
 
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({
@@ -93,7 +93,7 @@ class HomeProfileButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(userProfileProvider).value;
     // Stays put while its tab's page slides, as the glass buttons do.
-    return MornyeBarAnchor(
+    return MusesBarAnchor(
       child: IconButton(
         tooltip: context.l10n.settingsTitle,
         iconSize: 44,

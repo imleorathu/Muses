@@ -1,22 +1,22 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/home_layout.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/home_sections.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/reorderable_priority_item.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/home_layout.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/home_sections.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/reorderable_priority_item.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// Where the person arranges Home: which sections show and in what order.
 /// Every change applies at once.
@@ -52,9 +52,9 @@ class HomeLayoutPage extends ConsumerWidget {
       context: context,
       builder: (context) => AppAlertDialog(
         title: Text(l10n.homeReset),
-        // Mornye's Home has no Shortcuts to bring back.
+        // Muses's Home has no Shortcuts to bring back.
         content: Text(
-          context.isMornye
+          context.isMuses
               ? l10n.homeResetMessageNoShortcuts
               : l10n.homeResetMessage,
         ),
@@ -80,11 +80,11 @@ class HomeLayoutPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final settings = ref.watch(settingsProvider);
     final player = ref.watch(playerUiEnabledProvider);
     bool available(HomeSection section) => section.availableIn(
-      mornye: mornye,
+      muses: muses,
       player: player,
       radio: settings.showRadioTab,
       desktop: isDesktopPlatform,
@@ -92,7 +92,7 @@ class HomeLayoutPage extends ConsumerWidget {
     );
     final sections = settings.homeLayout.sections.where(available).toList();
     final side = wideListInset(context);
-    final form = MornyeSettingsForm.of(context);
+    final form = MusesSettingsForm.of(context);
     final list = SliverReorderableList(
       proxyDecorator: priorityDragProxy(context),
       itemCount: sections.length,
@@ -272,7 +272,7 @@ class _SectionRow extends StatelessWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 4, 10),
             child: Row(
               children: [
-                if (!context.isMornye) ...[
+                if (!context.isMuses) ...[
                   AppIcon(
                     icon,
                     color: shown

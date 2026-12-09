@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart';
 
-const _channel = MethodChannel('com.zarz.mornye/window');
+const _channel = MethodChannel('com.musesapp.muses/window');
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();

@@ -5,8 +5,8 @@ import 'package:audio_service_platform_interface/audio_service_platform_interfac
 import 'package:audio_service_platform_interface/no_op_audio_service.dart';
 import 'package:dbus/dbus.dart';
 import 'package:flutter/foundation.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('Mpris');
 
@@ -31,13 +31,13 @@ class MprisAudioService extends NoOpAudioService {
       final client = _connect();
       await client.registerObject(player);
       final reply = await client.requestName(
-        'org.mpris.MediaPlayer2.mornye',
+        'org.mpris.MediaPlayer2.muses',
         flags: {DBusRequestNameFlag.doNotQueue},
       );
       if (reply != DBusRequestNameReply.primaryOwner) {
         // A second instance still gets controls, under its own name.
         await client.requestName(
-          'org.mpris.MediaPlayer2.mornye.instance$pid',
+          'org.mpris.MediaPlayer2.muses.instance$pid',
           flags: {DBusRequestNameFlag.doNotQueue},
         );
       }
@@ -88,7 +88,7 @@ class MprisPlayerObject extends DBusObject {
 
   DBusObjectPath get _trackId => _item == null
       ? _noTrack
-      : DBusObjectPath('/com/zarz/mornye/track/$_track');
+      : DBusObjectPath('/com/musesapp/muses/track/$_track');
 
   /// The position now, advanced from the last state at its speed.
   Duration get position {
@@ -149,8 +149,8 @@ class MprisPlayerObject extends DBusObject {
     'CanQuit': DBusBoolean(false),
     'CanRaise': DBusBoolean(false),
     'HasTrackList': DBusBoolean(false),
-    'Identity': DBusString('Mornye'),
-    'DesktopEntry': DBusString('com.zarz.mornye'),
+    'Identity': DBusString('Muses'),
+    'DesktopEntry': DBusString('com.musesapp.muses'),
     'SupportedUriSchemes': DBusArray(DBusSignature('s')),
     'SupportedMimeTypes': DBusArray(DBusSignature('s')),
   };

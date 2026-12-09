@@ -8,15 +8,15 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/screens/listening_rewind_screen.dart';
-import 'package:mornye/services/listening_rewind.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_shape.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/decorative_phase.dart';
-import 'package:mornye/widgets/settled_blur.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/screens/listening_rewind_screen.dart';
+import 'package:muses/services/listening_rewind.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_shape.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/decorative_phase.dart';
+import 'package:muses/widgets/settled_blur.dart';
 
 const _size = Size(1080, 2400);
 const _pixelRatio = 2.5;
@@ -136,7 +136,7 @@ void main() {
     tickers.dispose();
   });
 
-  Future<void> open(WidgetTester tester, {required bool mornye}) async {
+  Future<void> open(WidgetTester tester, {required bool muses}) async {
     // The backdrop settles its blur only in a resumed app.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     tester.view.physicalSize = _size;
@@ -163,7 +163,7 @@ void main() {
           listeningRewindProvider.overrideWith((ref, period) async => rewind),
         ],
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => ListenableBuilder(
@@ -199,10 +199,10 @@ void main() {
       .firstWhere((widget) => widget.heightFactor == 1)
       .widthFactor!;
 
-  testWidgets('Mornye blurs each slide cover once while it zooms and swipes', (
+  testWidgets('Muses blurs each slide cover once while it zooms and swipes', (
     tester,
   ) async {
-    await open(tester, mornye: true);
+    await open(tester, muses: true);
     var frames = 0;
     var liveFrames = 0;
     final images = Set<ui.Image>.identity();
@@ -250,13 +250,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'the backdrop drift moves at 30 Hz on the same clock ($mornye)',
+      'the backdrop drift moves at 30 Hz on the same clock ($muses)',
       (tester) async {
-        await open(tester, mornye: mornye);
-        // The Ken Burns zoom (Mornye) or the largest shape's pulse (Material).
-        final transform = mornye
+        await open(tester, muses: muses);
+        // The Ken Burns zoom (Muses) or the largest shape's pulse (Material).
+        final transform = muses
             ? find
                   .ancestor(
                     of: find.byType(SettledBlur),
@@ -272,7 +272,7 @@ void main() {
         // Drift phase in [0, 1) of the 24 s loop from the drawn scale.
         double phase() {
           final scale = tester.widget<Transform>(transform).transform[0];
-          return mornye
+          return muses
               ? math.asin((scale - 1.15) / 0.06) / (2 * math.pi)
               : math.asin((scale - 1) / 0.05) / (4 * math.pi);
         }
@@ -309,7 +309,7 @@ void main() {
   testWidgets('the drift clock stops while paused, hidden, still or closed', (
     tester,
   ) async {
-    await open(tester, mornye: false);
+    await open(tester, muses: false);
     expect(DecorativePhase.debugClockRunning, isTrue);
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
@@ -338,7 +338,7 @@ void main() {
   testWidgets('story progress redraws at 30 Hz without a vsync ticker', (
     tester,
   ) async {
-    await open(tester, mornye: false);
+    await open(tester, muses: false);
     await tester.pump(const Duration(milliseconds: 1600));
     expect(tester.binding.transientCallbackCount, 0);
 
@@ -356,7 +356,7 @@ void main() {
   });
 
   testWidgets('auto-advance keeps its six-second deadline', (tester) async {
-    await open(tester, mornye: false);
+    await open(tester, muses: false);
     await tester.pump(const Duration(milliseconds: 5999));
     expect(pages(tester).page, 0);
     expect(pages(tester).position.isScrollingNotifier.value, isFalse);
@@ -370,7 +370,7 @@ void main() {
   testWidgets('holding pauses elapsed time and resumes the remaining time', (
     tester,
   ) async {
-    await open(tester, mornye: false);
+    await open(tester, muses: false);
     await tester.pump(const Duration(seconds: 1));
     final gesture = await tester.startGesture(
       tester.getRect(find.byType(PageView)).center,
@@ -393,7 +393,7 @@ void main() {
     testWidgets('hidden stories catch up on return ($background)', (
       tester,
     ) async {
-      await open(tester, mornye: false);
+      await open(tester, muses: false);
       await tester.pump(const Duration(seconds: 1));
       if (background) {
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
@@ -422,7 +422,7 @@ void main() {
   testWidgets('reduced motion stops advance and restarts from six seconds', (
     tester,
   ) async {
-    await open(tester, mornye: false);
+    await open(tester, muses: false);
     await tester.pump(const Duration(seconds: 1));
     reduced.value = true;
     await tester.pump();
@@ -442,7 +442,7 @@ void main() {
     tester,
   ) async {
     reduced.value = true;
-    await open(tester, mornye: true);
+    await open(tester, muses: true);
     final temporary = Directory('${directory.path}/share')..createSync();
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -523,12 +523,12 @@ void main() {
   });
 
   for (final (choice, fileName, width, height) in [
-    ('Share summary card', 'mornye_rewind_card.png', 1080, 1920),
-    ('Share this slide', 'mornye_rewind.png', _size.width, _size.height),
+    ('Share summary card', 'muses_rewind_card.png', 1080, 1920),
+    ('Share this slide', 'muses_rewind.png', _size.width, _size.height),
   ]) {
     testWidgets('$choice shares $fileName at $width x $height', (tester) async {
       reduced.value = true;
-      await open(tester, mornye: false);
+      await open(tester, muses: false);
       final temporary = Directory('${directory.path}/share')..createSync();
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -582,7 +582,7 @@ void main() {
 
   testWidgets('a failed card share says so inside the sheet', (tester) async {
     reduced.value = true;
-    await open(tester, mornye: false);
+    await open(tester, muses: false);
     final temporary = Directory('${directory.path}/share')..createSync();
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -624,8 +624,8 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  for (final mornye in [true, false]) {
-    testWidgets('the summary card holds five long names (Mornye: $mornye)', (
+  for (final muses in [true, false]) {
+    testWidgets('the summary card holds five long names (Muses: $muses)', (
       tester,
     ) async {
       final long = 'A very long name that cannot fit on one line ' * 3;
@@ -648,7 +648,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Center(

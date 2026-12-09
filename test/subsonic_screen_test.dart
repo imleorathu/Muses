@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/screens/network_storage_screen.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/screens/network_storage_screen.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -46,13 +46,13 @@ void main() {
     TargetPlatform.windows,
     TargetPlatform.linux,
   ]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       for (final largeText in [false, true]) {
         final mobile =
             platform == TargetPlatform.android ||
             platform == TargetPlatform.iOS;
         testWidgets(
-          'Subsonic form and browsing on $platform Mornye=$mornye largeText=$largeText',
+          'Subsonic form and browsing on $platform Muses=$muses largeText=$largeText',
           (tester) async {
             tester.view.physicalSize = mobile
                 ? const Size(360, 800)
@@ -65,8 +65,8 @@ void main() {
             addTearDown(() => debugDesktopPlatformOverride = null);
             addTearDown(service.dispose);
             final theme =
-                (mornye
-                        ? MornyeTheme.build(Brightness.dark)
+                (muses
+                        ? MusesTheme.build(Brightness.dark)
                         : ThemeData.dark(useMaterial3: true))
                     .copyWith(platform: platform);
             await tester.pumpWidget(
@@ -89,9 +89,9 @@ void main() {
             await tester.pumpAndSettle();
             await tester.tap(findByTooltip('Add connection'));
             await tester.pumpAndSettle();
-            // Mornye on a computer lists compact rows with detail columns
+            // Muses on a computer lists compact rows with detail columns
             // and sets the form's choices as pop-up buttons.
-            final desk = mornye && !mobile;
+            final desk = muses && !mobile;
             Future<void> choose(String option, int popUp) async {
               if (!desk) {
                 final chip = find.widgetWithText(SettingsChoiceChip, option);
@@ -149,7 +149,7 @@ void main() {
             expect(find.text('Add server to Library'), findsOneWidget);
             expect(find.text('Download to this folder'), findsNothing);
             expect(find.text('Search server music...'), findsOneWidget);
-            // A Mornye computer keeps the search a short field at the start.
+            // A Muses computer keeps the search a short field at the start.
             final search = tester.getSize(find.byType(AppSearchField));
             if (desk) {
               expect(search.width, lessThanOrEqualTo(320));

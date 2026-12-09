@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/widgets/desktop/playing_song_file_actions.dart';
+import 'package:muses/widgets/desktop/playing_song_file_actions.dart';
 import 'package:path/path.dart' as p;
 
 MediaItem _item(String source, {String? kind}) => MediaItem(

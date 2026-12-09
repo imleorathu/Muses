@@ -3,7 +3,7 @@ part of 'library_settings_page.dart';
 class _LibrarySourceSettingsItem extends StatelessWidget {
   final LocalLibrarySource source;
 
-  /// Whether [source] is a paired computer or phone over Mornye Link.
+  /// Whether [source] is a paired computer or phone over Muses Link.
   final bool link;
 
   /// Files the last finished scan of [source] could not read.
@@ -459,20 +459,20 @@ class _LibraryHeroCard extends StatelessWidget {
         ? scannedFiles
         : itemCount + excludedDownloadedCount;
 
-    if (MornyeSettingsForm.of(context)) {
+    if (MusesSettingsForm.of(context)) {
       return _buildForm(
         context,
         displayCount: displayCount,
         indeterminate: showIndeterminateProgress,
       );
     }
-    if (MornyeSettingsTheme.desktopList(context)) {
+    if (MusesSettingsTheme.desktopList(context)) {
       // A computer states the count as text at the top of the column.
       return Padding(
         padding: EdgeInsets.fromLTRB(
-          MornyeSettingsTheme.desktopColumnEdge + context.tokens.rowPaddingH,
+          MusesSettingsTheme.desktopColumnEdge + context.tokens.rowPaddingH,
           14,
-          MornyeSettingsTheme.desktopColumnEdge + context.tokens.rowPaddingH,
+          MusesSettingsTheme.desktopColumnEdge + context.tokens.rowPaddingH,
           6,
         ),
         child: _summary(

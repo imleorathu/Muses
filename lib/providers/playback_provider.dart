@@ -1,17 +1,17 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/download_file_recovery.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/services/track_file_resolver.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/download_file_recovery.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/services/track_file_resolver.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('PlaybackProvider');
 

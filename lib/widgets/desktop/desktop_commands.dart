@@ -4,12 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_inspector.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_inspector.dart';
 
-export 'package:mornye/widgets/desktop/desktop_inspector.dart'
+export 'package:muses/widgets/desktop/desktop_inspector.dart'
     show DesktopInspectorPanel, toggleDesktopInspector;
 
 /// App-wide desktop commands. Each one has one keyboard shortcut, mirrored in

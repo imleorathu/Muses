@@ -5,16 +5,16 @@ import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/widgets/player_lyrics.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/widgets/player_lyrics.dart';
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('a late position report keeps the line ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('a late position report keeps the line ($muses)', (
       tester,
     ) async {
       var now = DateTime(2026);
@@ -23,8 +23,8 @@ void main() {
         final preview = ValueNotifier<Duration?>(null);
         addTearDown(playback.close);
         addTearDown(preview.dispose);
-        final theme = mornye
-            ? MornyeTheme.build(Brightness.dark)
+        final theme = muses
+            ? MusesTheme.build(Brightness.dark)
             : AppTheme.dark();
         await tester.pumpWidget(
           ProviderScope(
@@ -92,15 +92,15 @@ void main() {
     });
 
     testWidgets('a late position report keeps a finished line finished '
-        '($mornye)', (tester) async {
+        '($muses)', (tester) async {
       var now = DateTime(2026);
       await withClock(Clock(() => now), () async {
         final playback = StreamController<PlaybackState>.broadcast();
         final preview = ValueNotifier<Duration?>(null);
         addTearDown(playback.close);
         addTearDown(preview.dispose);
-        final theme = mornye
-            ? MornyeTheme.build(Brightness.dark)
+        final theme = muses
+            ? MusesTheme.build(Brightness.dark)
             : AppTheme.dark();
         await tester.pumpWidget(
           ProviderScope(
@@ -202,7 +202,7 @@ void main() {
 
     for (final refreshRate in [60.0, 120.0]) {
       testWidgets('playing lyrics change line a display delay early '
-          '($mornye, $refreshRate Hz)', (tester) async {
+          '($muses, $refreshRate Hz)', (tester) async {
         tester.view.display.refreshRate = refreshRate;
         addTearDown(tester.view.display.reset);
         final now = DateTime(2026);
@@ -211,8 +211,8 @@ void main() {
           final preview = ValueNotifier<Duration?>(null);
           addTearDown(playback.close);
           addTearDown(preview.dispose);
-          final theme = mornye
-              ? MornyeTheme.build(Brightness.dark)
+          final theme = muses
+              ? MusesTheme.build(Brightness.dark)
               : AppTheme.dark();
           await tester.pumpWidget(
             ProviderScope(
@@ -283,7 +283,7 @@ void main() {
     }
 
     for (final speed in [1.0, 1.5]) {
-      testWidgets('late lyric timers catch up to playback ($mornye, $speed)', (
+      testWidgets('late lyric timers catch up to playback ($muses, $speed)', (
         tester,
       ) async {
         var now = DateTime(2026);
@@ -292,8 +292,8 @@ void main() {
           final preview = ValueNotifier<Duration?>(null);
           addTearDown(playback.close);
           addTearDown(preview.dispose);
-          final theme = mornye
-              ? MornyeTheme.build(Brightness.dark)
+          final theme = muses
+              ? MusesTheme.build(Brightness.dark)
               : AppTheme.dark();
           final lyrics = LyricsParser.parse('''
 [00:13.161]First phrase

@@ -17,7 +17,7 @@ class _SearchProviderDropdown extends ConsumerWidget {
       ),
     );
     final colorScheme = Theme.of(context).colorScheme;
-    final desktopMornye = searchMornyeDesktop(context);
+    final desktopMuses = searchMusesDesktop(context);
 
     final searchProviders = extensions
         .where((ext) => ext.enabled && ext.hasCustomSearch)
@@ -93,7 +93,7 @@ class _SearchProviderDropdown extends ConsumerWidget {
                   errorBuilder: (_, e, st) => Icon(displayIcon, size: 20),
                 ),
               )
-            else if (desktopMornye)
+            else if (desktopMuses)
               AppIcon.adaptive(
                 displayIcon,
                 size: 16,
@@ -102,7 +102,7 @@ class _SearchProviderDropdown extends ConsumerWidget {
             else
               Icon(displayIcon, size: 20),
             // A computer marks the pop-up with a small chevron.
-            if (desktopMornye) ...[
+            if (desktopMuses) ...[
               const SizedBox(width: 3),
               Icon(
                 CupertinoIcons.chevron_down,
@@ -321,7 +321,7 @@ class _TrackItemWithStatus extends ConsumerWidget {
                           track.name,
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                fontWeight: context.isMornye
+                                fontWeight: context.isMuses
                                     ? FontWeight.w600
                                     : FontWeight.w500,
                               ),
@@ -522,7 +522,7 @@ class _CollectionItemWidget extends StatelessWidget {
                       Text(
                         item.name,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: context.isMornye
+                          fontWeight: context.isMuses
                               ? FontWeight.w600
                               : FontWeight.w500,
                         ),
@@ -541,7 +541,7 @@ class _CollectionItemWidget extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (!context.isMornye)
+                if (!context.isMuses)
                   Icon(
                     Icons.chevron_right,
                     color: colorScheme.onSurfaceVariant,
@@ -872,7 +872,7 @@ class _QuickPicksPageViewState extends State<_QuickPicksPageView> {
                 final dot = AppMotion.spatialFast(
                   context,
                   const AppMotionSpec(Duration.zero, Curves.linear),
-                  mornye: MornyeMotion.fast,
+                  muses: MusesMotion.fast,
                 );
                 return AnimatedContainer(
                   duration: dot.duration,

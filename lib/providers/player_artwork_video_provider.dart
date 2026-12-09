@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/services/music_player_service.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/services/music_player_service.dart';
 import 'package:video_player/video_player.dart';
 
 /// The artwork video a widget has on screen: the current track's once it is
@@ -42,10 +42,10 @@ class ShownArtworkVideo {
   }
 }
 
-/// Whether the Mornye mini player plays a song's animated cover, as the
+/// Whether the Muses mini player plays a song's animated cover, as the
 /// player does: where the device can keep a decoder running under its glass.
 final miniPlayerMotionCoverProvider = Provider<bool>(
-  (ref) => ref.watch(mornyeLiquidGlassProvider),
+  (ref) => ref.watch(musesLiquidGlassProvider),
 );
 
 /// The mini player prepares the current offline cover, silent, and plays it

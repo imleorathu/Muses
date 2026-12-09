@@ -5,12 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:mornye/services/autoplay_taste.dart';
-import 'package:mornye/services/backend/ffi_backend_transport.dart';
-import 'package:mornye/services/backend/rust_ffi_backend.dart';
-import 'package:mornye/services/cache_maintenance_service.dart';
-import 'package:mornye/services/custom_font_service.dart';
-import 'package:mornye/services/platform_bridge.dart';
+import 'package:muses/services/autoplay_taste.dart';
+import 'package:muses/services/backend/ffi_backend_transport.dart';
+import 'package:muses/services/backend/rust_ffi_backend.dart';
+import 'package:muses/services/cache_maintenance_service.dart';
+import 'package:muses/services/custom_font_service.dart';
+import 'package:muses/services/platform_bridge.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../test/support/autoplay_taste_fixture.dart';

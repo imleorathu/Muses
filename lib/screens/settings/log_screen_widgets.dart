@@ -30,7 +30,7 @@ class _LogEntryTile extends StatelessWidget {
     final isError = entry.level == 'ERROR' || entry.level == 'FATAL';
     // The desktop form lists plain rows: the level and the red error line
     // mark an error, and only a selection is filled.
-    final form = MornyeSettingsForm.of(context);
+    final form = MusesSettingsForm.of(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -191,13 +191,13 @@ class _LogSummaryCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    if (MornyeSettingsForm.of(context)) return _buildForm(context, analysis);
+    if (MusesSettingsForm.of(context)) return _buildForm(context, analysis);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: AppContentCard(
         elevation: 0,
-        mornyeSurface: false,
+        musesSurface: false,
         color: analysis.hasISPBlocking
             ? colorScheme.errorContainer.withValues(alpha: 0.5)
             : colorScheme.tertiaryContainer.withValues(alpha: 0.5),
@@ -437,7 +437,7 @@ class _IssueBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     // The form's issues are plain lines; the glyph and label carry the tint.
-    final form = MornyeSettingsForm.of(context);
+    final form = MusesSettingsForm.of(context);
 
     return Container(
       width: double.infinity,

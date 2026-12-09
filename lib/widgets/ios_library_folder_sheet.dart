@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
 
 enum _LibraryFolderLocation { documents, files }
 
@@ -49,7 +49,7 @@ Future<IosPickedDirectory?> showIosLibraryFolderSheet(
     return PlatformBridge.pickIosDirectory();
   }
 
-  // Scan Documents recursively, including the Mornye subfolder created by
+  // Scan Documents recursively, including the Muses subfolder created by
   // setup and music the user copied into the app through Files. No bookmark is
   // needed: app-owned paths can be rebased when iOS relocates the container.
   final documents = await getApplicationDocumentsDirectory();

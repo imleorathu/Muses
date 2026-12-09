@@ -6,15 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/utils/playback_seek_preview.dart';
-import 'package:mornye/widgets/player_lyrics.dart';
-import 'package:mornye/widgets/player_lyrics_section.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/utils/playback_seek_preview.dart';
+import 'package:muses/widgets/player_lyrics.dart';
+import 'package:muses/widgets/player_lyrics_section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Invented lines: "a small cat on the window", "a small cat", "the blue
@@ -33,13 +33,13 @@ LyricWord _word(String text, int from, int to) => LyricWord(
   text: text,
 );
 
-ThemeData _theme(bool mornye) =>
-    mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark();
+ThemeData _theme(bool muses) =>
+    muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark();
 
 Future<void> _pumpLyrics(
   WidgetTester tester,
   List<LyricLine> lines, {
-  required bool mornye,
+  required bool muses,
   Duration at = Duration.zero,
   bool showTranslation = false,
   TextDirection? appDirection,
@@ -49,7 +49,7 @@ Future<void> _pumpLyrics(
   addTearDown(tester.view.reset);
   final preview = ValueNotifier<Duration?>(at);
   addTearDown(preview.dispose);
-  final theme = _theme(mornye);
+  final theme = _theme(muses);
   Widget view = SyncedLyricsView(
     lyrics: ParsedLyrics(
       synced: true,
@@ -201,8 +201,8 @@ _ink(WidgetTester tester, String text) {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final mornye in [true, false]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [true, false]) {
+    final style = muses ? 'Muses' : 'Material';
     // Spaces lead the next word, so each word's box holds only letters.
     final mixedLine = LyricLine(
       time: Duration.zero,
@@ -222,7 +222,7 @@ void main() {
       await _pumpLyrics(
         tester,
         [mixedLine],
-        mornye: mornye,
+        muses: muses,
         at: const Duration(seconds: 5),
       );
       final layout = _sweepLayout(tester, _arabicMixed);
@@ -256,7 +256,7 @@ void main() {
       await _pumpLyrics(
         tester,
         [mixedLine],
-        mornye: mornye,
+        muses: muses,
         at: const Duration(seconds: 16),
       );
       final layout = _sweepLayout(tester, _arabicMixed);
@@ -294,7 +294,7 @@ void main() {
             words: [_word('Lanterns', 0, 10), _word(' glow', 10, 20)],
           ),
         ],
-        mornye: mornye,
+        muses: muses,
         at: const Duration(seconds: 5),
       );
       final layout = _sweepLayout(tester, text);
@@ -330,7 +330,7 @@ void main() {
             ),
             LyricLine(time: Duration(seconds: 25), text: 'qitta'),
           ],
-          mornye: mornye,
+          muses: muses,
           appDirection: appDirection,
         );
         // Every line is much shorter than its row, so the side it sits on
@@ -375,7 +375,7 @@ void main() {
           ),
           LyricLine(time: Duration(seconds: 10), text: _latin),
         ],
-        mornye: mornye,
+        muses: muses,
         showTranslation: true,
       );
       final line = _ink(tester, _arabic);
@@ -406,7 +406,7 @@ void main() {
             ],
           ),
         ],
-        mornye: mornye,
+        muses: muses,
         at: const Duration(seconds: 2),
         showTranslation: true,
       );
@@ -457,7 +457,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: _theme(mornye),
+            theme: _theme(muses),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(

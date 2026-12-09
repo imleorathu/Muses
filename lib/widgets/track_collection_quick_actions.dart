@@ -1,35 +1,35 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/cover_cache_manager.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/suggestion_outcomes.dart' show SuggestionAction;
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/controllers/local_playback.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/service_track_link.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/link/link_actions.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart';
-import 'package:mornye/widgets/song_share_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/track_card.dart';
-import 'package:mornye/widgets/track_collection_action_policy.dart';
-import 'package:mornye/widgets/track_detail_actions.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/cover_cache_manager.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/suggestion_outcomes.dart' show SuggestionAction;
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/controllers/local_playback.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/service_track_link.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/link/link_actions.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/widgets/muses_context_menu.dart';
+import 'package:muses/widgets/song_share_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/track_card.dart';
+import 'package:muses/widgets/track_collection_action_policy.dart';
+import 'package:muses/widgets/track_detail_actions.dart';
 
 class TrackCollectionQuickActions extends ConsumerWidget {
   final Track track;
@@ -45,10 +45,10 @@ class TrackCollectionQuickActions extends ConsumerWidget {
     this.dense = false,
   });
 
-  /// Track options: a bottom sheet (Material) or popover (Mornye) on phones
+  /// Track options: a bottom sheet (Material) or popover (Muses) on phones
   /// and tablets, a context menu at [position] or under [context] on
   /// desktop. [onAction] hears the options that show interest in the song.
-  /// [held] is for a long press: Mornye then shows the song over its menu.
+  /// [held] is for a long press: Muses then shows the song over its menu.
   static void showTrackOptionsSheet(
     BuildContext context,
     WidgetRef ref,
@@ -76,16 +76,16 @@ class TrackCollectionQuickActions extends ConsumerWidget {
       );
       return;
     }
-    if (context.isMornye) {
-      showMornyeContextMenu<void>(
+    if (context.isMuses) {
+      showMusesContextMenu<void>(
         context: context,
         preview: held
-            ? MornyeMenuPreview(
+            ? MusesMenuPreview(
                 cover: PlayerArtwork(
                   artUri: track.coverUrl,
                   colorScheme: Theme.of(context).colorScheme,
                   cacheWidth:
-                      (MornyeMenuPreview.coverSize *
+                      (MusesMenuPreview.coverSize *
                               MediaQuery.devicePixelRatioOf(context))
                           .round(),
                   iconSize: 32,
@@ -126,7 +126,7 @@ class TrackCollectionQuickActions extends ConsumerWidget {
     return AppIconButton(
       tooltip: MaterialLocalizations.of(context).showMenuTooltip,
       icon: AppIcon(
-        context.isMornye ? CupertinoIcons.ellipsis : Icons.more_vert,
+        context.isMuses ? CupertinoIcons.ellipsis : Icons.more_vert,
         color: colorScheme.onSurfaceVariant,
         size: 20,
       ),
@@ -314,7 +314,7 @@ class _TrackOptionsSheet extends ConsumerWidget {
   final Track track;
   final bool hasLocalPlaybackCandidate;
 
-  /// The Material sheet's controller; the Mornye popover scrolls by itself.
+  /// The Material sheet's controller; the Muses popover scrolls by itself.
   final ScrollController? scrollController;
   final ValueChanged<SuggestionAction>? onAction;
 
@@ -351,11 +351,11 @@ class _TrackOptionsSheet extends ConsumerWidget {
         ? pairedClient
         : null;
 
-    if (context.isMornye) {
+    if (context.isMuses) {
       final l10n = context.l10n;
-      return MornyeContextMenu(
+      return MusesContextMenu(
         quickActions: [
-          MornyeMenuAction(
+          MusesMenuAction(
             icon: CupertinoIcons.arrow_down_circle_fill,
             label: l10n.dialogDownload,
             onPressed: () {
@@ -365,13 +365,13 @@ class _TrackOptionsSheet extends ConsumerWidget {
               downloadSingleTrack(root, ref, track);
             },
           ),
-          MornyeMenuAction(
+          MusesMenuAction(
             icon: CupertinoIcons.star_fill,
-            label: isLoved ? l10n.mornyeFavorited : l10n.mornyeFavorite,
+            label: isLoved ? l10n.musesFavorited : l10n.musesFavorite,
             selected: isLoved,
             onPressed: () => _toggleCollection(context, ref, wishlist: false),
           ),
-          MornyeMenuAction(
+          MusesMenuAction(
             icon: CupertinoIcons.share_solid,
             label: l10n.trackMetadataShare,
             onPressed: () {
@@ -384,32 +384,32 @@ class _TrackOptionsSheet extends ConsumerWidget {
         groups: [
           [
             if (qualityVariantAction == QualityVariantMenuAction.playLocal)
-              MornyeMenuAction(
+              MusesMenuAction(
                 icon: CupertinoIcons.play,
                 label: l10n.trackMetadataPlay,
                 onPressed: () => _playLocal(context, ref),
               ),
             if (qualityVariantAction ==
                 QualityVariantMenuAction.downloadAnotherQuality)
-              MornyeMenuAction(
+              MusesMenuAction(
                 icon: CupertinoIcons.arrow_down_circle,
                 label: l10n.trackOptionDownloadQualityVariant,
                 onPressed: () => _downloadQualityVariant(context, ref),
               ),
             if (linkClient != null)
-              MornyeMenuAction(
+              MusesMenuAction(
                 icon: CupertinoIcons.desktopcomputer,
                 label: l10n.linkDownloadOnDesktop(linkDesktopName(linkClient)),
                 onPressed: () => _downloadOnDesktop(context, ref),
               ),
-            MornyeMenuAction(
+            MusesMenuAction(
               icon: CupertinoIcons.square_stack,
               label: l10n.homeGoToAlbum,
               onPressed: () => _goToAlbum(context),
             ),
           ],
           [
-            MornyeMenuAction(
+            MusesMenuAction(
               icon: CupertinoIcons.text_badge_plus,
               label: l10n.collectionAddToPlaylist,
               onPressed: () {
@@ -419,7 +419,7 @@ class _TrackOptionsSheet extends ConsumerWidget {
                 showAddTrackToPlaylistSheet(root, ref, track);
               },
             ),
-            MornyeMenuAction(
+            MusesMenuAction(
               icon: isInWishlist
                   ? CupertinoIcons.checkmark_circle
                   : CupertinoIcons.add_circled,
@@ -430,23 +430,23 @@ class _TrackOptionsSheet extends ConsumerWidget {
             ),
           ],
           [
-            MornyeMenuAction(
+            MusesMenuAction(
               icon: CupertinoIcons.doc_on_doc,
               label: l10n.trackOptionCopyTrackName,
               onPressed: () => _copyText(context, track.name),
             ),
-            MornyeMenuAction(
+            MusesMenuAction(
               icon: CupertinoIcons.person,
               label: l10n.trackOptionCopyArtist,
               onPressed: () => _copyText(context, track.artistName),
             ),
-            MornyeMenuAction(
+            MusesMenuAction(
               icon: CupertinoIcons.doc_on_doc,
               label: l10n.trackOptionCopyTrackAndArtist,
               onPressed: () => _copyText(context, trackAndArtistText(track)),
             ),
             if (link != null)
-              MornyeMenuAction(
+              MusesMenuAction(
                 icon: CupertinoIcons.link,
                 label: l10n.trackOptionCopyLink(link.serviceName),
                 onPressed: () => _copyLink(context, link),

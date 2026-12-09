@@ -3,18 +3,18 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/services/hires_check_service.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/hires_batch_check_sheet.dart';
-import 'package:mornye/widgets/hires_report_content.dart';
-import 'package:mornye/widgets/hires_report_view.dart';
-import 'package:mornye/widgets/settings_form.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/services/hires_check_service.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/hires_batch_check_sheet.dart';
+import 'package:muses/widgets/hires_report_content.dart';
+import 'package:muses/widgets/hires_report_view.dart';
+import 'package:muses/widgets/settings_form.dart';
 
 UnifiedLibraryItem _song(String name, {String extension = 'flac'}) =>
     UnifiedLibraryItem(
@@ -296,8 +296,8 @@ void main() {
   for (final desktop in [true, false]) {
     testWidgets(
       desktop
-          ? 'a Mornye computer lists the songs as plain rows'
-          : 'a Mornye phone keeps its sheet rows',
+          ? 'a Muses computer lists the songs as plain rows'
+          : 'a Muses phone keeps its sheet rows',
       (tester) async {
         debugDesktopPlatformOverride = desktop;
         addTearDown(() => debugDesktopPlatformOverride = null);
@@ -306,7 +306,7 @@ void main() {
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
           MaterialApp(
-            theme: MornyeTheme.build(Brightness.light),
+            theme: MusesTheme.build(Brightness.light),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(

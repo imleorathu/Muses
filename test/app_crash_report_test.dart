@@ -2,14 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/app_crash_report.dart';
-import 'package:mornye/providers/app_crash_provider.dart';
-import 'package:mornye/services/app_crash_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/app_crash_banner.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/app_crash_report.dart';
+import 'package:muses/providers/app_crash_provider.dart';
+import 'package:muses/services/app_crash_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/app_crash_banner.dart';
 
 Map<String, dynamic> _report() => {
   'id': '123456',
@@ -42,7 +42,7 @@ void main() {
   });
 
   TestWidgetsFlutterBinding.ensureInitialized();
-  const backend = MethodChannel('com.zarz.mornye/backend');
+  const backend = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   Map<String, dynamic>? stored;
@@ -302,14 +302,14 @@ void main() {
     },
   );
 
-  for (final mornye in [false, true]) {
-    testWidgets('Home crash card copies full report and dismisses ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('Home crash card copies full report and dismisses ($muses)', (
       tester,
     ) async {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
             locale: const Locale('id'),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

@@ -4,28 +4,28 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/screens/artist_screen.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/screens/artist_screen.dart'
     show DiscographyFetchingDialog;
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/batch_progress_dialog.dart';
-import 'package:mornye/widgets/desktop/desktop_alert_panel.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/batch_progress_dialog.dart';
+import 'package:muses/widgets/desktop/desktop_alert_panel.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 
 late BuildContext _page;
 
-Future<void> _pump(WidgetTester tester, {bool mornye = true}) async {
+Future<void> _pump(WidgetTester tester, {bool muses = true}) async {
   tester.view.physicalSize = const Size(1200, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -87,7 +87,7 @@ void main() {
   setUp(() => debugDesktopPlatformOverride = true);
   tearDown(() => debugDesktopPlatformOverride = null);
 
-  testWidgets('a Mornye computer draws the alert as a 440 pt panel', (
+  testWidgets('a Muses computer draws the alert as a 440 pt panel', (
     tester,
   ) async {
     await _pump(tester);
@@ -96,7 +96,7 @@ void main() {
 
     expect(find.byType(DesktopAlertPanel), findsOneWidget);
     expect(
-      tester.getSize(find.byType(MornyeGlassPanel)).width,
+      tester.getSize(find.byType(MusesGlassPanel)).width,
       desktopAlertPanelWidth,
     );
     // The app's mark stands in for a missing icon beside a title.
@@ -128,7 +128,7 @@ void main() {
     );
     expect(
       tester.getRect(confirm).right,
-      lessThan(tester.getRect(find.byType(MornyeGlassPanel)).right),
+      lessThan(tester.getRect(find.byType(MusesGlassPanel)).right),
     );
     expect(
       tester
@@ -336,18 +336,18 @@ void main() {
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('other layouts keep their dialogs (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('other layouts keep their dialogs (Muses: $muses)', (
       tester,
     ) async {
-      // Material on a computer, or Mornye on a phone.
-      if (mornye) debugDesktopPlatformOverride = false;
-      await _pump(tester, mornye: mornye);
+      // Material on a computer, or Muses on a phone.
+      if (muses) debugDesktopPlatformOverride = false;
+      await _pump(tester, muses: muses);
       _open(tester);
       await tester.pumpAndSettle();
       expect(find.byType(DesktopAlertPanel), findsNothing);
       expect(find.byType(DesktopPushButton), findsNothing);
-      expect(find.byType(AlertDialog), mornye ? findsNothing : findsOneWidget);
+      expect(find.byType(AlertDialog), muses ? findsNothing : findsOneWidget);
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   }
 }

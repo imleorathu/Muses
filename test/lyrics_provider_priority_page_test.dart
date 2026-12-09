@@ -2,16 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/lyrics_provider_priority_page.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_form.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/lyrics_provider_priority_page.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_form.dart';
 
 class _Extensions extends ExtensionNotifier {
   @override
@@ -19,9 +19,9 @@ class _Extensions extends ExtensionNotifier {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('built-in lyrics sources are not called extension providers '
-        '(Mornye: $mornye)', (tester) async {
+        '(Muses: $muses)', (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(430, 2600);
       tester.view.devicePixelRatio = 1;
@@ -33,8 +33,8 @@ void main() {
             extensionProvider.overrideWith(_Extensions.new),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.light(),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -59,7 +59,7 @@ void main() {
     });
 
     testWidgets('the last source stays on with the style\'s message '
-        '(Mornye: $mornye)', (tester) async {
+        '(Muses: $muses)', (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(430, 2600);
       tester.view.devicePixelRatio = 1;
@@ -73,8 +73,8 @@ void main() {
             extensionProvider.overrideWith(_Extensions.new),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.light(),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -91,13 +91,13 @@ void main() {
       await tester.tap(find.byType(AppSwitch).first);
       await tester.pump();
       expect(find.text(l10n.lyricsProvidersAtLeastOne), findsOneWidget);
-      // Mornye shows its glass message, not a Material snack bar.
+      // Muses shows its glass message, not a Material snack bar.
       expect(
         find.ancestor(
           of: find.text(l10n.lyricsProvidersAtLeastOne),
-          matching: find.byType(MornyeGlassPanel),
+          matching: find.byType(MusesGlassPanel),
         ),
-        mornye ? findsOneWidget : findsNothing,
+        muses ? findsOneWidget : findsNothing,
       );
       expect(tester.takeException(), isNull);
     });
@@ -119,11 +119,11 @@ void main() {
           extensionProvider.overrideWith(_Extensions.new),
         ],
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const MornyeSettingsForm(child: LyricsProviderPriorityPage()),
+          home: const MusesSettingsForm(child: LyricsProviderPriorityPage()),
         ),
       ),
     );

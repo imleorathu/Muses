@@ -5,17 +5,17 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/screens/local_album_screen.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/player_artwork_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/desktop/detail_header.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/screens/local_album_screen.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/player_artwork_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/desktop/detail_header.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/tooltip_finder.dart';
@@ -292,8 +292,8 @@ void main() {
     expect(_schemeAt(tester, find.byKey(_details)), cover);
   });
 
-  testWidgets('Mornye desktop headers keep the app scheme', (tester) async {
-    final theme = MornyeTheme.build(Brightness.light);
+  testWidgets('Muses desktop headers keep the app scheme', (tester) async {
+    final theme = MusesTheme.build(Brightness.light);
     palette.cached[_cover] = ColorScheme.fromSeed(seedColor: Colors.red);
     await tester.pumpWidget(_header(theme, _cover));
     await tester.pump(const Duration(milliseconds: 100));

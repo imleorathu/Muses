@@ -115,8 +115,8 @@ Future<void> main(List<String> args) async {
 })
 _parseTextV1(String text) {
   final lines = text.split('\n');
-  if (lines.isEmpty || lines.first != 'mornye-pinyin 1') {
-    throw const FormatException('Expected mornye-pinyin 1 text payload');
+  if (lines.isEmpty || lines.first != 'muses-pinyin 1') {
+    throw const FormatException('Expected muses-pinyin 1 text payload');
   }
   final defaults = <int, String>{};
   final phrases = <String, String>{};

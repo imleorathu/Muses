@@ -1,19 +1,19 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/app_switch.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/app_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart' show MornyeSettingsTheme;
-import 'package:mornye/widgets/discard_changes_dialog.dart';
-import 'package:mornye/widgets/priority_settings_scaffold.dart';
-import 'package:mornye/widgets/reorderable_priority_item.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/constants/music_services.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart' show MusesSettingsTheme;
+import 'package:muses/widgets/discard_changes_dialog.dart';
+import 'package:muses/widgets/priority_settings_scaffold.dart';
+import 'package:muses/widgets/reorderable_priority_item.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/constants/music_services.dart';
 
 class LyricsProviderPriorityPage extends ConsumerStatefulWidget {
   const LyricsProviderPriorityPage({super.key});
@@ -30,7 +30,7 @@ class _LyricsProviderPriorityPageState
     'netease',
     'musixmatch',
     'apple_music',
-    'mornye_lyrics',
+    'muses_lyrics',
     'qqmusic',
     'spotify',
     'deezer',
@@ -80,7 +80,7 @@ class _LyricsProviderPriorityPageState
     final disabled = allProviderIds
         .where((id) => !_enabledProviders.contains(id))
         .toList();
-    final form = MornyeSettingsForm.of(context);
+    final form = MusesSettingsForm.of(context);
 
     return PrioritySettingsScaffold(
       hasChanges: _hasChanges,
@@ -239,7 +239,7 @@ class _LyricsProviderPriorityPageState
           description: context.l10n.lyricsProviderAppleMusicDesc,
           icon: Icons.music_note,
         );
-      case 'mornye_lyrics':
+      case 'muses_lyrics':
         return _LyricsProviderInfo(
           name: 'Zarz-LRC',
           description: context.l10n.lyricsProviderZarzLrcDesc,
@@ -332,7 +332,7 @@ class _DisabledProviderItem extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    if (MornyeSettingsTheme.desktopList(context)) {
+    if (MusesSettingsTheme.desktopList(context)) {
       // A computer's plain row: gray text under the active rows' column.
       final tokens = context.tokens;
       final textTheme = Theme.of(context).textTheme;

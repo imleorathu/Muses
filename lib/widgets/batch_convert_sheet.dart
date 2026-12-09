@@ -1,26 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_choice_chip.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_choice_chip.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopCheckRow;
-import 'package:mornye/widgets/settings_form.dart'
+import 'package:muses/widgets/settings_form.dart'
     show SettingsFormSegments, SettingsFormSlider;
-import 'package:mornye/widgets/settings_form_choice.dart'
+import 'package:muses/widgets/settings_form_choice.dart'
     show SettingsFormPopUp;
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/slider_value_header.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/slider_value_header.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/utils/audio_conversion_utils.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// Conversion options shared by the queue, album and single-track sheets.
 class BatchConvertSheet extends StatefulWidget {
@@ -231,7 +231,7 @@ class _BatchConvertSheetState extends State<BatchConvertSheet> {
                     horizontal: 14,
                     vertical: 12,
                   ),
-                  decoration: context.isMornye
+                  decoration: context.isMuses
                       ? null
                       : BoxDecoration(
                           color: cs.primaryContainer,
@@ -240,11 +240,11 @@ class _BatchConvertSheetState extends State<BatchConvertSheet> {
                   child: Row(
                     children: [
                       Icon(
-                        context.isMornye
+                        context.isMuses
                             ? CupertinoIcons.checkmark_seal
                             : Icons.verified,
                         size: 18,
-                        color: context.isMornye
+                        color: context.isMuses
                             ? cs.primary
                             : cs.onPrimaryContainer,
                       ),
@@ -267,7 +267,7 @@ class _BatchConvertSheetState extends State<BatchConvertSheet> {
                                 ),
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
-                                color: context.isMornye
+                                color: context.isMuses
                                     ? cs.primary
                                     : cs.onPrimaryContainer,
                               ),
@@ -621,10 +621,10 @@ class _BatchConvertSheetState extends State<BatchConvertSheet> {
 
   Widget _sheetSurface({required Widget child}) {
     final content = SafeArea(child: child);
-    if (!context.isMornye) return content;
+    if (!context.isMuses) return content;
     return isDesktopPlatform
-        ? MornyeGlassPanel.desktopPanel(child: content)
-        : MornyeGlassPanel.overlay(refracts: false, child: content);
+        ? MusesGlassPanel.desktopPanel(child: content)
+        : MusesGlassPanel.overlay(refracts: false, child: content);
   }
 
   /// Which TPDF Smart dither adds: plain or high-pass.
@@ -720,7 +720,7 @@ class _BatchConvertSheetState extends State<BatchConvertSheet> {
     required Widget child,
     bool showDivider = true,
   }) {
-    if (context.isMornye) {
+    if (context.isMuses) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 20),
         child: Column(
@@ -815,8 +815,8 @@ class _BatchConvertSheetState extends State<BatchConvertSheet> {
     required bool selected,
     required VoidCallback onTap,
   }) {
-    if (context.isMornye) {
-      return MornyeFilterChip(
+    if (context.isMuses) {
+      return MusesFilterChip(
         label: label,
         selected: selected,
         onTap: onTap,

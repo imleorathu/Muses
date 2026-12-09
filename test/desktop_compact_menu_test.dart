@@ -3,11 +3,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_menu_button.dart';
-import 'package:mornye/widgets/desktop/compact_menu.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_menu_button.dart';
+import 'package:muses/widgets/desktop/compact_menu.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
 
 void main() {
   setUp(() => debugDesktopPlatformOverride = true);
@@ -30,7 +30,7 @@ void main() {
     final chosen = <String>[];
     await tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.dark),
+        theme: MusesTheme.build(Brightness.dark),
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
@@ -135,7 +135,7 @@ void main() {
     final style = tester.widget<Text>(find.text('Play')).style!;
     expect(style.fontSize, 13);
     expect(style.fontWeight, FontWeight.w400);
-    final family = MornyeTheme.build(
+    final family = MusesTheme.build(
       Brightness.dark,
     ).textTheme.bodyLarge?.fontFamily;
     expect(style.fontFamily, family);
@@ -151,7 +151,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.dark),
+        theme: MusesTheme.build(Brightness.dark),
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
@@ -239,7 +239,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.dark),
+        theme: MusesTheme.build(Brightness.dark),
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
@@ -354,7 +354,7 @@ void main() {
     await mouse.moveTo(tester.getCenter(find.text('Play')));
     await tester.pump();
     expect(highlighted(tester, 'Play'), isTrue);
-    final accent = MornyeTheme.build(Brightness.dark).colorScheme.primary;
+    final accent = MusesTheme.build(Brightness.dark).colorScheme.primary;
     final fill = find.descendant(
       of: menu,
       matching: find.byWidgetPredicate(
@@ -504,7 +504,7 @@ void main() {
     final picked = <String>[];
     await tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.light),
+        theme: MusesTheme.build(Brightness.light),
         home: Scaffold(
           body: Align(
             alignment: Alignment.topLeft,
@@ -550,7 +550,7 @@ void main() {
     final picked = <String>[];
     await tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.dark),
+        theme: MusesTheme.build(Brightness.dark),
         home: Scaffold(
           body: Align(
             alignment: Alignment.topLeft,
@@ -634,7 +634,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.dark),
+        theme: MusesTheme.build(Brightness.dark),
         home: Scaffold(
           body: Builder(
             builder: (context) => DesktopContextMenuRegion(

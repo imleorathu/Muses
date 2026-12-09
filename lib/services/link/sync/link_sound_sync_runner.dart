@@ -4,14 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/providers/equalizer_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/song_lyrics_offset_provider.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/link/sync/link_sound_sync_protocol.dart';
-import 'package:mornye/services/link/sync/link_sound_sync_store.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/providers/equalizer_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/song_lyrics_offset_provider.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/link/sync/link_sound_sync_protocol.dart';
+import 'package:muses/services/link/sync/link_sound_sync_store.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('LinkSoundSync');
 
@@ -124,7 +124,7 @@ abstract interface class LinkSyncCarrier {
 /// [LinkSyncCarrier.attach] gives.
 const linkSyncResendField = 'resend';
 
-/// One group of values Mornye Link keeps equal on two devices: where it is
+/// One group of values Muses Link keeps equal on two devices: where it is
 /// exchanged, the phone's switch for it and what counts as editing it.
 @immutable
 class LinkSyncGroup {

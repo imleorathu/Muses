@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/providers/custom_font_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/providers/theme_provider.dart';
+import 'package:muses/providers/custom_font_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
 class DynamicColorWrapper extends ConsumerWidget {
   final Widget Function(ThemeData light, ThemeData dark, ThemeMode mode)
@@ -95,10 +95,10 @@ class DynamicColorWrapper extends ConsumerWidget {
           useDynamicColor: s.useDynamicColor,
           seedColor: s.seedColor,
           useAmoled: s.useAmoled,
-          mornyeAccent: s.mornyeAccent,
+          musesAccent: s.musesAccent,
           useSystemFont: s.useSystemFont,
-          mornyeGlassClarity: s.mornyeGlassClarity,
-          mornyeGlassOutlines: s.mornyeGlassOutlines,
+          musesGlassClarity: s.musesGlassClarity,
+          musesGlassOutlines: s.musesGlassOutlines,
         ),
       ),
     );
@@ -113,23 +113,23 @@ class DynamicColorWrapper extends ConsumerWidget {
     return _DynamicColorBuilder(
       colors: ref.watch(initialDynamicColorsProvider),
       builder: (lightDynamic, darkDynamic) {
-        if (themeSettings.style == AppThemeStyle.mornye) {
+        if (themeSettings.style == AppThemeStyle.muses) {
           return builder(
-            MornyeTheme.build(
+            MusesTheme.build(
               Brightness.light,
-              accent: themeSettings.mornyeAccent,
+              accent: themeSettings.musesAccent,
               useSystemFont: themeSettings.useSystemFont,
               fontFamily: fontFamily,
-              glassClarity: themeSettings.mornyeGlassClarity,
-              glassOutlines: themeSettings.mornyeGlassOutlines,
+              glassClarity: themeSettings.musesGlassClarity,
+              glassOutlines: themeSettings.musesGlassOutlines,
             ),
-            MornyeTheme.build(
+            MusesTheme.build(
               Brightness.dark,
-              accent: themeSettings.mornyeAccent,
+              accent: themeSettings.musesAccent,
               useSystemFont: themeSettings.useSystemFont,
               fontFamily: fontFamily,
-              glassClarity: themeSettings.mornyeGlassClarity,
-              glassOutlines: themeSettings.mornyeGlassOutlines,
+              glassClarity: themeSettings.musesGlassClarity,
+              glassOutlines: themeSettings.musesGlassOutlines,
               pureBlack: themeSettings.useAmoled,
             ),
             themeSettings.themeMode,

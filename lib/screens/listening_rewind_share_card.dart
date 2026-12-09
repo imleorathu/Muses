@@ -271,7 +271,7 @@ class _RewindShareSheetState extends State<_RewindShareSheet> {
       final file = await captureBoundaryToPngFile(
         _cardKey,
         pixelRatio: _shareCardPixelRatio,
-        fileName: 'mornye_rewind_card.png',
+        fileName: 'muses_rewind_card.png',
         opaque: true,
       );
       if (file == null) throw StateError('Card could not be captured');
@@ -337,7 +337,7 @@ class _RewindShareSheetState extends State<_RewindShareSheet> {
               ),
               const SizedBox(height: 8),
             ],
-            if (context.isMornye && isDesktopPlatform)
+            if (context.isMuses && isDesktopPlatform)
               // A computer's panel ends in small capsules at the right.
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,

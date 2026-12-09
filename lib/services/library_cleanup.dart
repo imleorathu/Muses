@@ -2,18 +2,18 @@ import 'dart:io';
 import 'dart:isolate';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/services/app_state_database.dart';
-import 'package:mornye/services/cache_maintenance_service.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_collections_database.dart';
-import 'package:mornye/services/library_cover_snapshot.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/services/native_cache_maintenance.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/services/app_state_database.dart';
+import 'package:muses/services/cache_maintenance_service.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_collections_database.dart';
+import 'package:muses/services/library_cover_snapshot.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/services/native_cache_maintenance.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/logger.dart';
 
 /// Removes rows superseded by a staged scan inside the caller's transaction.
 /// On partial scans, an unreadable file is not evidence that it was deleted.

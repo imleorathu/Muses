@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/queue_dedup.dart';
-import 'package:mornye/services/playable_media.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/queue_dedup.dart';
+import 'package:muses/services/playable_media.dart';
 
 PlayableMedia _song(String source, {String? id}) => PlayableMedia(
   id: id ?? source,

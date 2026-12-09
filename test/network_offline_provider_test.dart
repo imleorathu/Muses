@@ -5,15 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/network_offline_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/network_storage_service.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/network_offline_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/network_storage_service.dart';
 
 class _Settings extends SettingsNotifier {
   _Settings(this.settings);

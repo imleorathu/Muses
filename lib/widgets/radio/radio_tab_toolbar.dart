@@ -3,19 +3,19 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/desktop/compact_menu.dart' show CompactMenuPress;
-import 'package:mornye/widgets/desktop/context_menu.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/desktop/compact_menu.dart' show CompactMenuPress;
+import 'package:muses/widgets/desktop/context_menu.dart'
     show ContextMenuAction;
-import 'package:mornye/widgets/desktop/desktop_window.dart'
+import 'package:muses/widgets/desktop/desktop_window.dart'
     show desktopWindowActive;
-import 'package:mornye/widgets/header_toolbar_actions.dart' show showHeaderMenu;
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/widgets/header_toolbar_actions.dart' show showHeaderMenu;
+import 'package:muses/widgets/muses_chrome.dart';
 
-/// Set by the Radio tab on a Mornye computer. Each of its pages then leads
+/// Set by the Radio tab on a Muses computer. Each of its pages then leads
 /// with [radioTabHeader], whose toolbar holds the page switcher.
 class RadioTabScope extends InheritedWidget {
   const RadioTabScope({
@@ -43,7 +43,7 @@ class RadioTabScope extends InheritedWidget {
 bool inRadioTabToolbar(BuildContext context) =>
     context.getInheritedWidgetOfExactType<RadioTabScope>() != null;
 
-/// The header of a Radio tab page on a Mornye computer: one pinned toolbar
+/// The header of a Radio tab page on a Muses computer: one pinned toolbar
 /// with the page switcher in the middle and [buttons], then [search], at
 /// the end, as a Library section's toolbar, over the large title. Null
 /// elsewhere, where the page keeps its own search row.
@@ -148,7 +148,7 @@ class _RadioTabToolbar extends StatelessWidget {
         ).copyWith(waitDuration: const Duration(days: 1)),
         child: IconButtonTheme(
           data: IconButtonThemeData(
-            style: MornyeToolbarDisc.style(colorScheme, active: active),
+            style: MusesToolbarDisc.style(colorScheme, active: active),
           ),
           child: CustomMultiChildLayout(
             delegate: _RadioTabToolbarLayout(Directionality.of(context)),
@@ -157,7 +157,7 @@ class _RadioTabToolbar extends StatelessWidget {
                 id: _Slot.switcher,
                 child: SizedBox(
                   width: _switcherWidth(context, scope.labels),
-                  child: MornyeSegmentedControl(
+                  child: MusesSegmentedControl(
                     labels: scope.labels,
                     selectedIndex: scope.selected,
                     compact: true,

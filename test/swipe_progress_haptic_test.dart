@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/widgets/swipe_progress_haptic.dart';
+import 'package:muses/widgets/swipe_progress_haptic.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

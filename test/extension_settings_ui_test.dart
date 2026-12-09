@@ -6,16 +6,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/l10n/l10n.dart' show appLocalizationsDelegates;
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/extension_detail_page.dart';
-import 'package:mornye/screens/settings/extensions_page.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/extension_icon_image.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/l10n/l10n.dart' show appLocalizationsDelegates;
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/extension_detail_page.dart';
+import 'package:muses/screens/settings/extensions_page.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/extension_icon_image.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -89,7 +89,7 @@ class _PermissionExtensions extends _Extensions {
 }
 
 void main() {
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -132,9 +132,9 @@ void main() {
     }
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'account settings work at narrow width and large text ($mornye)',
+      'account settings work at narrow width and large text ($muses)',
       (tester) async {
         tester.view.physicalSize = const Size(320, 800);
         tester.view.devicePixelRatio = 1;
@@ -180,7 +180,7 @@ void main() {
               extensionProvider.overrideWith(_Extensions.new),
             ],
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(
@@ -222,7 +222,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
         expect(find.text('Account login'), findsOneWidget);
         expect(
-          find.byType(mornye ? CupertinoTextField : TextFormField),
+          find.byType(muses ? CupertinoTextField : TextFormField),
           findsOneWidget,
         );
         expect(
@@ -331,7 +331,7 @@ void main() {
             extensionProvider.overrideWith(_Extensions.new),
           ],
           child: MaterialApp(
-            theme: MornyeTheme.build(Brightness.dark),
+            theme: MusesTheme.build(Brightness.dark),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: page,
@@ -345,10 +345,10 @@ void main() {
               ? 'Install Extension'
               : 'Music with optional personal account access.',
         ),
-        matching: find.byType(MornyeGlass),
+        matching: find.byType(MusesGlass),
       );
       expect(glass, findsOneWidget);
-      expect(tester.widget<MornyeGlass>(glass).samplesBackdrop, isFalse);
+      expect(tester.widget<MusesGlass>(glass).samplesBackdrop, isFalse);
       expect(
         find.descendant(of: glass, matching: find.byType(BackdropFilter)),
         findsNothing,

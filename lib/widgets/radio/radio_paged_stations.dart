@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/radio/radio_common.dart';
-import 'package:mornye/widgets/radio/radio_station_tile.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/radio/radio_common.dart';
+import 'package:muses/widgets/radio/radio_station_tile.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// The directory stations matching [query] as a sliver, a page of
 /// [RadioStationQuery.limit] at a time: the next page loads as the list

@@ -2,9 +2,9 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart' show PredictiveBackEvent;
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/routes/mornye_zoom_route.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/routes/muses_zoom_route.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 // Every map avoids Flutter's Android default,
 // PredictiveBackPageTransitionsBuilder: its gesture detector mis-routes the
@@ -70,9 +70,9 @@ const PageTransitionsTheme materialPageTransitionsTheme = PageTransitionsTheme(
   },
 );
 
-/// Mornye pushes the iOS way on phones and tablets, and changes pages the
+/// Muses pushes the iOS way on phones and tablets, and changes pages the
 /// way a native desktop app does on a computer.
-const PageTransitionsTheme mornyePageTransitionsTheme = PageTransitionsTheme(
+const PageTransitionsTheme musesPageTransitionsTheme = PageTransitionsTheme(
   builders: <TargetPlatform, PageTransitionsBuilder>{
     TargetPlatform.android: ReducedMotionPageTransitionsBuilder(
       CupertinoPageTransitionsBuilder(),
@@ -81,13 +81,13 @@ const PageTransitionsTheme mornyePageTransitionsTheme = PageTransitionsTheme(
       CupertinoPageTransitionsBuilder(),
     ),
     TargetPlatform.macOS: ReducedMotionPageTransitionsBuilder(
-      MornyeDesktopPageTransitionsBuilder(),
+      MusesDesktopPageTransitionsBuilder(),
     ),
     TargetPlatform.windows: ReducedMotionPageTransitionsBuilder(
-      MornyeDesktopPageTransitionsBuilder(),
+      MusesDesktopPageTransitionsBuilder(),
     ),
     TargetPlatform.linux: ReducedMotionPageTransitionsBuilder(
-      MornyeDesktopPageTransitionsBuilder(),
+      MusesDesktopPageTransitionsBuilder(),
     ),
   },
 );
@@ -158,12 +158,12 @@ class ReducedMotionPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-/// Mornye's desktop page change, as a native music library app makes it: a
+/// Muses's desktop page change, as a native music library app makes it: a
 /// pushed page shows on the next frame, and a popped one fades out over the
 /// page below in 250 ms. There is no edge back-drag, which a mouse press
 /// would start; desktops go back with the toolbar button, Esc and Back.
-class MornyeDesktopPageTransitionsBuilder extends PageTransitionsBuilder {
-  const MornyeDesktopPageTransitionsBuilder();
+class MusesDesktopPageTransitionsBuilder extends PageTransitionsBuilder {
+  const MusesDesktopPageTransitionsBuilder();
 
   @override
   Duration get transitionDuration => Duration.zero;
@@ -424,7 +424,7 @@ class _PhonePageTransitionState extends State<_PhonePageTransition> {
 /// Whether a cover's Hero flies on a back swipe as it does on a back press.
 /// A Material page follows the swipe, and a Hero that sat the swipe out
 /// would ride off with the page instead of going back to its row.
-bool heroFollowsBackSwipe(BuildContext context) => !context.isMornye;
+bool heroFollowsBackSwipe(BuildContext context) => !context.isMuses;
 
 /// Lets a Material phone page, or a page zoomed out of a card, follow the
 /// system back swipe: the swipe seeks the page's own pop, and letting go
@@ -454,7 +454,7 @@ class PageBackSwipe with WidgetsBindingObserver {
       }
       return route is PageRoute &&
               (MaterialPhonePageTransitionsBuilder.moves(route) ||
-                  route is MornyeZoomPageRoute) &&
+                  route is MusesZoomPageRoute) &&
               route.popGestureEnabled
           ? route
           : null;
@@ -463,8 +463,8 @@ class PageBackSwipe with WidgetsBindingObserver {
   }
 
   double _value(PageRoute<dynamic> page, double progress) =>
-      page is MornyeZoomPageRoute
-      ? MornyeZoomPageRoute.backSwipeValue(progress)
+      page is MusesZoomPageRoute
+      ? MusesZoomPageRoute.backSwipeValue(progress)
       : MaterialPhonePageTransitionsBuilder.backSwipeValue(progress);
 
   @override
@@ -492,7 +492,7 @@ class PageBackSwipe with WidgetsBindingObserver {
       return;
     }
     // A zooming page closes itself onto its card.
-    if (page is MornyeZoomPageRoute) {
+    if (page is MusesZoomPageRoute) {
       page.handleCommitBackGesture();
       return;
     }

@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/services/library_row_mapper.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
-import 'package:mornye/utils/ios_container_paths.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/services/library_row_mapper.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/utils/ios_container_paths.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('LibraryDatabase');
 

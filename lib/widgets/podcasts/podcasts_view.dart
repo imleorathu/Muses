@@ -4,36 +4,36 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/screens/podcasts/podcast_downloads_screen.dart';
-import 'package:mornye/screens/podcasts/podcast_list_screens.dart';
-import 'package:mornye/services/podcasts/podcast_opml.dart'
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/screens/podcasts/podcast_downloads_screen.dart';
+import 'package:muses/screens/podcasts/podcast_list_screens.dart';
+import 'package:muses/services/podcasts/podcast_opml.dart'
     show PodcastOpmlException;
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_refresh_indicator.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/browse_widgets.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_row_grid.dart';
-import 'package:mornye/widgets/podcasts/podcast_common.dart';
-import 'package:mornye/widgets/podcasts/podcast_episode_row.dart'
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_refresh_indicator.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/browse_widgets.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_row_grid.dart';
+import 'package:muses/widgets/podcasts/podcast_common.dart';
+import 'package:muses/widgets/podcasts/podcast_episode_row.dart'
     show PodcastEpisodeGridCell;
-import 'package:mornye/widgets/podcasts/podcast_shelves.dart';
-import 'package:mornye/widgets/podcasts/podcast_show_tiles.dart';
-import 'package:mornye/widgets/radio/radio_common.dart' show radioDesktopShift;
-import 'package:mornye/widgets/radio/radio_tab_toolbar.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/widgets/podcasts/podcast_shelves.dart';
+import 'package:muses/widgets/podcasts/podcast_show_tiles.dart';
+import 'package:muses/widgets/radio/radio_common.dart' show radioDesktopShift;
+import 'package:muses/widgets/radio/radio_tab_toolbar.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// Rows the main view shows of Continue listening and of New episodes.
 const _continueLimit = 3;
@@ -238,7 +238,7 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
                       alignment: AlignmentDirectional.centerStart,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth: context.isMornye && isDesktopPlatform
+                          maxWidth: context.isMuses && isDesktopPlatform
                               ? 320
                               : double.infinity,
                         ),
@@ -250,7 +250,7 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
                           onSubmitted: _onSearchChanged,
                           onClear: _clearSearch,
                           samplesBackdrop: false,
-                          compact: context.isMornye && isDesktopPlatform,
+                          compact: context.isMuses && isDesktopPlatform,
                           // Level with the More button after it.
                           besideToolbar: !widget.showHeader,
                         ),
@@ -366,8 +366,8 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
     final latest = hasShows
         ? ref.watch(podcastLatestProvider).value ?? const []
         : const <PodcastEpisodeView>[];
-    // A Mornye computer sets episodes in the station grid's three rows.
-    final grid = context.isMornye && isDesktopPlatform;
+    // A Muses computer sets episodes in the station grid's three rows.
+    final grid = context.isMuses && isDesktopPlatform;
     // No search row parts the first heading from the large title.
     final underTitle = inRadioTabToolbar(context);
     final continuing = started

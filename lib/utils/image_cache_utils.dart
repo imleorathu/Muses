@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
 int coverCacheWidthForViewport(
   BuildContext context, {

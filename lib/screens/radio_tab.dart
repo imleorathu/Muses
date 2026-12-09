@@ -1,39 +1,39 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/audiobooks/audiobook_widgets.dart';
-import 'package:mornye/widgets/audiobooks/audiobooks_view.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/podcasts/podcasts_view.dart';
-import 'package:mornye/widgets/profile_avatar.dart';
-import 'package:mornye/widgets/radio/radio_tab_toolbar.dart';
-import 'package:mornye/widgets/radio/radio_view.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/audiobooks/audiobook_widgets.dart';
+import 'package:muses/widgets/audiobooks/audiobooks_view.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/podcasts/podcasts_view.dart';
+import 'package:muses/widgets/profile_avatar.dart';
+import 'package:muses/widgets/radio/radio_tab_toolbar.dart';
+import 'package:muses/widgets/radio/radio_view.dart';
 
 /// The pages of the Radio tab, in the order its switcher lists them.
 enum RadioTabPage { stations, podcasts, audiobooks }
 
 /// The glyph of [page]'s kind, wherever an item of it has no art. Artists
-/// already take the microphone in Mornye.
-IconData radioTabPageIcon(RadioTabPage page, {required bool mornye}) =>
+/// already take the microphone in Muses.
+IconData radioTabPageIcon(RadioTabPage page, {required bool muses}) =>
     switch (page) {
       RadioTabPage.stations =>
-        mornye
+        muses
             ? CupertinoIcons.dot_radiowaves_left_right
             : Icons.radio_outlined,
       RadioTabPage.podcasts =>
-        mornye ? CupertinoIcons.antenna_radiowaves_left_right : Icons.podcasts,
-      RadioTabPage.audiobooks => audiobookIcon(mornye: mornye),
+        muses ? CupertinoIcons.antenna_radiowaves_left_right : Icons.podcasts,
+      RadioTabPage.audiobooks => audiobookIcon(muses: muses),
     };
 
 /// The page the Radio tab shows. A link that opens a show sets it first.
 final radioTabPage = ValueNotifier<RadioTabPage>(RadioTabPage.stations);
 
 /// Live radio, podcasts and audiobooks under one destination. Material
-/// switches them with primary tabs, Mornye with a segmented control, and a
+/// switches them with primary tabs, Muses with a segmented control, and a
 /// sideways swipe changes the page in both.
 class RadioTab extends StatefulWidget {
   const RadioTab({super.key, this.pages});
@@ -48,7 +48,7 @@ class RadioTab extends StatefulWidget {
 
 class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
   TabController? _controller;
-  bool? _mornye;
+  bool? _muses;
 
   /// The page nearest the middle of the screen. A swipe moves the segmented
   /// control's selection as it passes halfway, before the page settles.
@@ -63,15 +63,15 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final mornye = context.isMornye;
-    if (mornye == _mornye) return;
-    _mornye = mornye;
+    final muses = context.isMuses;
+    if (muses == _muses) return;
+    _muses = muses;
     final stale = _controller;
     final controller = _controller = TabController(
       length: RadioTabPage.values.length,
       initialIndex: radioTabPage.value.index,
       // A tapped segment swaps its page at once; Material tabs slide.
-      animationDuration: mornye ? Duration.zero : null,
+      animationDuration: muses ? Duration.zero : null,
       vsync: this,
     )..addListener(_followController);
     controller.animation!.addListener(_followSwipe);
@@ -93,7 +93,7 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
     final controller = _controller!;
     if (controller.indexIsChanging) return;
     radioTabPage.value = RadioTabPage.values[controller.index];
-    if (_mornye ?? false) setState(() {});
+    if (_muses ?? false) setState(() {});
   }
 
   void _followSwipe() {
@@ -114,7 +114,7 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final controller = _controller!;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final inset = wideListInset(context);
     final labels = [
       l10n.libraryLiveRadio,
@@ -128,9 +128,9 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
           PodcastsView(showHeader: false),
           AudiobooksView(showHeader: false),
         ];
-    // A Mornye computer's pages each lead with one toolbar: the switcher,
+    // A Muses computer's pages each lead with one toolbar: the switcher,
     // then the page's own buttons and search, as a Library section's.
-    if (mornye && isDesktopPlatform) {
+    if (muses && isDesktopPlatform) {
       return Scaffold(
         body: RadioTabScope(
           labels: labels,
@@ -151,7 +151,7 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
               title: l10n.navRadio,
               alignToContent: true,
               // The desktop sidebar's account row already opens the profile.
-              titleTrailing: mornye && !isDesktopPlatform
+              titleTrailing: muses && !isDesktopPlatform
                   ? const HomeProfileButton()
                   : null,
             ),
@@ -159,15 +159,15 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   16 + inset,
-                  mornye ? 8 : 12,
+                  muses ? 8 : 12,
                   16 + inset,
                   4,
                 ),
-                child: mornye
+                child: muses
                     ? ValueListenableBuilder<int>(
                         valueListenable: _nearest,
                         builder: (context, nearest, _) =>
-                            MornyeSegmentedControl(
+                            MusesSegmentedControl(
                               labels: labels,
                               selectedIndex: nearest,
                               onChanged: (index) => radioTabPage.value =
@@ -186,8 +186,8 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
           body: TabBarView(
             controller: controller,
             // A page swapped in at once would show its loading rows for a
-            // frame on every return, so Mornye keeps the pages it has shown.
-            children: mornye
+            // frame on every return, so Muses keeps the pages it has shown.
+            children: muses
                 ? [
                     for (final (index, page) in pages.indexed)
                       _KeptPage(

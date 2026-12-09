@@ -4,13 +4,13 @@ import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/services/audio_metadata_mapper.dart';
-import 'package:mornye/services/ffmpeg_models.dart';
-import 'package:mornye/services/ffmpeg_support.dart';
-import 'package:mornye/services/id3v23_lyrics.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/artist_utils.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/audio_metadata_mapper.dart';
+import 'package:muses/services/ffmpeg_models.dart';
+import 'package:muses/services/ffmpeg_support.dart';
+import 'package:muses/services/id3v23_lyrics.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/artist_utils.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('FFmpeg');
 

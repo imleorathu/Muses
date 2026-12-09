@@ -1,7 +1,7 @@
-name: mornye
-description: Mornye, extension-driven music metadata and downloads for mobile devices
+name: muses
+description: Muses — standalone Android music player
 publish_to: "none"
-version: 5.5.1+182
+version: 1.0.0+1
 
 environment:
   sdk: ^3.10.0
@@ -28,8 +28,8 @@ dependencies:
   # v11 removes legacy Android readers, breaking users who skip the v10 migration.
   # Keep the compatibility release until old encrypted installs can be migrated.
   flutter_secure_storage: 10.3.4
-  mornye_discord:
-    path: third_party/mornye_discord
+  muses_discord:
+    path: third_party/muses_discord
   path_provider: ^2.1.6
   # Windows known-folder lookup for the default desktop Music folder.
   path_provider_windows: ^2.3.0
@@ -54,8 +54,8 @@ dependencies:
   flutter_cache_manager: ^3.5.0
   liquid_glass_widgets: 1.23.0
   cupertino_icons: ^2.0.0
-  mornye_symbols:
-    path: third_party/mornye_symbols
+  muses_symbols:
+    path: third_party/muses_symbols
   volume_controller: ^3.7.1
 
   # Material Expressive 3 / Dynamic Color
@@ -107,9 +107,6 @@ dependencies:
   # audioplayers; macOS bundles libmpv only for exclusive output (hog mode),
   # which AVPlayer cannot play through.
   media_kit: ^1.2.6
-  media_kit_libs_windows_audio: ^1.0.9
-  media_kit_libs_linux: ^1.2.1
-  media_kit_libs_macos_audio: ^1.1.4
   # Desktop media sessions behind audio_service: MPRIS on Linux (D-Bus) and
   # the System Media Transport Controls on Windows.
   audio_service_platform_interface: ^0.1.3
@@ -120,9 +117,6 @@ dependency_overrides:
   # Retain the existing Apple keychain fixes while Android uses legacy migration.
   # The v10 and v11 Apple option maps use the same platform interface contract.
   flutter_secure_storage_darwin: 0.4.3
-  # Per-player audio processing tap; upstream playback and session ownership stay intact.
-  audioplayers_darwin:
-    path: third_party/audioplayers_darwin
   # Preserve Android proxy descriptors supplied by network document providers.
   audioplayers_android:
     path: third_party/audioplayers_android
@@ -134,12 +128,11 @@ dependency_overrides:
   # none (arm64); desktop runs the bundled ffmpeg CLI instead.
   ffmpeg_kit_flutter_new_audio:
     path: third_party/ffmpeg_kit_flutter_new_audio
-  # Upstream bundles x64 only; keep native playback on Windows ARM64.
-  media_kit_libs_windows_audio:
-    path: third_party/media_kit_libs_windows_audio
 
 hooks:
   user_defines:
+    dart_smb2:
+      libsmb2: third_party/libsmb2
     sqlite3:
       # Only Windows and Linux open databases through sqflite_common_ffi.
       # Mobile and macOS keep the sqflite plugins, so they bundle no copy.
@@ -168,24 +161,13 @@ dev_dependencies:
 
 flutter_launcher_icons:
   android: true
-  ios: true
+  ios: false
   image_path: "icon.png"
   image_path_android: "icon_android.png"
-  adaptive_icon_background: "#1E4E4F"
+  adaptive_icon_background: "#000000"
   adaptive_icon_foreground: "icon_foreground_android.png"
   adaptive_icon_foreground_inset: 0
   adaptive_icon_monochrome: "icon_monochrome_android.png"
-  ios_content_mode: scaleAspectFill
-  remove_alpha_ios: true
-  background_color_ios: "#1E4E4F"
-  # The macOS source places the badge on Apple's 824 pt icon grid.
-  macos:
-    generate: true
-    image_path: "icon_macos.png"
-  windows:
-    generate: true
-    image_path: "assets/brand/logo/png/mornye-badge@1x.png"
-    icon_size: 256
 
 flutter:
   uses-material-design: true
@@ -194,14 +176,13 @@ flutter:
   generate: false
 
   shaders:
-    - assets/shaders/mornye_banner_silk.frag
-    - assets/shaders/mornye_selection_mask.frag
+    - assets/shaders/muses_banner_silk.frag
+    - assets/shaders/muses_selection_mask.frag
 
   assets:
     - LICENSE
     - COPYING
     - assets/images/
-    - assets/brand/logo/png/mornye-lockup-horizontal-white@1x.png
     - assets/fonts/Inter-LICENSE.txt
     - assets/fonts/GoogleSansFlex-LICENSE.txt
     - assets/licenses/usb.txt

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/widgets/two_finger_pinch_listener.dart';
+import 'package:muses/widgets/two_finger_pinch_listener.dart';
 
 void main() {
   Widget buildHarness({

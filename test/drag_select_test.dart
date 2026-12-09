@@ -1,9 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/selection_mode_mixin.dart';
-import 'package:mornye/utils/ordered_range_selection.dart';
-import 'package:mornye/widgets/drag_select.dart';
+import 'package:muses/controllers/selection_mode_mixin.dart';
+import 'package:muses/utils/ordered_range_selection.dart';
+import 'package:muses/widgets/drag_select.dart';
 
 const _rowHeight = 60.0;
 

@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/track_artwork_folder.dart';
+import 'package:muses/services/track_artwork_folder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/animated_cover.dart';
@@ -108,7 +108,7 @@ void main() {
   );
 
   test('iOS opens the bookmarked folder for indexing and reading', () async {
-    const channel = MethodChannel('com.zarz.mornye/backend');
+    const channel = MethodChannel('com.musesapp.muses/backend');
     final calls = <String>[];
     binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
       call,
@@ -153,7 +153,7 @@ void main() {
   test(
     'SAF matches an opaque song by filename and handles unknown image size',
     () async {
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       const tree = 'content://example/tree/42';
       const document = '$tree/document/70';
       const song = 'content://example/document/123';

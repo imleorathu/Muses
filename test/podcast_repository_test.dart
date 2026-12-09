@@ -3,13 +3,13 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/services/podcasts/podcast_database.dart';
-import 'package:mornye/services/podcasts/podcast_downloads.dart';
-import 'package:mornye/services/podcasts/podcast_feed_parser.dart';
-import 'package:mornye/services/podcasts/podcast_models.dart';
-import 'package:mornye/services/podcasts/podcast_repository.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/services/podcasts/podcast_database.dart';
+import 'package:muses/services/podcasts/podcast_downloads.dart';
+import 'package:muses/services/podcasts/podcast_feed_parser.dart';
+import 'package:muses/services/podcasts/podcast_models.dart';
+import 'package:muses/services/podcasts/podcast_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 String _feed(List<String> guids, {String title = 'Example Show'}) {

@@ -6,9 +6,9 @@ import 'dart:ui' as ui;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/cache_byte_budget.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/cache_byte_budget.dart';
+import 'package:muses/utils/logger.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';

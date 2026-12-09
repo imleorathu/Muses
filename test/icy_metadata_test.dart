@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/streaming/icy.dart';
+import 'package:muses/services/streaming/icy.dart';
 
 /// One metadata block: a length byte, then the text padded to 16 bytes.
 List<int> block(List<int> text) {

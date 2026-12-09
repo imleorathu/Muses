@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show MethodCall, MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/utils/raster_snapshots.dart';
-import 'package:mornye/widgets/settled_blur.dart';
+import 'package:muses/utils/raster_snapshots.dart';
+import 'package:muses/widgets/settled_blur.dart';
 
 const _capture = ValueKey('capture');
 
@@ -288,7 +288,7 @@ void main() {
   });
 
   testWidgets('blurs live until a frame shows on the surface', (tester) async {
-    const surface = MethodChannel('com.zarz.mornye/surface');
+    const surface = MethodChannel('com.musesapp.muses/surface');
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(surface, (_) async => false);
     addTearDown(() {

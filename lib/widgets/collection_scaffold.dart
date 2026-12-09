@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show GlassBackdropGroup;
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/desktop/detail_header.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/selection_bottom_bar.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/desktop/detail_header.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/selection_bottom_bar.dart';
 
 /// Shared shell for every track-collection screen: album, playlist, local
 /// album, downloaded album and library folders.
@@ -129,8 +129,8 @@ class _CollectionScaffoldState extends State<CollectionScaffold> {
             ],
           );
           // Share one backdrop capture across the pinned leading back circle
-          // and trailing MornyeActionCapsule in collection detail headers.
-          if (!context.isMornye) return scrollView;
+          // and trailing MusesActionCapsule in collection detail headers.
+          if (!context.isMuses) return scrollView;
           return GlassBackdropGroup(child: BackdropGroup(child: scrollView));
         }(),
       ),

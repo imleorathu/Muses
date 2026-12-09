@@ -5,12 +5,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/cover_cache_manager.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/cover_cache_manager.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
 
 class PlayerArtwork extends StatelessWidget {
   /// Shared decode for the mini player and the full player's blurred cover.

@@ -1,31 +1,31 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/repo_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/album_detail_header.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/repo_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/album_detail_header.dart'
     show HeaderCircleButton, HeaderFilledButton, HeaderMetaItem, HeaderMetaRow;
-import 'package:mornye/widgets/desktop/detail_header.dart'
+import 'package:muses/widgets/desktop/detail_header.dart'
     show desktopDetailBottomInset;
-import 'package:mornye/widgets/desktop/track_table.dart' show TrackTableLayout;
-import 'package:mornye/widgets/radio/radio_common.dart'
+import 'package:muses/widgets/desktop/track_table.dart' show TrackTableLayout;
+import 'package:muses/widgets/radio/radio_common.dart'
     show RadioSectionHeading;
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/widgets/extension_repo_card.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/extension_icon_image.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/widgets/extension_repo_card.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/extension_icon_image.dart';
 
 class ExtensionDetailsScreen extends ConsumerStatefulWidget {
   final RepoExtension extension;
@@ -65,7 +65,7 @@ class _ExtensionDetailsScreenState
     final isDownloading = storeState.downloadingId == liveExtension.id;
     final colorScheme = Theme.of(context).colorScheme;
 
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _buildDesktop(
         context,
         liveExtension,
@@ -76,7 +76,7 @@ class _ExtensionDetailsScreenState
       );
     }
 
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: Scaffold(
         body: CustomScrollView(
           slivers: [
@@ -162,7 +162,7 @@ class _ExtensionDetailsScreenState
     );
   }
 
-  /// The page on a Mornye computer, laid out as an album page: a floating
+  /// The page on a Muses computer, laid out as an album page: a floating
   /// back button, the icon beside a 26 pt name, 12 pt details and the album's
   /// Play pill, then 15 pt sections on the window background.
   Widget _buildDesktop(
@@ -376,7 +376,7 @@ class _ExtensionDetailsScreenState
       ),
       child: Center(
         child: Icon(
-          mornyeIconFor(_getCategoryIcon(ext.category)),
+          musesIconFor(_getCategoryIcon(ext.category)),
           size: 56,
           color: colors.onSurfaceVariant,
         ),
@@ -544,7 +544,7 @@ class _ExtensionDetailsScreenState
         padding: EdgeInsetsDirectional.only(start: edgeInset),
         child: AppIconButton(
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          icon: Icon(context.isMornye ? CupertinoIcons.back : Icons.arrow_back),
+          icon: Icon(context.isMuses ? CupertinoIcons.back : Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -559,8 +559,8 @@ class _ExtensionDetailsScreenState
     return Container(
       color: colorScheme.surfaceContainerHighest,
       child: Icon(
-        context.isMornye
-            ? mornyeIconFor(_getCategoryIcon(ext.category))
+        context.isMuses
+            ? musesIconFor(_getCategoryIcon(ext.category))
             : _getCategoryIcon(ext.category),
         size: size,
         color: colorScheme.onSurfaceVariant,
@@ -642,7 +642,7 @@ class _ExtensionDetailsScreenState
                     ExpressiveButton(
                       onPressed: () => _updateExtension(ext),
                       icon: Icon(
-                        context.isMornye
+                        context.isMuses
                             ? CupertinoIcons.arrow_clockwise
                             : Icons.update,
                       ),
@@ -661,7 +661,7 @@ class _ExtensionDetailsScreenState
                             outlined: true,
                             onPressed: null,
                             icon: Icon(
-                              context.isMornye
+                              context.isMuses
                                   ? CupertinoIcons.check_mark
                                   : Icons.check,
                             ),
@@ -675,7 +675,7 @@ class _ExtensionDetailsScreenState
                         AppIconButton.filled(
                           onPressed: () => _uninstallExtension(ext),
                           icon: Icon(
-                            context.isMornye
+                            context.isMuses
                                 ? CupertinoIcons.trash
                                 : Icons.delete_outline,
                           ),
@@ -692,7 +692,7 @@ class _ExtensionDetailsScreenState
                     ExpressiveButton(
                       onPressed: () => _installExtension(ext),
                       icon: Icon(
-                        context.isMornye
+                        context.isMuses
                             ? CupertinoIcons.arrow_down_circle
                             : Icons.download,
                       ),
@@ -778,7 +778,7 @@ class _ExtensionDetailsScreenState
           runSpacing: 8,
           children: ext.tags
               .map(
-                (tag) => context.isMornye
+                (tag) => context.isMuses
                     ? ExtensionRepoCard(
                         margin: EdgeInsets.zero,
                         child: Padding(
@@ -1198,7 +1198,7 @@ class _MetadataRow extends StatelessWidget {
           if (onTap != null) ...[
             const SizedBox(width: 4),
             Icon(
-              context.isMornye ? CupertinoIcons.forward : Icons.chevron_right,
+              context.isMuses ? CupertinoIcons.forward : Icons.chevron_right,
               size: 20,
               color: colorScheme.onSurfaceVariant,
             ),
@@ -1224,8 +1224,8 @@ class _MetadataRow extends StatelessWidget {
     return Column(
       children: [
         row,
-        // Material groups rows by the card alone; dividers are Mornye's.
-        if (!isLast && context.isMornye)
+        // Material groups rows by the card alone; dividers are Muses's.
+        if (!isLast && context.isMuses)
           Divider(
             height: 1,
             thickness: 1,
@@ -1403,7 +1403,7 @@ class _CapabilityRow extends StatelessWidget {
                 ),
               ),
               Icon(
-                context.isMornye
+                context.isMuses
                     ? (enabled
                           ? CupertinoIcons.check_mark_circled
                           : CupertinoIcons.clear_circled)
@@ -1414,7 +1414,7 @@ class _CapabilityRow extends StatelessWidget {
             ],
           ),
         ),
-        if (!isLast && context.isMornye)
+        if (!isLast && context.isMuses)
           Divider(
             height: 1,
             thickness: 1,

@@ -6,23 +6,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/providers/player_artwork_video_provider.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/screens/downloaded_album_screen.dart';
-import 'package:mornye/screens/local_album_screen.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/motion_artwork_store.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/mini_player.dart';
-import 'package:mornye/widgets/mornye_player_artwork.dart';
-import 'package:mornye/widgets/motion_header_banner.dart';
-import 'package:mornye/widgets/player_underlay.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/providers/player_artwork_video_provider.dart';
+import 'package:muses/providers/player_motion_artwork_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/screens/downloaded_album_screen.dart';
+import 'package:muses/screens/local_album_screen.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/motion_artwork_store.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/mini_player.dart';
+import 'package:muses/widgets/muses_player_artwork.dart';
+import 'package:muses/widgets/motion_header_banner.dart';
+import 'package:muses/widgets/player_underlay.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 class _VideoPlatform extends VideoPlayerPlatform {
@@ -247,7 +247,7 @@ void main() {
           final platform = _VideoPlatform();
           VideoPlayerPlatform.instance = platform;
           addTearDown(() => VideoPlayerPlatform.instance = previous);
-          const channel = MethodChannel('com.zarz.mornye/backend');
+          const channel = MethodChannel('com.musesapp.muses/backend');
           final messenger =
               TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
           messenger.setMockMethodCallHandler(channel, (_) async => null);
@@ -284,7 +284,7 @@ void main() {
                 ),
               ],
               child: MaterialApp(
-                theme: MornyeTheme.build(Brightness.light),
+                theme: MusesTheme.build(Brightness.light),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 builder: (context, child) => MediaQuery(
@@ -355,7 +355,7 @@ void main() {
                 return ValueListenableBuilder(
                   valueListenable: show,
                   builder: (_, visible, _) => visible
-                      ? const MornyePlayerArtwork(
+                      ? const MusesPlayerArtwork(
                           mediaItem: MediaItem(id: 'song', title: 'Song'),
                           videoUrl: 'file:///cover.mp4',
                         )
@@ -390,7 +390,7 @@ void main() {
   );
 
   for (final liquid in [false, true]) {
-    testWidgets('the Mornye mini player plays a song\'s animated cover on the '
+    testWidgets('the Muses mini player plays a song\'s animated cover on the '
         'decoder the player borrows (liquid: $liquid)', (tester) async {
       final previous = VideoPlayerPlatform.instance;
       final platform = _VideoPlatform();
@@ -420,7 +420,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: MornyeTheme.build(Brightness.dark),
+            theme: MusesTheme.build(Brightness.dark),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -432,7 +432,7 @@ void main() {
                     builder: (_, open, _) => open
                         ? const SizedBox(
                             height: 200,
-                            child: MornyePlayerArtwork(
+                            child: MusesPlayerArtwork(
                               mediaItem: song,
                               videoUrl: 'file:///cover.mp4',
                             ),
@@ -500,7 +500,7 @@ void main() {
                       SizedBox(
                         key: ValueKey(cover),
                         height: 100,
-                        child: const MornyePlayerArtwork(
+                        child: const MusesPlayerArtwork(
                           mediaItem: MediaItem(id: 'song', title: 'Song'),
                           videoUrl: 'file:///cover.mp4',
                         ),
@@ -545,7 +545,7 @@ void main() {
         child: MaterialApp(
           home: ValueListenableBuilder(
             valueListenable: source,
-            builder: (_, url, _) => MornyePlayerArtwork(
+            builder: (_, url, _) => MusesPlayerArtwork(
               mediaItem: MediaItem(id: url, title: 'Song'),
               videoUrl: url,
             ),

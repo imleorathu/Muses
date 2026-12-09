@@ -1,12 +1,12 @@
 import 'package:audio_service/audio_service.dart';
-import 'package:mornye/services/media_kind.dart';
+import 'package:muses/services/media_kind.dart';
 
 /// Presentation only; every transport action still uses the audio handler.
 class PlaybackNotification {
-  static const favoriteAction = 'mornye.favorite';
-  static const shuffleAction = 'mornye.shuffle';
+  static const favoriteAction = 'muses.favorite';
+  static const shuffleAction = 'muses.shuffle';
 
-  final bool mornye;
+  final bool muses;
   final String? mediaId;
   final String? source;
   final bool loved;
@@ -16,7 +16,7 @@ class PlaybackNotification {
   final String shuffleOffLabel;
 
   const PlaybackNotification({
-    this.mornye = false,
+    this.muses = false,
     this.mediaId,
     this.source,
     this.loved = false,
@@ -30,7 +30,7 @@ class PlaybackNotification {
 
   PlaybackNotification withFavorite(MediaItem item, bool loved) =>
       PlaybackNotification(
-        mornye: mornye,
+        muses: muses,
         mediaId: item.id,
         source: item.extras?['source']?.toString(),
         loved: loved,
@@ -72,19 +72,19 @@ class PlaybackNotification {
             : 'drawable/ic_notification_star',
         label: current && loved ? unfavoriteLabel : favoriteLabel,
       ),
-      mornye
+      muses
           ? MediaControl.skipToPrevious.copyWith(
               androidIcon: 'drawable/ic_widget_previous',
             )
           : MediaControl.skipToPrevious,
-      mornye
+      muses
           ? playPause.copyWith(
               androidIcon: playing
                   ? 'drawable/ic_widget_pause'
                   : 'drawable/ic_widget_play',
             )
           : playPause,
-      mornye
+      muses
           ? MediaControl.skipToNext.copyWith(
               androidIcon: 'drawable/ic_widget_next',
             )
@@ -99,19 +99,19 @@ class PlaybackNotification {
     ];
   }
 
-  MediaControl get _previous => mornye
+  MediaControl get _previous => muses
       ? MediaControl.skipToPrevious.copyWith(
           androidIcon: 'drawable/ic_widget_previous',
         )
       : MediaControl.skipToPrevious;
 
-  MediaControl get _next => mornye
+  MediaControl get _next => muses
       ? MediaControl.skipToNext.copyWith(androidIcon: 'drawable/ic_widget_next')
       : MediaControl.skipToNext;
 
   MediaControl _playPause(bool playing) {
     final control = playing ? MediaControl.pause : MediaControl.play;
-    if (!mornye) return control;
+    if (!muses) return control;
     return control.copyWith(
       androidIcon: playing
           ? 'drawable/ic_widget_pause'

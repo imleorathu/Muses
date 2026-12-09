@@ -5,39 +5,39 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/screens/radio/radio_browse_screen.dart';
-import 'package:mornye/screens/radio/radio_station_list_screen.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_refresh_indicator.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/browse_widgets.dart';
-import 'package:mornye/widgets/desktop/compact_menu.dart' show CompactMenuPress;
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/header_toolbar_actions.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart'
-    show MornyeContextMenu, MornyeMenuAction, showMornyeContextMenu;
-import 'package:mornye/widgets/radio/radio_actions.dart';
-import 'package:mornye/widgets/radio/radio_add_station_sheet.dart';
-import 'package:mornye/widgets/radio/radio_common.dart';
-import 'package:mornye/widgets/radio/radio_paged_stations.dart';
-import 'package:mornye/widgets/radio/radio_services.dart';
-import 'package:mornye/widgets/radio/radio_station_cards.dart';
-import 'package:mornye/widgets/radio/radio_station_tile.dart';
-import 'package:mornye/widgets/radio/radio_tab_toolbar.dart';
-import 'package:mornye/widgets/scaled_drag_proxy.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/screens/radio/radio_browse_screen.dart';
+import 'package:muses/screens/radio/radio_station_list_screen.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_refresh_indicator.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/browse_widgets.dart';
+import 'package:muses/widgets/desktop/compact_menu.dart' show CompactMenuPress;
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/header_toolbar_actions.dart';
+import 'package:muses/widgets/muses_context_menu.dart'
+    show MusesContextMenu, MusesMenuAction, showMusesContextMenu;
+import 'package:muses/widgets/radio/radio_actions.dart';
+import 'package:muses/widgets/radio/radio_add_station_sheet.dart';
+import 'package:muses/widgets/radio/radio_common.dart';
+import 'package:muses/widgets/radio/radio_paged_stations.dart';
+import 'package:muses/widgets/radio/radio_services.dart';
+import 'package:muses/widgets/radio/radio_station_cards.dart';
+import 'package:muses/widgets/radio/radio_station_tile.dart';
+import 'package:muses/widgets/radio/radio_tab_toolbar.dart';
+import 'package:muses/widgets/scaled_drag_proxy.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// Live radio: a directory search, the listener's stations as preset
 /// buttons, the ones played lately, what is popular in a country (narrowed
@@ -268,7 +268,7 @@ class _RadioViewState extends ConsumerState<RadioView> {
     final l10n = context.l10n;
     final tokens = context.tokens;
     // A computer keeps the search a short field at the start of the row.
-    final desktop = context.isMornye && isDesktopPlatform;
+    final desktop = context.isMuses && isDesktopPlatform;
     final field = _searchInput(context, compact: desktop);
     final Widget shown = desktop
         ? Align(
@@ -335,9 +335,9 @@ class _RadioViewState extends ConsumerState<RadioView> {
       ),
     );
     final tileInset = browseTileInset(context) + radioPageInset(context);
-    // A Mornye computer shows them as a shelf of station tiles, as the
+    // A Muses computer shows them as a shelf of station tiles, as the
     // reference app's Radio page does.
-    final shelf = context.isMornye && isDesktopPlatform;
+    final shelf = context.isMuses && isDesktopPlatform;
     Widget saved(List<RadioStation>? stations) => shelf
         ? SliverToBoxAdapter(
             child: RadioStationShelf(
@@ -364,7 +364,7 @@ class _RadioViewState extends ConsumerState<RadioView> {
                   : l10n.radioYourStationsEmptyMessage,
               // A computer's notes are 13 pt, as its other gray lines.
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontSize: context.isMornye && isDesktopPlatform ? 13 : null,
+                fontSize: context.isMuses && isDesktopPlatform ? 13 : null,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -529,7 +529,7 @@ class _RadioViewState extends ConsumerState<RadioView> {
         : l10n.radioPopularIn(countryLabel);
     // A genre chip narrows the list in place.
     final tag = _tag;
-    final count = context.isMornye && isDesktopPlatform
+    final count = context.isMuses && isDesktopPlatform
         ? _gridCount
         : _popularCount;
     final request = RadioTopRequest(countryCode: code, limit: count);
@@ -538,10 +538,10 @@ class _RadioViewState extends ConsumerState<RadioView> {
         ? ref.watch(radioTopStationsProvider(request))
         : ref.watch(radioSearchProvider(tagged));
     final stations = top.value;
-    final mornye = context.isMornye;
-    // A Mornye computer sets them in three sideways rows, as the reference
+    final muses = context.isMuses;
+    // A Muses computer sets them in three sideways rows, as the reference
     // app's episode lists, with the genre as a pull-down by the country's.
-    final grid = mornye && isDesktopPlatform;
+    final grid = muses && isDesktopPlatform;
     final Widget body;
     if (stations != null && stations.isNotEmpty) {
       body = grid
@@ -597,15 +597,15 @@ class _RadioViewState extends ConsumerState<RadioView> {
       child: _desktopPullDown(
         ExpressiveButton(
           text: true,
-          // Mornye's sits after the heading, where a glyph would crowd it.
-          icon: mornye ? null : const Icon(Icons.public),
+          // Muses's sits after the heading, where a glyph would crowd it.
+          icon: muses ? null : const Icon(Icons.public),
           onPressed: () => _chooseCountry(context, code),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               ConstrainedBox(
                 // The heading's line has a little more room than the chip row.
-                constraints: BoxConstraints(maxWidth: mornye ? 136 : 112),
+                constraints: BoxConstraints(maxWidth: muses ? 136 : 112),
                 child: Text(
                   countryLabel,
                   maxLines: 1,
@@ -613,7 +613,7 @@ class _RadioViewState extends ConsumerState<RadioView> {
                 ),
               ),
               const SizedBox(width: 4),
-              if (mornye)
+              if (muses)
                 Icon(
                   CupertinoIcons.chevron_up_chevron_down,
                   size: isDesktopPlatform ? 11 : 14,
@@ -629,14 +629,14 @@ class _RadioViewState extends ConsumerState<RadioView> {
       SliverToBoxAdapter(
         child: RadioSectionHeading(
           title: title,
-          // Mornye ends the heading's line with the country, as a pull-down;
+          // Muses ends the heading's line with the country, as a pull-down;
           // Material leads the chip row with it.
           trailing: grid
               ? Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [_genrePullDown(context), country],
                 )
-              : mornye
+              : muses
               ? country
               : null,
           onShowAll: stations == null || stations.isEmpty
@@ -659,7 +659,7 @@ class _RadioViewState extends ConsumerState<RadioView> {
             child: ChoiceChipRow(
               inset: browseTileInset(context) + radioPageInset(context),
               // The country comes first, then All and the genres.
-              leading: mornye ? null : country,
+              leading: muses ? null : country,
               labels: [
                 l10n.historyFilterAll,
                 for (final genre in _genreTags) radioTagLabel(genre),
@@ -710,18 +710,18 @@ class _RadioViewState extends ConsumerState<RadioView> {
     ];
   }
 
-  /// The genre of the popular list as a pull-down, for a Mornye computer.
+  /// The genre of the popular list as a pull-down, for a Muses computer.
   Widget _genrePullDown(BuildContext context) {
     final l10n = context.l10n;
     final tag = _tag;
     Future<void> choose(BuildContext button) async {
-      final chosen = await showMornyeContextMenu<String>(
+      final chosen = await showMusesContextMenu<String>(
         context: button,
-        builder: (menuContext) => MornyeContextMenu(
+        builder: (menuContext) => MusesContextMenu(
           dense: true,
           groups: [
             [
-              MornyeMenuAction(
+              MusesMenuAction(
                 icon: null,
                 label: l10n.historyFilterAll,
                 selected: tag.isEmpty,
@@ -730,7 +730,7 @@ class _RadioViewState extends ConsumerState<RadioView> {
             ],
             [
               for (final genre in _genreTags)
-                MornyeMenuAction(
+                MusesMenuAction(
                   icon: null,
                   label: radioTagLabel(genre),
                   selected: genre == tag,
@@ -757,7 +757,7 @@ class _RadioViewState extends ConsumerState<RadioView> {
                 const SizedBox(width: 4),
                 Icon(
                   CupertinoIcons.chevron_up_chevron_down,
-                  size: context.isMornye && isDesktopPlatform ? 11 : 14,
+                  size: context.isMuses && isDesktopPlatform ? 11 : 14,
                 ),
               ],
             ),
@@ -767,9 +767,9 @@ class _RadioViewState extends ConsumerState<RadioView> {
     );
   }
 
-  /// On a Mornye computer [button] draws as the gray capsule push button.
+  /// On a Muses computer [button] draws as the gray capsule push button.
   Widget _desktopPullDown(Widget button) =>
-      context.isMornye && isDesktopPlatform
+      context.isMuses && isDesktopPlatform
       ? DesktopPushButtonScope(child: button)
       : button;
 
@@ -797,8 +797,8 @@ class _RadioViewState extends ConsumerState<RadioView> {
     ];
     final tokens = context.tokens;
     final colors = Theme.of(context).colorScheme;
-    // A Mornye computer ends the explore buttons with the two lists.
-    if (context.isMornye && isDesktopPlatform) {
+    // A Muses computer ends the explore buttons with the two lists.
+    if (context.isMuses && isDesktopPlatform) {
       return [
         SliverToBoxAdapter(child: RadioSectionHeading(title: l10n.radioBrowse)),
         BrowseTileGrid(
@@ -844,9 +844,9 @@ class _RadioViewState extends ConsumerState<RadioView> {
                 count: entries.length,
                 child: TrackCard(
                   style: collectionTrackCardStyle(context),
-                  // Mornye shows the bare glyph in the accent, as its
+                  // Muses shows the bare glyph in the accent, as its
                   // Library rows do; Material sets it on a filled square.
-                  leading: context.isMornye
+                  leading: context.isMuses
                       ? SizedBox.square(
                           dimension: tokens.coverCompact,
                           child: Center(
@@ -875,7 +875,7 @@ class _RadioViewState extends ConsumerState<RadioView> {
                         ),
                   leadingWidth: tokens.coverCompact,
                   title: entry.label,
-                  trailing: context.isMornye
+                  trailing: context.isMuses
                       ? AppIcon.adaptive(
                           Icons.chevron_right,
                           size: 14,

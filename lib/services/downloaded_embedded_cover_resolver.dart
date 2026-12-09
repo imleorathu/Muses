@@ -6,9 +6,9 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/services/native_file_hash.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/file_access.dart';
+import 'package:muses/services/native_file_hash.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/file_access.dart';
 
 class _EmbeddedCoverCacheEntry {
   final String previewPath;

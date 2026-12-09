@@ -7,8 +7,8 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
 /// Height of one row of a [CompactMenu].
 const double compactMenuRowHeight = 24;
@@ -32,10 +32,10 @@ const double _windowMargin = 4;
 /// Gap between a control and the menu that opens under it.
 const double _controlGap = 4;
 
-/// A Mornye menu fades out over 11 frames, as measured.
+/// A Muses menu fades out over 11 frames, as measured.
 const Duration _dismissFade = Duration(milliseconds: 190);
 
-/// A chosen Mornye row loses its highlight for four frames and has it back
+/// A chosen Muses row loses its highlight for four frames and has it back
 /// for three before the menu fades, as measured.
 const Duration _blinkOff = Duration(milliseconds: 67);
 const Duration _blinkOn = Duration(milliseconds: 50);
@@ -99,7 +99,7 @@ class CompactMenuScope extends InheritedWidget {
   bool updateShouldNotify(CompactMenuScope oldWidget) => false;
 }
 
-/// On a Mornye computer, opens a button's menu as the button is pressed, as
+/// On a Muses computer, opens a button's menu as the button is pressed, as
 /// the reference app's pull-down buttons do, and drops the click that ends
 /// the press. [builder] gets the callback to give the button, which is
 /// [onOpen] itself anywhere else.
@@ -123,7 +123,7 @@ class _CompactMenuPressState extends State<CompactMenuPress> {
   @override
   Widget build(BuildContext context) {
     final onOpen = widget.onOpen;
-    if (onOpen == null || !isDesktopPlatform || !context.isMornye) {
+    if (onOpen == null || !isDesktopPlatform || !context.isMuses) {
       return widget.builder(context, onOpen);
     }
     return Listener(
@@ -147,11 +147,11 @@ class _CompactMenuPressState extends State<CompactMenuPress> {
 }
 
 /// Shows the menu [builder] returns as a compact desktop menu, which opens
-/// in one frame and leaves in one. In Mornye a chosen row blinks first, and
+/// in one frame and leaves in one. In Muses a chosen row blinks first, and
 /// the menu fades out however it closes. Its top-left corner sits at the
 /// bottom-left of [anchor], or above it with [preferAbove] or when there is
 /// no room below; a zero-size anchor is the pointer. [anchor] is a control's
-/// top left on screen with its size in layout pixels, as Mornye menus take
+/// top left on screen with its size in layout pixels, as Muses menus take
 /// it. Null centers the menu. Rows pop the menu's route with their value,
 /// and the future completes in the frame after the menu starts to leave.
 Future<T?> showCompactMenu<T>({
@@ -171,7 +171,7 @@ Future<T?> showCompactMenu<T>({
     _CompactMenuRoute<T>(
       anchor: target,
       preferAbove: preferAbove,
-      fadeOut: context.isMornye,
+      fadeOut: context.isMuses,
       themes: themes,
       builder: builder,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
@@ -407,11 +407,11 @@ class _CompactMenuState extends State<CompactMenu>
     }
   }
 
-  /// Runs a row's action; in Mornye the row blinks first, as measured.
+  /// Runs a row's action; in Muses the row blinks first, as measured.
   void _choose(int index) {
     final onPressed = _items[index].onPressed;
     if (onPressed == null || _chosen != null) return;
-    if (!context.isMornye) {
+    if (!context.isMuses) {
       onPressed();
       return;
     }

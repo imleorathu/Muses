@@ -1,38 +1,38 @@
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/collapsing_header_scroll_mixin.dart';
-import 'package:mornye/controllers/selection_mode_mixin.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/album_description.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/collection_scaffold.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_selection.dart';
-import 'package:mornye/widgets/desktop/desktop_media_row.dart';
-import 'package:mornye/widgets/desktop/detail_header.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/expressive_button_group.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/header_toolbar_actions.dart';
-import 'package:mornye/widgets/mornye_artist_header.dart';
-import 'package:mornye/widgets/podcasts/podcast_common.dart';
-import 'package:mornye/widgets/podcasts/podcast_episode_row.dart';
-import 'package:mornye/widgets/podcasts/podcast_selection_bar.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/controllers/collapsing_header_scroll_mixin.dart';
+import 'package:muses/controllers/selection_mode_mixin.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/album_description.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/collection_scaffold.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_selection.dart';
+import 'package:muses/widgets/desktop/desktop_media_row.dart';
+import 'package:muses/widgets/desktop/detail_header.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/expressive_button_group.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/header_toolbar_actions.dart';
+import 'package:muses/widgets/muses_artist_header.dart';
+import 'package:muses/widgets/podcasts/podcast_common.dart';
+import 'package:muses/widgets/podcasts/podcast_episode_row.dart';
+import 'package:muses/widgets/podcasts/podcast_selection_bar.dart';
+import 'package:muses/widgets/track_card.dart';
 import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 import 'package:url_launcher/url_launcher.dart';
 
@@ -199,8 +199,8 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
     PodcastShow show,
     WidgetBuilder builder,
   ) {
-    if (!context.isMornye) return builder(context);
-    return MornyeArtistSurface(
+    if (!context.isMuses) return builder(context);
+    return MusesArtistSurface(
       imageSource: show.imageUrl,
       neutralActions: true,
       child: Builder(builder: builder),
@@ -275,14 +275,14 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
           visible: visible,
         ),
         slivers: [
-          // A Mornye computer shows the notes in the header.
+          // A Muses computer shows the notes in the header.
           if (show.description.trim().isNotEmpty &&
-              !(context.isMornye && isDesktopPlatform))
+              !(context.isMuses && isDesktopPlatform))
             SliverToBoxAdapter(
               child: AlbumDescription(
                 title: show.title,
                 description: show.description,
-                underSheetEdge: !context.isMornye && !isDesktopPlatform,
+                underSheetEdge: !context.isMuses && !isDesktopPlatform,
               ),
             ),
           ..._episodes(context, show, followed, listed),
@@ -378,7 +378,7 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
   ) {
     final l10n = context.l10n;
     final views = listed.value;
-    final desktopList = context.isMornye && isDesktopPlatform;
+    final desktopList = context.isMuses && isDesktopPlatform;
     if (views == null) {
       if (listed.hasError) {
         return [
@@ -513,7 +513,7 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
     final category = show.categories.firstOrNull;
     return AlbumDetailHeader(
       title: show.title,
-      immersive: context.isMornye,
+      immersive: context.isMuses,
       expandedHeight: calculateExpandedHeight(context),
       showTitleInAppBar: false,
       showTitleListenable: showTitleNotifier,
@@ -539,7 +539,7 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
                     : TextStyle(
                         color: HeaderPalette.of(header).primary,
                         fontSize: context.tokens.headerSubtitleSize,
-                        fontWeight: context.isMornye
+                        fontWeight: context.isMuses
                             ? FontWeight.w400
                             : FontWeight.w600,
                       ),
@@ -556,7 +556,7 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
           ],
         ),
       ),
-      desktopDescription: show.description.trim().isNotEmpty && context.isMornye
+      desktopDescription: show.description.trim().isNotEmpty && context.isMuses
           ? AlbumDescription(
               title: show.title,
               description: show.description,
@@ -775,7 +775,7 @@ class _FeedError extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => context.isMornye && isDesktopPlatform
+  Widget build(BuildContext context) => context.isMuses && isDesktopPlatform
       ? NetworkDesktopNote(
           message: context.l10n.podcastFeedErrorTitle,
           detail: podcastFeedErrorText(context, error),
@@ -820,7 +820,7 @@ class PodcastShowActions extends StatelessWidget {
     final scheme = HeaderPalette.of(context);
     final followLabel = followed ? l10n.podcastFollowing : l10n.podcastFollow;
     final followIcon = followed ? Icons.check : Icons.add;
-    if (context.isMornye) {
+    if (context.isMuses) {
       final play = HeaderFilledButton(
         icon: Icons.play_arrow,
         label: playLabel,

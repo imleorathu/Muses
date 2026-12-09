@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/services/metadata_autofill_service.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/services/metadata_autofill_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -12,7 +12,7 @@ void main() {
   test(
     'album video is resolved even when the track has a still cover',
     () async {
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       final resources = <String>[];
@@ -182,7 +182,7 @@ void main() {
 
   for (final instrumental in [false, true]) {
     test('lyrics-only enrichment handles instrumental=$instrumental', () async {
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       var synced = false;
@@ -214,7 +214,7 @@ void main() {
   }
 
   test('a chosen lyrics extension is the only provider asked', () async {
-    const channel = MethodChannel('com.zarz.mornye/backend');
+    const channel = MethodChannel('com.musesapp.muses/backend');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (call) async {

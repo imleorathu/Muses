@@ -8,23 +8,23 @@ import 'package:flutter/rendering.dart' show RenderOpacity;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/system_volume_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/player_artwork_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/widgets/desktop/desktop_inspector.dart';
-import 'package:mornye/widgets/desktop/desktop_now_playing.dart';
-import 'package:mornye/widgets/mornye_player_queue.dart';
-import 'package:mornye/widgets/playback_seek_slider.dart';
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/player_lyrics_section.dart';
-import 'package:mornye/widgets/player_playback_controls.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/system_volume_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/player_artwork_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/widgets/desktop/desktop_inspector.dart';
+import 'package:muses/widgets/desktop/desktop_now_playing.dart';
+import 'package:muses/widgets/muses_player_queue.dart';
+import 'package:muses/widgets/playback_seek_slider.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/player_lyrics_section.dart';
+import 'package:muses/widgets/player_playback_controls.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -72,7 +72,7 @@ void main() {
   Future<void> pumpPage(
     WidgetTester tester,
     Stream<MediaItem?> items, {
-    bool mornye = false,
+    bool muses = false,
     Stream<PlaybackState>? playback,
   }) async {
     tester.view.physicalSize = const Size(1520, 1000);
@@ -96,7 +96,7 @@ void main() {
           systemVolumeProvider.overrideWith((ref) => Stream.value(0.5)),
         ],
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -118,11 +118,11 @@ void main() {
   Widget controls(WidgetTester tester) =>
       tester.widget(find.byType(PlayerPlaybackControls));
 
-  testWidgets('the Mornye page drifts the cover colours once chosen', (
+  testWidgets('the Muses page drifts the cover colours once chosen', (
     tester,
   ) async {
     final drift = find.byKey(const ValueKey('desktop-now-playing-drift'));
-    await pumpPage(tester, Stream.value(_track('a', _coverA)), mornye: true);
+    await pumpPage(tester, Stream.value(_track('a', _coverA)), muses: true);
     expect(drift, findsNothing, reason: 'off by default');
     await tester.pumpWidget(const SizedBox.shrink());
 
@@ -131,13 +131,13 @@ void main() {
         const AppSettings().copyWith(playerMovingBackground: true).toJson(),
       ),
     });
-    await pumpPage(tester, Stream.value(_track('a', _coverA)), mornye: true);
+    await pumpPage(tester, Stream.value(_track('a', _coverA)), muses: true);
     expect(drift, findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('Mornye steps the cover back while paused and springs it out '
+  testWidgets('Muses steps the cover back while paused and springs it out '
       'on play', (tester) async {
     final items = StreamController<MediaItem?>();
     addTearDown(items.close);
@@ -148,7 +148,7 @@ void main() {
     await pumpPage(
       tester,
       items.stream,
-      mornye: true,
+      muses: true,
       playback: playback.stream,
     );
     double cover() => tester
@@ -254,19 +254,19 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('${mornye ? 'Mornye' : 'Material'} page buttons name their '
+  for (final muses in [false, true]) {
+    testWidgets('${muses ? 'Muses' : 'Material'} page buttons name their '
         'shortcuts', (tester) async {
-      await pumpPage(tester, Stream.value(null), mornye: mornye);
+      await pumpPage(tester, Stream.value(null), muses: muses);
       expect(findByTooltip('Close (Esc)'), findsOneWidget);
       expect(findByTooltip('Lyrics (Ctrl+Shift+L)'), findsOneWidget);
       expect(findByTooltip('Up next (Ctrl+Shift+U)'), findsOneWidget);
-      // Mornye draws the mini player glyph, as the icon sets lack it.
+      // Muses draws the mini player glyph, as the icon sets lack it.
       final glyph = find.byKey(
         const ValueKey('desktop-now-playing-mini-glyph'),
       );
-      expect(glyph, mornye ? findsOneWidget : findsNothing);
-      if (mornye) {
+      expect(glyph, muses ? findsOneWidget : findsNothing);
+      if (muses) {
         expect(tester.getSize(glyph), const Size(22, 17.5));
         expect(
           tester.getCenter(glyph),
@@ -280,7 +280,7 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    testWidgets('${mornye ? 'Mornye' : 'Material'} panel motion and window '
+    testWidgets('${muses ? 'Muses' : 'Material'} panel motion and window '
         'resize keep the column, lyrics and queue built', (tester) async {
       palette.cached[_coverA] = ColorScheme.fromSeed(
         seedColor: Colors.red,
@@ -289,9 +289,9 @@ void main() {
       await pumpPage(
         tester,
         Stream.value(_track('a', _coverA)),
-        mornye: mornye,
+        muses: muses,
       );
-      final queueType = mornye ? MornyePlayerQueue : DesktopMaterialQueue;
+      final queueType = muses ? MusesPlayerQueue : DesktopMaterialQueue;
       final column = controls(tester);
       final cover = find.byWidgetPredicate(
         (widget) => widget is PlayerArtwork && widget.iconSize == 96,

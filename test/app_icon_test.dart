@@ -2,15 +2,15 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye_symbols/symbols.dart';
-import 'package:mornye/theme/material_symbols.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
+import 'package:muses_symbols/symbols.dart';
+import 'package:muses/theme/material_symbols.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
 
-Widget _host(Widget child, {bool mornye = false, bool reduceMotion = false}) {
+Widget _host(Widget child, {bool muses = false, bool reduceMotion = false}) {
   return MaterialApp(
-    theme: ThemeData(extensions: [if (mornye) const MornyeTheme()]),
+    theme: ThemeData(extensions: [if (muses) const MusesTheme()]),
     home: MediaQuery(
       data: MediaQueryData(disableAnimations: reduceMotion),
       child: Scaffold(body: Center(child: child)),
@@ -70,16 +70,16 @@ void main() {
     expect(filled.opticalSize, 20);
   });
 
-  testWidgets('Mornye keeps the original glyph or its Cupertino mapping', (
+  testWidgets('Muses keeps the original glyph or its Cupertino mapping', (
     tester,
   ) async {
     await tester.pumpWidget(
-      _host(const AppIcon(Icons.favorite_border), mornye: true),
+      _host(const AppIcon(Icons.favorite_border), muses: true),
     );
     expect(_drawnIcon(tester).icon, Icons.favorite_border);
 
     await tester.pumpWidget(
-      _host(const AppIcon.adaptive(Icons.favorite), mornye: true),
+      _host(const AppIcon.adaptive(Icons.favorite), muses: true),
     );
     await tester.pumpAndSettle();
     expect(_drawnIcon(tester).icon, CupertinoIcons.heart_fill);
@@ -126,7 +126,7 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('AppIconButton keeps IconButton for dense, Mornye and reduced '
+  testWidgets('AppIconButton keeps IconButton for dense, Muses and reduced '
       'motion layouts', (tester) async {
     Widget button({EdgeInsets? padding}) => AppIconButton(
       tooltip: 'Close',
@@ -140,7 +140,7 @@ void main() {
     expect(find.byType(M3EIconButton), findsNothing);
 
     // MaterialApp animates theme changes; settle before reading the theme.
-    await tester.pumpWidget(_host(button(), mornye: true));
+    await tester.pumpWidget(_host(button(), muses: true));
     await tester.pumpAndSettle();
     expect(find.byType(IconButton), findsOneWidget);
     expect(_drawnIcon(tester).icon, CupertinoIcons.xmark);

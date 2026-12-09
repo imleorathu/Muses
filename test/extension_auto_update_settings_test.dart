@@ -2,21 +2,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/app_settings_page.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/app_settings_page.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 const _title = 'Update extensions automatically';
 
 Future<ProviderContainer> _pumpPage(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
 }) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = const Size(1200, 1600);
@@ -30,8 +30,8 @@ Future<ProviderContainer> _pumpPage(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: mornye
-            ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+        theme: muses
+            ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
             : AppTheme.light(),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -57,11 +57,11 @@ void main() {
     expect(AppSettings.fromJson(off.toJson()).autoUpdateExtensions, isFalse);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('Radio is a startup choice only while visible ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('Radio is a startup choice only while visible ($muses)', (
       tester,
     ) async {
-      final container = await _pumpPage(tester, mornye: mornye);
+      final container = await _pumpPage(tester, muses: muses);
       final settings = container.read(settingsProvider.notifier);
       final row = find.byWidgetPredicate(
         (w) => w is SettingsSegmentedRow && w.title == 'Startup tab',
@@ -83,10 +83,10 @@ void main() {
       expect(tester.widget<SettingsSegmentedRow>(row).selected, 'radio');
     });
 
-    testWidgets('App settings offer the switch below the repo one ($mornye)', (
+    testWidgets('App settings offer the switch below the repo one ($muses)', (
       tester,
     ) async {
-      final container = await _pumpPage(tester, mornye: mornye);
+      final container = await _pumpPage(tester, muses: muses);
       expect(_switchFinder, findsOneWidget);
       final item = tester.widget<SettingsSwitchItem>(_switchFinder);
       expect(item.value, isTrue);
@@ -108,8 +108,8 @@ void main() {
     });
 
     testWidgets('the App choices line up with the switch rows '
-        '($mornye)', (tester) async {
-      final container = await _pumpPage(tester, mornye: mornye);
+        '($muses)', (tester) async {
+      final container = await _pumpPage(tester, muses: muses);
       final rowLeft = tester.getTopLeft(find.text('Extension Repo')).dx;
       for (final title in [
         'Startup tab',

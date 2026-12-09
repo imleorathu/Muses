@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/utils/desktop_folders.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/logger.dart';
 import 'package:path/path.dart' as p;
 
 final _log = AppLogger('RevealInFileManager');

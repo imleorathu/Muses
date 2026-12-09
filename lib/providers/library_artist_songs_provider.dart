@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/library_song_reads.dart';
-import 'package:mornye/utils/artist_utils.dart';
-import 'package:mornye/utils/library_artist_name.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/library_song_reads.dart';
+import 'package:muses/utils/artist_utils.dart';
+import 'package:muses/utils/library_artist_name.dart';
 
 /// Whether [item] is a song of the artist [artistKey] (a name as the
 /// database compares it): the album artist, or one of the names the song's

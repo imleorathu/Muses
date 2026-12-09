@@ -1,28 +1,28 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/services/audio_analysis_jobs.dart';
-import 'package:mornye/services/hires_check_service.dart';
-import 'package:mornye/services/network_audio_analysis_input.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/utils/user_facing_error.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/hires_check_card.dart';
-import 'package:mornye/widgets/hires_report_content.dart';
-import 'package:mornye/widgets/hires_report_view.dart';
-import 'package:mornye/widgets/settings_form.dart' show SettingsFormPushButton;
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/services/audio_analysis_jobs.dart';
+import 'package:muses/services/hires_check_service.dart';
+import 'package:muses/services/network_audio_analysis_input.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/utils/user_facing_error.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/hires_check_card.dart';
+import 'package:muses/widgets/hires_report_content.dart';
+import 'package:muses/widgets/hires_report_view.dart';
+import 'package:muses/widgets/settings_form.dart' show SettingsFormPushButton;
 import 'package:share_plus/share_plus.dart';
 
 /// The songs among [items] the check can read: FLAC and WAV files.
@@ -227,7 +227,7 @@ class _HiResBatchCheckState extends State<HiResBatchCheck> {
     final cs = Theme.of(context).colorScheme;
     final l10n = context.l10n;
     final tokens = context.tokens;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final info = desktopInfoLayout(context);
     final total = _entries.length;
     final secondary = info
@@ -314,7 +314,7 @@ class _HiResBatchCheckState extends State<HiResBatchCheck> {
                         onPressed: _share,
                       ),
                     )
-                  : mornye
+                  : muses
                   ? AppActionButton(
                       outlined: true,
                       tonal: true,

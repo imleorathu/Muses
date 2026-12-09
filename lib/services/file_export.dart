@@ -7,7 +7,7 @@ import 'package:share_plus/share_plus.dart';
 /// Returns false if the user dismissed the save or share dialog.
 Future<bool> exportGeneratedFile(File file, String title) async {
   if (defaultTargetPlatform == TargetPlatform.linux) {
-    const channel = MethodChannel('com.zarz.mornye/window');
+    const channel = MethodChannel('com.musesapp.muses/window');
     return await channel.invokeMethod<bool>('saveExportFile', file.path) ??
         false;
   }

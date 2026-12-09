@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/utils/view_display.dart';
+import 'package:muses/utils/view_display.dart';
 
 /// A view whose display the engine no longer lists, as while a desktop
 /// window is dragged to another screen.

@@ -1,7 +1,7 @@
 use super::{ExtensionManager, RuntimeLimits};
 use crate::runtime::source_compiles;
 use crate::storage::{StorageMasterKey, encrypt};
-use mornye_core::cancellation::{CancellationDomain, CancellationRegistry};
+use muses_core::cancellation::{CancellationDomain, CancellationRegistry};
 use serde_json::{Value, json};
 use std::fs::File;
 use std::io::Write;
@@ -22,7 +22,7 @@ fn manager(directory: &Path) -> ExtensionManager {
 }
 
 fn package(directory: &Path, id: &str, version: &str, source: &str) -> PathBuf {
-    let path = directory.join(format!("{id}-{version}.mornye-ext"));
+    let path = directory.join(format!("{id}-{version}.muses-ext"));
     let mut writer = zip::ZipWriter::new(File::create(&path).unwrap());
     let manifest = json!({"name":id,"displayName":"Example","version":version,
         "description":"Generic installation fixture","type":["metadata_provider"]});

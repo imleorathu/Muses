@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/lyrics_provider_picker.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/lyrics_provider_picker.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 class _NoExtensions extends ExtensionNotifier {
   @override
@@ -60,16 +60,16 @@ void main() {
     expect(kind({'lyrics': '[ar:Only tags]'}), LyricsResultKind.none);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('lists each provider in order and returns the chosen lyrics '
-        '(${mornye ? 'Mornye' : 'Material'})', (tester) async {
+        '(${muses ? 'Muses' : 'Material'})', (tester) async {
       final slow = Completer<Map<String, dynamic>>();
       String? chosen;
       await tester.pumpWidget(
         ProviderScope(
           overrides: [extensionProvider.overrideWith(_NoExtensions.new)],
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Builder(
@@ -133,8 +133,8 @@ void main() {
   for (final computer in [true, false]) {
     testWidgets(
       computer
-          ? 'a Mornye computer panel lists providers as plain rows'
-          : 'a Mornye phone keeps its grouped provider list',
+          ? 'a Muses computer panel lists providers as plain rows'
+          : 'a Muses phone keeps its grouped provider list',
       (tester) async {
         debugDesktopPlatformOverride = computer;
         addTearDown(() => debugDesktopPlatformOverride = null);
@@ -147,7 +147,7 @@ void main() {
           ProviderScope(
             overrides: [extensionProvider.overrideWith(_NoExtensions.new)],
             child: MaterialApp(
-              theme: MornyeTheme.build(Brightness.dark),
+              theme: MusesTheme.build(Brightness.dark),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Builder(

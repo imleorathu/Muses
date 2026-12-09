@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/widgets/audio_quality_badges.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/widgets/audio_quality_badges.dart';
 
 void main() {
   testWidgets('explicit title badge follows the title alphabetic baseline', (

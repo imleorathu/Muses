@@ -2,21 +2,21 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
-import 'package:mornye/services/lyrics_language_guess.dart';
-import 'package:mornye/services/lyrics_sidecar.dart';
-import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/lyrics_translation_languages.dart';
-import 'package:mornye/services/playback_metadata.dart';
-import 'package:mornye/services/player_lyrics_persistence.dart';
-import 'package:mornye/services/source_metadata_events.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/lyrics_draft.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/lyrics_translation_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/lyrics_ai_client.dart';
+import 'package:muses/services/lyrics_language_guess.dart';
+import 'package:muses/services/lyrics_sidecar.dart';
+import 'package:muses/services/lyrics_translation.dart';
+import 'package:muses/services/lyrics_translation_languages.dart';
+import 'package:muses/services/playback_metadata.dart';
+import 'package:muses/services/player_lyrics_persistence.dart';
+import 'package:muses/services/source_metadata_events.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/lyrics_draft.dart';
+import 'package:muses/utils/lyrics_parser.dart';
 
 final _log = AppLogger('DownloadLyricsTranslation');
 

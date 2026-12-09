@@ -1,15 +1,15 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The side inset of the Network storage page on a Mornye computer, as the
+/// The side inset of the Network storage page on a Muses computer, as the
 /// Downloads page's rows.
 const double networkDesktopInset = 25;
 
-/// The hairline between rows of a Mornye desktop list.
+/// The hairline between rows of a Muses desktop list.
 Color networkDesktopRule(ColorScheme scheme) =>
     scheme.onSurface.withValues(alpha: 0.15);
 
-/// The top of a Mornye computer page whose toolbar already names it: a
+/// The top of a Muses computer page whose toolbar already names it: a
 /// 12 pt gray line and a row of small capsules.
 class NetworkDesktopHeader extends StatelessWidget {
   const NetworkDesktopHeader({
@@ -55,7 +55,7 @@ class NetworkDesktopHeader extends StatelessWidget {
   }
 }
 
-/// A 15 pt section heading of the Mornye desktop list.
+/// A 15 pt section heading of the Muses desktop list.
 class NetworkDesktopHeading extends StatelessWidget {
   const NetworkDesktopHeading(this.title, {super.key});
 
@@ -248,7 +248,7 @@ class NetworkDesktopColumn {
   final bool end;
 }
 
-/// A compact row of a Mornye desktop list on the window background: a
+/// A compact row of a Muses desktop list on the window background: a
 /// small gray glyph, a 13 pt name, gray detail columns at its end and a
 /// hairline under it. A press dims it; [trailing] shows always, and
 /// [hoverTrailing] only while the pointer or the focus is on the row.

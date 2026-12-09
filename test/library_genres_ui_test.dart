@@ -2,24 +2,24 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/library_genres_provider.dart';
-import 'package:mornye/providers/library_song_reads.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/library_mix_screen.dart';
-import 'package:mornye/screens/mornye_library_screen.dart';
-import 'package:mornye/services/playable_media.dart' show PlayableMedia;
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/library_genres_provider.dart';
+import 'package:muses/providers/library_song_reads.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/library_mix_screen.dart';
+import 'package:muses/screens/muses_library_screen.dart';
+import 'package:muses/services/playable_media.dart' show PlayableMedia;
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/track_card.dart';
 
 import 'support/fixed_settings.dart';
 import 'support/tooltip_finder.dart';
@@ -90,7 +90,7 @@ class _Player implements MusicPlayerController {
 Future<_Player> _pump(
   WidgetTester tester,
   Widget home, {
-  required bool mornye,
+  required bool muses,
   bool desktop = false,
   List<LibraryBrowseEntry> genres = const [_rock, _jazz],
   List<UnifiedLibraryItem> albumSongs = const [],
@@ -123,7 +123,7 @@ Future<_Player> _pump(
         musicPlayerControllerProvider.overrideWithValue(player),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home,
@@ -168,7 +168,7 @@ void main() {
       final player = await _pump(
         tester,
         const LibraryMixScreen.album(album: album),
-        mornye: true,
+        muses: true,
         albumSongs: items,
       );
       await _settle(tester);
@@ -181,12 +181,12 @@ void main() {
     },
   );
   for (final desktop in [false, true]) {
-    testWidgets('the Mornye Library lists genres and opens one '
+    testWidgets('the Muses Library lists genres and opens one '
         '(desktop: $desktop)', (tester) async {
       await _pump(
         tester,
-        Scaffold(body: MornyeLibraryScreen(onOpenSection: (_) {})),
-        mornye: true,
+        Scaffold(body: MusesLibraryScreen(onOpenSection: (_) {})),
+        muses: true,
         desktop: desktop,
       );
       final row = find.widgetWithText(ListTile, 'Genres');
@@ -213,18 +213,18 @@ void main() {
     });
   }
 
-  testWidgets('the Mornye Genres page explains an empty Library', (
+  testWidgets('the Muses Genres page explains an empty Library', (
     tester,
   ) async {
     await _pump(
       tester,
       Scaffold(
-        body: MornyeLibraryScreen(
-          page: MornyeLibraryPage.genres,
+        body: MusesLibraryScreen(
+          page: MusesLibraryPage.genres,
           onOpenSection: (_) {},
         ),
       ),
-      mornye: true,
+      muses: true,
       genres: const [],
     );
     await _settle(tester);
@@ -241,7 +241,7 @@ void main() {
       await _pump(
         tester,
         const LibraryMixScreen.genre(genre: _rock),
-        mornye: true,
+        muses: true,
         desktop: true,
       );
       await _settle(tester);
@@ -271,13 +271,13 @@ void main() {
   );
 
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets('a genre lists exactly its songs, and Play and Shuffle '
-          'queue them (desktop: $desktop, Mornye: $mornye)', (tester) async {
+          'queue them (desktop: $desktop, Muses: $muses)', (tester) async {
         final player = await _pump(
           tester,
           const LibraryMixScreen.genre(genre: _rock),
-          mornye: mornye,
+          muses: muses,
           desktop: desktop,
         );
         await _settle(tester);

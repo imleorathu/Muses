@@ -6,32 +6,32 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/routes/now_playing_route.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/screens/main_shell.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
-import 'package:mornye/widgets/tv_shell.dart';
-import 'package:mornye/widgets/expressive_navigation_bar.dart';
-import 'package:mornye/widgets/mornye_bottom_bar.dart';
-import 'package:mornye/widgets/mini_player.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/routes/now_playing_route.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/screens/main_shell.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/widgets/tv_navigation.dart';
+import 'package:muses/widgets/tv_shell.dart';
+import 'package:muses/widgets/expressive_navigation_bar.dart';
+import 'package:muses/widgets/muses_bottom_bar.dart';
+import 'package:muses/widgets/mini_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const backend = MethodChannel('com.zarz.mornye/backend');
+  const backend = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final languageTags = <Object?>[];
@@ -51,7 +51,7 @@ void main() {
   Future<ValueNotifier<Locale>> pumpShell(
     WidgetTester tester, {
     bool tv = false,
-    bool mornye = true,
+    bool muses = true,
     bool externalPlayer = false,
     bool search = false,
     Stream<MediaItem?>? media,
@@ -103,8 +103,8 @@ void main() {
         child: ValueListenableBuilder(
           valueListenable: locale,
           builder: (context, value, _) => MaterialApp.router(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.dark(),
             builder: tv
                 ? (context, child) => MediaQuery(
@@ -136,7 +136,7 @@ void main() {
   }
 
   bool collapsed(WidgetTester tester) =>
-      tester.widget<MornyeBottomBar>(find.byType(MornyeBottomBar)).collapsed;
+      tester.widget<MusesBottomBar>(find.byType(MusesBottomBar)).collapsed;
 
   testWidgets(
     'Material restores its viewport and navigation after the player',
@@ -149,7 +149,7 @@ void main() {
 
       final media = StreamController<MediaItem?>();
       addTearDown(media.close);
-      await pumpShell(tester, mornye: false, search: true, media: media.stream);
+      await pumpShell(tester, muses: false, search: true, media: media.stream);
       tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
       tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 24);
       media.add(
@@ -221,11 +221,11 @@ void main() {
     },
   );
 
-  for (final mornye in [false, true]) {
-    testWidgets('external mode hides Home playback and mini player ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('external mode hides Home playback and mini player ($muses)', (
       tester,
     ) async {
-      await pumpShell(tester, mornye: mornye, externalPlayer: true);
+      await pumpShell(tester, muses: muses, externalPlayer: true);
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Continue Listening'), findsNothing);
       expect(find.text('Old internal song'), findsNothing);
@@ -314,13 +314,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'TV remote opens Settings and Back returns Home, Mornye: $mornye',
+      'TV remote opens Settings and Back returns Home, Muses: $muses',
       (tester) async {
-        await pumpShell(tester, tv: true, mornye: mornye);
+        await pumpShell(tester, tv: true, muses: muses);
         await tester.pump(const Duration(milliseconds: 200));
-        expect(find.byType(MornyeBottomBar), findsNothing);
+        expect(find.byType(MusesBottomBar), findsNothing);
         final tvShell = tester.widget<TvShell>(find.byType(TvShell));
         for (var i = 1; i < tvShell.destinations.length; i++) {
           await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);

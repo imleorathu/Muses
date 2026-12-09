@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:mornye/services/autoplay_history.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/services/music_player_service.dart';
+import 'package:muses/services/autoplay_history.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/services/music_player_service.dart';
 
 const _version = 1;
 

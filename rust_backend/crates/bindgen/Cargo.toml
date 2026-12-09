@@ -1,5 +1,5 @@
 [package]
-name = "mornye-bindgen"
+name = "muses-bindgen"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

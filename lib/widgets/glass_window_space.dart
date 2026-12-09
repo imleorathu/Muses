@@ -1,6 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
+import 'package:muses/utils/adaptive_layout.dart';
 
 /// Draws the glass package's surfaces in window coordinates. Its shaders take
 /// their place on screen from the viewport's pixel ratio and assume nothing

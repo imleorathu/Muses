@@ -7,9 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/theme/dynamic_color_wrapper.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/theme_provider.dart';
+import 'package:muses/theme/dynamic_color_wrapper.dart';
 
 class _ThemeReader extends StatelessWidget {
   const _ThemeReader(this.builds);
@@ -83,7 +83,7 @@ class _Launch {
         child: DynamicColorWrapper(
           builder: (light, dark, mode) {
             themeBuilds++;
-            // As MornyeApp animates theme changes.
+            // As MusesApp animates theme changes.
             return MaterialApp(
               theme: light,
               darkTheme: dark,

@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/services/sqlite_long_text.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/sqlite_long_text.dart';
+import 'package:muses/utils/logger.dart';
 
 var _snapshotSequence = 0;
 const _coverReferences =

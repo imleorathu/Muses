@@ -4,19 +4,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('automatic controls persist in both themes ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('automatic controls persist in both themes ($muses)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -35,8 +35,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
                 : AppTheme.light(),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -142,7 +142,7 @@ void main() {
     });
 
     testWidgets('only Android offers to stop when cleared from recent apps '
-        '($mornye)', (tester) async {
+        '($muses)', (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -150,8 +150,8 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
                 : AppTheme.light(),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -181,7 +181,7 @@ void main() {
       expect(tester.takeException(), isNull);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-    testWidgets('Gapless playback yields to AutoMix ($mornye)', (tester) async {
+    testWidgets('Gapless playback yields to AutoMix ($muses)', (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -196,8 +196,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
                 : AppTheme.light(),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -243,7 +243,7 @@ void main() {
       );
     });
 
-    testWidgets('Compact player is a Material option ($mornye)', (
+    testWidgets('Compact player is a Material option ($muses)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -260,8 +260,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
                 : AppTheme.light(),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -284,8 +284,8 @@ void main() {
         ),
       );
       expect(item.value, isFalse);
-      expect(item.enabled, !mornye);
-      if (!mornye) {
+      expect(item.enabled, !muses);
+      if (!muses) {
         await tester.tap(compact);
         await tester.pumpAndSettle();
         expect(container.read(settingsProvider).compactPlayer, isTrue);

@@ -5,20 +5,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/library_tracks_folder_screen.dart';
-import 'package:mornye/services/library_collections_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/library_tracks_folder_screen.dart';
+import 'package:muses/services/library_collections_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/track_card.dart';
 
 import 'support/fixed_settings.dart';
 import 'support/page_back.dart';
@@ -64,8 +64,8 @@ class _History extends DownloadHistoryNotifier {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('Liked Songs reopens with local artwork (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('Liked Songs reopens with local artwork (Muses: $muses)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -136,8 +136,8 @@ void main() {
           UncontrolledProviderScope(
             container: container,
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.light)
+              theme: muses
+                  ? MusesTheme.build(Brightness.light)
                   : AppTheme.light(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,

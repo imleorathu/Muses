@@ -2,22 +2,22 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/collection_suggestions_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/collection_suggestions.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/collection_suggestions_section.dart';
-import 'package:mornye/widgets/desktop/track_list_table.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/preview_button.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/collection_suggestions_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/collection_suggestions.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/collection_suggestions_section.dart';
+import 'package:muses/widgets/desktop/track_list_table.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/preview_button.dart';
+import 'package:muses/widgets/track_card.dart';
 
 import 'support/fixed_settings.dart';
 import 'support/tooltip_finder.dart';
@@ -87,11 +87,11 @@ class _Collections extends LibraryCollectionsNotifier {
 Widget _app(
   ProviderContainer container,
   Widget child, {
-  required bool mornye,
+  required bool muses,
 }) => UncontrolledProviderScope(
   container: container,
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+    theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: child),
@@ -100,9 +100,9 @@ Widget _app(
 
 void main() {
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets(
-        'reuses filtering on parent builds, desktop=$desktop Mornye=$mornye',
+        'reuses filtering on parent builds, desktop=$desktop Muses=$muses',
         (tester) async {
           debugDesktopPlatformOverride = desktop;
           addTearDown(() => debugDesktopPlatformOverride = null);
@@ -143,7 +143,7 @@ void main() {
                   ],
                 ),
               ),
-              mornye: mornye,
+              muses: muses,
             ),
           );
           await tester.pumpAndSettle();
@@ -193,8 +193,8 @@ void main() {
     }
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('suggestions on a computer, Mornye=$mornye', (tester) async {
+  for (final muses in [false, true]) {
+    testWidgets('suggestions on a computer, Muses=$muses', (tester) async {
       debugDesktopPlatformOverride = true;
       addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = const Size(1000, 700);
@@ -241,38 +241,38 @@ void main() {
               ),
             ],
           ),
-          mornye: mornye,
+          muses: muses,
         ),
       );
       await tester.pumpAndSettle();
 
-      // Mornye continues the table above: one column header, no number.
-      expect(find.text('Artist'), mornye ? findsOneWidget : findsNWidgets(2));
-      expect(find.text('1'), mornye ? findsOneWidget : findsNWidgets(2));
+      // Muses continues the table above: one column header, no number.
+      expect(find.text('Artist'), muses ? findsOneWidget : findsNWidgets(2));
+      expect(find.text('1'), muses ? findsOneWidget : findsNWidgets(2));
       final title = tester.widget<Text>(find.text('Suggested songs'));
-      expect(title.style?.fontSize, mornye ? 15 : isNot(15));
+      expect(title.style?.fontSize, muses ? 15 : isNot(15));
       // The columns stay under those of the table above.
       expect(
         tester.getTopLeft(find.text('Fresh artist')).dx,
-        mornye
+        muses
             ? tester.getTopLeft(find.text('Own artist')).dx
             : lessThan(tester.getTopLeft(find.text('Own artist')).dx),
       );
-      if (mornye) {
+      if (muses) {
         expect(
           tester.getTopLeft(find.text('Suggested songs')).dx,
           tester.getTopLeft(find.text('Title')).dx,
         );
       }
 
-      // Mornye shows the add button on every row, at the row's end under
+      // Muses shows the add button on every row, at the row's end under
       // the refresh button; Material shows it with the pointer on the row.
       final add = findByTooltip('Add to playlist');
       final fade = find.ancestor(
         of: add,
         matching: find.byType(AnimatedOpacity),
       );
-      if (mornye) {
+      if (muses) {
         expect(fade, findsNothing);
         expect(
           tester.getCenter(add).dx,
@@ -293,7 +293,7 @@ void main() {
   }
 
   for (final ownQuality in [null, 'FLAC']) {
-    testWidgets('on a Mornye computer suggestions keep the columns of the '
+    testWidgets('on a Muses computer suggestions keep the columns of the '
         'table above (its quality: $ownQuality)', (tester) async {
       debugDesktopPlatformOverride = true;
       addTearDown(() => debugDesktopPlatformOverride = null);
@@ -352,7 +352,7 @@ void main() {
               ),
             ],
           ),
-          mornye: true,
+          muses: true,
         ),
       );
       await tester.pumpAndSettle();
@@ -372,7 +372,7 @@ void main() {
     });
   }
 
-  testWidgets('under an album list a Mornye computer follows its insets', (
+  testWidgets('under an album list a Muses computer follows its insets', (
     tester,
   ) async {
     debugDesktopPlatformOverride = true;
@@ -405,7 +405,7 @@ void main() {
             ),
           ],
         ),
-        mornye: true,
+        muses: true,
       ),
     );
     await tester.pumpAndSettle();
@@ -491,7 +491,7 @@ void main() {
             ),
           ],
         ),
-        mornye: true,
+        muses: true,
       ),
     );
     await tester.pumpAndSettle();
@@ -535,7 +535,7 @@ void main() {
             ),
           ],
         ),
-        mornye: false,
+        muses: false,
       ),
     );
     await tester.pumpAndSettle();
@@ -550,7 +550,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('adding a suggestion answers in the Mornye message style', (
+  testWidgets('adding a suggestion answers in the Muses message style', (
     tester,
   ) async {
     final collections = _KeptCollections();
@@ -580,7 +580,7 @@ void main() {
             ),
           ],
         ),
-        mornye: true,
+        muses: true,
       ),
     );
     collections.publish([]);
@@ -588,7 +588,7 @@ void main() {
     await tester.tap(findByTooltip('Add to this playlist'));
     await tester.pumpAndSettle();
     expect(find.text('Already in "Example playlist"'), findsOneWidget);
-    expect(find.byType(MornyeGlassPanel), findsOneWidget);
+    expect(find.byType(MusesGlassPanel), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

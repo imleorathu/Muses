@@ -1,18 +1,18 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/player_artwork_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/image_cache_utils.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/player_artwork_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/image_cache_utils.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
 
 /// Space below a desktop detail page, so its last rows clear the floating
 /// player.
@@ -20,20 +20,20 @@ const double desktopDetailBottomInset = 90;
 
 const double _toolbarHeight = 52;
 
-/// The largest Mornye header artwork, and its distance from the pane's edge,
+/// The largest Muses header artwork, and its distance from the pane's edge,
 /// the album list's own.
-const double _mornyeArtworkMaxSize = 270;
-const double _mornyeInset = TrackTableLayout.albumListInset;
+const double _musesArtworkMaxSize = 270;
+const double _musesInset = TrackTableLayout.albumListInset;
 
-/// The height of the Mornye toolbar's back button and capsule.
-const double _mornyeToolbarExtent = 36;
+/// The height of the Muses toolbar's back button and capsule.
+const double _musesToolbarExtent = 36;
 
 /// The header artwork side for a content column: about a third of it, from
-/// 200 to 300 (270 in Mornye).
-double desktopDetailArtworkSize(double contentWidth, {bool mornye = false}) =>
+/// 200 to 300 (270 in Muses).
+double desktopDetailArtworkSize(double contentWidth, {bool muses = false}) =>
     (contentWidth * 0.32).clamp(
       200.0,
-      mornye ? _mornyeArtworkMaxSize : desktopDetailArtworkMaxSize,
+      muses ? _musesArtworkMaxSize : desktopDetailArtworkMaxSize,
     );
 
 /// The artist line under a desktop detail title, large and in the accent color.
@@ -43,7 +43,7 @@ double desktopDetailArtworkSize(double contentWidth, {bool mornye = false}) =>
 TextStyle desktopDetailSubtitleStyle(BuildContext context) {
   final scheme = Theme.of(context).colorScheme;
   final textTheme = Theme.of(context).textTheme;
-  return context.isMornye
+  return context.isMuses
       ? (textTheme.headlineSmall ?? const TextStyle()).copyWith(
           color: scheme.primary,
           fontSize: 26,
@@ -60,8 +60,8 @@ TextStyle desktopDetailSubtitleStyle(BuildContext context) {
 ///
 /// The artwork sits on the left edge of the list below, with the title,
 /// [subtitle] and [meta] beside it (centered in Material, from the top in
-/// Mornye) and [actions] along its bottom edge. The page background stays
-/// plain. Mornye floats a glass back button and a capsule of
+/// Muses) and [actions] along its bottom edge. The page background stays
+/// plain. Muses floats a glass back button and a capsule of
 /// [appBarActions] over the pane; Material keeps a toolbar that shows the
 /// title once the header scrolls away. [moreMenu] adds a "More" button that
 /// opens those groups as a menu.
@@ -73,7 +73,7 @@ TextStyle desktopDetailSubtitleStyle(BuildContext context) {
 /// Without [artwork] the details and [actions] stack at the list's inset,
 /// as a page of files rather than an album.
 ///
-/// A Mornye header with artwork sets [description] just over [actions];
+/// A Muses header with artwork sets [description] just over [actions];
 /// the header grows past the artwork when the two need more room.
 List<Widget> desktopDetailHeaderSlivers(
   BuildContext context, {
@@ -93,32 +93,32 @@ List<Widget> desktopDetailHeaderSlivers(
   double? compactArtworkSize,
 }) {
   final theme = Theme.of(context);
-  final mornye = context.isMornye;
-  // A Mornye info page's smaller header: the cover at this side, a smaller
+  final muses = context.isMuses;
+  // A Muses info page's smaller header: the cover at this side, a smaller
   // title, and the details from the cover's top.
-  final compact = mornye ? compactArtworkSize : null;
+  final compact = muses ? compactArtworkSize : null;
   // Lines the artwork up with the description and track table below.
-  final inset = wideListInset(context) + (mornye ? _mornyeInset : 20);
+  final inset = wideListInset(context) + (muses ? _musesInset : 20);
   final more = moreMenu == null ? null : HeaderMoreButton(groups: moreMenu);
   final trailing = [...?appBarActions, ?more];
 
   Widget details(BuildContext context, BoxConstraints constraints) {
     final side =
         compact ??
-        desktopDetailArtworkSize(constraints.maxWidth, mornye: mornye);
-    final gap = compact != null ? 20.0 : (mornye ? 32.0 : 28.0);
+        desktopDetailArtworkSize(constraints.maxWidth, muses: muses);
+    final gap = compact != null ? 20.0 : (muses ? 32.0 : 28.0);
     final textWidth = (constraints.maxWidth - side - gap).clamp(
       0.0,
       double.infinity,
     );
     final radius = circularArtwork
         ? side / 2
-        : (compact != null ? 6.0 : (mornye ? 8.0 : 20.0));
-    // Mornye uses continuous corners on rectangular covers.
-    final continuous = mornye && !circularArtwork;
+        : (compact != null ? 6.0 : (muses ? 8.0 : 20.0));
+    // Muses uses continuous corners on rectangular covers.
+    final continuous = muses && !circularArtwork;
     final corners = BorderRadius.circular(radius);
     final shadows = [
-      mornye
+      muses
           ? BoxShadow(
               color: Colors.black.withValues(alpha: 0.28),
               blurRadius: compact != null ? 12 : 24,
@@ -140,7 +140,7 @@ List<Widget> desktopDetailHeaderSlivers(
           overflow: TextOverflow.ellipsis,
           // Measured: the title and artist are 26pt with capitals 18.5pt
           // tall, one line apart, the details' baseline 22 under the artist.
-          style: mornye
+          style: muses
               ? Theme.of(context).textTheme.headlineMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontSize: compact != null ? 22 : 26,
@@ -155,11 +155,11 @@ List<Widget> desktopDetailHeaderSlivers(
                 ),
         ),
         if (subtitle != null) ...[
-          SizedBox(height: compact != null ? 2 : (mornye ? 0 : 2)),
+          SizedBox(height: compact != null ? 2 : (muses ? 0 : 2)),
           subtitle,
         ],
         if (meta != null) ...[
-          SizedBox(height: compact != null ? 4 : (mornye ? 2 : 8)),
+          SizedBox(height: compact != null ? 4 : (muses ? 2 : 8)),
           meta,
         ],
       ],
@@ -173,8 +173,8 @@ List<Widget> desktopDetailHeaderSlivers(
         ],
       );
     }
-    // Mornye sets the details from the artwork's top, Material centers them.
-    final textAlignment = mornye
+    // Muses sets the details from the artwork's top, Material centers them.
+    final textAlignment = muses
         ? AlignmentDirectional.topStart
         : AlignmentDirectional.centerStart;
     final cover = Container(
@@ -195,7 +195,7 @@ List<Widget> desktopDetailHeaderSlivers(
     );
     // The notes end 22 pt over the actions, as measured; the details keep
     // at least 12 pt above them.
-    if (description != null && mornye && compact == null) {
+    if (description != null && muses && compact == null) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -244,7 +244,7 @@ List<Widget> desktopDetailHeaderSlivers(
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(
-                      top: compact != null ? 2 : (mornye ? 39.5 : 0),
+                      top: compact != null ? 2 : (muses ? 39.5 : 0),
                     ),
                     child: Align(
                       alignment: textAlignment,
@@ -274,13 +274,13 @@ List<Widget> desktopDetailHeaderSlivers(
   final back =
       leading ??
       (Navigator.canPop(context)
-          ? (mornye
+          ? (muses
                 ? HeaderCircleButton(
                     icon: CupertinoIcons.back,
                     tooltip: MaterialLocalizations.of(
                       context,
                     ).backButtonTooltip,
-                    buttonSize: _mornyeToolbarExtent,
+                    buttonSize: _musesToolbarExtent,
                     iconSize: 18,
                     onPressed: () => Navigator.maybePop(context),
                   )
@@ -301,18 +301,18 @@ List<Widget> desktopDetailHeaderSlivers(
   return [
     SliverLayoutInfoBuilder(
       select: (constraints) =>
-          appBarTitle != null || (!mornye && constraints.scrollOffset > 200),
+          appBarTitle != null || (!muses && constraints.scrollOffset > 200),
       builder: (context, showTitle) {
         return SliverAppBar(
           pinned: true,
           automaticallyImplyLeading: false,
           toolbarHeight: _toolbarHeight,
-          // Mornye controls float over the pane.
-          backgroundColor: mornye
+          // Muses controls float over the pane.
+          backgroundColor: muses
               ? Colors.transparent
               : backgroundColor ?? theme.colorScheme.surface,
           surfaceTintColor: Colors.transparent,
-          scrolledUnderElevation: mornye ? 0 : null,
+          scrolledUnderElevation: muses ? 0 : null,
           titleSpacing: 0,
           title: AnimatedOpacity(
             opacity: showTitle ? 1 : 0,
@@ -331,21 +331,21 @@ List<Widget> desktopDetailHeaderSlivers(
           leading: back == null
               ? const SizedBox.shrink()
               : Padding(
-                  padding: EdgeInsetsDirectional.only(start: mornye ? 8 : 16),
+                  padding: EdgeInsetsDirectional.only(start: muses ? 8 : 16),
                   child: Align(
-                    alignment: mornye
+                    alignment: muses
                         ? AlignmentDirectional.centerStart
                         : Alignment.center,
                     child: back,
                   ),
                 ),
-          actionsPadding: EdgeInsetsDirectional.only(end: mornye ? 8 : 16),
+          actionsPadding: EdgeInsetsDirectional.only(end: muses ? 8 : 16),
           actions: trailing.isEmpty
               ? null
-              : mornye
+              : muses
               ? [
-                  MornyeActionCapsule(
-                    extent: _mornyeToolbarExtent,
+                  MusesActionCapsule(
+                    extent: _musesToolbarExtent,
                     children: trailing,
                   ),
                 ]
@@ -357,11 +357,11 @@ List<Widget> desktopDetailHeaderSlivers(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           inset,
-          mornye ? 0 : 4,
+          muses ? 0 : 4,
           inset,
           compact != null ? 24 : 28,
         ),
-        child: mornye
+        child: muses
             ? LayoutBuilder(builder: details)
             // Kept without a source too, so artwork that arrives later
             // moves the scheme instead of rebuilding the header.

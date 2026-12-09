@@ -118,7 +118,7 @@ extension _QueueTabItemWidgets on _QueueTabState {
         onDismissed: (_) {
           ref.read(downloadQueueProvider.notifier).dismissItem(item.id);
         },
-        child: context.isMornye && isDesktopPlatform
+        child: context.isMuses && isDesktopPlatform
             ? _buildDesktopQueueRow(context, item, colorScheme)
             : TrackCard(
                 onTap: isCompleted
@@ -236,7 +236,7 @@ extension _QueueTabItemWidgets on _QueueTabState {
     );
   }
 
-  /// A download as a Mornye desktop list row: the status in its own quiet
+  /// A download as a Muses desktop list row: the status in its own quiet
   /// column and small gray glyphs in place of tonal circles.
   Widget _buildDesktopQueueRow(
     BuildContext context,
@@ -764,7 +764,7 @@ extension _QueueTabItemWidgets on _QueueTabState {
               if (!isNext)
                 SettingsItem(
                   icon: Icons.skip_next,
-                  showIconInMornye: true,
+                  showIconInMuses: true,
                   title: context.l10n.queueDownloadNext,
                   onTap: () {
                     Navigator.of(ctx).pop();
@@ -773,7 +773,7 @@ extension _QueueTabItemWidgets on _QueueTabState {
                 ),
               SettingsItem(
                 icon: Icons.arrow_upward,
-                showIconInMornye: true,
+                showIconInMuses: true,
                 title: context.l10n.queueMoveUp,
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -782,7 +782,7 @@ extension _QueueTabItemWidgets on _QueueTabState {
               ),
               SettingsItem(
                 icon: Icons.arrow_downward,
-                showIconInMornye: true,
+                showIconInMuses: true,
                 title: context.l10n.queueMoveDown,
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -792,7 +792,7 @@ extension _QueueTabItemWidgets on _QueueTabState {
             ],
             SettingsItem(
               icon: Icons.album_outlined,
-              showIconInMornye: true,
+              showIconInMuses: true,
               title: context.l10n.homeGoToAlbum,
               onTap: () {
                 Navigator.of(ctx).pop();
@@ -801,7 +801,7 @@ extension _QueueTabItemWidgets on _QueueTabState {
             ),
             SettingsItem(
               icon: Icons.copy_all_rounded,
-              showIconInMornye: true,
+              showIconInMuses: true,
               title: context.l10n.trackOptionCopyTrackAndArtist,
               showDivider: false,
               onTap: () {
@@ -1979,7 +1979,7 @@ class _LibraryPlaybackButton extends ConsumerWidget {
 
     // Material draws a filled tonal icon button: a solid role pair rather
     // than a faded primary container.
-    final material = !context.isMornye;
+    final material = !context.isMuses;
     return AppIconButton(
       onPressed: onPressed,
       icon: Icon(

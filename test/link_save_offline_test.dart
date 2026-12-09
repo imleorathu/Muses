@@ -1,12 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/download_history.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/link/features/link_save_offline.dart';
-import 'package:mornye/services/link/features/link_track_refs.dart';
-import 'package:mornye/services/link/link_protocol.dart';
+import 'package:muses/models/download_history.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/link/features/link_save_offline.dart';
+import 'package:muses/services/link/features/link_track_refs.dart';
+import 'package:muses/services/link/link_protocol.dart';
 import 'package:path/path.dart' as p;
 
 import 'support/link_fakes.dart';

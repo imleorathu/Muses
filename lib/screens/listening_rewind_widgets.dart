@@ -44,13 +44,13 @@ class _Reveal extends StatelessWidget {
     final rise = AppMotion.spatial(
       context,
       still,
-      mornye: MornyeMotion.standard,
+      muses: MusesMotion.standard,
     );
     if (rise.duration == Duration.zero) return child;
     final fade = AppMotion.effects(
       context,
       still,
-      mornye: MornyeMotion.effects,
+      muses: MusesMotion.effects,
     );
     const stagger = Duration(milliseconds: 90);
     final delay = stagger * order;
@@ -225,7 +225,7 @@ class _Artwork extends StatelessWidget {
             ),
     );
     if (artist) return AppShapeClip(kind: AppShapes.artist, child: image);
-    final radius = context.isMornye
+    final radius = context.isMuses
         ? size * 0.06
         : size >= 120
         ? 28.0
@@ -372,7 +372,7 @@ class _MonthChart extends StatelessWidget {
     final grow = AppMotion.spatialSlow(
       context,
       const AppMotionSpec(Duration.zero, Curves.linear),
-      mornye: MornyeMotion.slow,
+      muses: MusesMotion.slow,
     );
     final reduced = grow.duration == Duration.zero;
     const barStagger = Duration(milliseconds: 60);

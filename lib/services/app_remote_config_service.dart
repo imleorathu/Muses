@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/constants/app_info.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('AppRemoteConfig');
 
@@ -381,6 +381,7 @@ class AppRemoteConfigService {
   }
 
   Future<RemoteConfigSnapshot?> fetchConfigSnapshot({String? locale}) async {
+    if (endpoint.trim().isEmpty) return null;
     // A default client belongs to this request; an injected client belongs to
     // its caller. Cached config and dismissal helpers need no HTTP resources.
     final client = _client ?? http.Client();

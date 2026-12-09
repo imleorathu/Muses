@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:mornye/services/preference_blob_store.dart';
+import 'package:muses/services/preference_blob_store.dart';
 
 class _RemovalFailure extends InMemorySharedPreferencesStore {
   _RemovalFailure() : super.withData({'flutter.blob': 'legacy'});

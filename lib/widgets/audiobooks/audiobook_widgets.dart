@@ -2,15 +2,15 @@ import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/audiobook_provider.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/audiobook_provider.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
 
 /// A listening length in words: "3 h 12 min", or "42 min" under an hour.
 String audiobookLength(BuildContext context, Duration length) {
@@ -30,8 +30,8 @@ String audiobookClock(Duration position) {
 }
 
 /// The glyph of audiobooks, wherever a book has no cover or a page no book.
-IconData audiobookIcon({required bool mornye}) =>
-    mornye ? CupertinoIcons.book : Icons.auto_stories_outlined;
+IconData audiobookIcon({required bool muses}) =>
+    muses ? CupertinoIcons.book : Icons.auto_stories_outlined;
 
 /// A book's cover, or the book glyph for a book without one.
 class AudiobookCover extends StatelessWidget {
@@ -55,7 +55,7 @@ class AudiobookCover extends StatelessWidget {
       color: colorScheme.secondaryContainer,
       child: Center(
         child: AppIcon.adaptive(
-          audiobookIcon(mornye: context.isMornye),
+          audiobookIcon(muses: context.isMuses),
           size: math.min(size * 0.42, 72),
           color: colorScheme.onSecondaryContainer,
         ),
@@ -94,7 +94,7 @@ class AudiobookProgressLine extends StatelessWidget {
       wavy: false,
       minHeight: 4,
       borderRadius: BorderRadius.circular(2),
-      trackColor: context.isMornye
+      trackColor: context.isMuses
           ? colorScheme.onSurface.withValues(alpha: 0.12)
           : colorScheme.secondaryContainer,
       semanticsLabel: context.l10n.audiobookListened((value * 100).round()),
@@ -145,14 +145,14 @@ class AudiobookSectionTitle extends StatelessWidget {
   final double inset;
   final Widget? trailing;
 
-  /// The title's start edge on a Mornye computer, when not set by [inset].
+  /// The title's start edge on a Muses computer, when not set by [inset].
   final double? start;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    if (context.isMornye && isDesktopPlatform) return _desktop(context);
-    final start = (context.isMornye ? 20.0 : tokens.gapLg + 4) + inset;
+    if (context.isMuses && isDesktopPlatform) return _desktop(context);
+    final start = (context.isMuses ? 20.0 : tokens.gapLg + 4) + inset;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         start,
@@ -213,7 +213,7 @@ class AudiobookSectionTitle extends StatelessWidget {
   BuildContext context,
   double width,
 ) {
-  final spacing = context.isMornye ? 20.0 : 12.0;
+  final spacing = context.isMuses ? 20.0 : 12.0;
   final columns = math.max(2, (width / (180 + spacing)).ceil());
   final extent = (width - spacing * (columns - 1)) / columns;
   return (columns: columns, extent: extent, spacing: spacing);
@@ -223,7 +223,7 @@ class AudiobookSectionTitle extends StatelessWidget {
 /// progress line or finished mark.
 double audiobookGridTextHeight(BuildContext context) {
   final scaler = MediaQuery.textScalerOf(context);
-  if (context.isMornye && isDesktopPlatform) {
+  if (context.isMuses && isDesktopPlatform) {
     // Two 12 pt caption lines on 15 pt, as under the shelf covers.
     return 7 + scaler.scale(15) * 2 + 6 + scaler.scale(18);
   }
@@ -246,7 +246,7 @@ class AudiobookGridSkeleton extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final grid = audiobookGridGeometry(context, constraints.maxWidth);
-            final radius = context.isMornye ? 8.0 : context.tokens.radiusCover;
+            final radius = context.isMuses ? 8.0 : context.tokens.radiusCover;
             return ShimmerLoading(
               child: Column(
                 children: [

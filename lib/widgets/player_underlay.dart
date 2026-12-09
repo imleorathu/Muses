@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/routes/now_playing_route.dart';
-import 'package:mornye/widgets/motion_header_banner.dart';
+import 'package:muses/routes/now_playing_route.dart';
+import 'package:muses/widgets/motion_header_banner.dart';
 
 /// The page under the full player and animated modal overlays. While a route
 /// moves over it, the page is drawn as one picture, so its glass and lists are

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:mornye/services/playable_media.dart';
+import 'package:muses/services/playable_media.dart';
 
 /// What a live stream last announced about itself.
 @immutable

@@ -4,26 +4,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/donate_icons.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/app_remote_config_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/donate_icons.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// Fill of the donate cards. Material puts them on the settings group tier;
-/// Mornye keeps the tone it blends over its surface.
+/// Muses keeps the tone it blends over its surface.
 Color _donateCardColor(BuildContext context) {
   final theme = Theme.of(context);
   final colorScheme = theme.colorScheme;
-  if (!context.isMornye) return colorScheme.surfaceContainer;
+  if (!context.isMuses) return colorScheme.surfaceContainer;
   final isDark = theme.brightness == Brightness.dark;
   return Color.alphaBlend(
     (isDark ? Colors.white : Colors.black).withValues(
@@ -153,9 +153,9 @@ class _DonatePageState extends State<DonatePage> {
     final colorScheme = Theme.of(context).colorScheme;
     final monthlyGoal = _config.monthlyGoal;
 
-    if (MornyeSettingsForm.of(context)) return _buildForm(context);
+    if (MusesSettingsForm.of(context)) return _buildForm(context);
 
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: Scaffold(
         body: CustomScrollView(
           slivers: [
@@ -215,7 +215,7 @@ class _MonthlyDonationGoalCard extends StatelessWidget {
     }
     final cardColor = _donateCardColor(context);
     // The form names the goal in its section header, without a card.
-    final form = MornyeSettingsForm.of(context);
+    final form = MusesSettingsForm.of(context);
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,7 +334,7 @@ class _MonthlyDonationGoalCard extends StatelessWidget {
     }
     return AppContentCard(
       elevation: 0,
-      mornyeSurface: false,
+      musesSurface: false,
       color: cardColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(padding: const EdgeInsets.all(20), child: content),
@@ -354,7 +354,7 @@ class _DonateLinksCard extends StatelessWidget {
 
     return AppContentCard(
       elevation: 0,
-      mornyeSurface: false,
+      musesSurface: false,
       color: cardColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       clipBehavior: Clip.antiAlias,
@@ -371,8 +371,8 @@ class _DonateLinksCard extends StatelessWidget {
               ),
             ),
           ),
-          // Material groups rows by the card alone; dividers are Mornye's.
-          if (context.isMornye)
+          // Material groups rows by the card alone; dividers are Muses's.
+          if (context.isMuses)
             Divider(
               height: 1,
               thickness: 1,
@@ -394,7 +394,7 @@ class _DonateLinksCard extends StatelessWidget {
                 method: config.methods[index],
                 colorScheme: colorScheme,
               ),
-              if (context.isMornye && index < config.methods.length - 1)
+              if (context.isMuses && index < config.methods.length - 1)
                 Divider(
                   height: 1,
                   thickness: 1,
@@ -421,7 +421,7 @@ class _RecentSupportersCard extends StatelessWidget {
 
     return AppContentCard(
       elevation: 0,
-      mornyeSurface: false,
+      musesSurface: false,
       color: _donateCardColor(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
@@ -515,7 +515,7 @@ class _DonateNoticeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppContentCard(
       elevation: 0,
-      mornyeSurface: false,
+      musesSurface: false,
       color: colorScheme.secondaryContainer.withValues(alpha: 0.3),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
@@ -564,7 +564,7 @@ class _DonateMethodItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (MornyeSettingsForm.of(context)) {
+    if (MusesSettingsForm.of(context)) {
       return SettingsFormLinkRow(
         leading: FittedBox(
           child: _methodIcon(method, colorScheme.onSurfaceVariant),
@@ -680,7 +680,7 @@ class _NoticeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The form lists the notes as plain lines with gray glyphs.
-    if (MornyeSettingsForm.of(context)) {
+    if (MusesSettingsForm.of(context)) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(

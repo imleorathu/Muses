@@ -1,6 +1,6 @@
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/utils/library_artist_name.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/utils/library_artist_name.dart';
 
 /// Maps history JSON to storage rows and back without opening a database.
 abstract final class HistoryRowMapper {

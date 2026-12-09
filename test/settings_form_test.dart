@@ -4,24 +4,24 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart' show AppChoice;
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_choice_item.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/slider_value_header.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart' show AppChoice;
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_choice_item.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/slider_value_header.dart';
 
 void main() {
   setUp(() => debugDesktopPlatformOverride = true);
@@ -40,10 +40,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(brightness),
+          theme: MusesTheme.build(brightness),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: form ? MornyeSettingsForm(child: body) : body),
+          home: Scaffold(body: form ? MusesSettingsForm(child: body) : body),
         ),
       ),
     );
@@ -70,7 +70,7 @@ void main() {
               ),
               SettingsItem(title: 'A choice', selected: true, onTap: () {}),
               SettingsItem(title: 'A page', onTap: () => tapped++),
-              MornyeSegmentedControl(
+              MusesSegmentedControl(
                 labels: const ['One', 'Two'],
                 selectedIndex: 0,
                 onChanged: (index) => picked = index,
@@ -624,7 +624,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(MornyeSettingsForm.of(dialog), isFalse);
+    expect(MusesSettingsForm.of(dialog), isFalse);
     expect(
       dialog.tokens.rowPaddingH,
       outside.extension<AppTokens>()!.rowPaddingH,
@@ -764,7 +764,7 @@ void main() {
       tester.getTopLeft(find.text('About')).dx,
       greaterThan(settingsFormColumn(1200).controls),
     );
-    expect(find.byType(MornyeGlassPanel), findsNothing);
+    expect(find.byType(MusesGlassPanel), findsNothing);
     expect(
       tester.widget<Text>(find.text('What this page does')).style?.fontSize,
       SettingsFormMetrics.noteSize,

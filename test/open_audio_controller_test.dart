@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/controllers/open_audio_controller.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/audio_file_open_service.dart';
-import 'package:mornye/services/playable_media.dart';
+import 'package:muses/controllers/open_audio_controller.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/audio_file_open_service.dart';
+import 'package:muses/services/playable_media.dart';
 
 class _Player extends MusicPlayerController {
   final queues = <List<PlayableMedia>>[];
@@ -41,7 +41,7 @@ void main() {
   late ProviderContainer container;
   late _Player player;
   setUp(() async {
-    folder = await Directory.systemTemp.createTemp('mornye-open-controller-');
+    folder = await Directory.systemTemp.createTemp('muses-open-controller-');
     player = _Player();
     container = ProviderContainer(
       overrides: [

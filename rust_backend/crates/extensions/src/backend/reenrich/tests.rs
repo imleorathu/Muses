@@ -2,7 +2,7 @@ use super::*;
 use crate::RuntimeLimits;
 use crate::backend::MetadataOptions;
 use crate::environment::ExtensionEnvironment;
-use mornye_network::{NetworkOptions, NetworkService};
+use muses_network::{NetworkOptions, NetworkService};
 use std::io::{BufRead, BufReader};
 use std::net::TcpListener;
 use std::sync::Arc;
@@ -96,7 +96,7 @@ fn wav_apply_writes_only_reviewed_tags_and_preserves_pcm() {
     assert_eq!(response["method"], "native");
     assert_eq!(response["success"], true);
     let mut file = std::fs::File::open(&path).unwrap();
-    let tags = mornye_core::tags::read_audio_tags(&mut file, "wav", &|| Ok(())).unwrap();
+    let tags = muses_core::tags::read_audio_tags(&mut file, "wav", &|| Ok(())).unwrap();
     assert_eq!(tags.genre, "Jazz");
     assert_eq!(tags.title, "Original");
     assert_eq!(tags.album_artist, "First");

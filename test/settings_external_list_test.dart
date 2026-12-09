@@ -4,18 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/link_desktop_settings_page.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/screens/settings/settings_tab.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/link_desktop_settings_page.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/screens/settings/settings_tab.dart';
+import 'package:muses/services/app_remote_config_service.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/link_desktop_fakes.dart';
@@ -26,7 +26,7 @@ const _playerRow = ValueKey('settings-player-choice');
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   required AppSettings settings,
-  bool mornye = false,
+  bool muses = false,
   bool? linkInUse = false,
   bool asPage = false,
   Size size = const Size(400, 2400),
@@ -51,8 +51,8 @@ Future<ProviderContainer> _pump(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: mornye
-            ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+        theme: muses
+            ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
             : AppTheme.light(),
         locale: const Locale('en'),
         localizationsDelegates: appLocalizationsDelegates,
@@ -81,12 +81,12 @@ double _top(WidgetTester tester, String title) =>
 void main() {
   tearDown(() => debugDesktopPlatformOverride = null);
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style: another app puts the download pages first and the '
         'player choice in the list', (tester) async {
-      await _pump(tester, settings: _external, mornye: mornye);
+      await _pump(tester, settings: _external, muses: muses);
       final l10n = _l10n(tester);
 
       expect(
@@ -110,7 +110,7 @@ void main() {
     testWidgets('$style: the built-in player keeps the usual list', (
       tester,
     ) async {
-      await _pump(tester, settings: const AppSettings(), mornye: mornye);
+      await _pump(tester, settings: const AppSettings(), muses: muses);
       final l10n = _l10n(tester);
 
       expect(
@@ -127,7 +127,7 @@ void main() {
       final container = await _pump(
         tester,
         settings: _external,
-        mornye: mornye,
+        muses: muses,
       );
       final l10n = _l10n(tester);
 
@@ -213,8 +213,8 @@ void main() {
     semantics.dispose();
   });
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style: turning Link off on its open page marks no other '
         'category', (tester) async {
@@ -222,7 +222,7 @@ void main() {
       await _pump(
         tester,
         settings: _external,
-        mornye: mornye,
+        muses: muses,
         linkInUse: null,
         size: const Size(1400, 2400),
         prefs: {linkDesktopEnabledKey: true, linkDesktopNameKey: 'Studio'},

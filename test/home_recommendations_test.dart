@@ -6,23 +6,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/home_recommendations_provider.dart';
-import 'package:mornye/providers/library_mixes_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/autoplay_personalization.dart';
-import 'package:mornye/services/autoplay_taste.dart';
-import 'package:mornye/services/collection_suggestions.dart';
-import 'package:mornye/services/home_recommendations.dart';
-import 'package:mornye/services/library_mixes.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/services/music_player_runtime.dart';
-import 'package:mornye/services/suggestion_outcomes.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/home_recommendations_provider.dart';
+import 'package:muses/providers/library_mixes_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/autoplay_personalization.dart';
+import 'package:muses/services/autoplay_taste.dart';
+import 'package:muses/services/collection_suggestions.dart';
+import 'package:muses/services/home_recommendations.dart';
+import 'package:muses/services/library_mixes.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/services/music_player_runtime.dart';
+import 'package:muses/services/suggestion_outcomes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -83,7 +83,7 @@ Future<Database> _outcomesDatabase() async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late List<List<dynamic>> requests;

@@ -1,25 +1,25 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/widgets/download_service_picker.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/view_queue_snackbar_action.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/download_item.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/widgets/download_service_picker.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/view_queue_snackbar_action.dart';
 
 /// Shared single-track "add to queue" flow for detail screens: shows the
 /// quality/service picker when the user opted into it, otherwise resolves
@@ -367,9 +367,9 @@ Widget buildTrackListFooter(
   );
   final totalMinutes = (totalSeconds / 60).round();
 
-  // A Mornye phone writes the platform's album footer: a long date and
+  // A Muses phone writes the platform's album footer: a long date and
   // "12 songs, 53 minutes" in body text.
-  final phone = context.isMornye && !isDesktopPlatform;
+  final phone = context.isMuses && !isDesktopPlatform;
   final lines = <String>[];
   final hasReleaseDate =
       releaseDate != null &&
@@ -392,13 +392,13 @@ Widget buildTrackListFooter(
   );
 
   // Lines up with the track list, which centers on tablets, and on desktop
-  // with the album layout's disc headings. Under a Mornye computer's song
+  // with the album layout's disc headings. Under a Muses computer's song
   // table it starts with the song titles.
   final inset =
       wideListInset(context) +
       (isDesktopPlatform && albumLayout
           ? TrackTableLayout.albumNoteStart
-          : isDesktopPlatform && context.isMornye
+          : isDesktopPlatform && context.isMuses
           ? TrackTableLayout.titleStartFor(context)
           : 20);
   return SliverToBoxAdapter(

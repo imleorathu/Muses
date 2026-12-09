@@ -6,31 +6,31 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/material_player_backdrop.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/material_player_backdrop.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('cover style and music haptics keep their defaults', () {
     final restored = AppSettings.fromJson(const {});
-    // Unchosen, Material shows the cover full screen and Mornye a card.
+    // Unchosen, Material shows the cover full screen and Muses a card.
     expect(restored.playerCoverStyle, isEmpty);
-    expect(restored.playerCoverStyleFor(mornye: false), 'fullscreen');
-    expect(restored.playerCoverStyleFor(mornye: true), 'default');
+    expect(restored.playerCoverStyleFor(muses: false), 'fullscreen');
+    expect(restored.playerCoverStyleFor(muses: true), 'default');
     // A choice holds in both styles.
     final card = restored.copyWith(playerCoverStyle: 'default');
-    expect(card.playerCoverStyleFor(mornye: false), 'default');
+    expect(card.playerCoverStyleFor(muses: false), 'default');
     final full = restored.copyWith(playerCoverStyle: 'fullscreen');
-    expect(full.playerCoverStyleFor(mornye: true), 'fullscreen');
+    expect(full.playerCoverStyleFor(muses: true), 'fullscreen');
     expect(restored.musicHaptics, isFalse);
     expect(restored.landscapeLyricsArtwork, isFalse);
     expect(restored.autoHideLyricsControls, isTrue);
@@ -96,8 +96,8 @@ void main() {
     expect(playerCoverFadeStart(0.58, 'wide'), 0.58);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('cover fade is chosen, saved and searchable, mornye $mornye', (
+  for (final muses in [false, true]) {
+    testWidgets('cover fade is chosen, saved and searchable, muses $muses', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -116,8 +116,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -155,7 +155,7 @@ void main() {
     });
 
     testWidgets('whole cover is off, then switched on, saved and searchable, '
-        'mornye $mornye', (tester) async {
+        'muses $muses', (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -173,8 +173,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -210,8 +210,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('moving background is a Mornye switch that is saved and '
-        'searchable, mornye $mornye', (tester) async {
+    testWidgets('moving background is a Muses switch that is saved and '
+        'searchable, muses $muses', (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -222,8 +222,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -238,7 +238,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       final title = find.text('Moving background');
-      if (!mornye) {
+      if (!muses) {
         expect(title, findsNothing);
         return;
       }
@@ -415,9 +415,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'automatic fullscreen lyrics is saved and searchable (Mornye: $mornye)',
+      'automatic fullscreen lyrics is saved and searchable (Muses: $muses)',
       (tester) async {
         SharedPreferences.setMockInitialValues({});
         debugDesktopPlatformOverride = false;
@@ -435,8 +435,8 @@ void main() {
           UncontrolledProviderScope(
             container: container,
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.dark)
+              theme: muses
+                  ? MusesTheme.build(Brightness.dark)
                   : AppTheme.light(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -488,9 +488,9 @@ void main() {
     );
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('fullscreen lyrics switch reflects accessible navigation '
-        '(Mornye: $mornye)', (tester) async {
+        '(Muses: $muses)', (tester) async {
       SharedPreferences.setMockInitialValues({});
       debugDesktopPlatformOverride = false;
       addTearDown(() => debugDesktopPlatformOverride = null);
@@ -507,8 +507,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

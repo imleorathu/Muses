@@ -2,57 +2,57 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/controllers/collapsing_header_scroll_mixin.dart';
-import 'package:mornye/controllers/local_track_batch_actions.dart';
-import 'package:mornye/controllers/selection_mode_mixin.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/home_pin.dart';
-import 'package:mornye/models/library_database_models.dart'
+import 'package:muses/controllers/collapsing_header_scroll_mixin.dart';
+import 'package:muses/controllers/local_track_batch_actions.dart';
+import 'package:muses/controllers/selection_mode_mixin.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/home_pin.dart';
+import 'package:muses/models/library_database_models.dart'
     show LocalLibraryItem;
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/library_artist_songs_provider.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/library_genres_provider.dart';
-import 'package:mornye/providers/library_song_reads.dart';
-import 'package:mornye/screens/mornye_library_screen.dart'
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/library_artist_songs_provider.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/library_genres_provider.dart';
+import 'package:muses/providers/library_song_reads.dart';
+import 'package:muses/screens/muses_library_screen.dart'
     show LibraryBrowseArtwork;
-import 'package:mornye/providers/library_mixes_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/batch_track_actions.dart';
-import 'package:mornye/services/library_mixes.dart';
-import 'package:mornye/services/local_track_redownload_service.dart';
-import 'package:mornye/services/playable_media.dart' show PlayableMedia;
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/album_related_shelves.dart'
+import 'package:muses/providers/library_mixes_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/batch_track_actions.dart';
+import 'package:muses/services/library_mixes.dart';
+import 'package:muses/services/local_track_redownload_service.dart';
+import 'package:muses/services/playable_media.dart' show PlayableMedia;
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/album_related_shelves.dart'
     show openLibraryAlbum;
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/collection_scaffold.dart';
-import 'package:mornye/widgets/desktop/artist_album_sections.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_selection.dart';
-import 'package:mornye/widgets/desktop/detail_header.dart';
-import 'package:mornye/widgets/desktop/library_track_menu.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/home_pin_action.dart';
-import 'package:mornye/widgets/library_mix_cover.dart';
-import 'package:mornye/widgets/library_selection_playback_actions.dart';
-import 'package:mornye/widgets/library_track_selection_bar.dart';
-import 'package:mornye/widgets/mornye_artist_header.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
-import 'package:mornye/widgets/queue_swipe.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/collection_scaffold.dart';
+import 'package:muses/widgets/desktop/artist_album_sections.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_selection.dart';
+import 'package:muses/widgets/desktop/detail_header.dart';
+import 'package:muses/widgets/desktop/library_track_menu.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/home_pin_action.dart';
+import 'package:muses/widgets/library_mix_cover.dart';
+import 'package:muses/widgets/library_selection_playback_actions.dart';
+import 'package:muses/widgets/library_track_selection_bar.dart';
+import 'package:muses/widgets/muses_artist_header.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/widgets/queue_swipe.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// A mix's name: what it gathers, such as "Hip-Hop Mix".
 String libraryMixTitle(AppLocalizations l10n, LibraryMix mix) =>
@@ -159,7 +159,7 @@ class LibraryMixScreen extends ConsumerStatefulWidget {
        allArtists = false,
        onOpenArtist = null;
 
-  /// Mornye desktop's All Artists beside the artist list: every artist's
+  /// Muses desktop's All Artists beside the artist list: every artist's
   /// albums in turn, each under the artist's name. [onOpenArtist] shows one
   /// artist's own page.
   const LibraryMixScreen.allArtists({
@@ -194,7 +194,7 @@ class LibraryMixScreen extends ConsumerStatefulWidget {
   final String? artist;
   final Widget? toolbar;
 
-  /// Mornye desktop beside the artist list: the artist's name over each
+  /// Muses desktop beside the artist list: the artist's name over each
   /// album's cover and songs, as a desktop music library app lays it out.
   final bool albumSections;
 
@@ -305,8 +305,8 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
           : null,
     );
     // The album layout keeps the page's own gray, as the album grid did.
-    if (context.isMornye && !widget.albumSections) {
-      return MornyeArtistSurface(
+    if (context.isMuses && !widget.albumSections) {
+      return MusesArtistSurface(
         imageSource: _summary.cover,
         neutralActions: true,
         child: Builder(builder: _buildPage),
@@ -540,7 +540,7 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
     };
     return AlbumDetailHeader(
       title: title,
-      immersive: context.isMornye,
+      immersive: context.isMuses,
       expandedHeight: calculateExpandedHeight(context),
       showTitleInAppBar: false,
       showTitleListenable: showTitleNotifier,
@@ -557,11 +557,11 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
                 style: isDesktopPlatform
                     ? desktopDetailSubtitleStyle(header)
                     : TextStyle(
-                        color: context.isMornye
+                        color: context.isMuses
                             ? colorScheme.primary
                             : HeaderPalette.of(header).onSurfaceVariant,
                         fontSize: context.tokens.headerSubtitleSize,
-                        fontWeight: context.isMornye
+                        fontWeight: context.isMuses
                             ? FontWeight.w400
                             : FontWeight.w600,
                       ),

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/link/client/link_client_discovery.dart';
-import 'package:mornye/services/local_network_access.dart';
+import 'package:muses/services/link/client/link_client_discovery.dart';
+import 'package:muses/services/local_network_access.dart';
 
 final _fp = 'ab' * 32;
 

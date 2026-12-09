@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/android_keyboard_lifecycle.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/android_keyboard_lifecycle.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
 
 /// Run with android_keyboard_resume_driver.dart on a dedicated emulator.
 /// Uses the real Android keyboard, Home action and native touch dispatch.
@@ -45,7 +45,7 @@ void main() {
     );
 
     for (var cycle = 0; cycle < 4; cycle++) {
-      final mornye = cycle >= 2;
+      final muses = cycle >= 2;
       final sheet = cycle.isOdd;
       var tapped = false;
       final lifecycle = _BackgroundRoundTrip();
@@ -65,8 +65,8 @@ void main() {
         ProviderScope(
           overrides: [settingsProvider.overrideWith(_Settings.new)],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

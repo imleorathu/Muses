@@ -58,7 +58,7 @@ Uri _subsonicTarget(
   path.add('$method.view');
   final parameters = <String, String>{
     'v': '1.16.1',
-    'c': 'Mornye',
+    'c': 'Muses',
     'f': 'json',
     ...arguments,
   };
@@ -418,8 +418,8 @@ class SubsonicClient {
   }
 
   /// The lyrics of [song] from the OpenSubsonic songLyrics extension, as
-  /// LRC or plain text; empty when the server has none. A Mornye desktop
-  /// also sends the stored text (`mornyeRaw`), which keeps word timing.
+  /// LRC or plain text; empty when the server has none. A Muses desktop
+  /// also sends the stored text (`musesRaw`), which keeps word timing.
   /// Throws when the server lacks the extension.
   Future<String> lyrics(SubsonicSong song) async {
     final enhanced = await _supportsSongLyricsV2();
@@ -431,7 +431,7 @@ class SubsonicClient {
       _subsonicMap(result['lyricsList'])['structuredLyrics'],
     );
     for (final entry in entries) {
-      if (entry['mornyeRaw'] case final String raw when raw.trim().isNotEmpty) {
+      if (entry['musesRaw'] case final String raw when raw.trim().isNotEmpty) {
         return raw;
       }
     }
@@ -649,7 +649,7 @@ class SubsonicClient {
     return '${two(time ~/ 60000)}:${two(time ~/ 1000 % 60)}.${three(time % 1000)}';
   }
 
-  /// Every song of the server once. A Mornye desktop (`type: "mornye"`)
+  /// Every song of the server once. A Muses desktop (`type: "muses"`)
   /// pages them through an empty `search3` query, which answers the same
   /// song objects as `getAlbum`; other servers are walked album by album.
   Stream<SubsonicSong> catalog({
@@ -657,13 +657,13 @@ class SubsonicClient {
   }) async* {
     await checkpoint();
     final first = await _albumList(0);
-    _catalogNewestFirst = first['type'] == 'mornye';
+    _catalogNewestFirst = first['type'] == 'muses';
     yield* _catalogNewestFirst
         ? _searchCatalog(checkpoint)
         : _albumCatalog(first, checkpoint);
   }
 
-  /// Whether [catalog] lists songs newest first: a Mornye desktop pages them
+  /// Whether [catalog] lists songs newest first: a Muses desktop pages them
   /// in its export order, its Library's latest sort. Known by the first song.
   bool get catalogNewestFirst => _catalogNewestFirst;
   bool _catalogNewestFirst = false;

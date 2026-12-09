@@ -142,7 +142,7 @@ class PinyinData {
 
   factory PinyinData.parse(String data) {
     final lines = data.split('\n');
-    if (lines.isEmpty || lines.first != 'mornye-pinyin 1') {
+    if (lines.isEmpty || lines.first != 'muses-pinyin 1') {
       throw const FormatException('Unknown pinyin data');
     }
     final readings = <String>[];

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/radio/radio_database.dart';
-import 'package:mornye/services/radio/radio_station.dart';
+import 'package:muses/services/radio/radio_database.dart';
+import 'package:muses/services/radio/radio_station.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 RadioStation _station(String key, {String? name}) => RadioStation(

@@ -2,31 +2,31 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/artist_picture_provider.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/library_mixes_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/screens/library_mix_screen.dart';
-import 'package:mornye/services/library_mixes.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/decorative_phase.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/library_mix_cover.dart';
-import 'package:mornye/widgets/library_radio_art.dart';
-import 'package:mornye/widgets/library_track_selection_bar.dart';
-import 'package:mornye/widgets/mornye_mix_banner.dart';
-import 'package:mornye/widgets/mornye_radio_pick.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/artist_picture_provider.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/library_mixes_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/screens/library_mix_screen.dart';
+import 'package:muses/services/library_mixes.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/decorative_phase.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/library_mix_cover.dart';
+import 'package:muses/widgets/library_radio_art.dart';
+import 'package:muses/widgets/library_track_selection_bar.dart';
+import 'package:muses/widgets/muses_mix_banner.dart';
+import 'package:muses/widgets/muses_radio_pick.dart';
+import 'package:muses/widgets/track_card.dart';
 
 import 'support/fixed_settings.dart';
 import 'support/tooltip_finder.dart';
@@ -87,9 +87,9 @@ final _radio = LibraryMixView(
 
 void main() {
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets('Home lists the mixes and opens one '
-          '(desktop: $desktop, Mornye: $mornye)', (tester) async {
+          '(desktop: $desktop, Muses: $muses)', (tester) async {
         debugDesktopPlatformOverride = desktop;
         addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = desktop
@@ -97,7 +97,7 @@ void main() {
             : const Size(430, 932);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        await _pumpHome(tester, mornye: mornye, mixes: [_mix]);
+        await _pumpHome(tester, muses: muses, mixes: [_mix]);
 
         final title = find.text('Hip-Hop Mix');
         await tester.scrollUntilVisible(
@@ -108,17 +108,17 @@ void main() {
         // Rows take taps again once the scroll comes to rest.
         await tester.pump(const Duration(seconds: 1));
         expect(find.text('Tyler, The Creator and Frank Ocean'), findsOneWidget);
-        if (mornye) {
+        if (muses) {
           expect(find.text('Top Picks for You'), findsOneWidget);
           expect(find.text('Made for You'), findsOneWidget);
-          expect(find.byType(MornyeMixBanner), findsOneWidget);
+          expect(find.byType(MusesMixBanner), findsOneWidget);
           expect(find.text('Mixes for you'), findsNothing);
           // Music's Home has no tools.
           expect(find.text('Shortcuts', skipOffstage: false), findsNothing);
         } else {
           expect(find.text('Mixes for you'), findsOneWidget);
           expect(find.byType(LibraryMixCover), findsOneWidget);
-          expect(find.byType(MornyeMixBanner), findsNothing);
+          expect(find.byType(MusesMixBanner), findsNothing);
         }
 
         await tester.tap(title);
@@ -139,7 +139,7 @@ void main() {
     }
   }
 
-  testWidgets('the Mornye Top Picks keep their banners when Home hides and '
+  testWidgets('the Muses Top Picks keep their banners when Home hides and '
       'shows again', (tester) async {
     debugDesktopPlatformOverride = false;
     addTearDown(() => debugDesktopPlatformOverride = null);
@@ -148,33 +148,33 @@ void main() {
     addTearDown(tester.view.reset);
     final tickers = ValueNotifier(true);
     addTearDown(tickers.dispose);
-    await _pumpHome(tester, mornye: true, mixes: [_mix], tickers: tickers);
-    final banner = find.byType(MornyeMixBanner);
+    await _pumpHome(tester, muses: true, mixes: [_mix], tickers: tickers);
+    final banner = find.byType(MusesMixBanner);
     expect(banner, findsOneWidget);
-    final made = tester.widget<MornyeMixBanner>(banner);
+    final made = tester.widget<MusesMixBanner>(banner);
     expect(DecorativePhase.debugClockRunning, isTrue);
 
     // Another tab only stops the drift.
     tickers.value = false;
     await tester.pump();
-    expect(tester.widget<MornyeMixBanner>(banner), same(made));
+    expect(tester.widget<MusesMixBanner>(banner), same(made));
     expect(DecorativePhase.debugClockRunning, isFalse);
     tickers.value = true;
     await tester.pump();
-    expect(tester.widget<MornyeMixBanner>(banner), same(made));
+    expect(tester.widget<MusesMixBanner>(banner), same(made));
     expect(DecorativePhase.debugClockRunning, isTrue);
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('a long press on a phone row selects songs for the Library '
-        'actions (Mornye: $mornye)', (tester) async {
+        'actions (Muses: $muses)', (tester) async {
       debugDesktopPlatformOverride = false;
       addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = const Size(430, 932);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await _pumpMix(tester, mornye: mornye);
+      await _pumpMix(tester, muses: muses);
       expect(find.byType(LibraryTrackSelectionBar), findsNothing);
 
       final first = find.text('Song 0');
@@ -219,9 +219,9 @@ void main() {
     });
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('a station shows three artists in circles, its name and '
-        '"Radio Station", and opens as a mix (Mornye: $mornye)', (
+        '"Radio Station", and opens as a mix (Muses: $muses)', (
       tester,
     ) async {
       debugDesktopPlatformOverride = false;
@@ -232,7 +232,7 @@ void main() {
       final asked = <String>[];
       await _pumpHome(
         tester,
-        mornye: mornye,
+        muses: muses,
         mixes: [_radio],
         overrides: [
           savedArtistPictureProvider.overrideWith((ref, artist) async {
@@ -251,10 +251,10 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Radio Station'), findsOneWidget);
       expect(
-        find.byType(mornye ? MornyeRadioPick : LibraryRadioCover),
+        find.byType(muses ? MusesRadioPick : LibraryRadioCover),
         findsOneWidget,
       );
-      expect(find.byType(MornyeMixBanner), findsNothing);
+      expect(find.byType(MusesMixBanner), findsNothing);
       expect(find.byType(LibraryMixCover), findsNothing);
       // The station's artist large, two similar artists smaller; the fourth
       // has no circle.
@@ -283,8 +283,8 @@ void main() {
     });
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('an emptied mix says so without Play (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('an emptied mix says so without Play (Muses: $muses)', (
       tester,
     ) async {
       debugDesktopPlatformOverride = false;
@@ -294,7 +294,7 @@ void main() {
       addTearDown(tester.view.reset);
       await _pumpMix(
         tester,
-        mornye: mornye,
+        muses: muses,
         view: LibraryMixView(mix: _mix.mix, items: const []),
       );
       await tester.pump(const Duration(milliseconds: 600));
@@ -305,7 +305,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Play on a mix without files says so (Mornye: $mornye)', (
+    testWidgets('Play on a mix without files says so (Muses: $muses)', (
       tester,
     ) async {
       debugDesktopPlatformOverride = false;
@@ -313,7 +313,7 @@ void main() {
       tester.view.physicalSize = const Size(430, 932);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await _pumpMix(tester, mornye: mornye);
+      await _pumpMix(tester, muses: muses);
       await tester.pump(const Duration(milliseconds: 600));
       await tester.tap(find.text('Play'));
       // The files are looked up on disk.
@@ -343,13 +343,13 @@ void main() {
               ),
             ],
             child: MaterialApp(
-              theme: MornyeTheme.build(Brightness.dark),
+              theme: MusesTheme.build(Brightness.dark),
               home: MediaQuery(
                 data: MediaQueryData(textScaler: TextScaler.linear(scale)),
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: MornyeRadioPick(
-                    seed: mornyeBannerSeed('artistRadio/nova lane'),
+                  child: MusesRadioPick(
+                    seed: musesBannerSeed('artistRadio/nova lane'),
                     title: 'Nova Lane & Similar Artists',
                     subtitle: 'Radio Station',
                     artists: _radio.mix.artists,
@@ -375,7 +375,7 @@ void main() {
   });
 
   testWidgets('Home leaves the section out without mixes', (tester) async {
-    await _pumpHome(tester, mornye: false, mixes: const []);
+    await _pumpHome(tester, muses: false, mixes: const []);
     expect(find.text('Shortcuts'), findsOneWidget);
     expect(find.text('Mixes for you'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -385,7 +385,7 @@ void main() {
     late ProviderContainer container;
     await _pumpHome(
       tester,
-      mornye: false,
+      muses: false,
       mixesProvider: (ref) async => ref.watch(_arrivingMixes),
       onContainer: (value) => container = value,
     );
@@ -545,7 +545,7 @@ void main() {
 
 Future<void> _pumpMix(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   LibraryMixView? view,
 }) async {
   await tester.pumpWidget(
@@ -557,7 +557,7 @@ Future<void> _pumpMix(
         downloadHistoryProvider.overrideWith(_History.new),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: LibraryMixScreen(view: view ?? _mix),
@@ -570,7 +570,7 @@ Future<void> _pumpMix(
 
 Future<void> _pumpHome(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   List<LibraryMixView> mixes = const [],
   Future<List<LibraryMixView>> Function(Ref ref)? mixesProvider,
   void Function(ProviderContainer container)? onContainer,
@@ -604,7 +604,7 @@ Future<void> _pumpHome(
           return child!;
         },
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: tickers == null

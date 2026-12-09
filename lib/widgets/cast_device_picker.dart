@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoColors, CupertinoDynamicColor;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/cast_output.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/cast_output.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
 
 /// The protocol names of [kinds] (every named kind when null) as one phrase,
 /// such as "Google Cast, DLNA and FCast".
@@ -180,7 +180,7 @@ class _CastDeviceListState extends State<CastDeviceList> {
         // A session of a kind this sheet does not list belongs to another row.
         final connected =
             output.connected && (kinds == null || kinds.contains(output.kind));
-        if (context.isMornye && isDesktopPlatform) {
+        if (context.isMuses && isDesktopPlatform) {
           return _desktop(context, devices, connected: connected);
         }
         return Column(

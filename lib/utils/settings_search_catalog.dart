@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/services/spatial_audio.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/exclusive_output_labels.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/services/spatial_audio.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/exclusive_output_labels.dart';
 
 /// A control or submenu that can be discovered from the root Settings search.
 ///
@@ -108,7 +108,7 @@ class SettingsSearchCatalog {
              title: l10n.appearanceGlassOutlines,
              subtitle: l10n.appearanceGlassOutlinesSubtitle,
              keywords: const [
-               'mornye',
+               'muses',
                'liquid glass',
                'border',
                'rim',
@@ -540,7 +540,7 @@ class SettingsSearchCatalog {
                title: l10n.motionArtworkFullScreen,
                subtitle: l10n.motionArtworkFullScreenDescription,
                keywords: const [
-                 'mornye',
+                 'muses',
                  'immersive',
                  'animated cover',
                  'status bar',
@@ -629,7 +629,7 @@ class SettingsSearchCatalog {
              title: l10n.playerMovingBackground,
              subtitle: l10n.playerMovingBackgroundDescription,
              keywords: const [
-               'mornye',
+               'muses',
                'animated background',
                'fluid',
                'blur',
@@ -1308,7 +1308,7 @@ class SettingsSearchCatalog {
            keywords: [
              'default tab',
              l10n.navHome,
-             l10n.mornyeSearch,
+             l10n.musesSearch,
              l10n.navLibrary,
              if (showsRadioTab) l10n.navRadio,
            ],

@@ -5,20 +5,20 @@ const _homeShelfCoverSize = 120.0;
 const _homeMixCoverSize = 152.0;
 const _homeDesktopShelfCoverSize = 168.0;
 const _homeDesktopMixCoverSize = 192.0;
-const _homeMornyeShelfGap = 16.0;
+const _homeMusesShelfGap = 16.0;
 
 /// Measured on the reference app's desktop Home: 204pt covers 20pt apart.
-const _homeMornyeDesktopCoverSize = 204.0;
-const _homeMornyeDesktopShelfGap = 20.0;
+const _homeMusesDesktopCoverSize = 204.0;
+const _homeMusesDesktopShelfGap = 20.0;
 
 /// The pane width from which the Material desktop Home sets Continue
 /// listening and Shortcuts side by side.
 const _homeDesktopColumnsMinWidth = 720.0;
 
 /// Whether Home lays out for a pointer and a wide pane rather than a phone:
-/// the Material desktop app. The Mornye style keeps its own Home.
+/// the Material desktop app. The Muses style keeps its own Home.
 bool _homeDesktop(BuildContext context) =>
-    isDesktopPlatform && !context.isMornye;
+    isDesktopPlatform && !context.isMuses;
 
 double _homeShelfCoverSizeOf(BuildContext context) =>
     _homeDesktop(context) ? _homeDesktopShelfCoverSize : _homeShelfCoverSize;
@@ -26,10 +26,10 @@ double _homeShelfCoverSizeOf(BuildContext context) =>
 double _homeMixCoverSizeOf(BuildContext context) =>
     _homeDesktop(context) ? _homeDesktopMixCoverSize : _homeMixCoverSize;
 
-double _homeShelfRadiusOf(BuildContext context) => context.isMornye ? 10 : 20;
+double _homeShelfRadiusOf(BuildContext context) => context.isMuses ? 10 : 20;
 
 bool _homeCompactText(BuildContext context) =>
-    context.isMornye && isDesktopPlatform;
+    context.isMuses && isDesktopPlatform;
 
 bool _libraryItemExplicit(UnifiedLibraryItem? item) =>
     item?.localItem?.explicit == true || item?.historyItem?.explicit == true;
@@ -440,7 +440,7 @@ class _HomeSections extends ConsumerWidget {
   /// Horizontal page margin, wider on tablets.
   final double inset;
 
-  /// On a Mornye phone each section resizes inside the page's lazy list.
+  /// On a Muses phone each section resizes inside the page's lazy list.
   final AppMotionSpec? sliverMotion;
 
   @override
@@ -459,9 +459,9 @@ class _HomeSections extends ConsumerWidget {
     final hasResume =
         showPlayer &&
         ref.watch(playbackResumeProvider.select((s) => s.value != null));
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     // Without a listening record the day's albums take On repeat's place.
-    // Mornye's Top Picks offer the first of them either way.
+    // Muses's Top Picks offer the first of them either way.
     final recordsListening =
         showPlayer &&
         ref.watch(settingsProvider.select((s) => s.listeningStatisticsEnabled));
@@ -483,7 +483,7 @@ class _HomeSections extends ConsumerWidget {
     // On Material phones and tablets the pins sit among the Shortcuts, so
     // the section stays while either is left.
     final hasShortcuts =
-        !mornye && _HomeShortcuts.hasContent(ref, pins: !_homeDesktop(context));
+        !muses && _HomeShortcuts.hasContent(ref, pins: !_homeDesktop(context));
     // The desktop top holds Continue listening and Shortcuts, so it stands
     // where the person put the first of the two.
     final order = layout.sections;
@@ -522,24 +522,24 @@ class _HomeSections extends ConsumerWidget {
           ? shelf(loads, homeOnRepeatProvider) ?? const <HomeRepeatTrack>[]
           : const <HomeRepeatTrack>[];
       final dayAlbums =
-          mornye && reads(HomeSection.topPicks) ||
+          muses && reads(HomeSection.topPicks) ||
               !recordsListening && reads(HomeSection.onRepeat)
           ? shelf(loads, homeLibraryAlbumsProvider) ??
                 const <LibraryBrowseEntry>[]
           : const <LibraryBrowseEntry>[];
       // Hidden Top Picks leave their albums to From your Library.
-      final pickedAlbums = mornye && layout.shows(HomeSection.topPicks)
+      final pickedAlbums = muses && layout.shows(HomeSection.topPicks)
           ? dayAlbums.take(_homeTopPickLibraryAlbums).toList()
           : const <LibraryBrowseEntry>[];
       final libraryAlbums = recordsListening
           ? const <LibraryBrowseEntry>[]
           : dayAlbums.skip(pickedAlbums.length).toList();
-      final mixes = showPlayer && !mornye && reads(HomeSection.mixes)
+      final mixes = showPlayer && !muses && reads(HomeSection.mixes)
           ? shelf(loads, libraryMixesProvider)
           : null;
       final newReleases =
           reads(HomeSection.newReleases) ||
-              mornye && reads(HomeSection.topPicks)
+              muses && reads(HomeSection.topPicks)
           ? shelf(loads, homeNewReleasesProvider) ?? const <WeeklyRelease>[]
           : const <WeeklyRelease>[];
       final recommended = reads(HomeSection.recommended)
@@ -548,7 +548,7 @@ class _HomeSections extends ConsumerWidget {
 
       // Shown or not, played albums keep the Continue listening card away.
       final readsRecentlyPlayed =
-          mornye &&
+          muses &&
           showPlayer &&
           (reads(HomeSection.recentlyPlayed) || showContinue);
       final recentlyPlayed = readsRecentlyPlayed
@@ -559,13 +559,13 @@ class _HomeSections extends ConsumerWidget {
       // loads, it would show and then give way to Recently Played.
       final recentlyPlayedLoading =
           readsRecentlyPlayed && !answered(homeRecentlyPlayedProvider);
-      final pickedReleases = mornye && !offline
+      final pickedReleases = muses && !offline
           ? newReleases.take(_homeTopPickReleases).toList()
           : const <WeeklyRelease>[];
-      final readsTopPicks = mornye && reads(HomeSection.topPicks);
+      final readsTopPicks = muses && reads(HomeSection.topPicks);
       if (readsTopPicks) {
         // Ready before the shelf's first frame.
-        warmMornyeBannerField();
+        warmMusesBannerField();
         loads.addAll([
           homeTopPicksProvider,
           if (showPlayer) libraryMixesProvider,
@@ -634,7 +634,7 @@ class _HomeSections extends ConsumerWidget {
               inset: inset,
               child: const _HomeContinueListeningCard(),
             ),
-          // Mornye exposes these tools in the player and Settings.
+          // Muses exposes these tools in the player and Settings.
           if (hasShortcuts)
             HomeSection.shortcuts: _HomeSection(
               title: l10n.homeShortcuts,
@@ -649,7 +649,7 @@ class _HomeSections extends ConsumerWidget {
             shelf: true,
             child: _HomeSpokenContinueShelf(
               items: spoken,
-              inset: mornye ? inset + 8 : inset,
+              inset: muses ? inset + 8 : inset,
             ),
           ),
         if (quickSongs.isNotEmpty)
@@ -659,12 +659,12 @@ class _HomeSections extends ConsumerWidget {
             shelf: true,
             child: _HomeQuickPlay(
               songs: quickSongs,
-              inset: mornye ? inset + 8 : inset,
+              inset: muses ? inset + 8 : inset,
             ),
           ),
         // On Material phones and tablets the pins sit among the Shortcuts.
         if (reads(HomeSection.pins) &&
-            (mornye || _homeDesktop(context)) &&
+            (muses || _homeDesktop(context)) &&
             _HomePinsSection.hasContent(ref))
           HomeSection.pins: _HomePinsSection(inset: inset),
         if (reads(HomeSection.link) && _HomeLinkSection.hasContent(ref))
@@ -673,7 +673,7 @@ class _HomeSections extends ConsumerWidget {
           HomeSection.hiRes: _HomeHiResSection(inset: inset),
         // Built after startup settles when nothing is cached: the sections'
         // size animation opens its space rather than letting it jump in.
-        if (!mornye && mixes != null && mixes.isNotEmpty)
+        if (!muses && mixes != null && mixes.isNotEmpty)
           HomeSection.mixes: _HomeSection(
             title: l10n.homeMixesForYou,
             inset: inset,
@@ -688,7 +688,7 @@ class _HomeSections extends ConsumerWidget {
             child: _HomeRecentlyAddedShelf(
               items: recentlyAdded.items,
               trackCount: recentlyAdded.trackCount,
-              inset: mornye ? inset + 8 : inset,
+              inset: muses ? inset + 8 : inset,
             ),
           ),
         if (newEpisodes.isNotEmpty)
@@ -700,7 +700,7 @@ class _HomeSections extends ConsumerWidget {
                 pushPage<void>(context, (_) => const PodcastsScreen()),
             child: _HomeNewEpisodesShelf(
               episodes: newEpisodes.take(_homeSpokenShelfLimit).toList(),
-              inset: mornye ? inset + 8 : inset,
+              inset: muses ? inset + 8 : inset,
             ),
           ),
         if (stations.isNotEmpty)
@@ -712,7 +712,7 @@ class _HomeSections extends ConsumerWidget {
                 pushPage<void>(context, (_) => const RadioScreen()),
             child: _HomeStationsShelf(
               stations: stations,
-              inset: mornye ? inset + 8 : inset,
+              inset: muses ? inset + 8 : inset,
             ),
           ),
         if (readsUnfinished && _HomeUnfinishedSection.hasContent(ref))
@@ -726,7 +726,7 @@ class _HomeSections extends ConsumerWidget {
                 pushPage<void>(context, (_) => const _HomeRecommendedPage()),
             child: _HomeRecommendationsShelf(
               tracks: recommended,
-              inset: mornye ? inset + 8 : inset,
+              inset: muses ? inset + 8 : inset,
             ),
           ),
         if (newReleases.isNotEmpty && !offline)
@@ -740,7 +740,7 @@ class _HomeSections extends ConsumerWidget {
             ),
             child: _HomeNewReleasesShelf(
               releases: newReleases,
-              inset: mornye ? inset + 8 : inset,
+              inset: muses ? inset + 8 : inset,
             ),
           ),
         if (onRepeat.isNotEmpty)
@@ -750,7 +750,7 @@ class _HomeSections extends ConsumerWidget {
             shelf: true,
             child: _HomeOnRepeatShelf(
               tracks: onRepeat,
-              inset: mornye ? inset + 8 : inset,
+              inset: muses ? inset + 8 : inset,
             ),
           )
         else if (libraryAlbums.isNotEmpty)
@@ -760,7 +760,7 @@ class _HomeSections extends ConsumerWidget {
             shelf: true,
             child: _HomeLibraryAlbumsShelf(
               albums: libraryAlbums,
-              inset: mornye ? inset + 8 : inset,
+              inset: muses ? inset + 8 : inset,
             ),
           ),
       };
@@ -784,7 +784,7 @@ class _HomeSections extends ConsumerWidget {
       settled =
           bare &&
           loads.difference(shownLoads).every(answered) &&
-          !(mornye && showPlayer && !answered(homeRecentlyPlayedProvider));
+          !(muses && showPlayer && !answered(homeRecentlyPlayedProvider));
     }
     final sections = {
       for (final section in order)
@@ -795,10 +795,10 @@ class _HomeSections extends ConsumerWidget {
     if (settled) {
       nothingYet = ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: MediaQuery.sizeOf(context).height * (mornye ? 0.5 : 0.3),
+          minHeight: MediaQuery.sizeOf(context).height * (muses ? 0.5 : 0.3),
         ),
         // With another app playing, nothing played is recorded here. A
-        // Mornye computer draws it as every page's gray notice.
+        // Muses computer draws it as every page's gray notice.
         child: EmptyState(
           icon: Icons.music_note,
           title: l10n.homeNothingYetTitle,
@@ -820,7 +820,7 @@ class _HomeSections extends ConsumerWidget {
     if (sections.isEmpty && !bare && shownLoads.every(answered)) {
       allHidden = ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: MediaQuery.sizeOf(context).height * (mornye ? 0.5 : 0.3),
+          minHeight: MediaQuery.sizeOf(context).height * (muses ? 0.5 : 0.3),
         ),
         child: EmptyState(
           icon: Icons.visibility_off_outlined,
@@ -836,7 +836,7 @@ class _HomeSections extends ConsumerWidget {
       );
     }
 
-    final notice = mornye && sections.isEmpty ? nothingYet ?? allHidden : null;
+    final notice = muses && sections.isEmpty ? nothingYet ?? allHidden : null;
     final footer = [
       ?nothingYet,
       if (allHidden != null)
@@ -884,16 +884,16 @@ class _HomeSections extends ConsumerWidget {
       );
     }
 
-    // Mornye desktop spaces its sections as the reference app does.
-    final desktopMornye = mornye && isDesktopPlatform;
+    // Muses desktop spaces its sections as the reference app does.
+    final desktopMuses = muses && isDesktopPlatform;
     return notice ??
         Padding(
-          padding: EdgeInsets.only(top: desktopMornye ? 2 : 8, bottom: 24),
+          padding: EdgeInsets.only(top: desktopMuses ? 2 : 8, bottom: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (index, section) in sections.values.indexed) ...[
-                if (index > 0) SizedBox(height: desktopMornye ? 23 : 28),
+                if (index > 0) SizedBox(height: desktopMuses ? 23 : 28),
                 section,
               ],
               ...footer,
@@ -922,7 +922,7 @@ class _HomeEditButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     // A neutral capsule on a computer, as beside an album's Play.
-    child: _homeMornyeDesktop(context)
+    child: _homeMusesDesktop(context)
         ? HeaderFilledButton(
             icon: Icons.tune,
             label: context.l10n.homeEdit,
@@ -1089,8 +1089,8 @@ class _HomeSection extends StatelessWidget {
         else
           Padding(
             padding: EdgeInsets.symmetric(
-              // A Mornye phone's cards start under the heading.
-              horizontal: context.isMornye && !isDesktopPlatform
+              // A Muses phone's cards start under the heading.
+              horizontal: context.isMuses && !isDesktopPlatform
                   ? inset + 8
                   : inset,
             ),
@@ -1186,8 +1186,8 @@ class _HomeContinueListeningCardState
     final album = mediaItem.album ?? '';
     final hero = widget.hero;
     final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-    // Mornye uses a neutral surface for the resume card.
-    final neutral = context.isMornye;
+    // Muses uses a neutral surface for the resume card.
+    final neutral = context.isMuses;
     final onContainer = neutral
         ? colorScheme.onSurface
         : colorScheme.onPrimaryContainer;
@@ -1264,7 +1264,7 @@ class _HomeContinueListeningCardState
       ),
     );
 
-    if (_homeMornyeDesktop(context)) {
+    if (_homeMusesDesktop(context)) {
       // No card on a computer: the cover and text sit on the page, with the
       // album page's Play capsule as the one action.
       const coverSize = 120.0;
@@ -1470,7 +1470,7 @@ class _HomeContinueListeningProgress extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
-    final neutral = context.isMornye;
+    final neutral = context.isMuses;
     final durationMs = duration.inMilliseconds;
     final visible = TickerMode.valuesOf(context).enabled;
     final Duration position =
@@ -1482,7 +1482,7 @@ class _HomeContinueListeningProgress extends ConsumerWidget {
     final progress = durationMs > 0
         ? (positionMs / durationMs).clamp(0.0, 1.0)
         : 0.0;
-    if (_homeMornyeDesktop(context)) {
+    if (_homeMusesDesktop(context)) {
       return RepaintBoundary(
         child: Directionality(
           textDirection: TextDirection.ltr,
@@ -1530,7 +1530,7 @@ class _HomeShelf extends StatelessWidget {
   /// Null for the platform's shelf cover size.
   final double? coverSize;
 
-  /// Sets every tile in rows on a Mornye computer, as a page that shows a
+  /// Sets every tile in rows on a Muses computer, as a page that shows a
   /// shelf in full.
   final bool wrap;
 
@@ -1541,7 +1541,7 @@ class _HomeShelf extends StatelessWidget {
     if (wrap && _homeCompactText(context)) {
       return _HomeShelfRows(
         inset: inset,
-        gap: _homeMornyeDesktopShelfGap,
+        gap: _homeMusesDesktopShelfGap,
         children: [for (var i = 0; i < itemCount; i++) itemBuilder(context, i)],
       );
     }
@@ -1554,11 +1554,11 @@ class _HomeShelf extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: inset),
           itemCount: itemCount,
           separatorBuilder: (_, _) => SizedBox(
-            width: !context.isMornye
+            width: !context.isMuses
                 ? 12
                 : isDesktopPlatform
-                ? _homeMornyeDesktopShelfGap
-                : _homeMornyeShelfGap,
+                ? _homeMusesDesktopShelfGap
+                : _homeMusesShelfGap,
           ),
           itemBuilder: itemBuilder,
         ),
@@ -1588,7 +1588,7 @@ class _HomeShelfRows extends StatelessWidget {
 }
 
 /// Hands [builder] the shelf cover size, fitting about six covers across a
-/// Mornye desktop pane.
+/// Muses desktop pane.
 class _HomeShelfSize extends StatelessWidget {
   const _HomeShelfSize({required this.inset, required this.builder});
 
@@ -1597,11 +1597,11 @@ class _HomeShelfSize extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!context.isMornye) {
+    if (!context.isMuses) {
       return builder(context, _homeShelfCoverSizeOf(context));
     }
     if (!isDesktopPlatform) return builder(context, 160);
-    return builder(context, _homeMornyeDesktopCoverSize);
+    return builder(context, _homeMusesDesktopCoverSize);
   }
 }
 
@@ -1625,7 +1625,7 @@ class _HomeShelfTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
-  /// Ends the title with the explicit mark on a Mornye computer, as the
+  /// Ends the title with the explicit mark on a Muses computer, as the
   /// reference app marks its shelves.
   final bool explicit;
 
@@ -1642,11 +1642,11 @@ class _HomeShelfTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final size = this.size ?? _homeShelfCoverSizeOf(context);
     final radius = _homeShelfRadiusOf(context);
-    // Mornye captions a cover in small regular type on every device; only
+    // Muses captions a cover in small regular type on every device; only
     // its desktop also sets the shelf's heading smaller.
-    final compactText = context.isMornye;
+    final compactText = context.isMuses;
     final marked = explicit && _homeCompactText(context);
-    final tile = MornyeZoomSource(
+    final tile = MusesZoomSource(
       radius: radius,
       child: Semantics(
         button: true,
@@ -2304,9 +2304,9 @@ class _HomeMixesShelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A Mornye computer's shelves are as large as the reference app's.
+    // A Muses computer's shelves are as large as the reference app's.
     final coverSize = _homeCompactText(context)
-        ? _homeMornyeDesktopCoverSize
+        ? _homeMusesDesktopCoverSize
         : _homeMixCoverSizeOf(context);
     return _HomeShelf(
       inset: inset,
@@ -2336,7 +2336,7 @@ class _HomeMixesShelf extends StatelessWidget {
   }
 }
 
-/// The most Library albums and new releases Mornye's Top Picks offer.
+/// The most Library albums and new releases Muses's Top Picks offer.
 const _homeTopPickLibraryAlbums = 3;
 const _homeTopPickReleases = 2;
 
@@ -2431,7 +2431,7 @@ List<_TopPick> _homeTopPicksOrder({
   ]),
 ]);
 
-/// Mornye's first shelf: tall cards, a little over three to the pane on
+/// Muses's first shelf: tall cards, a little over three to the pane on
 /// desktop and one with its neighbor peeking on phones. Mixes and playlists
 /// are banners drawn here, whose color fields move; albums show their cover.
 class _HomeTopPicksShelf extends StatefulWidget {
@@ -2514,7 +2514,7 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
     required Widget child,
     required VoidCallback onTap,
   }) {
-    return MornyeZoomSource(
+    return MusesZoomSource(
       radius: 12,
       child: Semantics(
         button: true,
@@ -2538,7 +2538,7 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
     );
   }
 
-  /// Mixes and playlists share the banner, so they read as Mornye's own
+  /// Mixes and playlists share the banner, so they read as Muses's own
   /// whichever service a playlist came from.
   Widget _banner({
     required int seed,
@@ -2550,7 +2550,7 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
   }) => _card(
     label: subtitle.isEmpty ? title : '$title, $subtitle',
     onTap: onTap,
-    child: MornyeMixBanner(
+    child: MusesMixBanner(
       seed: seed,
       title: title,
       eyebrow: eyebrow,
@@ -2572,7 +2572,7 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
           label: '$title, $subtitle',
           onTap: () =>
               pushCardPage<void>(context, (_) => LibraryMixScreen(view: view)),
-          child: MornyeRadioPick(
+          child: MusesRadioPick(
             seed: seed!,
             title: title,
             subtitle: subtitle,
@@ -2617,7 +2617,7 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
           onTap: () => _openHomeLibraryAlbum(context, album),
           child: _LibraryAlbumArt(
             album: album,
-            builder: (context, artUri) => MornyeAlbumPick(
+            builder: (context, artUri) => MusesAlbumPick(
               artUri: artUri,
               title: album.name,
               eyebrow: l10n.homeFromYourLibrary,
@@ -2637,7 +2637,7 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
             coverUrl: release.coverUrl,
             extensionId: release.providerId,
           ),
-          child: MornyeAlbumPick(
+          child: MusesAlbumPick(
             artUri: release.coverUrl,
             title: release.name,
             eyebrow: l10n.homeNewRelease,
@@ -2657,7 +2657,7 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
               coverUrl: item.coverUrl,
             ),
           ),
-          child: MornyeAlbumPick(
+          child: MusesAlbumPick(
             artUri: item.coverUrl,
             title: item.name,
             eyebrow: l10n.recentTypeAlbum,
@@ -2680,7 +2680,7 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
     final order = widget.picks;
     // Banners beside each other never share a palette, with or without an
     // album between them.
-    final seeds = mornyeBannerSeeds([
+    final seeds = musesBannerSeeds([
       for (final pick in order)
         if (pick case _MixPick(:final view))
           '${view.mix.kind.name}/${view.mix.key}'
@@ -2706,16 +2706,16 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
       builder: (context, constraints) {
         final inset = widget.inset;
         final content = constraints.maxWidth - 2 * inset;
-        final mornyeDesktop = isDesktopPlatform && context.isMornye;
+        final musesDesktop = isDesktopPlatform && context.isMuses;
         // Measured on the reference app: 260pt cards 20pt apart.
-        final gap = mornyeDesktop ? 20.0 : _gap;
-        final width = mornyeDesktop
+        final gap = musesDesktop ? 20.0 : _gap;
+        final width = musesDesktop
             ? math.min(260.0, content)
             : isDesktopPlatform
             ? ((content + _gap) / 4.6 - _gap).clamp(180.0, 320.0)
             // A phone shows one card and a good part of the next.
             : math.min(constraints.maxWidth * 0.61, 280.0);
-        if (widget.wrap && mornyeDesktop) {
+        if (widget.wrap && musesDesktop) {
           // Every card is laid out; the page's own visibility gates the clock.
           final banners = seedOf.any((seed) => seed != null);
           if (_bannerInView != banners) {
@@ -2758,7 +2758,7 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
 
         updateBanners(_shelfOffset);
         return SizedBox(
-          height: width / MornyeMixBanner.aspectRatio,
+          height: width / MusesMixBanner.aspectRatio,
           child: NotificationListener<Notification>(
             onNotification: (notification) {
               switch (notification) {
@@ -2786,7 +2786,7 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
   }
 }
 
-/// Mornye's first section: the day's mixes, with albums and the extension's
+/// Muses's first section: the day's mixes, with albums and the extension's
 /// playlists between them.
 class _HomeTopPicksSection extends ConsumerWidget {
   const _HomeTopPicksSection({
@@ -2879,8 +2879,8 @@ class _HomeShortcuts extends ConsumerWidget {
 
     // The first shortcut is the one emphasized action; the others share a
     // neutral tile so color marks importance rather than varying per tile.
-    // Mornye keeps all shortcut tiles neutral.
-    final emphasized = context.isMornye ? -1 : 0;
+    // Muses keeps all shortcut tiles neutral.
+    final emphasized = context.isMuses ? -1 : 0;
     final tiles = [
       for (final (index, shortcut) in shortcuts.indexed)
         if (_entry(context, ref, shortcut) case final entry)

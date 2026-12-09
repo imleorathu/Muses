@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_row_mapper.dart';
-import 'package:mornye/services/library_schema.dart';
-import 'package:mornye/services/link/features/link_library_lookup.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_row_mapper.dart';
+import 'package:muses/services/library_schema.dart';
+import 'package:muses/services/link/features/link_library_lookup.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {

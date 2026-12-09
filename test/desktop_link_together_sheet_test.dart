@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/services/link/desktop/link_desktop_backend.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_link_devices_button.dart';
-import 'package:mornye/widgets/desktop/desktop_link_devices_sheet.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/services/link/desktop/link_desktop_backend.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_link_devices_button.dart';
+import 'package:muses/widgets/desktop/desktop_link_devices_sheet.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -72,7 +72,7 @@ void main() {
 
   Finder row(String key) => find.byKey(ValueKey(key));
   Finder together() => row('desktop-link-together');
-  // Mornye on a computer draws plain rows; Material keeps settings rows.
+  // Muses on a computer draws plain rows; Material keeps settings rows.
   ({bool selected, VoidCallback? onTap, Widget? trailing}) rowOf(
     Widget widget,
   ) => switch (widget) {
@@ -96,7 +96,7 @@ void main() {
   Future<_Host> pump(
     WidgetTester tester, {
     String? together,
-    bool mornye = false,
+    bool muses = false,
     bool reduceMotion = false,
     Widget body = const DesktopLinkDevicesSheet(),
   }) async {
@@ -108,8 +108,8 @@ void main() {
       ProviderScope(
         overrides: [linkDesktopHostProvider.overrideWith(() => host)],
         child: MaterialApp(
-          theme: mornye
-              ? MornyeTheme.build(Brightness.light)
+          theme: muses
+              ? MusesTheme.build(Brightness.light)
               : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -127,12 +127,12 @@ void main() {
     return host;
   }
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style: alone, this computer is checked and nothing says '
         'Play together', (tester) async {
-      await pump(tester, mornye: mornye);
+      await pump(tester, muses: muses);
       expect(together(), findsNothing);
       expect(item(tester, 'link-device-computer').selected, isTrue);
       expect(item(tester, 'link-device-computer').onTap, isNull);
@@ -142,7 +142,7 @@ void main() {
 
     testWidgets('$style: playing together shows a checked row and no '
         'checked device', (tester) async {
-      await pump(tester, together: 'p1', mornye: mornye);
+      await pump(tester, together: 'p1', muses: muses);
       expect(together(), findsOneWidget);
       expect(
         find.descendant(of: together(), matching: find.text('Play together')),
@@ -160,17 +160,17 @@ void main() {
         tester.widget(
           find.descendant(
             of: together(),
-            matching: find.byType(mornye ? DesktopPlainRow : SettingsItem),
+            matching: find.byType(muses ? DesktopPlainRow : SettingsItem),
           ),
         ),
       );
-      // No card around the rows on a Mornye computer.
+      // No card around the rows on a Muses computer.
       expect(
         find.descendant(
           of: row('desktop-link-devices-sheet'),
           matching: find.byType(SettingsGroup),
         ),
-        mornye ? findsNothing : findsWidgets,
+        muses ? findsNothing : findsWidgets,
       );
       expect(status.selected, isTrue);
       expect(status.trailing, isNotNull);
@@ -283,13 +283,13 @@ void main() {
     expect(color(tester), scheme.primary);
   });
 
-  testWidgets('Mornye keeps the player bar button in neutral ink', (
+  testWidgets('Muses keeps the player bar button in neutral ink', (
     tester,
   ) async {
     await pump(
       tester,
       together: 'p1',
-      mornye: true,
+      muses: true,
       body: const DesktopLinkDevicesButton(),
     );
     final scheme = Theme.of(

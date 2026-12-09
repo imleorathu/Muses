@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/streaming/stream_playlist.dart';
+import 'package:muses/services/streaming/stream_playlist.dart';
 
 void main() {
   final base = Uri.parse('http://radio.example.com/lists/station.m3u');

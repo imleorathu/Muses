@@ -1,6 +1,6 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/providers/media_kinds_wiring.dart';
+import 'package:muses/providers/media_kinds_wiring.dart';
 
 MediaItem _station(String id) => MediaItem(
   id: id,

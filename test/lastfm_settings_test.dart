@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/lastfm/lastfm_service.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/lastfm_settings.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/lastfm/lastfm_service.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/lastfm_settings.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/lastfm_fakes.dart';
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'Last.fm account and playback controls follow the selected style ($mornye)',
+      'Last.fm account and playback controls follow the selected style ($muses)',
       (tester) async {
         final store = MemoryLastfmStore()..session = null;
         final api = FakeLastfmApi();
@@ -28,14 +28,14 @@ void main() {
         try {
           await tester.pumpWidget(
             MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.dark)
+              theme: muses
+                  ? MusesTheme.build(Brightness.dark)
                   : AppTheme.dark(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: SingleChildScrollView(
-                  child: MornyeSettingsTheme(
+                  child: MusesSettingsTheme(
                     child: LastfmSettings(service: service),
                   ),
                 ),

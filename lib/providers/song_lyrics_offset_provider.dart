@@ -5,10 +5,10 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/theme_provider.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('SongLyricsOffsets');
 

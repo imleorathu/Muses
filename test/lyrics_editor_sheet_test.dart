@@ -5,18 +5,18 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/source_metadata_events.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/lyrics_editor_sheet.dart';
-import 'package:mornye/widgets/mornye_player_slider.dart';
-import 'package:mornye/widgets/playback_seek_slider.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/source_metadata_events.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/lyrics_editor_sheet.dart';
+import 'package:muses/widgets/muses_player_slider.dart';
+import 'package:muses/widgets/playback_seek_slider.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -71,7 +71,7 @@ void main() {
     WidgetTester tester,
     String lyrics, {
     bool desktop = false,
-    bool mornye = false,
+    bool muses = false,
     Brightness brightness = Brightness.dark,
     MediaItem item = _item,
     Future<void> Function(PlayerMetadataController metadata)? beforeBuild,
@@ -103,7 +103,7 @@ void main() {
           musicPlayerControllerProvider.overrideWithValue(player),
         ],
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(brightness) : AppTheme.dark(),
+          theme: muses ? MusesTheme.build(brightness) : AppTheme.dark(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -196,14 +196,14 @@ void main() {
     expect(find.widgetWithText(TextField, 'Next lyrics'), findsNothing);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('sync controls only affect the edited song (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('sync controls only affect the edited song (Muses: $muses)', (
       tester,
     ) async {
       final metadata = await open(
         tester,
         '[00:01.00]Original lyrics',
-        mornye: mornye,
+        muses: muses,
       );
       const notPlaying = 'This song is no longer playing';
       expect(find.textContaining(notPlaying), findsNothing);
@@ -365,28 +365,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a light Mornye editor draws its seek bar in the panel\'s ink', (
+  testWidgets('a light Muses editor draws its seek bar in the panel\'s ink', (
     tester,
   ) async {
     await open(
       tester,
       'First line',
       desktop: true,
-      mornye: true,
+      muses: true,
       brightness: Brightness.light,
     );
-    final slider = find.byType(MornyePlayerSlider);
+    final slider = find.byType(MusesPlayerSlider);
     final ink = Theme.of(tester.element(slider)).colorScheme.onSurface;
     // White, the player's color, would not show on the light panel.
-    expect(tester.widget<MornyePlayerSlider>(slider).activeColor, ink);
+    expect(tester.widget<MusesPlayerSlider>(slider).activeColor, ink);
     expect(ink, isNot(Colors.white));
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a Mornye computer edits lines as plain rows with capsules', (
+  testWidgets('a Muses computer edits lines as plain rows with capsules', (
     tester,
   ) async {
-    await open(tester, 'First line\nSecond line', desktop: true, mornye: true);
+    await open(tester, 'First line\nSecond line', desktop: true, muses: true);
     expect(find.byKey(const ValueKey('app-sheet-dialog')), findsOneWidget);
     // Small text in rows of the panel's height, and no close button beside
     // Cancel.
@@ -422,14 +422,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a Mornye computer deletes a line from its small menu button', (
+  testWidgets('a Muses computer deletes a line from its small menu button', (
     tester,
   ) async {
     await open(
       tester,
       '[00:01.00]One\n[00:02.00]Two',
       desktop: true,
-      mornye: true,
+      muses: true,
     );
     await tester.tap(findByTooltip('Line actions').first);
     await tester.pumpAndSettle();

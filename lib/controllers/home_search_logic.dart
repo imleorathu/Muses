@@ -1,5 +1,5 @@
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/extension_provider.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/extension_provider.dart';
 
 bool looksLikeUrlOrSpotifyUri(String text) =>
     text.startsWith('http') || text.startsWith('spotify:');

@@ -268,7 +268,7 @@ Handles<DsdDecoder> decoders;
 Handles<FlacPcmSource> flacSources;
 }
 
-#define JNI_AUDIO(name) Java_com_zarz_mornye_NativeAudio_##name
+#define JNI_AUDIO(name) Java_com_musesapp_muses_NativeAudio_##name
 extern "C" {
 JNIEXPORT jlong JNICALL JNI_AUDIO(openOboe)(JNIEnv *env, jobject, jint rate, jint channels, jint bits, jint device) {
     auto output = std::make_shared<ExclusiveOutput>();

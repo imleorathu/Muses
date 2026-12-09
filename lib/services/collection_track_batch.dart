@@ -4,12 +4,12 @@ import 'dart:isolate';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/models/library_collections.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
-import 'package:mornye/services/sqlite_native_snapshot.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/library_collections.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/services/sqlite_native_snapshot.dart';
+import 'package:muses/utils/logger.dart';
 
 // Small selections cost less inline; reserve worker setup for larger lists.
 const _workerThreshold = 1024;

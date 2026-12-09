@@ -3,21 +3,21 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/download_history.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/services/link/features/link_metadata_update.dart';
-import 'package:mornye/services/link/features/link_phone_features.dart';
-import 'package:mornye/services/link/features/link_save_offline.dart';
-import 'package:mornye/services/link/features/link_track_refs.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/metadata_persistence_service.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/error_card.dart' show EmptyState;
-import 'package:mornye/widgets/link/link_metadata_update_page.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/download_history.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/services/link/features/link_metadata_update.dart';
+import 'package:muses/services/link/features/link_phone_features.dart';
+import 'package:muses/services/link/features/link_save_offline.dart';
+import 'package:muses/services/link/features/link_track_refs.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/metadata_persistence_service.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/error_card.dart' show EmptyState;
+import 'package:muses/widgets/link/link_metadata_update_page.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 
 import 'support/page_back.dart';
 
@@ -100,7 +100,7 @@ class _Host {
 Future<void> _pump(
   WidgetTester tester,
   _Host host, {
-  required bool mornye,
+  required bool muses,
 }) async {
   tester.view.physicalSize = const Size(800, 1600);
   tester.view.devicePixelRatio = 1;
@@ -109,7 +109,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: [linkMetadataUpdaterProvider.overrideWithValue(host.updater)],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
@@ -144,8 +144,8 @@ Finder get _apply => find.byKey(const ValueKey('link-metadata-apply'));
 Finder get _select => find.byKey(const ValueKey('link-metadata-select'));
 
 void main() {
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style: reviews each difference before updating', (
       tester,
@@ -162,7 +162,7 @@ void main() {
           _song('3', 'Same'),
         ],
       );
-      await _pump(tester, host, mornye: mornye);
+      await _pump(tester, host, muses: muses);
 
       expect(find.text(_l10n.linkMetadataUpdateTitle), findsWidgets);
       expect(
@@ -248,8 +248,8 @@ void main() {
       expect(result, findsOneWidget);
       // The message wears the style's own chrome.
       expect(
-        find.ancestor(of: result, matching: find.byType(MornyeGlassPanel)),
-        mornye ? findsOneWidget : findsNothing,
+        find.ancestor(of: result, matching: find.byType(MusesGlassPanel)),
+        muses ? findsOneWidget : findsNothing,
       );
       // The song that failed stays listed to try again.
       expect(_songRow('1'), findsNothing);
@@ -262,7 +262,7 @@ void main() {
         copies: [_copy('1', 'Same')],
         songs: [_song('1', 'Same')],
       );
-      await _pump(tester, host, mornye: mornye);
+      await _pump(tester, host, muses: muses);
       expect(find.byType(EmptyState), findsOneWidget);
       expect(find.text(_l10n.linkMetadataUpdateNoneTitle), findsOneWidget);
       expect(_apply, findsNothing);
@@ -277,7 +277,7 @@ void main() {
         songs: [_song('1', 'New')],
         fail: true,
       );
-      await _pump(tester, host, mornye: mornye);
+      await _pump(tester, host, muses: muses);
       expect(
         find.text(_l10n.linkMetadataUpdateFailedTitle('Studio')),
         findsOneWidget,

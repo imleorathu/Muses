@@ -1,5 +1,5 @@
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
 
 class ReEnrichTestSettings extends SettingsNotifier {
   @override

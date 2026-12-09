@@ -1,14 +1,14 @@
 // ignore_for_file: invalid_use_of_protected_member
 part of 'artist_screen.dart';
 
-double get _mornyeSectionInset => mornyePageMargin();
+double get _musesSectionInset => musesPageMargin();
 
-const double _mornyeHighlightGap = 16;
+const double _musesHighlightGap = 16;
 
 /// Width of a highlight column: two fit the pane, and the right margin shows
 /// the edge of the next one.
-double _mornyeHighlightColumn(double paneWidth) => math.max(
-  (paneWidth - _mornyeSectionInset * 2 - _mornyeHighlightGap) / 2,
+double _musesHighlightColumn(double paneWidth) => math.max(
+  (paneWidth - _musesSectionInset * 2 - _musesHighlightGap) / 2,
   260,
 );
 
@@ -103,8 +103,8 @@ extension _ArtistScreenSections on _ArtistScreenState {
       ),
     );
 
-    // Mornye keeps the full-pane hero on desktop.
-    if (isDesktopPlatform && !context.isMornye) {
+    // Muses keeps the full-pane hero on desktop.
+    if (isDesktopPlatform && !context.isMuses) {
       return _buildDesktopHeader(
         context,
         colorScheme,
@@ -116,7 +116,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
       );
     }
 
-    if (context.isMornye) {
+    if (context.isMuses) {
       final showPlayer = ref.watch(playerUiEnabledProvider);
       final artwork = hasValidImage
           ? DownloadableCover(
@@ -133,7 +133,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
               ),
             )
           : const Center(child: Icon(CupertinoIcons.person, size: 80));
-      return MornyeArtistHeader(
+      return MusesArtistHeader(
         name: widget.artistName,
         logoUrl: _headerLogoUrl ?? widget.headerLogoUrl,
         badge: _concerts.isEmpty || isSelectionMode ? null : _concertsButton(),
@@ -268,12 +268,12 @@ extension _ArtistScreenSections on _ArtistScreenState {
     required String? listenersText,
     required bool isFavoriteArtist,
   }) {
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final placeholder = ColoredBox(
       color: colorScheme.surfaceContainerHighest,
       child: Center(
         child: Icon(
-          mornye ? CupertinoIcons.person : Icons.person,
+          muses ? CupertinoIcons.person : Icons.person,
           size: 64,
           color: colorScheme.onSurfaceVariant,
         ),
@@ -322,12 +322,12 @@ extension _ArtistScreenSections on _ArtistScreenState {
                     HeaderCircleButton(
                       tonal: true,
                       icon: isFavoriteArtist
-                          ? (mornye ? CupertinoIcons.star_fill : Icons.favorite)
-                          : (mornye
+                          ? (muses ? CupertinoIcons.star_fill : Icons.favorite)
+                          : (muses
                                 ? CupertinoIcons.star
                                 : Icons.favorite_border),
                       selected: isFavoriteArtist,
-                      iconColor: isFavoriteArtist && !mornye
+                      iconColor: isFavoriteArtist && !muses
                           ? headerScheme.error
                           : headerScheme.primary,
                       tooltip: isFavoriteArtist
@@ -338,7 +338,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
                     if (hasDiscography && !_isLoadingDiscography)
                       HeaderCircleButton(
                         tonal: true,
-                        icon: mornye
+                        icon: muses
                             ? CupertinoIcons.arrow_down
                             : Icons.download_rounded,
                         iconColor: headerScheme.primary,
@@ -357,7 +357,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
           ? const []
           : [
               HeaderCircleButton(
-                icon: mornye
+                icon: muses
                     ? CupertinoIcons.square_arrow_up
                     : Icons.open_in_new_rounded,
                 tooltip: context.l10n.openInOtherServices,
@@ -684,7 +684,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
 
   /// Latest Release and Top Songs share one row of equal
   /// columns that scroll sideways together, each snapping to the left edge.
-  Widget _buildMornyeDesktopHighlights(
+  Widget _buildMusesDesktopHighlights(
     BuildContext context,
     ColorScheme colorScheme,
     ArtistAlbum? latest,
@@ -718,7 +718,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
       if (latest != null)
         column(
           heading: context.l10n.artistLatestRelease,
-          child: _buildMornyeLatestRelease(context, latest, contentExtent),
+          child: _buildMusesLatestRelease(context, latest, contentExtent),
         ),
       for (var start = 0; start < tracks.length; start += rowsPerColumn)
         column(
@@ -751,7 +751,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
       padding: const EdgeInsets.only(top: 28),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final width = _mornyeHighlightColumn(constraints.maxWidth);
+          final width = _musesHighlightColumn(constraints.maxWidth);
           return SizedBox(
             height: headingExtent + contentExtent,
             child: DesktopScrollArrows(
@@ -760,12 +760,12 @@ extension _ArtistScreenSections on _ArtistScreenState {
                 controller: controller,
                 scrollDirection: Axis.horizontal,
                 physics: _ColumnSnapPhysics(
-                  extent: width + _mornyeHighlightGap,
+                  extent: width + _musesHighlightGap,
                 ),
-                padding: EdgeInsets.symmetric(horizontal: _mornyeSectionInset),
+                padding: EdgeInsets.symmetric(horizontal: _musesSectionInset),
                 itemCount: columns.length,
                 separatorBuilder: (_, _) =>
-                    const SizedBox(width: _mornyeHighlightGap),
+                    const SizedBox(width: _musesHighlightGap),
                 itemBuilder: (context, index) =>
                     SizedBox(width: width, child: columns[index]),
               ),
@@ -776,7 +776,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
     );
   }
 
-  Widget _buildMornyeLatestRelease(
+  Widget _buildMusesLatestRelease(
     BuildContext context,
     ArtistAlbum album,
     double extent,
@@ -863,14 +863,14 @@ extension _ArtistScreenSections on _ArtistScreenState {
     const tracksPerPage = 5;
     final pageCount = (tracks.length / tracksPerPage).ceil();
     // Material joins a page's rows into one connected list, 2dp apart.
-    final rowGap = context.isMornye ? 0.0 : 2.0;
+    final rowGap = context.isMuses ? 0.0 : 2.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            context.isMornye ? 16 : connectedRunTitleInset,
+            context.isMuses ? 16 : connectedRunTitleInset,
             24,
             16,
             12,
@@ -953,8 +953,8 @@ extension _ArtistScreenSections on _ArtistScreenState {
     bool first = false,
     bool last = false,
   }) {
-    // A filled row of a connected list in Material; Mornye rows are plain.
-    final joined = !context.isMornye && !compact;
+    // A filled row of a connected list in Material; Muses rows are plain.
+    final joined = !context.isMuses && !compact;
     return Consumer(
       builder: (context, ref, child) {
         final queueItem = ref.watch(
@@ -1012,14 +1012,14 @@ extension _ArtistScreenSections on _ArtistScreenState {
                   : joined
                   ? const EdgeInsetsDirectional.fromSTEB(12, 8, 6, 8)
                   : EdgeInsetsDirectional.fromSTEB(
-                      context.isMornye ? 20 : 16,
+                      context.isMuses ? 20 : 16,
                       8,
                       10,
                       8,
                     ),
               child: Row(
                 children: [
-                  if (!context.isMornye) ...[
+                  if (!context.isMuses) ...[
                     SizedBox(
                       width: 24,
                       child: Text(
@@ -1081,10 +1081,10 @@ extension _ArtistScreenSections on _ArtistScreenState {
                               ?.copyWith(
                                 fontSize: compact
                                     ? 14
-                                    : context.isMornye
+                                    : context.isMuses
                                     ? 17
                                     : null,
-                                fontWeight: context.isMornye
+                                fontWeight: context.isMuses
                                     ? FontWeight.w400
                                     : FontWeight.w500,
                               ),
@@ -1109,7 +1109,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
                                           color: colorScheme.onSurfaceVariant,
                                           fontSize: compact
                                               ? 13
-                                              : context.isMornye
+                                              : context.isMuses
                                               ? 15
                                               : null,
                                         ),
@@ -1153,7 +1153,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
             ),
           );
         }
-        if (!context.isMornye || !separated) return row;
+        if (!context.isMuses || !separated) return row;
         return Stack(
           children: [
             row,
@@ -1253,13 +1253,13 @@ extension _ArtistScreenSections on _ArtistScreenState {
         showTypeBadge: showTypeBadge,
       ),
     );
-    if (isDesktopPlatform && context.isMornye) {
+    if (isDesktopPlatform && context.isMuses) {
       // Four covers to the pane's width: two line up under each highlight
       // column above.
       return LayoutBuilder(
         builder: (context, constraints) {
-          final column = _mornyeHighlightColumn(constraints.maxWidth);
-          final tile = (column - _mornyeHighlightGap) / 2;
+          final column = _musesHighlightColumn(constraints.maxWidth);
+          final tile = (column - _musesHighlightGap) / 2;
           return _albumShelf(
             context,
             title,
@@ -1277,12 +1277,12 @@ extension _ArtistScreenSections on _ArtistScreenState {
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             headingPadding: EdgeInsets.fromLTRB(
-              _mornyeSectionInset,
+              _musesSectionInset,
               28,
-              _mornyeSectionInset,
+              _musesSectionInset,
               12,
             ),
-            listPadding: _mornyeSectionInset - 4,
+            listPadding: _musesSectionInset - 4,
           );
         },
       );
@@ -1335,7 +1335,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
               padding: headingPadding,
               child: !offersAll
                   ? heading
-                  : context.isMornye
+                  : context.isMuses
                   ? Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: _AlbumShelfChevronHeading(
@@ -1541,7 +1541,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
           width: tileSize,
           height: sectionHeight,
           margin: const EdgeInsets.symmetric(horizontal: 4),
-          child: MornyeZoomSource(
+          child: MusesZoomSource(
             radius: 8,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

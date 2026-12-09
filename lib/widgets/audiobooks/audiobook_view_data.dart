@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/providers/audiobook_provider.dart';
-import 'package:mornye/services/audiobooks/audiobook_chapters.dart';
-import 'package:mornye/services/media_chapters.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
+import 'package:muses/providers/audiobook_provider.dart';
+import 'package:muses/services/audiobooks/audiobook_chapters.dart';
+import 'package:muses/services/media_chapters.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
 
 /// The chapters inside file [partIndex] of [book]; empty when it has none.
 typedef AudiobookPartChapters =

@@ -2,29 +2,29 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/services/file_export.dart';
-import 'package:mornye/l10n/l10n.dart';
+import 'package:muses/services/file_export.dart';
+import 'package:muses/l10n/l10n.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
-import 'package:mornye/providers/audiobook_provider.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/user_profile_provider.dart';
-import 'package:mornye/services/backup_service.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/learning_backup.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
+import 'package:muses/providers/audiobook_provider.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/user_profile_provider.dart';
+import 'package:muses/services/backup_service.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/learning_backup.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
 
 /// Reads a provider, as `WidgetRef.read` and `ProviderContainer.read` do.
 typedef BackupProviderReader = T Function<T>(ProviderListenable<T> provider);
@@ -393,7 +393,7 @@ class _BackupRestorePageState extends ConsumerState<BackupRestorePage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: Scaffold(
         body: CustomScrollView(
           slivers: [

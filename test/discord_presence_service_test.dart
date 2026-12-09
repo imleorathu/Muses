@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/discord_presence_service.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/discord_presence_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

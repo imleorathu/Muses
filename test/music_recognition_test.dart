@@ -4,16 +4,16 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/recognized_song.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/music_recognition_provider.dart';
-import 'package:mornye/screens/music_recognition_screen.dart';
-import 'package:mornye/services/music_recognition.dart';
-import 'package:mornye/services/music_recognition_library.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/recognized_song.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/music_recognition_provider.dart';
+import 'package:muses/screens/music_recognition_screen.dart';
+import 'package:muses/services/music_recognition.dart';
+import 'package:muses/services/music_recognition_library.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/tooltip_finder.dart';
@@ -561,7 +561,7 @@ void main() {
   group('screen', () {
     for (final (style, reduceMotion) in [
       ('material', false),
-      ('mornye', false),
+      ('muses', false),
       ('material', true),
     ]) {
       final name = '$style${reduceMotion ? ', reduced motion' : ''}';
@@ -591,8 +591,8 @@ void main() {
                 playerUiEnabledProvider.overrideWithValue(false),
             ],
             child: MaterialApp(
-              theme: style == 'mornye'
-                  ? MornyeTheme.build(Brightness.light)
+              theme: style == 'muses'
+                  ? MusesTheme.build(Brightness.light)
                   : ThemeData(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -656,7 +656,7 @@ void main() {
         expect(find.text('Recently Identified'), findsOneWidget);
         expect(mic.stops, 1);
 
-        await tester.tap(find.text('Search in Mornye'));
+        await tester.tap(find.text('Search in Muses'));
         await settle(tester);
         expect(popped, ['Found Song Found Artist']);
         expect(tester.takeException(), isNull);
@@ -675,8 +675,8 @@ void main() {
         await settle(tester);
         recognizer.reply(RecognitionMatched(song(isrc: 'USX1')));
         await settle(tester);
-        expect(find.text('Play in Mornye'), findsOneWidget);
-        expect(find.text('Search in Mornye'), findsNothing);
+        expect(find.text('Play in Muses'), findsOneWidget);
+        expect(find.text('Search in Muses'), findsNothing);
       });
 
       testWidgets('with another player the button only says Play ($name)', (
@@ -694,7 +694,7 @@ void main() {
         recognizer.reply(RecognitionMatched(song(isrc: 'USX1')));
         await settle(tester);
         expect(find.text('Play'), findsOneWidget);
-        expect(find.text('Play in Mornye'), findsNothing);
+        expect(find.text('Play in Muses'), findsNothing);
       });
 
       testWidgets('shows no match, then cancel returns to idle ($name)', (
@@ -762,7 +762,7 @@ void main() {
       });
     }
 
-    testWidgets('a Mornye computer sets a calm centered state in small type', (
+    testWidgets('a Muses computer sets a calm centered state in small type', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -773,7 +773,7 @@ void main() {
       addTearDown(tester.view.reset);
       final mic = FakeMicrophone();
       final recognizer = FakeRecognizer();
-      final theme = MornyeTheme.build(Brightness.dark);
+      final theme = MusesTheme.build(Brightness.dark);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -822,7 +822,7 @@ void main() {
         ),
       );
       await settle(tester);
-      expect(find.text('Search in Mornye'), findsOneWidget);
+      expect(find.text('Search in Muses'), findsOneWidget);
       // One line as an album page's actions: the capsule, then round
       // buttons named by their help tags.
       final shazam = findByTooltip('Open in Shazam');
@@ -830,11 +830,11 @@ void main() {
       expect(shazam, findsOneWidget);
       expect(again, findsOneWidget);
       expect(find.text('Open in Shazam'), findsNothing);
-      final line = tester.getCenter(find.text('Search in Mornye')).dy;
+      final line = tester.getCenter(find.text('Search in Muses')).dy;
       expect(tester.getCenter(shazam).dy, moreOrLessEquals(line, epsilon: 1));
       expect(tester.getCenter(again).dy, moreOrLessEquals(line, epsilon: 1));
       expect(
-        tester.getCenter(find.text('Search in Mornye')).dx,
+        tester.getCenter(find.text('Search in Muses')).dx,
         lessThan(tester.getCenter(shazam).dx),
       );
       expect(find.text('Found Album'), findsOneWidget);

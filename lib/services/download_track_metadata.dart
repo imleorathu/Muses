@@ -1,9 +1,9 @@
-import 'package:mornye/models/track.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/int_utils.dart';
-import 'package:mornye/utils/isrc_utils.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/string_utils.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/int_utils.dart';
+import 'package:muses/utils/isrc_utils.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/string_utils.dart';
 
 /// Shared preparation before either queue chooses folders, filenames or tags.
 Future<Track> enrichIncompleteDownloadTrack(

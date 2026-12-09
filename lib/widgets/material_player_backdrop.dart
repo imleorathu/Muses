@@ -5,14 +5,14 @@ import 'dart:ui' as ui;
 import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:mornye/routes/now_playing_route.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/player_artwork_theme.dart';
-import 'package:mornye/utils/raster_snapshots.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/mornye_player_artwork.dart';
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/player_track_crossfade.dart';
+import 'package:muses/routes/now_playing_route.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/player_artwork_theme.dart';
+import 'package:muses/utils/raster_snapshots.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/muses_player_artwork.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/player_track_crossfade.dart';
 
 /// Full-screen cover style for the Material player: the cover fills the top
 /// of the page edge to edge, then fades into a blurred copy of itself.
@@ -120,7 +120,7 @@ class MaterialPlayerBackdrop extends StatelessWidget {
                     // Paused while hidden behind lyrics.
                     : TickerMode(
                         enabled: showArtwork,
-                        child: MornyePlayerArtwork(
+                        child: MusesPlayerArtwork(
                           mediaItem: mediaItem,
                           videoUrl: videoUrl,
                           resolvingVideo: resolvingVideo,

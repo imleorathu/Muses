@@ -1,20 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/song_leftovers_provider.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/audio_quality_badges.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/duplicate_review_sheet.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/song_leftovers_provider.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/audio_quality_badges.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/duplicate_review_sheet.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -33,8 +33,8 @@ class _StuckLeftovers implements SongLeftovers {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('copies that stay say so inside the sheet ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('copies that stay say so inside the sheet ($muses)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -48,7 +48,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : null,
+            theme: muses ? MusesTheme.build(Brightness.dark) : null,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -80,8 +80,8 @@ void main() {
   for (final computer in [true, false]) {
     testWidgets(
       computer
-          ? 'a Mornye computer lists copies as plain rows'
-          : 'a Mornye phone keeps its grouped cards',
+          ? 'a Muses computer lists copies as plain rows'
+          : 'a Muses phone keeps its grouped cards',
       (tester) async {
         debugDesktopPlatformOverride = computer;
         addTearDown(() => debugDesktopPlatformOverride = null);
@@ -98,7 +98,7 @@ void main() {
               ),
             ],
             child: MaterialApp(
-              theme: MornyeTheme.build(Brightness.light),
+              theme: MusesTheme.build(Brightness.light),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
@@ -205,18 +205,18 @@ void main() {
       debugPrint = previousDebugPrint;
     });
 
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       for (final brightness in Brightness.values) {
         testWidgets(
-          'duplicate rows with percent paths render on $platform ($mornye, $brightness)',
+          'duplicate rows with percent paths render on $platform ($muses, $brightness)',
           (tester) async {
             debugDesktopPlatformOverride = true;
             addTearDown(() => debugDesktopPlatformOverride = null);
             tester.view.physicalSize = const Size(1280, 720);
             tester.view.devicePixelRatio = 1;
             addTearDown(tester.view.reset);
-            final theme = mornye
-                ? MornyeTheme.build(brightness)
+            final theme = muses
+                ? MusesTheme.build(brightness)
                 : brightness == Brightness.dark
                 ? AppTheme.dark()
                 : AppTheme.light();

@@ -2,40 +2,40 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/library_album_artwork_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/audio_analysis_cache.dart';
-import 'package:mornye/services/cache_maintenance_service.dart';
-import 'package:mornye/services/cover_cache_manager.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
-import 'package:mornye/services/motion_artwork_store.dart';
-import 'package:mornye/services/downloaded_embedded_cover_resolver.dart';
-import 'package:mornye/services/explore_cache_store.dart';
-import 'package:mornye/services/library_cleanup.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/error_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/library_album_artwork_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/audio_analysis_cache.dart';
+import 'package:muses/services/cache_maintenance_service.dart';
+import 'package:muses/services/cover_cache_manager.dart';
+import 'package:muses/providers/player_motion_artwork_provider.dart';
+import 'package:muses/services/motion_artwork_store.dart';
+import 'package:muses/services/downloaded_embedded_cover_resolver.dart';
+import 'package:muses/services/explore_cache_store.dart';
+import 'package:muses/services/library_cleanup.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/error_card.dart';
 
 class CacheManagementPage extends ConsumerStatefulWidget {
   const CacheManagementPage({super.key});
@@ -338,7 +338,7 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
   );
 
   Widget _buildClearTrailing(String actionKey, VoidCallback onPressed) {
-    final form = MornyeSettingsForm.of(context);
+    final form = MusesSettingsForm.of(context);
     if (_busyAction == actionKey) {
       return AppLoadingIndicator(size: form ? 14 : 18, strokeWidth: 2);
     }
@@ -406,11 +406,11 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
 
   Widget _overviewSurface({required Widget child}) {
     final scheme = Theme.of(context).colorScheme;
-    final mornye = context.isMornye;
-    if (MornyeSettingsTheme.desktopList(context)) {
+    final muses = context.isMuses;
+    if (MusesSettingsTheme.desktopList(context)) {
       // A computer states the estimate as text at the top of the column.
       final edge =
-          MornyeSettingsTheme.desktopColumnEdge + context.tokens.rowPaddingH;
+          MusesSettingsTheme.desktopColumnEdge + context.tokens.rowPaddingH;
       return Padding(
         padding: EdgeInsets.fromLTRB(edge, 14, edge, 4),
         child: child,
@@ -421,10 +421,10 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: mornye
+          color: muses
               ? scheme.surfaceContainer
               : scheme.primaryContainer.withValues(alpha: 0.28),
-          borderRadius: BorderRadius.circular(mornye ? 28 : 18),
+          borderRadius: BorderRadius.circular(muses ? 28 : 18),
         ),
         child: content,
       ),
@@ -434,11 +434,11 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final mornye = context.isMornye;
-    final form = MornyeSettingsForm.of(context);
+    final muses = context.isMuses;
+    final form = MusesSettingsForm.of(context);
     final overview = _overview;
 
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: Scaffold(
         body: CustomScrollView(
           slivers: [
@@ -510,7 +510,7 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: mornye
+                                color: muses
                                     ? colorScheme.onSurface
                                     : colorScheme.onPrimaryContainer,
                               ),
@@ -522,7 +522,7 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
                           ),
                           style: Theme.of(context).textTheme.bodyLarge
                               ?.copyWith(
-                                color: mornye
+                                color: muses
                                     ? colorScheme.onSurface
                                     : colorScheme.onPrimaryContainer,
                               ),
@@ -532,7 +532,7 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
                           context.l10n.cacheSummarySubtitle,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
-                                color: mornye
+                                color: muses
                                     ? colorScheme.onSurfaceVariant
                                     : colorScheme.onPrimaryContainer.withValues(
                                         alpha: 0.85,

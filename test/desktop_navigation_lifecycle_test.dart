@@ -3,15 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_commands.dart';
-import 'package:mornye/widgets/desktop/desktop_inspector.dart';
-import 'package:mornye/widgets/desktop/desktop_shortcuts.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_commands.dart';
+import 'package:muses/widgets/desktop/desktop_inspector.dart';
+import 'package:muses/widgets/desktop/desktop_shortcuts.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart';
 
-const _channel = MethodChannel('com.zarz.mornye/window');
+const _channel = MethodChannel('com.musesapp.muses/window');
 
 /// Desktop destinations without Radio, with or without the Store.
 List<ShellTab> _tabs({required bool store}) =>

@@ -2,15 +2,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_state.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/controllers/home_search_logic.dart';
-import 'package:mornye/services/audio_metadata_mapper.dart';
-import 'package:mornye/services/ffmpeg_models.dart';
-import 'package:mornye/services/id3v23_lyrics.dart';
-import 'package:mornye/utils/artist_utils.dart';
+import 'package:muses/models/download_item.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_state.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/controllers/home_search_logic.dart';
+import 'package:muses/services/audio_metadata_mapper.dart';
+import 'package:muses/services/ffmpeg_models.dart';
+import 'package:muses/services/id3v23_lyrics.dart';
+import 'package:muses/utils/artist_utils.dart';
 
 void main() {
   Track track({

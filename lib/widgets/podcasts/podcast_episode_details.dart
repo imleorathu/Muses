@@ -2,21 +2,21 @@ import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/services/media_chapters.dart';
-import 'package:mornye/services/podcasts/podcast_chapters.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/editorial_notes.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/desktop/desktop_media_row.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/podcasts/podcast_common.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/services/media_chapters.dart';
+import 'package:muses/services/podcasts/podcast_chapters.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/editorial_notes.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/desktop/desktop_media_row.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/podcasts/podcast_common.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// The chapters of an episode: its chapters file, else its inline ones.
@@ -71,7 +71,7 @@ class PodcastEpisodeDetails extends ConsumerWidget {
         ),
     ];
     final list = chapters.value ?? const <MediaChapter>[];
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _desktop(context, ref, chapters, list);
     }
     return ListView(
@@ -131,7 +131,7 @@ class PodcastEpisodeDetails extends ConsumerWidget {
     );
   }
 
-  /// A Mornye computer's details on the sheet's background: facts as label
+  /// A Muses computer's details on the sheet's background: facts as label
   /// and gray value over hairlines, chapters as an album's numbered list,
   /// 15 pt headings and 13 pt notes.
   Widget _desktop(
@@ -264,7 +264,7 @@ class PodcastNotesText extends StatefulWidget {
 
   final String notes;
 
-  /// 13 pt body text, as a Mornye computer's.
+  /// 13 pt body text, as a Muses computer's.
   final bool compact;
 
   @override

@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/discard_changes_dialog.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/discard_changes_dialog.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 // The legacy builders below are the hand-written dialogs and sheets the
 // shared helpers replaced, kept here to prove the helpers build the same UI.
@@ -57,18 +57,18 @@ Future<bool?> _legacyOpenSettings(BuildContext context) => showAppDialog<bool>(
   ),
 );
 
-ThemeData _theme(bool mornye) =>
-    mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light();
+ThemeData _theme(bool muses) =>
+    muses ? MusesTheme.build(Brightness.light) : AppTheme.light();
 
 Future<void> _pumpLauncher(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required void Function(BuildContext context) onOpen,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
-        theme: _theme(mornye),
+        theme: _theme(muses),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
@@ -111,14 +111,14 @@ List<Object?> _dialogSnapshot(WidgetTester tester) {
 
 Future<(List<Object?>, Object?)> _runDialog<T>(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required Future<T> Function(BuildContext context) open,
   required Future<void> Function() close,
 }) async {
   Object? result = #pending;
   await _pumpLauncher(
     tester,
-    mornye: mornye,
+    muses: muses,
     onOpen: (context) async => result = await open(context),
   );
   await tester.tap(find.text('Open'));
@@ -206,8 +206,8 @@ List<Object?> _sheetSnapshot(WidgetTester tester) {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     group('showAppConfirmDialog ($style)', () {
       for (final (name, legacy, helper) in [
@@ -229,7 +229,7 @@ void main() {
         ),
       ]) {
         testWidgets('$name matches the hand-written dialog', (tester) async {
-          // Mornye lists the filled confirm action first.
+          // Muses lists the filled confirm action first.
           Finder action({required bool filled}) => find.byWidgetPredicate(
             (widget) => widget is AppDialogAction && widget.filled == filled,
           );
@@ -241,13 +241,13 @@ void main() {
           for (final MapEntry(key: how, value: close) in closes.entries) {
             final (before, legacyResult) = await _runDialog(
               tester,
-              mornye: mornye,
+              muses: muses,
               open: legacy,
               close: close,
             );
             final (after, helperResult) = await _runDialog(
               tester,
-              mornye: mornye,
+              muses: muses,
               open: helper,
               close: close,
             );
@@ -271,7 +271,7 @@ void main() {
           );
           await _pumpLauncher(
             tester,
-            mornye: mornye,
+            muses: muses,
             onOpen: (context) => showAppConfirmDialog(
               context,
               title: 'Title',
@@ -314,7 +314,7 @@ void main() {
         testWidgets('errorConfirm follows the dialog theme (filled=$filled)', (
           tester,
         ) async {
-          final base = _theme(mornye);
+          final base = _theme(muses);
           final theme = ValueNotifier(base);
           addTearDown(theme.dispose);
           await tester.pumpWidget(
@@ -372,7 +372,7 @@ void main() {
         bool? result;
         await _pumpLauncher(
           tester,
-          mornye: mornye,
+          muses: muses,
           onOpen: (context) async => result = await showAppConfirmDialog(
             context,
             title: 'Title',
@@ -404,7 +404,7 @@ void main() {
             String? picked;
             await _pumpLauncher(
               tester,
-              mornye: mornye,
+              muses: muses,
               onOpen: (context) => useHelper
                   ? showAppChoiceSheet(
                       context: context,
@@ -456,7 +456,7 @@ void main() {
                 await tester.pumpWidget(
                   ProviderScope(
                     child: MaterialApp(
-                      theme: _theme(mornye),
+                      theme: _theme(muses),
                       home: MediaQuery(
                         data: MediaQueryData(
                           size: Size(width, 900),
@@ -516,7 +516,7 @@ void main() {
       // A laptop's full screen, and a window past the desktop reading width.
       for (final (width, edge) in [
         (1100.0, 16.0),
-        (2400.0, mornye ? 416.0 : 576.0),
+        (2400.0, muses ? 416.0 : 576.0),
       ]) {
         tester.view.physicalSize = Size(width, 900);
         tester.view.devicePixelRatio = 1;
@@ -524,7 +524,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: _theme(mornye),
+              theme: _theme(muses),
               home: Scaffold(
                 body: Builder(
                   builder: (context) => Column(
@@ -574,15 +574,15 @@ void main() {
     });
   }
 
-  testWidgets('Mornye glass groups skip the backdrop pass', (tester) async {
+  testWidgets('Muses glass groups skip the backdrop pass', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           home: const Scaffold(
             body: Column(
               children: [
-                MornyeGlassPanel(
+                MusesGlassPanel(
                   key: ValueKey('panel'),
                   child: SizedBox(width: 200, height: 40),
                 ),
@@ -608,9 +608,9 @@ void main() {
 
     final group = find.descendant(
       of: find.byType(SettingsGroup),
-      matching: find.byType(MornyeGlass),
+      matching: find.byType(MusesGlass),
     );
-    final glass = tester.widget<MornyeGlass>(group);
+    final glass = tester.widget<MusesGlass>(group);
     expect(glass.samplesBackdrop, isFalse);
     expect(
       find.descendant(
@@ -623,11 +623,11 @@ void main() {
     // Same tint as the default panel, without filtering the flat page.
     final panelGlass = find.descendant(
       of: find.byKey(const ValueKey('panel')),
-      matching: find.byType(MornyeGlass),
+      matching: find.byType(MusesGlass),
     );
     expect(fillOf(group), isNotNull);
     expect(fillOf(group)!.a, lessThan(1));
-    final panel = tester.widget<MornyeGlass>(panelGlass);
+    final panel = tester.widget<MusesGlass>(panelGlass);
     expect(
       (glass.radius, glass.strongTint, glass.tintOpacity, glass.tintColor),
       (panel.radius, panel.strongTint, panel.tintOpacity, panel.tintColor),

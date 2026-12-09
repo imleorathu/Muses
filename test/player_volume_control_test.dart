@@ -8,18 +8,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart'
     show M3ESliderThumb, M3ESliderValueIndicator;
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/playback_output_volume.dart';
-import 'package:mornye/services/remote_playback.dart';
-import 'package:mornye/services/system_volume_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/player_volume_control.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/services/playback_output_volume.dart';
+import 'package:muses/services/remote_playback.dart';
+import 'package:muses/services/system_volume_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/player_volume_control.dart';
 
 /// Another device at 80% volume.
 class _Remote extends Fake implements RemotePlayback {
@@ -80,7 +80,7 @@ void main() {
     expect(calls, isEmpty);
   });
 
-  testWidgets('the compact Mornye capsule fits 35 pt and draws a knob', (
+  testWidgets('the compact Muses capsule fits 35 pt and draws a knob', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -89,7 +89,7 @@ void main() {
           systemVolumeProvider.overrideWith((ref) => Stream.value(1.0)),
         ],
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
@@ -144,8 +144,8 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          // The Mornye glass slider, which reports drag start itself.
-          theme: MornyeTheme.build(Brightness.dark),
+          // The Muses glass slider, which reports drag start itself.
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(body: PlayerVolumeControl()),
@@ -192,9 +192,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'Desktop wheel adjusts volume without scrolling the page ($mornye)',
+      'Desktop wheel adjusts volume without scrolling the page ($muses)',
       (tester) async {
         PlaybackOutputVolumeStore.debugReset();
         debugDesktopPlatformOverride = true;
@@ -214,7 +214,7 @@ void main() {
               ),
             ],
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
@@ -231,7 +231,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         final icon = find.byIcon(
-          mornye ? CupertinoIcons.speaker_3_fill : Icons.volume_up_rounded,
+          muses ? CupertinoIcons.speaker_3_fill : Icons.volume_up_rounded,
         );
         final position = tester.getCenter(icon);
         void wheel(Offset delta) => tester.binding.handlePointerEvent(

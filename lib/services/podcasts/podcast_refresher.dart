@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:mornye/services/podcasts/podcast_repository.dart';
+import 'package:muses/services/podcasts/podcast_repository.dart';
 
 /// How old the last refresh must be before returning to the foreground
 /// refreshes followed shows again.

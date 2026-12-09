@@ -3,16 +3,16 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/listening_rewind_screen.dart';
-import 'package:mornye/services/listening_rewind.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/listening_rewind_screen.dart';
+import 'package:muses/services/listening_rewind.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -62,7 +62,7 @@ void main() {
 
   Future<void> pumpRewind(
     WidgetTester tester, {
-    required bool mornye,
+    required bool muses,
     bool empty = false,
   }) async {
     tester.view.physicalSize = const Size(1400, 900);
@@ -77,7 +77,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -103,10 +103,10 @@ void main() {
     matching: find.byType(CupertinoButton),
   );
 
-  testWidgets('a Mornye computer gives the story window chrome', (
+  testWidgets('a Muses computer gives the story window chrome', (
     tester,
   ) async {
-    await pumpRewind(tester, mornye: true);
+    await pumpRewind(tester, muses: true);
 
     // Close is a small glyph button after the window controls.
     final close = glyphButton(CupertinoIcons.xmark);
@@ -141,7 +141,7 @@ void main() {
   testWidgets('the last slide offers Share as the accent push button', (
     tester,
   ) async {
-    await pumpRewind(tester, mornye: true);
+    await pumpRewind(tester, muses: true);
     final controller = tester
         .widget<PageView>(find.byType(PageView))
         .controller!;
@@ -170,7 +170,7 @@ void main() {
   });
 
   testWidgets('an empty Rewind says so in a short gray line', (tester) async {
-    await pumpRewind(tester, mornye: true, empty: true);
+    await pumpRewind(tester, muses: true, empty: true);
     final strings = AppLocalizations.of(
       tester.element(find.byType(ListeningRewindScreen)),
     );
@@ -181,7 +181,7 @@ void main() {
   });
 
   testWidgets('Material on a computer keeps the story chrome', (tester) async {
-    await pumpRewind(tester, mornye: false);
+    await pumpRewind(tester, muses: false);
     expect(find.byType(DesktopWindowDragArea), findsNothing);
     expect(find.byIcon(CupertinoIcons.chevron_right), findsNothing);
     tester.widget<PageView>(find.byType(PageView)).controller!.jumpToPage(99);

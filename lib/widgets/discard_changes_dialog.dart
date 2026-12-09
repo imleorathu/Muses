@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/l10n/l10n.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/l10n/l10n.dart';
 
 /// Shared discard-unsaved-changes confirmation dialog used by priority /
 /// selection settings pages.

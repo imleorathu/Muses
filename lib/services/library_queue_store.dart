@@ -1,11 +1,11 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/services/album_completeness.dart';
-import 'package:mornye/services/library_schema.dart';
-import 'package:mornye/services/library_file_sizes.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
-import 'package:mornye/utils/library_format_filters.dart';
-import 'package:mornye/utils/library_artist_name.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/services/album_completeness.dart';
+import 'package:muses/services/library_schema.dart';
+import 'package:muses/services/library_file_sizes.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/utils/library_format_filters.dart';
+import 'package:muses/utils/library_artist_name.dart';
 
 String confirmedMissingLyricsSqlPredicate({
   required String hasLyricsExpr,

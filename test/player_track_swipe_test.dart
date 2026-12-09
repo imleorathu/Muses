@@ -1,9 +1,9 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/player_queue_dismissible.dart';
-import 'package:mornye/widgets/player_track_swipe.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/player_queue_dismissible.dart';
+import 'package:muses/widgets/player_track_swipe.dart';
 
 void main() {
   final queue = [
@@ -277,7 +277,7 @@ void main() {
     Future<void> pumpQueue(WidgetTester tester, List<int> selected) =>
         tester.pumpWidget(
           MaterialApp(
-            theme: MornyeTheme.build(Brightness.dark),
+            theme: MusesTheme.build(Brightness.dark),
             home: Scaffold(
               body: Center(
                 child: SizedBox(
@@ -371,13 +371,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets('mini player titles flung away keep moving before they '
-          'return (Mornye: $mornye)', (tester) async {
+          'return (Muses: $muses)', (tester) async {
         final releases = <double>[];
         await tester.pumpWidget(
           MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : null,
+            theme: muses ? MusesTheme.build(Brightness.dark) : null,
             home: Scaffold(
               body: Center(
                 child: SizedBox(

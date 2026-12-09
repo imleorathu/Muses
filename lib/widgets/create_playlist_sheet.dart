@@ -3,25 +3,25 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/playlist_sources.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_folders.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/playlist_sources.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
 
 final _log = AppLogger('CreatePlaylist');
 
@@ -58,7 +58,7 @@ Future<void> showCreatePlaylistSheet(
     context: context,
     title: l10n.collectionCreatePlaylist,
     builder: (sheetContext, controller) {
-      if (sheetContext.isMornye && isDesktopPlatform) {
+      if (sheetContext.isMuses && isDesktopPlatform) {
         return _DesktopSourceList(controller: controller, sources: sources);
       }
       return SingleChildScrollView(
@@ -212,7 +212,7 @@ Future<void> _importFile(BuildContext context, WidgetRef ref) async {
   );
 }
 
-/// The ways to start a playlist for Mornye on a computer: plain rows with
+/// The ways to start a playlist for Muses on a computer: plain rows with
 /// hairlines under the sheet's title, then Cancel at the bottom end.
 class _DesktopSourceList extends StatelessWidget {
   const _DesktopSourceList({required this.controller, required this.sources});
@@ -237,7 +237,7 @@ class _DesktopSourceList extends StatelessWidget {
         children: [
           for (final (i, (source, icon, title, subtitle)) in sources.indexed)
             DesktopPlainRow(
-              icon: mornyeIconFor(icon),
+              icon: musesIconFor(icon),
               title: title,
               subtitle: subtitle,
               trailing: chevron,
@@ -321,7 +321,7 @@ class _FolderListState extends State<_FolderList> {
         final folders = snapshot.hasError
             ? const <LibraryFolder>[]
             : snapshot.data;
-        if (context.isMornye && isDesktopPlatform) {
+        if (context.isMuses && isDesktopPlatform) {
           return _buildDesktop(context, folders);
         }
         if (folders == null) {
@@ -430,7 +430,7 @@ class _FolderListState extends State<_FolderList> {
     );
   }
 
-  /// Mornye on a computer: Browse and the Library's folders as plain rows,
+  /// Muses on a computer: Browse and the Library's folders as plain rows,
   /// a small spinner while they load and a gray line when there are none.
   Widget _buildDesktop(BuildContext context, List<LibraryFolder>? folders) {
     final l10n = context.l10n;

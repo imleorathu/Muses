@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:mornye/utils/file_access.dart';
+import 'package:muses/utils/file_access.dart';
 
 /// Use a local file's embedded cover when its thumbnail is missing or only an
 /// online cover is known, so playback offline still shows the file's own art.

@@ -4,16 +4,16 @@ import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/player_artwork_video_provider.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/services/motion_artwork_store.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/audio_quality_badges.dart';
-import 'package:mornye/widgets/mini_player.dart';
-import 'package:mornye/widgets/overflow_marquee.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/player_artwork_video_provider.dart';
+import 'package:muses/providers/player_motion_artwork_provider.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/services/motion_artwork_store.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/audio_quality_badges.dart';
+import 'package:muses/widgets/mini_player.dart';
+import 'package:muses/widgets/overflow_marquee.dart';
 import 'package:video_player/video_player.dart';
 
 void main() {
@@ -390,7 +390,7 @@ void main() {
 
   for (final liquid in [false, true]) {
     testWidgets(
-      'Mornye mini player prepares the motion cover only with liquid glass '
+      'Muses mini player prepares the motion cover only with liquid glass '
       '(liquid: $liquid)',
       (tester) async {
         final prepared = <String>[];
@@ -420,7 +420,7 @@ void main() {
               }),
             ],
             child: MaterialApp(
-              theme: MornyeTheme.build(Brightness.dark),
+              theme: MusesTheme.build(Brightness.dark),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: const Scaffold(
@@ -441,7 +441,7 @@ void main() {
   }
 
   for (final liquid in [false, true]) {
-    testWidgets('Mornye mini player rests title and artist after two passes '
+    testWidgets('Muses mini player rests title and artist after two passes '
         '(liquid: $liquid)', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -462,7 +462,7 @@ void main() {
             backdropBlurEnabledProvider.overrideWithValue(false),
           ],
           child: MaterialApp(
-            theme: MornyeTheme.build(Brightness.dark),
+            theme: MusesTheme.build(Brightness.dark),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(
@@ -513,10 +513,10 @@ void main() {
     });
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final compact in [false, true]) {
       testWidgets(
-        'mini player scrolls title and artist (Mornye: $mornye, compact: $compact)',
+        'mini player scrolls title and artist (Muses: $muses, compact: $compact)',
         (tester) async {
           await tester.pumpWidget(
             ProviderScope(
@@ -539,8 +539,8 @@ void main() {
                 backdropBlurEnabledProvider.overrideWithValue(false),
               ],
               child: MaterialApp(
-                theme: mornye
-                    ? MornyeTheme.build(Brightness.light)
+                theme: muses
+                    ? MusesTheme.build(Brightness.light)
                     : ThemeData(),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,

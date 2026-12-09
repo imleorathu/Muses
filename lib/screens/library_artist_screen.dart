@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/library_mix_screen.dart';
-import 'package:mornye/screens/mornye_library_screen.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/library_view_toggle.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/library_mix_screen.dart';
+import 'package:muses/screens/muses_library_screen.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/library_view_toggle.dart';
 
 /// A Library artist: their albums, or every song of theirs, whichever view
 /// was chosen last on an artist.
@@ -42,9 +42,9 @@ class LibraryArtistScreen extends ConsumerWidget {
       context,
       const AppMotionSpec(Duration(milliseconds: 200), Curves.easeOut),
     );
-    // Beside the Mornye desktop artist list, the albums view lists each
+    // Beside the Muses desktop artist list, the albums view lists each
     // album with its songs; the switch and the link move to its More menu.
-    final albumSections = embedded && isDesktopPlatform && context.isMornye;
+    final albumSections = embedded && isDesktopPlatform && context.isMuses;
     final l10n = context.l10n;
     return AnimatedSwitcher(
       duration: motion.duration,
@@ -90,8 +90,8 @@ class LibraryArtistScreen extends ConsumerWidget {
             )
           : Scaffold(
               key: const ValueKey('library-artist-albums'),
-              body: MornyeLibraryScreen(
-                page: MornyeLibraryPage.albums,
+              body: MusesLibraryScreen(
+                page: MusesLibraryPage.albums,
                 artist: artist,
                 toolbar: toolbar,
                 embedded: embedded,

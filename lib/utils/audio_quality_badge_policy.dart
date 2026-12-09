@@ -1,6 +1,6 @@
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/utils/string_utils.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/utils/string_utils.dart';
 
 const highQualityBadgeBitrateThresholdKbps = 900;
 
@@ -61,7 +61,7 @@ String? simpleAudioQualityLabel({String? format, int? bitDepth}) {
   return depth >= 24 ? simpleQualityHiRes : simpleQualityLossless;
 }
 
-/// The Mornye player's wording of [simpleAudioQualityLabel]: its Hi-Res tier
+/// The Muses player's wording of [simpleAudioQualityLabel]: its Hi-Res tier
 /// is lossless too, and says so.
 String? playerQualityBadgeLabel(String? simpleLabel) =>
     simpleLabel == simpleQualityHiRes

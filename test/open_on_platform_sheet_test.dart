@@ -2,16 +2,16 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/open_on_platform_sheet.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/open_on_platform_sheet.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
     'theme rebuild retains completed lookup; identifiers replace it',
     (tester) async {
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       final calls = <MethodCall>[];
       final pending = Completer<Map<String, dynamic>>();
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
@@ -60,7 +60,7 @@ void main() {
   );
 
   testWidgets('a failed lookup says so and retries', (tester) async {
-    const channel = MethodChannel('com.zarz.mornye/backend');
+    const channel = MethodChannel('com.musesapp.muses/backend');
     var calls = 0;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
       call,
@@ -94,7 +94,7 @@ void main() {
   });
 
   testWidgets('a link that does not open says so in the sheet', (tester) async {
-    const channel = MethodChannel('com.zarz.mornye/backend');
+    const channel = MethodChannel('com.musesapp.muses/backend');
     const launcher = MethodChannel('plugins.flutter.io/url_launcher');
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(

@@ -3,25 +3,25 @@ import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_text_field.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_text_field.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 
 final _log = AppLogger('PlaylistPicker');
 
@@ -57,20 +57,20 @@ Future<void> showAddTracksToPlaylistSheet(
   await showAppModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
-    showDragHandle: !context.isMornye,
+    showDragHandle: !context.isMuses,
     isScrollControlled: true,
     // The picker keeps its lighter glass tint.
-    mornyeGlass: false,
+    musesGlass: false,
     builder: (sheetContext) {
       final content = _PlaylistPickerSheetContent(
         tracks: tracks,
         playlistNamePrefill: playlistNamePrefill,
         preserveOccurrences: preserveOccurrences,
       );
-      if (!sheetContext.isMornye) return content;
+      if (!sheetContext.isMuses) return content;
       return isDesktopPlatform
-          ? MornyeGlassPanel.desktopPanel(child: content)
-          : MornyeGlassPanel(
+          ? MusesGlassPanel.desktopPanel(child: content)
+          : MusesGlassPanel(
               tintOpacity: 0.78,
               refracts: false,
               child: content,
@@ -260,7 +260,7 @@ class _PlaylistPickerSheetContentState
       }
     }
 
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _buildDesktop(
         context,
         subtitle: subtitle,
@@ -275,7 +275,7 @@ class _PlaylistPickerSheetContentState
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (context.isMornye) ...[
+          if (context.isMuses) ...[
             const AppSheetHandle(),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -307,13 +307,13 @@ class _PlaylistPickerSheetContentState
               title: Text(context.l10n.collectionAddToPlaylist),
               subtitle: Text(subtitle),
             ),
-          if (context.isMornye) const Divider(height: 1),
+          if (context.isMuses) const Divider(height: 1),
           ConnectedGroupRow(
             index: 0,
             count: 1,
             child: _PlaylistPickerRow(
               leading: Icon(
-                context.isMornye
+                context.isMuses
                     ? CupertinoIcons.add_circled
                     : Icons.add_circle_outline,
                 color: Theme.of(context).colorScheme.primary,
@@ -342,7 +342,7 @@ class _PlaylistPickerSheetContentState
                   return ListView.builder(
                     // Small lists hug their content; long lists scroll lazily.
                     shrinkWrap: playlists.length <= 8,
-                    padding: EdgeInsets.only(top: context.isMornye ? 0 : 8),
+                    padding: EdgeInsets.only(top: context.isMuses ? 0 : 8),
                     itemCount: playlists.length,
                     itemBuilder: (context, index) {
                       final playlist = playlists[index];
@@ -359,7 +359,7 @@ class _PlaylistPickerSheetContentState
                         child: _PlaylistPickerRow(
                           leading: _PlaylistPickerThumbnail(
                             playlist: playlist,
-                            isSelected: !context.isMornye && isSelected,
+                            isSelected: !context.isMuses && isSelected,
                           ),
                           title: Text(playlist.name),
                           subtitle: Text(
@@ -414,7 +414,7 @@ class _PlaylistPickerSheetContentState
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: SizedBox(
               width: double.infinity,
-              child: context.isMornye
+              child: context.isMuses
                   ? AppActionButton(
                       onPressed: _isSubmitting ? null : onDone,
                       icon: const Icon(CupertinoIcons.checkmark),
@@ -431,7 +431,7 @@ class _PlaylistPickerSheetContentState
     );
   }
 
-  /// Mornye on a computer: a bold 15 pt title, New Playlist as a plain row,
+  /// Muses on a computer: a bold 15 pt title, New Playlist as a plain row,
   /// playlists as Up Next rows with a checkbox, and Done at the bottom end.
   Widget _buildDesktop(
     BuildContext context, {
@@ -778,7 +778,7 @@ class _PlaylistPickerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!context.isMornye) {
+    if (!context.isMuses) {
       return ListTile(
         leading: leading,
         title: title,
@@ -966,7 +966,7 @@ class _PlaylistPickerThumbnail extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
       ),
       child: Icon(
-        context.isMornye ? CupertinoIcons.music_note_list : Icons.queue_music,
+        context.isMuses ? CupertinoIcons.music_note_list : Icons.queue_music,
         color: colorScheme.onSurfaceVariant,
         size: size == 48 ? null : size / 2,
       ),

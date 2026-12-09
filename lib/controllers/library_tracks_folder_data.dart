@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/controllers/track_history_snapshot.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/services/history_database.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/controllers/track_history_snapshot.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/services/history_database.dart';
 
 /// Collection providers replace their track list when its contents change.
 /// Keep derived data across selection/layout rebuilds of the same snapshot.

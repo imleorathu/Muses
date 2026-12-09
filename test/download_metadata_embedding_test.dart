@@ -4,13 +4,13 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/metadata_separators.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/services/download_metadata_embedding.dart';
-import 'package:mornye/services/ffmpeg_models.dart';
-import 'package:mornye/utils/artist_utils.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/metadata_separators.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/services/download_metadata_embedding.dart';
+import 'package:muses/services/ffmpeg_models.dart';
+import 'package:muses/utils/artist_utils.dart';
 
 class EmbeddingHarness {
   final events = <String>[];
@@ -126,7 +126,7 @@ void main() {
     },
   );
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late Directory directory;

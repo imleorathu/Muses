@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/reveal_in_file_manager.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/reveal_in_file_manager.dart';
 
 void main() {
   late List<String> calls;

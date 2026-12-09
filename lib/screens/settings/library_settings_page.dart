@@ -1,46 +1,46 @@
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_switch.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:mornye/controllers/library_re_enrich_all.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/library_scan_failure.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/album_track_time.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/library_album_artwork_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/link/link_source_names.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_folders.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/duplicate_review_sheet.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
-import 'package:mornye/widgets/settings_choice_item.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/utils/reveal_in_file_manager.dart';
-import 'package:mornye/widgets/desktop/reveal_action.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/ios_library_folder_sheet.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/queue_swipe.dart';
+import 'package:muses/controllers/library_re_enrich_all.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/library_scan_failure.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/album_track_time.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/library_album_artwork_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/link/link_source_names.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/duplicate_review_sheet.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
+import 'package:muses/widgets/settings_choice_item.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/utils/reveal_in_file_manager.dart';
+import 'package:muses/widgets/desktop/reveal_action.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/ios_library_folder_sheet.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/queue_swipe.dart';
 
 part 'library_settings_page_widgets.dart';
 
@@ -319,7 +319,7 @@ class _LibrarySettingsPageState extends ConsumerState<LibrarySettingsPage> {
     var motion = false;
     // Animated covers mean a lookup for every album, so they are a choice,
     // offered only where the players and album pages show them.
-    if (context.isMornye && ref.read(settingsProvider).motionArtworkEnabled) {
+    if (context.isMuses && ref.read(settingsProvider).motionArtworkEnabled) {
       final choice = await showAppBottomSheet<bool>(
         context: context,
         useRootNavigator: true,
@@ -650,7 +650,7 @@ class _LibrarySettingsPageState extends ConsumerState<LibrarySettingsPage> {
                 if (!status.loading && !status.failed) {
                   return const SizedBox.shrink();
                 }
-                if (MornyeSettingsForm.of(context)) {
+                if (MusesSettingsForm.of(context)) {
                   return SettingsFormGroup(
                     closed: false,
                     children: [
@@ -1124,7 +1124,7 @@ class _LibrarySongTapChoice extends StatelessWidget {
     final description = details
         ? l10n.librarySongTapDetailsDescription
         : l10n.librarySongTapPlayDescription;
-    if (MornyeSettingsForm.of(context)) {
+    if (MusesSettingsForm.of(context)) {
       return SettingsSearchTarget(
         label: title,
         child: SettingsFormChoiceRow(
@@ -1136,8 +1136,8 @@ class _LibrarySongTapChoice extends StatelessWidget {
         ),
       );
     }
-    final choice = context.isMornye
-        ? MornyeSegmentedControl(
+    final choice = context.isMuses
+        ? MusesSegmentedControl(
             labels: labels.values.toList(),
             selectedIndex: labels.keys.toList().indexOf(selected),
             onChanged: (index) => onChanged(labels.keys.elementAt(index)),
@@ -1162,7 +1162,7 @@ class _LibrarySongTapChoice extends StatelessWidget {
         children: [
           Row(
             children: [
-              if (!context.isMornye) ...[
+              if (!context.isMuses) ...[
                 AppIcon(
                   Icons.play_circle_outline,
                   color: colorScheme.onSurfaceVariant,

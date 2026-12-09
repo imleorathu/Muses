@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:mornye/models/download_history.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/services/link/features/link_save_offline.dart';
-import 'package:mornye/services/link/features/link_track_refs.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/metadata_cover_resources.dart';
-import 'package:mornye/services/metadata_persistence_service.dart';
-import 'package:mornye/services/network_library_scanner.dart'
+import 'package:muses/models/download_history.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/services/link/features/link_save_offline.dart';
+import 'package:muses/services/link/features/link_track_refs.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/metadata_cover_resources.dart';
+import 'package:muses/services/metadata_persistence_service.dart';
+import 'package:muses/services/network_library_scanner.dart'
     show networkLibraryRow;
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/services/source_metadata_events.dart';
-import 'package:mornye/utils/file_access.dart' show fileExists;
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/services/source_metadata_events.dart';
+import 'package:muses/utils/file_access.dart' show fileExists;
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('LinkMetadata');
 

@@ -3,14 +3,14 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/backend/ffi_backend_transport.dart';
-import 'package:mornye/services/backend/rust_ffi_backend.dart';
-import 'package:mornye/services/ffmpeg_decryption.dart';
-import 'package:mornye/services/ffmpeg_models.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
-import 'package:mornye/services/native_file_hash.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/services/backend/ffi_backend_transport.dart';
+import 'package:muses/services/backend/rust_ffi_backend.dart';
+import 'package:muses/services/ffmpeg_decryption.dart';
+import 'package:muses/services/ffmpeg_models.dart';
+import 'package:muses/services/lyrics_ai_client.dart';
+import 'package:muses/services/native_file_hash.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
 import 'support/native_media_worker_fixture.dart';
 
@@ -28,7 +28,7 @@ Map<String, Object?> _lines(Map<int, LyricsAiLine> lines) => {
     },
 };
 
-/// Run against a freshly built desktop library with MORNYE_DESKTOP_LIB set.
+/// Run against a freshly built desktop library with MUSES_DESKTOP_LIB set.
 /// Unlike mock channel tests, these cases cross the actual Dart C ABI worker.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,9 +41,9 @@ void main() {
 
     // An externally supplied AC-4 fixture avoids redistributing Dolby's
     // reference audio. The clear reference and its encrypted copy must match.
-    final encrypted = Platform.environment['MORNYE_TEST_AC4_ENCRYPTED'];
-    final clear = Platform.environment['MORNYE_TEST_AC4_CLEAR'];
-    final key = Platform.environment['MORNYE_TEST_AC4_KEY'];
+    final encrypted = Platform.environment['MUSES_TEST_AC4_ENCRYPTED'];
+    final clear = Platform.environment['MUSES_TEST_AC4_CLEAR'];
+    final key = Platform.environment['MUSES_TEST_AC4_KEY'];
     test('AC-4 goes directly from encrypted packets to ISO MP4', () async {
       final input = await File(encrypted!).copy('${root.path}/protected.mp4');
       final result = await FFmpegDecryption.decrypt(
@@ -81,7 +81,7 @@ void main() {
     }, skip: encrypted == null || clear == null || key == null);
 
     setUpAll(() async {
-      root = await Directory.systemTemp.createTemp('mornye-migration-ffi-');
+      root = await Directory.systemTemp.createTemp('muses-migration-ffi-');
       debugDesktopPlatformOverride = true;
       RustFfiBackend.debugShared = RustFfiBackend(
         openTransport: FfiBackendTransport.open,

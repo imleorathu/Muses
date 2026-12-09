@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/widgets/lazy_tab_view.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/widgets/lazy_tab_view.dart';
 
 void main() {
   testWidgets(

@@ -8,22 +8,22 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/system_volume_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/desktop/desktop_inspector.dart';
-import 'package:mornye/widgets/desktop/desktop_now_playing.dart';
-import 'package:mornye/widgets/playback_tempo_sheet.dart';
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/player_lyrics.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/system_volume_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/desktop/desktop_inspector.dart';
+import 'package:muses/widgets/desktop/desktop_now_playing.dart';
+import 'package:muses/widgets/playback_tempo_sheet.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/player_lyrics.dart';
 
 import 'support/app_icon_finder.dart';
 
@@ -61,9 +61,9 @@ void main() {
     desktopInspectorPanel.value = null;
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      '${mornye ? 'Mornye' : 'Material'} hidden lyrics stop word sweep frames',
+      '${muses ? 'Muses' : 'Material'} hidden lyrics stop word sweep frames',
       (tester) async {
         tester.view.physicalSize = const Size(1520, 1000);
         tester.view.devicePixelRatio = 1;
@@ -93,8 +93,8 @@ void main() {
               systemVolumeProvider.overrideWith((ref) => Stream.value(0.5)),
             ],
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.dark)
+              theme: muses
+                  ? MusesTheme.build(Brightness.dark)
                   : AppTheme.dark(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -335,8 +335,8 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('${mornye ? 'Mornye' : 'Material'} desktop shows a changed '
+  for (final muses in [false, true]) {
+    testWidgets('${muses ? 'Muses' : 'Material'} desktop shows a changed '
         'speed and opens Speed and pitch as a dialog', (tester) async {
       tester.view.physicalSize = const Size(1520, 1000);
       tester.view.devicePixelRatio = 1;
@@ -359,8 +359,8 @@ void main() {
             systemVolumeProvider.overrideWith((ref) => Stream.value(0.5)),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -401,7 +401,7 @@ void main() {
       await settle();
       expect(find.byType(PlaybackTempoControls), findsNothing);
 
-      if (mornye) {
+      if (muses) {
         await tester.tap(findAppIcon(CupertinoIcons.ellipsis).hitTestable());
         await settle();
         expect(find.text('Speed and pitch'), findsOneWidget);
@@ -420,7 +420,7 @@ void main() {
       }
       expect(
         find.byKey(const ValueKey('desktop-now-playing-tempo')),
-        mornye ? findsNothing : findsOneWidget,
+        muses ? findsNothing : findsOneWidget,
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

@@ -3,19 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/screens/settings/appearance_settings_page.dart';
-import 'package:mornye/theme/dynamic_color_wrapper.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/desktop/desktop_navigation.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/providers/theme_provider.dart';
+import 'package:muses/screens/settings/appearance_settings_page.dart';
+import 'package:muses/theme/dynamic_color_wrapper.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/desktop/desktop_navigation.dart'
     show DesktopSidebar;
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/app_icon_finder.dart';
 import 'support/tooltip_finder.dart';
@@ -24,11 +24,11 @@ void main() {
   test(
     'old themes retain outlines and new themes serialize the preference',
     () {
-      expect(ThemeSettings.fromJson({}).mornyeGlassOutlines, isTrue);
-      const settings = ThemeSettings(mornyeGlassOutlines: false);
+      expect(ThemeSettings.fromJson({}).musesGlassOutlines, isTrue);
+      const settings = ThemeSettings(musesGlassOutlines: false);
       expect(ThemeSettings.fromJson(settings.toJson()), settings);
       expect(
-        settings.copyWith(mornyeGlassClarity: 1).mornyeGlassOutlines,
+        settings.copyWith(musesGlassClarity: 1).musesGlassOutlines,
         isFalse,
       );
       expect(settings, isNot(const ThemeSettings()));
@@ -36,18 +36,18 @@ void main() {
   );
   test('glass clarity restores safely from old and invalid settings', () {
     expect(
-      ThemeSettings.fromJson({}).mornyeGlassClarity,
-      kDefaultMornyeGlassClarity,
+      ThemeSettings.fromJson({}).musesGlassClarity,
+      kDefaultMusesGlassClarity,
     );
     for (final (saved, expected) in [
       (0, 0.0),
       (1, 1.0),
       (-1, 0.0),
       (2, 1.0),
-      (double.nan, kDefaultMornyeGlassClarity),
+      (double.nan, kDefaultMusesGlassClarity),
     ]) {
-      final settings = ThemeSettings.fromJson({kMornyeGlassClarityKey: saved});
-      expect(settings.mornyeGlassClarity, expected);
+      final settings = ThemeSettings.fromJson({kMusesGlassClarityKey: saved});
+      expect(settings.musesGlassClarity, expected);
       expect(ThemeSettings.fromJson(settings.toJson()), settings);
     }
   });
@@ -63,8 +63,8 @@ void main() {
       final cell = brightness == Brightness.dark
           ? const Color(0xff1c1c1e)
           : Colors.white;
-      for (final accent in MornyeAccent.values) {
-        final scheme = MornyeTheme.build(
+      for (final accent in MusesAccent.values) {
+        final scheme = MusesTheme.build(
           brightness,
           accent: accent,
         ).colorScheme;
@@ -111,7 +111,7 @@ void main() {
             themeMode: mode,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const MornyeSettingsTheme(child: AppearanceSettingsPage()),
+            home: const MusesSettingsTheme(child: AppearanceSettingsPage()),
           ),
         ),
       ),
@@ -119,13 +119,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a Mornye computer can go pure black in the dark', (
+  testWidgets('a Muses computer can go pure black in the dark', (
     tester,
   ) async {
     debugDesktopPlatformOverride = true;
     addTearDown(() => debugDesktopPlatformOverride = null);
     SharedPreferences.setMockInitialValues({
-      kThemeStyleKey: 'mornye',
+      kThemeStyleKey: 'muses',
       kThemeModeKey: ThemeMode.dark.name,
     });
     final prefs = await SharedPreferences.getInstance();
@@ -135,7 +135,7 @@ void main() {
     await tester.pumpAndSettle();
     var context = tester.element(toggle);
     expect(
-      MornyeTheme.fromContext(context).colorScheme.surface,
+      MusesTheme.fromContext(context).colorScheme.surface,
       const Color(0xff232323),
     );
     expect(DesktopSidebar.panelColor(context, null), const Color(0xff282828));
@@ -144,20 +144,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(prefs.getBool(kUseAmoledKey), isTrue);
     context = tester.element(toggle);
-    expect(MornyeTheme.pureBlackOf(context), isTrue);
-    final local = MornyeTheme.fromContext(context).colorScheme;
+    expect(MusesTheme.pureBlackOf(context), isTrue);
+    final local = MusesTheme.fromContext(context).colorScheme;
     expect(local.surface, Colors.black);
     expect(local.onSurface, Colors.white);
     expect(DesktopSidebar.panelColor(context, null), const Color(0xff1e1e20));
   });
 
-  testWidgets('a Mornye phone has no AMOLED switch: it is black already', (
+  testWidgets('a Muses phone has no AMOLED switch: it is black already', (
     tester,
   ) async {
     debugDesktopPlatformOverride = false;
     addTearDown(() => debugDesktopPlatformOverride = null);
     SharedPreferences.setMockInitialValues({
-      kThemeStyleKey: 'mornye',
+      kThemeStyleKey: 'muses',
       kThemeModeKey: ThemeMode.dark.name,
     });
     await openSettings(tester, await SharedPreferences.getInstance());
@@ -188,7 +188,7 @@ void main() {
     );
     final before = tester.state(find.byKey(const ValueKey('app-state')));
 
-    await container.read(themeProvider.notifier).setStyle(AppThemeStyle.mornye);
+    await container.read(themeProvider.notifier).setStyle(AppThemeStyle.muses);
     await tester.pumpAndSettle();
     expect(tester.state(find.byKey(const ValueKey('app-state'))), before);
 
@@ -199,10 +199,10 @@ void main() {
     expect(tester.state(find.byKey(const ValueKey('app-state'))), before);
   });
 
-  testWidgets('the Mornye style preview titles its page as a real page does', (
+  testWidgets('the Muses style preview titles its page as a real page does', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({kThemeStyleKey: 'mornye'});
+    SharedPreferences.setMockInitialValues({kThemeStyleKey: 'muses'});
     final prefs = await SharedPreferences.getInstance();
     await openSettings(tester, prefs);
     TextStyle resolved(Finder text) {
@@ -225,37 +225,37 @@ void main() {
       'glass outlines toggle survives restart and local themes ($mode)',
       (tester) async {
         SharedPreferences.setMockInitialValues({
-          kThemeStyleKey: 'mornye',
+          kThemeStyleKey: 'muses',
           kThemeModeKey: mode.name,
         });
         final prefs = await SharedPreferences.getInstance();
         await openSettings(tester, prefs);
-        final toggle = find.byKey(const ValueKey('mornye-glass-outlines'));
+        final toggle = find.byKey(const ValueKey('muses-glass-outlines'));
         await tester.ensureVisible(toggle);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Glass outlines'));
         await tester.pumpAndSettle();
-        expect(prefs.getBool(kMornyeGlassOutlinesKey), isFalse);
+        expect(prefs.getBool(kMusesGlassOutlinesKey), isFalse);
         final context = tester.element(toggle);
-        expect(MornyeTheme.glassOutlinesOf(context), isFalse);
-        final local = MornyeTheme.fromContext(
+        expect(MusesTheme.glassOutlinesOf(context), isFalse);
+        final local = MusesTheme.fromContext(
           context,
           brightness: Brightness.dark,
         );
-        expect(local.extension<MornyeTheme>()!.glassOutlines, isFalse);
+        expect(local.extension<MusesTheme>()!.glassOutlines, isFalse);
         expect(
-          local.extension<MornyeTheme>()!.glassClarity,
-          kDefaultMornyeGlassClarity,
+          local.extension<MusesTheme>()!.glassClarity,
+          kDefaultMusesGlassClarity,
         );
         await tester.pumpWidget(const SizedBox());
         await openSettings(tester, prefs);
-        expect(MornyeTheme.glassOutlinesOf(tester.element(toggle)), isFalse);
+        expect(MusesTheme.glassOutlinesOf(tester.element(toggle)), isFalse);
         await tester.ensureVisible(toggle);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Glass outlines'));
         await tester.pumpAndSettle();
-        expect(prefs.getBool(kMornyeGlassOutlinesKey), isTrue);
-        final picker = find.byType(MornyeSegmentedControl);
+        expect(prefs.getBool(kMusesGlassOutlinesKey), isTrue);
+        final picker = find.byType(MusesSegmentedControl);
         await tester.scrollUntilVisible(
           picker,
           200,
@@ -274,29 +274,29 @@ void main() {
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({
-        kThemeStyleKey: 'mornye',
+        kThemeStyleKey: 'muses',
         kThemeModeKey: mode.name,
       });
       final prefs = await SharedPreferences.getInstance();
       await openSettings(tester, prefs);
-      final slider = find.byKey(const ValueKey('mornye-glass-clarity'));
+      final slider = find.byKey(const ValueKey('muses-glass-clarity'));
       await tester.ensureVisible(slider);
       await tester.pumpAndSettle();
       await tester.drag(slider, const Offset(160, 0));
       await tester.pumpAndSettle();
       expect(tester.widget<AppSlider>(slider).value, 1);
-      expect(prefs.getDouble(kMornyeGlassClarityKey), 1);
+      expect(prefs.getDouble(kMusesGlassClarityKey), 1);
       final context = tester.element(slider);
-      expect(MornyeTheme.glassClarityOf(context), 1);
+      expect(MusesTheme.glassClarityOf(context), 1);
       expect(
-        find.byKey(const ValueKey('mornye-glass-clear-performance')),
+        find.byKey(const ValueKey('muses-glass-clear-performance')),
         findsOneWidget,
       );
       expect(
-        MornyeTheme.fromContext(
+        MusesTheme.fromContext(
           context,
           brightness: Brightness.dark,
-        ).extension<MornyeTheme>()!.glassClarity,
+        ).extension<MusesTheme>()!.glassClarity,
         1,
       );
       await tester.pumpWidget(const SizedBox());
@@ -307,9 +307,9 @@ void main() {
       await tester.drag(slider, const Offset(-320, 0));
       await tester.pumpAndSettle();
       expect(tester.widget<AppSlider>(slider).value, 0);
-      expect(prefs.getDouble(kMornyeGlassClarityKey), 0);
+      expect(prefs.getDouble(kMusesGlassClarityKey), 0);
       expect(
-        find.byKey(const ValueKey('mornye-glass-clear-performance')),
+        find.byKey(const ValueKey('muses-glass-clear-performance')),
         findsNothing,
       );
       expect(tester.takeException(), isNull);
@@ -319,20 +319,20 @@ void main() {
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({
-        kThemeStyleKey: 'mornye',
+        kThemeStyleKey: 'muses',
         kThemeModeKey: mode.name,
       });
       final prefs = await SharedPreferences.getInstance();
       await openSettings(tester, prefs, lowEnd: true);
-      final slider = find.byKey(const ValueKey('mornye-glass-clarity'));
+      final slider = find.byKey(const ValueKey('muses-glass-clarity'));
       final hint = find.byKey(
-        const ValueKey('mornye-glass-clarity-unavailable'),
+        const ValueKey('muses-glass-clarity-unavailable'),
       );
       await tester.ensureVisible(slider);
       await tester.pumpAndSettle();
       expect(tester.widget<AppSlider>(slider).onChanged, isNull);
       expect(
-        find.byKey(const ValueKey('mornye-glass-clear-performance')),
+        find.byKey(const ValueKey('muses-glass-clear-performance')),
         findsNothing,
       );
       expect(
@@ -344,9 +344,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.widget<AppSlider>(slider).value,
-        kDefaultMornyeGlassClarity,
+        kDefaultMusesGlassClarity,
       );
-      expect(prefs.getDouble(kMornyeGlassClarityKey), isNull);
+      expect(prefs.getDouble(kMusesGlassClarityKey), isNull);
 
       final forceBlur = find.text('Always use blur effects');
       await tester.scrollUntilVisible(
@@ -368,7 +368,7 @@ void main() {
       expect(tester.widget<AppSlider>(slider).onChanged, isNotNull);
       await tester.drag(slider, const Offset(160, 0));
       await tester.pumpAndSettle();
-      expect(prefs.getDouble(kMornyeGlassClarityKey), 1);
+      expect(prefs.getDouble(kMusesGlassClarityKey), 1);
       expect(tester.takeException(), isNull);
     });
 
@@ -381,19 +381,19 @@ void main() {
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
       SharedPreferences.setMockInitialValues({
-        kThemeStyleKey: 'mornye',
+        kThemeStyleKey: 'muses',
         kThemeModeKey: mode.name,
       });
       final prefs = await SharedPreferences.getInstance();
       await openSettings(tester, prefs);
-      final slider = find.byKey(const ValueKey('mornye-glass-clarity'));
+      final slider = find.byKey(const ValueKey('muses-glass-clarity'));
       await tester.ensureVisible(slider);
       await tester.pumpAndSettle();
       expect(tester.widget<AppSlider>(slider).onChanged, isNull);
       expect(
         tester
             .widget<Text>(
-              find.byKey(const ValueKey('mornye-glass-clarity-unavailable')),
+              find.byKey(const ValueKey('muses-glass-clarity-unavailable')),
             )
             .data,
         'Your system requests increased contrast, so glass stays opaque. '
@@ -417,14 +417,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<AppSlider>(slider).onChanged, isNotNull);
       expect(
-        find.byKey(const ValueKey('mornye-glass-clarity-unavailable')),
+        find.byKey(const ValueKey('muses-glass-clarity-unavailable')),
         findsNothing,
       );
       expect(MediaQuery.highContrastOf(tester.element(slider)), isTrue);
       expect(find.byType(BackdropFilter), findsWidgets);
       await tester.drag(slider, const Offset(160, 0));
       await tester.pumpAndSettle();
-      expect(prefs.getDouble(kMornyeGlassClarityKey), 1);
+      expect(prefs.getDouble(kMusesGlassClarityKey), 1);
 
       await tester.pumpWidget(const SizedBox());
       await openSettings(tester, prefs);
@@ -435,15 +435,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Mornye accent updates live and survives restart ($mode)', (
+    testWidgets('Muses accent updates live and survives restart ($mode)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({
-        kThemeStyleKey: 'mornye',
+        kThemeStyleKey: 'muses',
         kThemeModeKey: mode.name,
         kSeedColorKey: 0xff123456,
-        kMornyeAccentKey: 'red',
-        kMornyeAccentMovedToBlueKey: true,
+        kMusesAccentKey: 'red',
+        kMusesAccentMovedToBlueKey: true,
       });
       final prefs = await SharedPreferences.getInstance();
       await openSettings(tester, prefs);
@@ -451,7 +451,7 @@ void main() {
       final initial = Theme.of(tester.element(page));
       expect(
         initial.colorScheme.primary,
-        MornyeTheme.accentColor(MornyeAccent.red, initial.brightness),
+        MusesTheme.accentColor(MusesAccent.red, initial.brightness),
       );
 
       final blue = findByTooltip('Blue');
@@ -461,18 +461,18 @@ void main() {
       final theme = Theme.of(tester.element(page));
       expect(
         theme.colorScheme.primary,
-        MornyeTheme.accentColor(MornyeAccent.blue, theme.brightness),
+        MusesTheme.accentColor(MusesAccent.blue, theme.brightness),
       );
-      expect(prefs.getString(kMornyeAccentKey), 'blue');
+      expect(prefs.getString(kMusesAccentKey), 'blue');
       expect(prefs.getInt(kSeedColorKey), 0xff123456);
-      final overlay = MornyeTheme.fromContext(
+      final overlay = MusesTheme.fromContext(
         tester.element(page),
         brightness: Brightness.dark,
       );
-      expect(overlay.extension<MornyeTheme>()!.accent, MornyeAccent.blue);
+      expect(overlay.extension<MusesTheme>()!.accent, MusesAccent.blue);
       expect(
         overlay.colorScheme.primary,
-        MornyeTheme.accentColor(MornyeAccent.blue, Brightness.dark),
+        MusesTheme.accentColor(MusesAccent.blue, Brightness.dark),
       );
 
       await tester.pumpWidget(const SizedBox());
@@ -492,13 +492,13 @@ void main() {
     });
   }
 
-  testWidgets('the Mornye preview shows the tabs the Mornye bar has', (
+  testWidgets('the Muses preview shows the tabs the Muses bar has', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({kThemeStyleKey: 'mornye'});
+    SharedPreferences.setMockInitialValues({kThemeStyleKey: 'muses'});
     final prefs = await SharedPreferences.getInstance();
     await openSettings(tester, prefs);
-    final bar = find.byType(MornyeTabBar);
+    final bar = find.byType(MusesTabBar);
     expect(bar, findsOneWidget);
     Finder inBar(String label) =>
         find.descendant(of: bar, matching: find.text(label));
@@ -509,10 +509,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Mornye accent swatches share one row on a phone', (
+  testWidgets('Muses accent swatches share one row on a phone', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({kThemeStyleKey: 'mornye'});
+    SharedPreferences.setMockInitialValues({kThemeStyleKey: 'muses'});
     final prefs = await SharedPreferences.getInstance();
     await openSettings(tester, prefs);
     final first = findByTooltip('Red (default)');
@@ -522,7 +522,7 @@ void main() {
       of: find.ancestor(of: first, matching: find.byType(Row)).first,
       matching: find.byType(IconButton),
     );
-    expect(swatches, findsNWidgets(MornyeAccent.values.length));
+    expect(swatches, findsNWidgets(MusesAccent.values.length));
     final top = tester.getTopLeft(first).dy;
     for (final swatch in swatches.evaluate()) {
       final box = swatch.renderObject! as RenderBox;
@@ -552,7 +552,7 @@ void main() {
 
       final styleRow = await left('Material');
       // A style is chosen in place: one check, and no arrow on the other.
-      for (final name in ['Material', 'Mornye']) {
+      for (final name in ['Material', 'Muses']) {
         final row = find.ancestor(
           of: find.text(name),
           matching: find.byType(SettingsItem),
@@ -572,7 +572,7 @@ void main() {
       expect(styleRow, neighbour);
       expect(await left('Custom font'), neighbour);
       expect(await left('App Language'), neighbour);
-      if (style == AppThemeStyle.mornye) {
+      if (style == AppThemeStyle.muses) {
         // History View is a row title over the same control as the theme.
         expect(await left('History View'), neighbour);
         final block = find.ancestor(
@@ -582,7 +582,7 @@ void main() {
         expect(
           find.descendant(
             of: block,
-            matching: find.byType(MornyeSegmentedControl),
+            matching: find.byType(MusesSegmentedControl),
           ),
           findsOneWidget,
         );
@@ -600,7 +600,7 @@ void main() {
       (tester) async {
         SharedPreferences.setMockInitialValues({
           kThemeStyleKey: style.name,
-          kMornyeAccentKey: 'blue',
+          kMusesAccentKey: 'blue',
           kUseDynamicColorKey: false,
         });
         final prefs = await SharedPreferences.getInstance();
@@ -623,13 +623,13 @@ void main() {
         expect(systemFamily, isNot('Inter'));
         expect(systemFamily, isNot('Google Sans Flex'));
         expect(prefs.getBool(kUseSystemFontKey), isTrue);
-        if (style == AppThemeStyle.mornye) {
-          final overlay = MornyeTheme.fromContext(
+        if (style == AppThemeStyle.muses) {
+          final overlay = MusesTheme.fromContext(
             tester.element(page),
             brightness: Brightness.dark,
           );
-          expect(overlay.extension<MornyeTheme>()!.useSystemFont, isTrue);
-          expect(overlay.extension<MornyeTheme>()!.accent, MornyeAccent.blue);
+          expect(overlay.extension<MusesTheme>()!.useSystemFont, isTrue);
+          expect(overlay.extension<MusesTheme>()!.accent, MusesAccent.blue);
           expect(overlay.textTheme.bodyLarge!.fontFamily, systemFamily);
         }
         await tester.pumpWidget(const SizedBox());

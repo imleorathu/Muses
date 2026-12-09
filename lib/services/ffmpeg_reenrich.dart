@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:mornye/services/ffmpeg_metadata.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/lyrics_metadata_helper.dart';
+import 'package:muses/services/ffmpeg_metadata.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/lyrics_metadata_helper.dart';
 
 bool _hasValue(String? value) => value != null && value.trim().isNotEmpty;
 

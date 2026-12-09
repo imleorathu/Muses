@@ -1,13 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <provider
-            android:name="com.zarz.mornye.LookupTestControlProvider"
-            android:authorities="com.mornye.test.documents.lookup.control"
+            android:name="com.musesapp.muses.LookupTestControlProvider"
+            android:authorities="com.muses.test.documents.lookup.control"
             android:exported="true" />
         <!-- This fixture exists only in the instrumentation APK. -->
         <provider
-            android:name="com.zarz.mornye.LookupTestDocumentsProvider"
-            android:authorities="com.mornye.test.documents.lookup"
+            android:name="com.musesapp.muses.LookupTestDocumentsProvider"
+            android:authorities="com.muses.test.documents.lookup"
             android:exported="true"
             android:permission="android.permission.MANAGE_DOCUMENTS"
             android:grantUriPermissions="true">

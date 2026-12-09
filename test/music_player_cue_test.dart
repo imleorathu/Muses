@@ -3,17 +3,17 @@ import 'dart:typed_data';
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/app_state_database.dart';
-import 'package:mornye/services/autoplay_personalization.dart';
-import 'package:mornye/services/autoplay_ranker.dart';
-import 'package:mornye/services/autoplay_taste.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/source_deletion_events.dart';
-import 'package:mornye/services/source_metadata_events.dart';
-import 'package:mornye/services/suggestion_outcomes.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/app_state_database.dart';
+import 'package:muses/services/autoplay_personalization.dart';
+import 'package:muses/services/autoplay_ranker.dart';
+import 'package:muses/services/autoplay_taste.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/services/source_deletion_events.dart';
+import 'package:muses/services/source_metadata_events.dart';
+import 'package:muses/services/suggestion_outcomes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// One engine player: positions, states and completion arrive when a test

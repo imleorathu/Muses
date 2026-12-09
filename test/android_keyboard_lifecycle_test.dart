@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/widgets/android_keyboard_lifecycle.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/widgets/android_keyboard_lifecycle.dart';
 
 void _setLifecycle(AppLifecycleState state) {
   final binding = TestWidgetsFlutterBinding.instance;
@@ -33,9 +33,9 @@ void main() {
     debugAndroidTvOverride = null;
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'background ends editing without losing text, Mornye: $mornye',
+      'background ends editing without losing text, Muses: $muses',
       (tester) async {
         debugDefaultTargetPlatformOverride = TargetPlatform.android;
         final focus = FocusNode();
@@ -45,8 +45,8 @@ void main() {
         _setLifecycle(AppLifecycleState.resumed);
         await tester.pumpWidget(
           MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             builder: (_, child) => AndroidKeyboardLifecycle(child: child!),
             home: Scaffold(

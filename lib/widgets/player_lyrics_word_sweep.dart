@@ -310,7 +310,7 @@ class _WordHighlightedLyricLineState
     final decorativeMotion =
         !MediaQuery.disableAnimationsOf(context) &&
         !ref.read(lowEndDeviceProvider);
-    final glow = context.isMornye && ref.read(mornyeLiquidGlassProvider);
+    final glow = context.isMuses && ref.read(musesLiquidGlassProvider);
     var end = Duration.zero;
     for (final words in [
       widget.line.words,
@@ -413,9 +413,9 @@ class _WordHighlightedLyricLineState
     TextAlign? textAlign,
   }) {
     final highlightedColor = widget.colorScheme.onSurface;
-    final mornye = context.isMornye;
-    final pendingColor = mornye
-        ? _mornyeLyricInk(widget.colorScheme).withValues(alpha: 0.4)
+    final muses = context.isMuses;
+    final pendingColor = muses
+        ? _musesLyricInk(widget.colorScheme).withValues(alpha: 0.4)
         : widget.colorScheme.onSurfaceVariant.withValues(alpha: 0.6);
     return _SweepingTimedLyricText(
       segments: [for (final word in words) word.text],
@@ -433,7 +433,7 @@ class _WordHighlightedLyricLineState
       highlightedColor: highlightedColor,
       semanticsLabel: text,
       // Sung words rise in both styles; the glow behind held words belongs
-      // to Mornye's look. Each risen word paints the line again on every
+      // to Muses's look. Each risen word paints the line again on every
       // frame and the glow filters it, so a low-end device skips the rise,
       // and the glow needs a device that draws filtered lyrics (like the
       // blur of the lines around the current one).
@@ -441,7 +441,7 @@ class _WordHighlightedLyricLineState
           lift &&
           !MediaQuery.disableAnimationsOf(context) &&
           !ref.watch(lowEndDeviceProvider),
-      glowEnabled: mornye && ref.watch(mornyeLiquidGlassProvider),
+      glowEnabled: muses && ref.watch(musesLiquidGlassProvider),
       maxLines: widget.maxLines,
     );
   }

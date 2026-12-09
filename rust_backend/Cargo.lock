@@ -1692,14 +1692,37 @@ dependencies = [
 ]
 
 [[package]]
-name = "mornye-bindgen"
+name = "moxcms"
+version = "0.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b"
+dependencies = [
+ "num-traits",
+ "pxfm",
+]
+
+[[package]]
+name = "mp4-atom"
+version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "718b5227fa90c52ed2e72d4d553560130d9e128acb6217d9fe0ea57312ee7063"
+dependencies = [
+ "derive_more",
+ "num",
+ "pastey",
+ "thiserror 1.0.69",
+ "tracing",
+]
+
+[[package]]
+name = "muses-bindgen"
 version = "0.1.0"
 dependencies = [
  "uniffi",
 ]
 
 [[package]]
-name = "mornye-cast"
+name = "muses-cast"
 version = "0.1.0"
 dependencies = [
  "bytes",
@@ -1712,7 +1735,7 @@ dependencies = [
  "hyper-util",
  "if-addrs",
  "mdns-sd",
- "mornye-network",
+ "muses-network",
  "rcgen",
  "rustls",
  "serde",
@@ -1726,7 +1749,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mornye-core"
+name = "muses-core"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -1748,14 +1771,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "mornye-desktop"
+name = "muses-desktop"
 version = "0.1.0"
 dependencies = [
  "chrono",
  "getrandom 0.4.3",
- "mornye-cast",
- "mornye-link",
- "mornye-mobile",
+ "muses-cast",
+ "muses-link",
+ "muses-mobile",
  "notify",
  "serde_json",
  "sha2",
@@ -1766,7 +1789,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mornye-extensions"
+name = "muses-extensions"
 version = "0.1.0"
 dependencies = [
  "aes",
@@ -1781,9 +1804,9 @@ dependencies = [
  "image",
  "libc",
  "md-5",
- "mornye-core",
- "mornye-network",
- "mornye-providers",
+ "muses-core",
+ "muses-network",
+ "muses-providers",
  "rcgen",
  "regex",
  "rquickjs",
@@ -1803,7 +1826,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mornye-link"
+name = "muses-link"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -1819,7 +1842,7 @@ dependencies = [
  "image",
  "md-5",
  "mdns-sd",
- "mornye-core",
+ "muses-core",
  "rcgen",
  "regex",
  "roxmltree",
@@ -1839,7 +1862,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mornye-mobile"
+name = "muses-mobile"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -1847,12 +1870,12 @@ dependencies = [
  "containr",
  "libc",
  "libusb1-sys",
- "mornye-cast",
- "mornye-core",
- "mornye-extensions",
- "mornye-link",
- "mornye-network",
- "mornye-providers",
+ "muses-cast",
+ "muses-core",
+ "muses-extensions",
+ "muses-link",
+ "muses-network",
+ "muses-providers",
  "regex",
  "roxmltree",
  "rusqlite",
@@ -1871,7 +1894,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mornye-network"
+name = "muses-network"
 version = "0.1.0"
 dependencies = [
  "async-compression",
@@ -1895,15 +1918,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "mornye-providers"
+name = "muses-providers"
 version = "0.1.0"
 dependencies = [
  "base64",
  "getrandom 0.4.3",
  "html5ever",
  "httpdate",
- "mornye-core",
- "mornye-network",
+ "muses-core",
+ "muses-network",
  "regex",
  "scraper",
  "serde",
@@ -1911,29 +1934,6 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "url",
-]
-
-[[package]]
-name = "moxcms"
-version = "0.8.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b"
-dependencies = [
- "num-traits",
- "pxfm",
-]
-
-[[package]]
-name = "mp4-atom"
-version = "0.17.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "718b5227fa90c52ed2e72d4d553560130d9e128acb6217d9fe0ea57312ee7063"
-dependencies = [
- "derive_more",
- "num",
- "pastey",
- "thiserror 1.0.69",
- "tracing",
 ]
 
 [[package]]

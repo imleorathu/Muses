@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/lyric_supplement_tags.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/lyric_supplement_tags.dart';
 import 'package:xml/xml.dart';
 
 Uint8List _encodeLyricsInBackground(String raw) =>

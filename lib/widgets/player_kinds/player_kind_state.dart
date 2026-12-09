@@ -2,17 +2,17 @@ import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/media_chapters.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/music_player_service.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/media_chapters.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/music_player_service.dart';
 
-export 'package:mornye/services/media_chapters.dart' show MediaChapter;
-export 'package:mornye/services/media_kind.dart';
-export 'package:mornye/services/music_player_service.dart' show SleepTimerMode;
+export 'package:muses/services/media_chapters.dart' show MediaChapter;
+export 'package:muses/services/media_kind.dart';
+export 'package:muses/services/music_player_service.dart' show SleepTimerMode;
 
 /// The kind of the item the player screens show.
 final playerMediaKindProvider = Provider<MediaKind>(

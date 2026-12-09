@@ -3,29 +3,29 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/conversion_library_service.dart';
-import 'package:mornye/services/ffmpeg_conversion.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/replaygain_service.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/int_utils.dart';
-import 'package:mornye/utils/lyrics_metadata_helper.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/batch_convert_sheet.dart';
-import 'package:mornye/widgets/link/link_library_actions.dart';
-import 'package:mornye/services/link/link_library_jobs.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/batch_progress_dialog.dart';
-import 'package:mornye/utils/saf_display_path.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/conversion_library_service.dart';
+import 'package:muses/services/ffmpeg_conversion.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/replaygain_service.dart';
+import 'package:muses/utils/audio_conversion_utils.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/int_utils.dart';
+import 'package:muses/utils/lyrics_metadata_helper.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/batch_convert_sheet.dart';
+import 'package:muses/widgets/link/link_library_actions.dart';
+import 'package:muses/services/link/link_library_jobs.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/batch_progress_dialog.dart';
+import 'package:muses/utils/saf_display_path.dart';
 
 final _batchActionsLog = AppLogger('BatchActions');
 
@@ -154,7 +154,7 @@ Future<void> showBatchConvertSheet(
     useRootNavigator: true,
     isScrollControlled: true,
     // The sheet draws its own glass.
-    mornyeGlass: false,
+    musesGlass: false,
     builder: (sheetContext) => BatchConvertSheet(
       formats: formats,
       title: sheetTitle,

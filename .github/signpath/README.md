@@ -12,28 +12,28 @@ whether their Windows packages are signed; older unsigned releases remain unsign
 - The SignPath `CI builds` account can submit requests but cannot approve them.
 
 Release signing requires one manual approval, a trusted GitHub build and origin
-verification against `https://github.com/mornyeapp/Mornye.git`. The workflow
-signs Mornye's executable and installer, enforcing their product name and
-version. Upstream binaries are included without re-signing them as Mornye.
+verification against `https://github.com/musesapp/Muses.git`. The workflow
+signs Muses's executable and installer, enforcing their product name and
+version. Upstream binaries are included without re-signing them as Muses.
 
 Privacy: SignPath receives release build artifacts and GitHub build metadata
-during CI signing. Mornye does not upload users' local audio libraries to
+during CI signing. Muses does not upload users' local audio libraries to
 SignPath. Network features in the app contact configured metadata, download,
 lyrics, storage and update services. Optional integrations and installed
 extensions can contact their own services, whose privacy policies also apply.
 
 ## Release integration
 
-The release workflow signs `mornye.exe` before packaging both the portable ZIP
+The release workflow signs `muses.exe` before packaging both the portable ZIP
 and Inno Setup installer, then signs the installer itself. Both Windows x64 and
 ARM64 use the same signing policies and artifact configurations. Third-party
-binaries keep their upstream signatures and are not re-signed as Mornye.
+binaries keep their upstream signatures and are not re-signed as Muses.
 
 ## SignPath project
 
 - Organization ID: `0d971895-d8d1-47e7-b64f-eb65df7f5102`
-- Project slug: `Mornye`
-- Repository: `https://github.com/mornyeapp/Mornye.git`
+- Project slug: `Muses`
+- Repository: `https://github.com/musesapp/Muses.git`
 - Trusted build system: GitHub.com
 - Production signing policy: `release-signing`
 
@@ -51,13 +51,13 @@ cannot process the ZIP archives created by `actions/upload-artifact`.
 
 ## GitHub Actions configuration
 
-Configure the following repository variables in `mornyeapp/Mornye`:
+Configure the following repository variables in `musesapp/Muses`:
 
 | Variable | Value |
 | --- | --- |
 | `SIGNPATH_ENABLED` | `false` during setup, `true` only when production signing is ready |
 | `SIGNPATH_ORGANIZATION_ID` | Organization ID above |
-| `SIGNPATH_PROJECT_SLUG` | `Mornye` |
+| `SIGNPATH_PROJECT_SLUG` | `Muses` |
 | `SIGNPATH_SIGNING_POLICY_SLUG` | `release-signing` |
 | `SIGNPATH_APP_ARTIFACT_CONFIGURATION` | `windows-app-v1` |
 | `SIGNPATH_INSTALLER_ARTIFACT_CONFIGURATION` | `windows-installer-v1` |
@@ -100,7 +100,7 @@ The script tests the verification contract with a simulated Windows trust API;
 it does not replace testing real signed artifacts on Windows.
 
 After the first signed CI build, download both architectures. Verify the setup
-and extracted `mornye.exe` on Windows using
+and extracted `muses.exe` on Windows using
 `scripts/check_windows_signature.ps1 -Path <exe> -CertificateThumbprint <thumbprint>`.
 Check installer launch, portable launch, and the published SHA-256 checksums.
 Code signing identifies the publisher but does not guarantee that SmartScreen

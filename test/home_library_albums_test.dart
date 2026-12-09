@@ -2,25 +2,25 @@ import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/home_layout.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/home_top_picks_provider.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/library_mixes_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/weekly_releases_provider.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/services/weekly_releases.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/mornye_album_pick.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/home_layout.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/home_top_picks_provider.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/library_mixes_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/weekly_releases_provider.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/services/weekly_releases.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/muses_album_pick.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -42,7 +42,7 @@ List<String> _keys(List<LibraryBrowseEntry> albums) => [
 /// Home without extensions, a feed or a played song, with [albums] as the
 /// Library's albums of the day.
 Widget _home({
-  required bool mornye,
+  required bool muses,
   required bool recordListening,
   required List<LibraryBrowseEntry> albums,
 }) => ProviderScope(
@@ -83,7 +83,7 @@ Widget _home({
     playbackResumeProvider.overrideWith((ref) async => null),
   ],
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+    theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: const HomeTab(mode: HomeTabMode.browse),
@@ -150,15 +150,15 @@ void main() {
     });
   });
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('the $style Home shows Library albums without a listening '
         'record', (tester) async {
       await _open(
         tester,
         _home(
-          mornye: mornye,
+          muses: muses,
           recordListening: false,
           albums: [for (var index = 0; index < 5; index++) _album(index)],
         ),
@@ -168,7 +168,7 @@ void main() {
       expect(_shelfTitles(), 1);
       expect(find.text('Album 0'), findsOneWidget);
       expect(find.text('On repeat'), findsNothing);
-      if (mornye) {
+      if (muses) {
         // The first three are offered among Top Picks, and the shelf goes
         // on after them.
         expect(_picked('Album 0'), findsOneWidget);
@@ -179,7 +179,7 @@ void main() {
         expect(caption.fontSize, 13);
         expect(caption.fontWeight, FontWeight.w400);
       } else {
-        expect(find.byType(MornyeAlbumPick), findsNothing);
+        expect(find.byType(MusesAlbumPick), findsNothing);
       }
     });
 
@@ -188,7 +188,7 @@ void main() {
       await _open(
         tester,
         _home(
-          mornye: mornye,
+          muses: muses,
           recordListening: true,
           albums: [_album(0), _album(1)],
         ),
@@ -196,20 +196,20 @@ void main() {
       expect(tester.takeException(), isNull);
 
       expect(_shelfTitles(), 0);
-      // Mornye's Top Picks offer them whatever is recorded.
-      expect(find.text('Album 0'), mornye ? findsOneWidget : findsNothing);
-      expect(_picked('Album 0'), mornye ? findsOneWidget : findsNothing);
+      // Muses's Top Picks offer them whatever is recorded.
+      expect(find.text('Album 0'), muses ? findsOneWidget : findsNothing);
+      expect(_picked('Album 0'), muses ? findsOneWidget : findsNothing);
     });
   }
 }
 
-/// [text] on an album card of Mornye's Top Picks.
+/// [text] on an album card of Muses's Top Picks.
 Finder _picked(String text) => find.descendant(
-  of: find.byType(MornyeAlbumPick),
+  of: find.byType(MusesAlbumPick),
   matching: find.text(text),
 );
 
-/// How often the shelf's header shows. An album card of Mornye's Top Picks
+/// How often the shelf's header shows. An album card of Muses's Top Picks
 /// carries the same words as its small label.
 int _shelfTitles() =>
     find.text(_title).evaluate().length - _picked(_title).evaluate().length;

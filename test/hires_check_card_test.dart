@@ -8,11 +8,11 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/hires_check_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/hires_check_card.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -41,7 +41,7 @@ const _limitedResult = <String, dynamic>{
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   final capture = GlobalKey();
   var calls = 0;
 
@@ -76,7 +76,7 @@ void main() {
 
   Future<void> openCard(
     WidgetTester tester, {
-    bool mornye = true,
+    bool muses = true,
     Brightness brightness = Brightness.light,
     double textScale = 1,
     String path = '/music/track.flac',
@@ -86,8 +86,8 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: mornye
-            ? MornyeTheme.build(brightness)
+        theme: muses
+            ? MusesTheme.build(brightness)
             : brightness == Brightness.light
             ? AppTheme.light()
             : AppTheme.dark(),
@@ -119,30 +119,30 @@ void main() {
       final image = await boundary.toImage(pixelRatio: 2);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       await File(
-        '/tmp/mornye-hires-$name.png',
+        '/tmp/muses-hires-$name.png',
       ).writeAsBytes(data!.buffer.asUint8List());
       image.dispose();
     });
   }
 
-  for (final mornye in [true, false]) {
+  for (final muses in [true, false]) {
     for (final brightness in Brightness.values) {
-      final name = '${mornye ? 'mornye' : 'material'}-${brightness.name}';
+      final name = '${muses ? 'muses' : 'material'}-${brightness.name}';
       testWidgets('centered action and neutral bandwidth result ($name)', (
         tester,
       ) async {
-        await openCard(tester, mornye: mornye, brightness: brightness);
+        await openCard(tester, muses: muses, brightness: brightness);
         await tester.pumpAndSettle();
         final button = find.ancestor(
           of: find.text('Check'),
-          matching: mornye
+          matching: muses
               ? find.byType(CupertinoButton)
               : find.byType(ExpressiveButton),
         );
         expect(button, findsOneWidget);
         expect(tester.getSize(button).width, greaterThan(300));
         expect(tester.getCenter(button).dx, closeTo(195, 1));
-        expect(find.byType(M3ECard), mornye ? findsNothing : findsOneWidget);
+        expect(find.byType(M3ECard), muses ? findsNothing : findsOneWidget);
         await captureCard(tester, '$name-idle');
 
         await tester.tap(find.text('Check'));
@@ -168,9 +168,9 @@ void main() {
     }
   }
 
-  for (final mornye in [true, false]) {
-    testWidgets('large text stays readable ($mornye)', (tester) async {
-      await openCard(tester, mornye: mornye, textScale: 2);
+  for (final muses in [true, false]) {
+    testWidgets('large text stays readable ($muses)', (tester) async {
+      await openCard(tester, muses: muses, textScale: 2);
       await tester.tap(find.text('Check'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(

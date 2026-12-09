@@ -3,7 +3,7 @@ import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/services/platform_bridge.dart';
+import 'package:muses/services/platform_bridge.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Copies imported fonts into app storage; never persists a picker/container path.

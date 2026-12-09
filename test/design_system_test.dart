@@ -8,24 +8,24 @@ import 'package:analyzer/source/line_info.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/mornye_selection_pill.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/collection_scaffold.dart';
-import 'package:mornye/widgets/selection_action_button.dart';
-import 'package:mornye/widgets/selection_bottom_bar.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/muses_selection_pill.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/collection_scaffold.dart';
+import 'package:muses/widgets/selection_action_button.dart';
+import 'package:muses/widgets/selection_bottom_bar.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/track_card.dart';
 
 import 'support/app_icon_finder.dart';
 import 'support/tooltip_finder.dart';
@@ -90,19 +90,19 @@ void main() {
         AppTokens.standard,
       );
       expect(
-        MornyeTheme.build(Brightness.light).extension<AppTokens>(),
-        MornyeTheme.tokens,
+        MusesTheme.build(Brightness.light).extension<AppTokens>(),
+        MusesTheme.tokens,
       );
       expect(
-        MornyeTheme.build(Brightness.dark).colorScheme.primary,
-        MornyeTheme.accentColor(MornyeAccent.blue, Brightness.dark),
+        MusesTheme.build(Brightness.dark).colorScheme.primary,
+        MusesTheme.accentColor(MusesAccent.blue, Brightness.dark),
       );
     });
 
     testWidgets(
-      'Mornye keeps a font family and Cupertino tracking in text roles',
+      'Muses keeps a font family and Cupertino tracking in text roles',
       (tester) async {
-        final theme = MornyeTheme.build(Brightness.light);
+        final theme = MusesTheme.build(Brightness.light);
         final apple = theme.platform == TargetPlatform.iOS;
         for (final role in [
           theme.textTheme.bodyLarge,
@@ -233,16 +233,16 @@ void main() {
 
   group('AppSearchField', () {
     testWidgets('a field beside toolbar buttons is as tall as they are in '
-        'Mornye only', (tester) async {
+        'Muses only', (tester) async {
       final controller = TextEditingController();
       addTearDown(controller.dispose);
-      Future<double> height({required bool mornye, required bool beside}) {
+      Future<double> height({required bool muses, required bool beside}) {
         return tester
             .pumpWidget(
               ProviderScope(
                 child: MaterialApp(
-                  theme: mornye
-                      ? MornyeTheme.build(Brightness.dark)
+                  theme: muses
+                      ? MusesTheme.build(Brightness.dark)
                       : AppTheme.dark(),
                   home: Scaffold(
                     body: Align(
@@ -264,18 +264,18 @@ void main() {
             .then((_) => tester.getSize(find.byType(AppSearchField)).height);
       }
 
-      final tall = await height(mornye: true, beside: false);
+      final tall = await height(muses: true, beside: false);
       expect(tall, greaterThan(AppSearchField.toolbarHeight));
       expect(
-        await height(mornye: true, beside: true),
+        await height(muses: true, beside: true),
         AppSearchField.toolbarHeight,
       );
       // Typed text still fits the lower field.
       await tester.enterText(find.byType(TextField), 'Album');
       await tester.pump();
       expect(tester.takeException(), isNull);
-      final material = await height(mornye: false, beside: false);
-      expect(await height(mornye: false, beside: true), material);
+      final material = await height(muses: false, beside: false);
+      expect(await height(muses: false, beside: true), material);
     });
 
     for (final direction in TextDirection.values) {
@@ -286,12 +286,12 @@ void main() {
           await tester.pumpWidget(
             ProviderScope(
               child: MaterialApp(
-                theme: MornyeTheme.build(Brightness.light),
+                theme: MusesTheme.build(Brightness.light),
                 home: Scaffold(
                   body: Directionality(
                     textDirection: direction,
                     child: StatefulBuilder(
-                      builder: (context, setState) => MornyeSegmentedControl(
+                      builder: (context, setState) => MusesSegmentedControl(
                         labels: const ['System', 'Light', 'Dark'],
                         selectedIndex: selected,
                         onChanged: (index) => setState(() => selected = index),
@@ -325,12 +325,12 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: MornyeTheme.build(Brightness.dark),
+            theme: MusesTheme.build(Brightness.dark),
             home: MediaQuery(
               data: const MediaQueryData(disableAnimations: true),
               child: Scaffold(
                 body: StatefulBuilder(
-                  builder: (context, setState) => MornyeSegmentedControl(
+                  builder: (context, setState) => MusesSegmentedControl(
                     labels: const ['System', 'Light', 'Dark'],
                     selectedIndex: selected,
                     onChanged: (index) => setState(() => selected = index),
@@ -341,7 +341,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byType(MornyeSelectionPill), findsOneWidget);
+      expect(find.byType(MusesSelectionPill), findsOneWidget);
       expect(find.text('Dark'), findsOneWidget);
       await tester.tap(find.text('Dark'));
       await tester.pump();
@@ -367,7 +367,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: MornyeTheme.build(Brightness.dark),
+            theme: MusesTheme.build(Brightness.dark),
             home: Scaffold(
               body: AppSearchField(
                 controller: controller,
@@ -382,7 +382,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(MornyeGlass), findsOneWidget);
+      expect(find.byType(MusesGlass), findsOneWidget);
       await tester.tap(find.byType(TextField));
       await tester.enterText(find.byType(TextField), 'Album');
       await tester.testTextInput.receiveAction(TextInputAction.search);
@@ -449,7 +449,7 @@ void main() {
       'local cache identity changes when artwork is replaced in place',
       () async {
         final directory = Directory.systemTemp.createTempSync(
-          'mornye-cover-palette-',
+          'muses-cover-palette-',
         );
         final file = File('${directory.path}/cover.jpg');
         try {
@@ -634,7 +634,7 @@ void main() {
       );
     }
 
-    testWidgets('a Mornye tab root sets its title right under the status bar', (
+    testWidgets('a Muses tab root sets its title right under the status bar', (
       tester,
     ) async {
       const inset = 30.0;
@@ -643,12 +643,12 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(430, 932));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      Future<Rect> titleRect({required bool mornye, List<Widget>? actions}) {
+      Future<Rect> titleRect({required bool muses, List<Widget>? actions}) {
         return tester
             .pumpWidget(
               MaterialApp(
-                theme: mornye
-                    ? MornyeTheme.build(Brightness.light)
+                theme: muses
+                    ? MusesTheme.build(Brightness.light)
                     : AppTheme.light(),
                 home: MediaQuery(
                   data: const MediaQueryData(
@@ -675,7 +675,7 @@ void main() {
             .then((_) => tester.getRect(find.text('Home')));
       }
 
-      final title = await titleRect(mornye: true);
+      final title = await titleRect(muses: true);
       expect(title.top, greaterThanOrEqualTo(inset));
       expect(title.top, lessThan(inset + 12));
 
@@ -689,7 +689,7 @@ void main() {
       expect(tester.widget<Text>(find.text('Home')), same(titleWidget));
       expect(
         tester.widget<Text>(find.text('Home')).style?.fontSize,
-        MornyeTheme.tokens.headerExpandedTitleSize,
+        MusesTheme.tokens.headerExpandedTitleSize,
       );
       // Then it is gone, and only the status bar's band stays.
       controller.jumpTo(200);
@@ -713,14 +713,14 @@ void main() {
 
       // Buttons in the toolbar row keep that row above the title.
       final belowButtons = await titleRect(
-        mornye: true,
+        muses: true,
         actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.link))],
       );
       expect(belowButtons.top, greaterThan(inset + kToolbarHeight));
       expect(find.byKey(statusBarFadeKey), findsNothing);
 
       // Material keeps its tall expressive header.
-      final material = await titleRect(mornye: false);
+      final material = await titleRect(muses: false);
       expect(material.top, greaterThan(inset + kToolbarHeight));
       expect(find.byKey(statusBarFadeKey), findsNothing);
     });
@@ -738,7 +738,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: MornyeTheme.build(
+          theme: MusesTheme.build(
             Brightness.light,
           ).copyWith(platform: TargetPlatform.iOS),
           home: MediaQuery(
@@ -782,7 +782,7 @@ void main() {
       await tester.tap(find.byKey(avatar));
       expect(taps, 1);
 
-      // A Mornye tab's line leaves with the page, button and all.
+      // A Muses tab's line leaves with the page, button and all.
       final atRest = tester.getRect(find.byKey(avatar));
       controller.jumpTo(8);
       await tester.pump();
@@ -1097,13 +1097,13 @@ void main() {
       expect(taps, 1);
     });
 
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets('grid variant names its song in the main text colour '
-          '(mornye=$mornye)', (tester) async {
+          '(muses=$muses)', (tester) async {
         await tester.pumpWidget(
           MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             home: const Scaffold(
               body: SizedBox(
@@ -1261,7 +1261,7 @@ void main() {
     });
   });
 
-  testWidgets('the Mornye phone selection bar ends level with the tab bar', (
+  testWidgets('the Muses phone selection bar ends level with the tab bar', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(400, 800);
@@ -1274,7 +1274,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: MornyeTheme.build(Brightness.dark),
+            theme: MusesTheme.build(Brightness.dark),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -1296,7 +1296,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final panel = tester.getRect(find.byType(MornyeGlassPanel));
+      final panel = tester.getRect(find.byType(MusesGlassPanel));
       expect(panel.bottom, 800 - margin, reason: 'system inset $inset');
       // The last action keeps the 16 of the sides from the lower edge.
       final action = tester.getRect(find.byKey(const ValueKey('last-action')));

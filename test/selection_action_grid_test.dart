@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopGlyphButton;
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/library_track_selection_bar.dart';
-import 'package:mornye/widgets/selection_action_button.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/library_track_selection_bar.dart';
+import 'package:muses/widgets/selection_action_button.dart';
 
-Widget _app(bool mornye, Widget child) => ProviderScope(
+Widget _app(bool muses, Widget child) => ProviderScope(
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+    theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
@@ -22,13 +22,13 @@ Widget _app(bool mornye, Widget child) => ProviderScope(
 );
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final (width, columns, itemWidth) in [
       (360.0, 2, 176.0),
       (960.0, 3, 944 / 3),
       (1280.0, 4, 314.0),
     ]) {
-      testWidgets('selection grid geometry ($mornye, $columns columns)', (
+      testWidgets('selection grid geometry ($muses, $columns columns)', (
         tester,
       ) async {
         tester.view.physicalSize = Size(width, 800);
@@ -37,7 +37,7 @@ void main() {
         var tapped = -1;
         await tester.pumpWidget(
           _app(
-            mornye,
+            muses,
             Builder(
               builder: (context) => SelectionActionGrid(
                 children: [
@@ -74,7 +74,7 @@ void main() {
       });
     }
 
-    testWidgets('selection grid retains conditional actions ($mornye)', (
+    testWidgets('selection grid retains conditional actions ($muses)', (
       tester,
     ) async {
       var queued = false;
@@ -89,7 +89,7 @@ void main() {
         converted = false;
         await tester.pumpWidget(
           _app(
-            mornye,
+            muses,
             LibraryTrackSelectionBar(
               selectedCount: selectedCount,
               allSelected: false,
@@ -133,7 +133,7 @@ void main() {
       }
     });
 
-    testWidgets('desktop delete leads the Remove RG row ($mornye)', (
+    testWidgets('desktop delete leads the Remove RG row ($muses)', (
       tester,
     ) async {
       debugDesktopPlatformOverride = true;
@@ -144,7 +144,7 @@ void main() {
       var deleted = false;
       await tester.pumpWidget(
         _app(
-          mornye,
+          muses,
           Align(
             alignment: Alignment.bottomCenter,
             child: LibraryTrackSelectionBar(
@@ -182,8 +182,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a computer selection bar is small capsules only in Mornye '
-        '($mornye)', (tester) async {
+    testWidgets('a computer selection bar is small capsules only in Muses '
+        '($muses)', (tester) async {
       debugDesktopPlatformOverride = true;
       addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = const Size(1280, 800);
@@ -193,7 +193,7 @@ void main() {
       var toggled = false;
       await tester.pumpWidget(
         _app(
-          mornye,
+          muses,
           Align(
             alignment: Alignment.bottomCenter,
             child: LibraryTrackSelectionBar(
@@ -212,7 +212,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final capsules = find.byType(DesktopPushButton);
-      if (!mornye) {
+      if (!muses) {
         expect(capsules, findsNothing);
         expect(find.byType(DesktopGlyphButton), findsNothing);
         return;

@@ -2,20 +2,20 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopGlyphButton;
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/services/cross_extension_share_service.dart';
-import 'package:mornye/services/share_intent_service.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/services/cross_extension_share_service.dart';
+import 'package:muses/services/share_intent_service.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// [results] with the services that found the item first, each group in
@@ -171,7 +171,7 @@ class _CrossExtensionShareSheetState
           );
         }
 
-        if (context.isMornye && isDesktopPlatform) {
+        if (context.isMuses && isDesktopPlatform) {
           // Plain ruled rows; the option rows inset themselves to the title.
           return SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 16),
@@ -228,7 +228,7 @@ class _CrossExtensionShareTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final url = result.url;
     final hasUrl = result.found && url != null && url.isNotEmpty;
-    final desktop = context.isMornye && isDesktopPlatform;
+    final desktop = context.isMuses && isDesktopPlatform;
     void copyLink() {
       Clipboard.setData(ClipboardData(text: url!));
       ScaffoldMessenger.of(context).showSnackBar(

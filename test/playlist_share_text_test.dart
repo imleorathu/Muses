@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/widgets/song_share_sheet.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/widgets/song_share_sheet.dart';
 
 Track _track(int number, {String artist = 'Ana'}) => Track(
   id: 'track-$number',

@@ -3,14 +3,14 @@ import 'dart:io';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
 
 /// The folders a drop adds to the Library: dropped folders, and the folders
 /// that hold dropped music files. Other files are ignored, and a folder
@@ -135,7 +135,7 @@ class _DropOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     return IgnorePointer(
       child: ColoredBox(
         color: colorScheme.surface.withValues(alpha: 0.9),
@@ -144,15 +144,15 @@ class _DropOverlay extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: Border.all(color: colorScheme.primary, width: 2),
-              borderRadius: BorderRadius.circular(mornye ? 16 : 28),
+              borderRadius: BorderRadius.circular(muses ? 16 : 28),
             ),
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    mornye
-                        ? mornyeIconFor(Icons.library_add_outlined)
+                    muses
+                        ? musesIconFor(Icons.library_add_outlined)
                         : Icons.library_add_outlined,
                     size: 48,
                     color: colorScheme.primary,

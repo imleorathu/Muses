@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/link/link_transfers.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/desktop/desktop_download_row.dart';
-import 'package:mornye/widgets/error_card.dart' show EmptyState;
-import 'package:mornye/widgets/link/link_transfer_tile.dart';
-import 'package:mornye/widgets/link/link_transfers_view.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/link/link_transfers.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/desktop/desktop_download_row.dart';
+import 'package:muses/widgets/error_card.dart' show EmptyState;
+import 'package:muses/widgets/link/link_transfer_tile.dart';
+import 'package:muses/widgets/link/link_transfers_view.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
 
 final _l10n = lookupAppLocalizations(const Locale('en'));
 
@@ -109,14 +109,14 @@ final _failed = LinkTransfer(
 
 final _all = [_queued, _running, _done, _cancelled, _failed];
 
-ThemeData _theme(bool mornye) =>
-    mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light();
+ThemeData _theme(bool muses) =>
+    muses ? MusesTheme.build(Brightness.light) : AppTheme.light();
 
 /// Pumps [home] (the Transfers page by default) over a store holding
 /// [transfers]; cancel requests land in [cancelled].
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   List<LinkTransfer> transfers = const [],
   List<String>? cancelled,
   Widget home = const LinkTransfersPage(),
@@ -135,7 +135,7 @@ Future<ProviderContainer> _pump(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: _theme(mornye),
+        theme: _theme(muses),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -165,13 +165,13 @@ Finder _tile(String title) => find.ancestor(
 );
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('transfer group padding survives scroll frames ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('transfer group padding survives scroll frames ($muses)', (
       tester,
     ) async {
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         // A 400 tall window keeps the title in the toolbar, so the list
         // needs every kind of transfer to scroll past 100.
         transfers: [_running, _queued, _done, _cancelled, _failed],
@@ -312,13 +312,13 @@ void main() {
     });
   });
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style: lists transfers in progress, then finished ones', (
       tester,
     ) async {
-      await _pump(tester, mornye: mornye, transfers: _all);
+      await _pump(tester, muses: muses, transfers: _all);
 
       expect(find.text(_l10n.linkTransfersInProgress), findsOneWidget);
       expect(find.text(_l10n.linkTransfersFinished), findsOneWidget);
@@ -372,7 +372,7 @@ void main() {
     testWidgets('$style: opens a transfer to its songs and closes it', (
       tester,
     ) async {
-      await _pump(tester, mornye: mornye, transfers: _all);
+      await _pump(tester, muses: muses, transfers: _all);
       expect(find.text('Song 1'), findsNothing);
 
       await tester.tap(find.text('Sending 12 songs to Studio'));
@@ -409,7 +409,7 @@ void main() {
       final cancelled = <String>[];
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         transfers: _all,
         cancelled: cancelled,
       );
@@ -426,7 +426,7 @@ void main() {
     });
 
     testWidgets('$style: clears the finished transfers', (tester) async {
-      final container = await _pump(tester, mornye: mornye, transfers: _all);
+      final container = await _pump(tester, muses: muses, transfers: _all);
       await tester.tap(find.byKey(const ValueKey('link-transfers-clear')));
       await _settle(tester);
       expect(container.read(linkTransfersProvider), hasLength(2));
@@ -439,7 +439,7 @@ void main() {
     testWidgets('$style: says how to start a transfer when there is none', (
       tester,
     ) async {
-      await _pump(tester, mornye: mornye);
+      await _pump(tester, muses: muses);
       expect(find.byType(EmptyState), findsOneWidget);
       expect(find.text(_l10n.linkTransfersEmptyTitle), findsOneWidget);
       expect(find.text(_l10n.linkTransfersEmptyMessage), findsOneWidget);
@@ -452,7 +452,7 @@ void main() {
     ) async {
       final container = await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         transfers: [_running],
       );
       await tester.tap(find.text('Sending 12 songs to Studio'));
@@ -481,7 +481,7 @@ void main() {
   }
 
   testWidgets('opens at once under reduced motion', (tester) async {
-    await _pump(tester, mornye: false, transfers: [_done], reduceMotion: true);
+    await _pump(tester, muses: false, transfers: [_done], reduceMotion: true);
     await tester.tap(find.text('12 songs to Studio'));
     await tester.pump();
     expect(find.text('Song 12'), findsOneWidget);
@@ -502,7 +502,7 @@ void main() {
     );
     await _pump(
       tester,
-      mornye: false,
+      muses: false,
       transfers: [transfer],
       reduceMotion: true,
     );
@@ -520,7 +520,7 @@ void main() {
   testWidgets('pushes the Transfers page on phones', (tester) async {
     await _pump(
       tester,
-      mornye: false,
+      muses: false,
       transfers: [_running],
       home: Builder(
         builder: (context) => Scaffold(
@@ -542,13 +542,13 @@ void main() {
     setUp(() => debugDesktopPlatformOverride = true);
     tearDown(() => debugDesktopPlatformOverride = null);
 
-    for (final mornye in [false, true]) {
-      final style = mornye ? 'Mornye' : 'Material';
+    for (final muses in [false, true]) {
+      final style = muses ? 'Muses' : 'Material';
 
       testWidgets('$style: opens the list in a dialog', (tester) async {
         final container = await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           transfers: _all,
           home: Builder(
             builder: (context) => Scaffold(
@@ -574,7 +574,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Sending 12 songs to Studio'), findsOneWidget);
-        if (mornye) {
+        if (muses) {
           // Downloads rows on the panel: no group fill, a 3 pt bar and
           // small gray glyph buttons.
           expect(find.byType(DecoratedSliver), findsNothing);

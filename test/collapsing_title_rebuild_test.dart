@@ -2,25 +2,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/track_provider.dart';
-import 'package:mornye/screens/album_screen.dart';
-import 'package:mornye/screens/artist_screen.dart';
-import 'package:mornye/screens/downloaded_album_screen.dart';
-import 'package:mornye/screens/library_tracks_folder_screen.dart';
-import 'package:mornye/screens/local_album_screen.dart';
-import 'package:mornye/screens/playlist_screen.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/player_motion_artwork_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/track_provider.dart';
+import 'package:muses/screens/album_screen.dart';
+import 'package:muses/screens/artist_screen.dart';
+import 'package:muses/screens/downloaded_album_screen.dart';
+import 'package:muses/screens/library_tracks_folder_screen.dart';
+import 'package:muses/screens/local_album_screen.dart';
+import 'package:muses/screens/playlist_screen.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -154,14 +154,14 @@ void main() {
     'local album',
     'library folder',
   ]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets('$page title flip leaves the page unbuilt in '
-          'Mornye=$mornye', (tester) async {
+          'Muses=$muses', (tester) async {
         tester.view.physicalSize = const Size(430, 1000);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         SharedPreferences.setMockInitialValues({});
-        const channel = MethodChannel('com.zarz.mornye/backend');
+        const channel = MethodChannel('com.musesapp.muses/backend');
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         messenger.setMockMethodCallHandler(channel, (_) async => null);
@@ -230,14 +230,14 @@ void main() {
             playlistId: 'example-playlist',
           ),
         };
-        // The Mornye folder header always shows its toolbar title.
-        final fades = !(mornye && page == 'library folder');
+        // The Muses folder header always shows its toolbar title.
+        final fades = !(muses && page == 'library folder');
         await tester.pumpWidget(
           UncontrolledProviderScope(
             container: container,
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.light)
+              theme: muses
+                  ? MusesTheme.build(Brightness.light)
                   : AppTheme.light(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -272,7 +272,7 @@ void main() {
         await scrollTo(700);
         final shown = _titleOpacities(tester);
         await scrollTo(0);
-        // Mornye's effects spring settles in a long, quiet tail.
+        // Muses's effects spring settles in a long, quiet tail.
         await tester.pump(const Duration(seconds: 1));
 
         expect(pageBuilds, 0);
@@ -317,16 +317,16 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    final mornye = ValueNotifier(false);
-    addTearDown(mornye.dispose);
+    final muses = ValueNotifier(false);
+    addTearDown(muses.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: ValueListenableBuilder<bool>(
-          valueListenable: mornye,
+          valueListenable: muses,
           builder: (context, value, _) => MaterialApp(
             theme: value
-                ? MornyeTheme.build(Brightness.light)
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -346,7 +346,7 @@ void main() {
     expect(_titleOpacities(tester), allOf(isNotEmpty, everyElement(1.0)));
 
     // The page builds a new list for the other style, which opens at the top.
-    mornye.value = true;
+    muses.value = true;
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 

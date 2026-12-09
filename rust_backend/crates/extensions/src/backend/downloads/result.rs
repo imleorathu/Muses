@@ -2,9 +2,9 @@ use super::metadata::{different_album, release_field};
 use super::paths::{album_folder, filename};
 use crate::download::native_error_response;
 use crate::manifest::ExtensionManifest;
-use mornye_core::downloads::DownloadRequest;
-use mornye_core::metadata::reenrich::text;
-use mornye_providers::resolver::Check;
+use muses_core::downloads::DownloadRequest;
+use muses_core::metadata::reenrich::text;
+use muses_providers::resolver::Check;
 use serde_json::{Value, json};
 use std::path::Path;
 

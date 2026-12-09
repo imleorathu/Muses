@@ -2,15 +2,15 @@ import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/mornye_player_queue.dart';
-import 'package:mornye/widgets/player_queue_dismissible.dart';
-import 'package:mornye/widgets/player_queue_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/muses_player_queue.dart';
+import 'package:muses/widgets/player_queue_dismissible.dart';
+import 'package:muses/widgets/player_queue_sheet.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -54,11 +54,11 @@ final _queue = [
 
 Future<(_Player, ProviderContainer)> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   bool locked = false,
 }) async {
   final player = _Player();
-  final theme = mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light();
+  final theme = muses ? MusesTheme.build(Brightness.dark) : AppTheme.light();
   final container = ProviderContainer(
     overrides: [
       settingsProvider.overrideWith(
@@ -84,8 +84,8 @@ Future<(_Player, ProviderContainer)> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: mornye
-              ? MornyePlayerQueue(colorScheme: theme.colorScheme)
+          body: muses
+              ? MusesPlayerQueue(colorScheme: theme.colorScheme)
               : PlayerQueueSheet(
                   colorScheme: theme.colorScheme,
                   scrollController: ScrollController(),
@@ -104,11 +104,11 @@ Future<void> _swipeAway(WidgetTester tester, String title) async {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('the header lock blocks dragging and swiping ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('the header lock blocks dragging and swiping ($muses)', (
       tester,
     ) async {
-      final (player, container) = await _pump(tester, mornye: mornye);
+      final (player, container) = await _pump(tester, muses: muses);
       expect(find.byType(ReorderableDragStartListener), findsWidgets);
 
       await tester.tap(findByTooltip('Lock queue'));
@@ -197,7 +197,7 @@ void main() {
   });
 
   testWidgets('a saved lock applies when the queue opens', (tester) async {
-    await _pump(tester, mornye: false, locked: true);
+    await _pump(tester, muses: false, locked: true);
     expect(findByTooltip('Unlock queue'), findsOneWidget);
     expect(find.byType(ReorderableDragStartListener), findsNothing);
   });

@@ -4,38 +4,38 @@ import 'dart:math';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/recognized_song.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/music_recognition_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/services/music_recognition.dart';
-import 'package:mornye/services/music_recognition_library.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/shelf_tile_ink.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/recognized_song.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/music_recognition_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/services/music_recognition.dart';
+import 'package:muses/services/music_recognition_library.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/shelf_tile_ink.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Identifies a song playing nearby through the microphone.
 ///
 /// Pops with the words to search for when the person asks to find a song
-/// that is not in Mornye.
+/// that is not in Muses.
 class MusicRecognitionScreen extends ConsumerStatefulWidget {
   const MusicRecognitionScreen({super.key, this.listenOnOpen = true});
 
@@ -66,7 +66,7 @@ class _MusicRecognitionScreenState
   }
 
   Future<void> _listen() async {
-    // The microphone would only hear Mornye's own song.
+    // The microphone would only hear Muses's own song.
     if (ref.read(playbackPlayingProvider)) {
       unawaited(ref.read(musicPlayerControllerProvider).togglePlayPause(true));
     }
@@ -269,7 +269,7 @@ class _MusicRecognitionScreenState
       ),
     );
     // A computer keeps the window's own background.
-    return quiet ? page : MornyeSettingsTheme(child: page);
+    return quiet ? page : MusesSettingsTheme(child: page);
   }
 
   Widget _failureStage(RecognitionFailure? failure) {
@@ -312,9 +312,9 @@ class _MusicRecognitionScreenState
   }
 }
 
-/// The Mornye style on a computer, which sets this page as a calm centered
+/// The Muses style on a computer, which sets this page as a calm centered
 /// state in small type instead of a phone page.
-bool _quiet(BuildContext context) => context.isMornye && isDesktopPlatform;
+bool _quiet(BuildContext context) => context.isMuses && isDesktopPlatform;
 
 /// The width of the centered column on a computer.
 const double _desktopColumn = 520;
@@ -429,13 +429,13 @@ class _MicrophoneButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final quiet = _quiet(context);
     final size = quiet ? 96.0 : 152.0;
     final ringSize = quiet ? 124.0 : 200.0;
     final animate = !MediaQuery.disableAnimationsOf(context);
-    final fill = mornye || listening ? scheme.primary : scheme.primaryContainer;
-    final glyph = mornye || listening
+    final fill = muses || listening ? scheme.primary : scheme.primaryContainer;
+    final glyph = muses || listening
         ? scheme.onPrimary
         : scheme.onPrimaryContainer;
     final button = Material(
@@ -810,8 +810,8 @@ class _ResultStageState extends ConsumerState<_ResultStage> {
       if (webUrl != null)
         AppActionButton(
           tonal: true,
-          // Mornye fills every non-outlined button with the accent.
-          outlined: context.isMornye,
+          // Muses fills every non-outlined button with the accent.
+          outlined: context.isMuses,
           onPressed: () => _openInShazam(webUrl),
           icon: const Icon(Icons.open_in_new),
           label: Text(l10n.recognizeOpenInShazam),
@@ -859,7 +859,7 @@ class _ResultStageState extends ConsumerState<_ResultStage> {
         SizedBox(height: tokens.gapXl),
         // Apple stacks full-width actions; Material keeps a centered row
         // that wraps.
-        if (context.isMornye)
+        if (context.isMuses)
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
             child: Column(

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/playback_clip.dart';
-import 'package:mornye/services/playback_deck.dart';
+import 'package:muses/services/playback_clip.dart';
+import 'package:muses/services/playback_deck.dart';
 
 Duration _s(num seconds) =>
     Duration(microseconds: (seconds * Duration.microsecondsPerSecond).round());

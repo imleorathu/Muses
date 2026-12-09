@@ -4,13 +4,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 import 'package:flutter/services.dart' show MissingPluginException;
-import 'package:mornye/services/autoplay_personalization.dart';
-import 'package:mornye/services/autoplay_signal.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
-import 'package:mornye/utils/artist_utils.dart' show splitArtistTagValues;
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/autoplay_personalization.dart';
+import 'package:muses/services/autoplay_signal.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/utils/artist_utils.dart' show splitArtistTagValues;
+import 'package:muses/utils/logger.dart';
 import 'package:sqflite/sqflite.dart';
 
 final _log = AppLogger('AutoplayTaste');

@@ -3,26 +3,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/podcasts/podcast_list_screens.dart';
-import 'package:mornye/screens/podcasts/podcast_show_screen.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/audio_quality_badges.dart' show ExplicitCutMark;
-import 'package:mornye/widgets/desktop/desktop_row_grid.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/podcasts/podcast_common.dart';
-import 'package:mornye/widgets/podcasts/podcast_episode_row.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/podcasts/podcast_list_screens.dart';
+import 'package:muses/screens/podcasts/podcast_show_screen.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/audio_quality_badges.dart' show ExplicitCutMark;
+import 'package:muses/widgets/desktop/desktop_row_grid.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/podcasts/podcast_common.dart';
+import 'package:muses/widgets/podcasts/podcast_episode_row.dart'
     show PodcastEpisodeGridCell;
-import 'package:mornye/widgets/podcasts/podcasts_view.dart';
+import 'package:muses/widgets/podcasts/podcasts_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -214,7 +214,7 @@ class _World {
 Future<void> _pump(
   WidgetTester tester,
   _World world, {
-  required bool mornye,
+  required bool muses,
   required Widget home,
   Size size = const Size(390, 844),
 }) async {
@@ -226,7 +226,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: world.overrides,
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home,
@@ -249,10 +249,10 @@ Future<void> _openMenu(WidgetTester tester) async {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    group(mornye ? 'Mornye' : 'Material', () {
+  for (final muses in [false, true]) {
+    group(muses ? 'Muses' : 'Material', () {
       testWidgets('an empty main view points at search', (tester) async {
-        await _pump(tester, _World(), mornye: mornye, home: _mainView());
+        await _pump(tester, _World(), muses: muses, home: _mainView());
 
         expect(find.text('Podcasts'), findsWidgets);
         expect(find.text('Search shows or paste a feed link'), findsOneWidget);
@@ -288,7 +288,7 @@ void main() {
             '1487': [history],
           },
         );
-        await _pump(tester, world, mornye: mornye, home: _mainView());
+        await _pump(tester, world, muses: muses, home: _mainView());
 
         // A category with a chart is a shelf, one without takes no room.
         expect(find.text('Funny show'), findsOneWidget);
@@ -322,12 +322,12 @@ void main() {
             ],
           ),
         );
-        await _pump(tester, world, mornye: mornye, home: _mainView());
+        await _pump(tester, world, muses: muses, home: _mainView());
         expect(find.text('Show 1'), findsOneWidget);
         // The shelf scrolls sideways, so the last show is not built yet.
         expect(find.text('Show 6'), findsNothing);
 
-        if (mornye) {
+        if (muses) {
           await tester.tap(find.text('Your shows'));
         } else {
           await tester.tap(find.text('Show all').first);
@@ -358,7 +358,7 @@ void main() {
             ),
           ],
         );
-        await _pump(tester, world, mornye: mornye, home: _mainView());
+        await _pump(tester, world, muses: muses, home: _mainView());
 
         expect(find.text('Show 1'), findsOneWidget);
         expect(find.text('2 new'), findsOneWidget);
@@ -393,7 +393,7 @@ void main() {
             _view(second, 7, position: const Duration(minutes: 25)),
           ],
         );
-        await _pump(tester, world, mornye: mornye, home: _mainView());
+        await _pump(tester, world, muses: muses, home: _mainView());
 
         expect(find.text('Continue listening'), findsOneWidget);
         expect(find.textContaining('20 min left'), findsOneWidget);
@@ -423,7 +423,7 @@ void main() {
             ],
           },
         );
-        await _pump(tester, world, mornye: mornye, home: _showPage(1));
+        await _pump(tester, world, muses: muses, home: _showPage(1));
 
         expect(find.text('Show 1'), findsWidgets);
         expect(find.text('Host 1'), findsOneWidget);
@@ -451,7 +451,7 @@ void main() {
             ],
           },
         );
-        await _pump(tester, world, mornye: mornye, home: _showPage(1));
+        await _pump(tester, world, muses: muses, home: _showPage(1));
 
         await tester.tap(find.text('Resume'));
         await tester.pump();
@@ -468,7 +468,7 @@ void main() {
             episodes: [_episode(show, 2), _episode(show, 1)],
           ),
         );
-        await _pump(tester, world, mornye: mornye, home: _showPage(5));
+        await _pump(tester, world, muses: muses, home: _showPage(5));
 
         expect(find.text('Follow'), findsOneWidget);
         expect(find.text('Episode 2'), findsOneWidget);
@@ -497,7 +497,7 @@ void main() {
             ],
           },
         );
-        await _pump(tester, world, mornye: mornye, home: _showPage(1));
+        await _pump(tester, world, muses: muses, home: _showPage(1));
         expect(_top(tester, 'Episode 3'), lessThan(_top(tester, 'Episode 1')));
 
         await _openMenu(tester);
@@ -537,7 +537,7 @@ void main() {
           },
           preview: PodcastFeed(show: show, episodes: [_episode(show, 1)]),
         );
-        await _pump(tester, world, mornye: mornye, home: _showPage(1));
+        await _pump(tester, world, muses: muses, home: _showPage(1));
 
         await tester.tap(find.text('Following'));
         await tester.pumpAndSettle();
@@ -554,7 +554,7 @@ void main() {
         final world = _World(
           previewError: const PodcastFeedException(PodcastFeedError.notAFeed),
         );
-        await _pump(tester, world, mornye: mornye, home: _showPage(9));
+        await _pump(tester, world, muses: muses, home: _showPage(9));
 
         expect(find.text("Couldn't open this show"), findsOneWidget);
         expect(
@@ -571,7 +571,7 @@ void main() {
   }
 
   testWidgets('a link in the search field offers to open it', (tester) async {
-    await _pump(tester, _World(), mornye: false, home: _mainView());
+    await _pump(tester, _World(), muses: false, home: _mainView());
 
     await tester.enterText(
       find.byType(TextField),
@@ -581,7 +581,7 @@ void main() {
     expect(find.text('Open this feed'), findsOneWidget);
   });
 
-  group('Mornye computer', () {
+  group('Muses computer', () {
     setUp(() => debugDesktopPlatformOverride = true);
     tearDown(() => debugDesktopPlatformOverride = null);
 
@@ -600,7 +600,7 @@ void main() {
       await _pump(
         tester,
         world,
-        mornye: true,
+        muses: true,
         home: _mainView(),
         size: const Size(1000, 1400),
       );

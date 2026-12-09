@@ -7,20 +7,20 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/player_artwork_theme.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/mini_player.dart';
-import 'package:mornye/widgets/material_player_backdrop.dart';
-import 'package:mornye/widgets/mornye_player_background.dart';
-import 'package:mornye/widgets/player_artwork.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/player_artwork_theme.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/mini_player.dart';
+import 'package:muses/widgets/material_player_backdrop.dart';
+import 'package:muses/widgets/muses_player_background.dart';
+import 'package:muses/widgets/player_artwork.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -38,20 +38,20 @@ class _StaticPalette extends PlayerArtworkPalette {
 Widget _player(
   Stream<MediaItem?> items, {
   ValueListenable<bool>? shown,
-  bool mornye = true,
+  bool muses = true,
   String coverStyle = 'default',
 }) => ProviderScope(
   overrides: [
     currentMediaItemProvider.overrideWithBuild((ref, notifier) => items),
     playbackStateProvider.overrideWith((ref) => const Stream.empty()),
-    mornyeLiquidGlassProvider.overrideWithValue(false),
+    musesLiquidGlassProvider.overrideWithValue(false),
     backdropBlurEnabledProvider.overrideWithValue(false),
     settingsProvider.overrideWith(
       () => FixedSettingsNotifier(AppSettings(playerCoverStyle: coverStyle)),
     ),
   ],
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+    theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
@@ -128,7 +128,7 @@ void main() {
       )!.obtainKey(ImageConfiguration.empty);
       final cache = PaintingBinding.instance.imageCache;
       await tester.pumpWidget(
-        _player(Stream.value(item), mornye: false, coverStyle: coverStyle),
+        _player(Stream.value(item), muses: false, coverStyle: coverStyle),
       );
       for (
         var i = 0;
@@ -171,7 +171,7 @@ void main() {
     });
   }
 
-  testWidgets('Mornye prepares the full player\'s cover before opening', (
+  testWidgets('Muses prepares the full player\'s cover before opening', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(720, 1600);
@@ -202,7 +202,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('Mornye mini player resolves the cover colour on track change', (
+  testWidgets('Muses mini player resolves the cover colour on track change', (
     tester,
   ) async {
     final teal = await _writeCover(tester, Colors.teal);
@@ -225,7 +225,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('Mornye mini player resolves the cover colour of the track it '
+  testWidgets('Muses mini player resolves the cover colour of the track it '
       'mounts with', (tester) async {
     final cover = await _writeCover(tester, Colors.teal);
     final shown = ValueNotifier(false);
@@ -261,8 +261,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.dark),
-        home: MornyePlayerBackground(artUri: artUri),
+        theme: MusesTheme.build(Brightness.dark),
+        home: MusesPlayerBackground(artUri: artUri),
       ),
     );
     final decoration =
@@ -270,7 +270,7 @@ void main() {
                 .widget<DecoratedBox>(
                   find
                       .descendant(
-                        of: find.byType(MornyePlayerBackground),
+                        of: find.byType(MusesPlayerBackground),
                         matching: find.byType(DecoratedBox),
                       )
                       .first,
@@ -282,12 +282,12 @@ void main() {
     // cover still being read.
     expect(
       gradient.colors.first.toARGB32(),
-      mornyePlayerGradient(source, fullBleed: false).colors.first.toARGB32(),
+      musesPlayerGradient(source, fullBleed: false).colors.first.toARGB32(),
     );
     expect(
       gradient.colors.first.toARGB32(),
       isNot(
-        mornyePlayerGradient(null, fullBleed: false).colors.first.toARGB32(),
+        musesPlayerGradient(null, fullBleed: false).colors.first.toARGB32(),
       ),
     );
     await tester.pumpWidget(const SizedBox.shrink());

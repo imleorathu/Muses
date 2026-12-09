@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/controllers/catalog_track_selection.dart';
-import 'package:mornye/models/track.dart';
+import 'package:muses/controllers/catalog_track_selection.dart';
+import 'package:muses/models/track.dart';
 
 void main() {
   test('selection IDs are reused until the track list changes', () {

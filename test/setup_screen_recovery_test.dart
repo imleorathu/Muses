@@ -10,11 +10,11 @@ import 'package:material_3_expressive/material_3_expressive.dart'
     show M3EExtendedFab;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/setup_screen.dart';
-import 'package:mornye/utils/android_tv.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/setup_screen.dart';
+import 'package:muses/utils/android_tv.dart';
 
 class _Settings extends SettingsNotifier {
   @override
@@ -24,7 +24,7 @@ class _Settings extends SettingsNotifier {
   Future<void> ensureLoaded() async {}
 }
 
-const _backend = MethodChannel('com.zarz.mornye/backend');
+const _backend = MethodChannel('com.musesapp.muses/backend');
 const _device = MethodChannel('dev.fluttercommunity.plus/device_info');
 const _permissions = MethodChannel('flutter.baseflow.com/permissions/methods');
 const _treeUri =
@@ -175,7 +175,7 @@ void main() {
     (tester) async {
       debugAndroidTvOverride = true;
       addTearDown(() => debugAndroidTvOverride = null);
-      final directory = Directory.systemTemp.createTempSync('mornye-tv-setup-');
+      final directory = Directory.systemTemp.createTempSync('muses-tv-setup-');
       addTearDown(() => directory.deleteSync(recursive: true));
       const paths = MethodChannel('plugins.flutter.io/path_provider');
       messenger.setMockMethodCallHandler(paths, (_) async => directory.path);
@@ -192,7 +192,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.text('3/3'), findsOneWidget);
-      expect(find.text('${directory.path}/Mornye'), findsOneWidget);
+      expect(find.text('${directory.path}/Muses'), findsOneWidget);
       expect(find.text('Get Started'), findsOneWidget);
       expect(permissionRequests, 0);
       expect(pickerCalls, 0);
@@ -397,9 +397,9 @@ void main() {
   testWidgets('default folder setup does not owe the storage update prompt', (
     tester,
   ) async {
-    final directory = Directory.systemTemp.createTempSync('mornye-setup-');
+    final directory = Directory.systemTemp.createTempSync('muses-setup-');
     addTearDown(() => directory.deleteSync(recursive: true));
-    final folder = '${directory.path}/Mornye';
+    final folder = '${directory.path}/Muses';
     await prefs.setString(
       'setup_progress_v1',
       jsonEncode({'step': 4, 'directory': folder, 'treeUri': ''}),

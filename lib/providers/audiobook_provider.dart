@@ -5,27 +5,27 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart'
+import 'package:muses/providers/music_player_provider.dart'
     show musicPlayerControllerProvider;
-import 'package:mornye/services/audiobooks/audiobook_chapters.dart';
-import 'package:mornye/services/audiobooks/audiobook_database.dart';
-import 'package:mornye/services/audiobooks/audiobook_listing.dart';
-import 'package:mornye/services/audiobooks/audiobook_models.dart';
-import 'package:mornye/services/audiobooks/audiobook_names.dart';
-import 'package:mornye/services/audiobooks/audiobook_progress.dart';
-import 'package:mornye/services/audiobooks/audiobook_scanner.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/spoken_playables.dart';
-import 'package:mornye/utils/ios_container_paths.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/audiobooks/audiobook_chapters.dart';
+import 'package:muses/services/audiobooks/audiobook_database.dart';
+import 'package:muses/services/audiobooks/audiobook_listing.dart';
+import 'package:muses/services/audiobooks/audiobook_models.dart';
+import 'package:muses/services/audiobooks/audiobook_names.dart';
+import 'package:muses/services/audiobooks/audiobook_progress.dart';
+import 'package:muses/services/audiobooks/audiobook_scanner.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/spoken_playables.dart';
+import 'package:muses/utils/ios_container_paths.dart';
+import 'package:muses/utils/logger.dart';
 
-export 'package:mornye/services/audiobooks/audiobook_models.dart';
-export 'package:mornye/services/audiobooks/audiobook_progress.dart';
-export 'package:mornye/services/audiobooks/audiobook_scanner.dart'
+export 'package:muses/services/audiobooks/audiobook_models.dart';
+export 'package:muses/services/audiobooks/audiobook_progress.dart';
+export 'package:muses/services/audiobooks/audiobook_scanner.dart'
     show AudiobookScanProgress;
-export 'package:mornye/services/spoken_playables.dart' show bookPlayables;
+export 'package:muses/services/spoken_playables.dart' show bookPlayables;
 
 final _log = AppLogger('Audiobooks');
 

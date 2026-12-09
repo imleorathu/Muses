@@ -4,11 +4,11 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:mornye/services/stream_gateway.dart';
-import 'package:mornye/services/streaming/icy.dart';
-import 'package:mornye/services/streaming/open_http.dart';
-import 'package:mornye/services/streaming/stream_playlist.dart';
-import 'package:mornye/services/streaming/stream_resolver.dart';
+import 'package:muses/services/stream_gateway.dart';
+import 'package:muses/services/streaming/icy.dart';
+import 'package:muses/services/streaming/open_http.dart';
+import 'package:muses/services/streaming/stream_playlist.dart';
+import 'package:muses/services/streaming/stream_resolver.dart';
 
 /// Serves remote audio to the engines on loopback. The engines may open
 /// loopback http everywhere, so stations on plain http, servers that answer

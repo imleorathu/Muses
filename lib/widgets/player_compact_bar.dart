@@ -1,19 +1,19 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/utils/playback_seek_preview.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/audio_quality_badges.dart';
-import 'package:mornye/widgets/expressive_icon_button.dart';
-import 'package:mornye/widgets/expressive_playback_transport.dart';
-import 'package:mornye/widgets/playback_seek_slider.dart';
-import 'package:mornye/widgets/playback_tempo_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/utils/playback_seek_preview.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/audio_quality_badges.dart';
+import 'package:muses/widgets/expressive_icon_button.dart';
+import 'package:muses/widgets/expressive_playback_transport.dart';
+import 'package:muses/widgets/playback_seek_slider.dart';
+import 'package:muses/widgets/playback_tempo_sheet.dart';
 
 /// Material's compact player: idle lyrics shrink the full player to this
 /// smaller one (title, timeline and transport, with the times beside the

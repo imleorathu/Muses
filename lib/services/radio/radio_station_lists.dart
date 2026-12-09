@@ -1,4 +1,4 @@
-import 'package:mornye/services/radio/radio_station.dart';
+import 'package:muses/services/radio/radio_station.dart';
 
 /// The custom stations in a station list file, M3U / M3U8 or PLS, in file
 /// order. Only http and https entries are read; a stream listed twice is

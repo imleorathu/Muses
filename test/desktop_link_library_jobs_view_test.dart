@@ -1,20 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/services/link/desktop/link_desktop_backend.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/services/link/desktop/link_library_jobs_host.dart';
-import 'package:mornye/services/link/link_library_jobs.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_link_library_jobs_view.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/link/link_library_actions.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/services/link/desktop/link_desktop_backend.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/services/link/desktop/link_library_jobs_host.dart';
+import 'package:muses/services/link/link_library_jobs.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_link_library_jobs_view.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/link/link_library_actions.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -39,9 +39,9 @@ class _Host extends LinkDesktopHost {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'desktop file changes show requesting phones and results ($mornye)',
+      'desktop file changes show requesting phones and results ($muses)',
       (tester) async {
         final host = _Host([
           (
@@ -98,8 +98,8 @@ void main() {
           ProviderScope(
             overrides: [linkDesktopHostProvider.overrideWith(() => host)],
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.light)
+              theme: muses
+                  ? MusesTheme.build(Brightness.light)
                   : AppTheme.light(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -134,7 +134,7 @@ void main() {
     );
   }
 
-  group('Mornye on a computer', () {
+  group('Muses on a computer', () {
     setUp(() => debugDesktopPlatformOverride = true);
     tearDown(() => debugDesktopPlatformOverride = null);
 
@@ -146,7 +146,7 @@ void main() {
         ProviderScope(
           overrides: [linkDesktopHostProvider.overrideWith(() => host)],
           child: MaterialApp(
-            theme: MornyeTheme.build(Brightness.dark),
+            theme: MusesTheme.build(Brightness.dark),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(

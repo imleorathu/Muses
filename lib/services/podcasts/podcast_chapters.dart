@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:mornye/services/media_chapters.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/podcasts/podcast_feed_parser.dart';
-import 'package:mornye/services/podcasts/podcast_models.dart';
-import 'package:mornye/services/podcasts/podcast_repository.dart';
+import 'package:muses/services/media_chapters.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/podcasts/podcast_feed_parser.dart';
+import 'package:muses/services/podcasts/podcast_models.dart';
+import 'package:muses/services/podcasts/podcast_repository.dart';
 
 /// Reads a JSON chapters file: `{"chapters": [{"startTime", "title", "img",
 /// "url", "endTime", "toc"}]}`. Entries with `toc: false` are left out;

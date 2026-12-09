@@ -1,26 +1,26 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/screens/podcasts/podcast_list_screens.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/screens/podcasts/podcast_list_screens.dart'
     show PodcastEmptyNote;
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/file_access.dart' show fileStat;
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_download_row.dart';
-import 'package:mornye/widgets/desktop/desktop_media_row.dart';
-import 'package:mornye/widgets/podcasts/podcast_common.dart';
-import 'package:mornye/widgets/podcasts/podcast_episode_row.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/file_access.dart' show fileStat;
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_download_row.dart';
+import 'package:muses/widgets/desktop/desktop_media_row.dart';
+import 'package:muses/widgets/podcasts/podcast_common.dart';
+import 'package:muses/widgets/podcasts/podcast_episode_row.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// One saved or saving episode download and the bytes its file takes.
 @immutable
@@ -93,7 +93,7 @@ class PodcastDownloadsScreen extends ConsumerWidget {
       for (final entry in list ?? const <PodcastDownloadEntry>[])
         if (!entry.downloading) entry,
     ];
-    final desktopList = context.isMornye && isDesktopPlatform;
+    final desktopList = context.isMuses && isDesktopPlatform;
     // A computer lines the headings up with the Downloads page's rows.
     final inset = desktopList
         ? desktopMediaListInset(context, detail: false)
@@ -207,7 +207,7 @@ class _DownloadRow extends ConsumerWidget {
     } else {
       detail = l10n.podcastDownloadQueued;
     }
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _desktop(context, ref, state, detail);
     }
     return TrackCard(
@@ -238,7 +238,7 @@ class _DownloadRow extends ConsumerWidget {
     );
   }
 
-  /// The Mornye desktop row, as the Downloads page's: the show under the
+  /// The Muses desktop row, as the Downloads page's: the show under the
   /// title, a status column with a thin bar while it saves, one gray glyph
   /// and More.
   Widget _desktop(

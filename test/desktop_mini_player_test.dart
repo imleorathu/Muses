@@ -8,20 +8,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/widgets/desktop/desktop_commands.dart';
-import 'package:mornye/widgets/desktop/desktop_navigation.dart';
-import 'package:mornye/widgets/desktop/desktop_player_bar.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart';
-import 'package:mornye/widgets/player_lyrics.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/theme_provider.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/widgets/desktop/desktop_commands.dart';
+import 'package:muses/widgets/desktop/desktop_navigation.dart';
+import 'package:muses/widgets/desktop/desktop_player_bar.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart';
+import 'package:muses/widgets/player_lyrics.dart';
 
 const _track = MediaItem(
   id: 'track',
@@ -44,7 +44,7 @@ const _ttml =
     '<span begin="12s" end="14s">words</span></p>'
     '</div></body></tt>';
 
-const _channel = MethodChannel('com.zarz.mornye/window');
+const _channel = MethodChannel('com.musesapp.muses/window');
 
 Future<List<int>> _wordPixels(WidgetTester tester) async {
   final paint = find.descendant(
@@ -179,9 +179,9 @@ void main() {
     expect(calls, isEmpty);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('lyrics with nothing loaded say nothing plays '
-        '(Mornye: $mornye)', (tester) async {
+        '(Muses: $muses)', (tester) async {
       tester.view.physicalSize = const Size(360, 248);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -199,8 +199,8 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -277,8 +277,8 @@ void main() {
     );
   });
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     for (final hiddenByLifecycle in [false, true]) {
       testWidgets(
@@ -317,8 +317,8 @@ void main() {
                   playbackStateProvider.overrideWith((ref) => playback.stream),
                 ],
                 child: MaterialApp(
-                  theme: mornye
-                      ? MornyeTheme.build(Brightness.dark)
+                  theme: muses
+                      ? MusesTheme.build(Brightness.dark)
                       : AppTheme.dark(),
                   localizationsDelegates:
                       AppLocalizations.localizationsDelegates,
@@ -398,8 +398,8 @@ void main() {
               playbackStateProvider.overrideWith((ref) => playback.stream),
             ],
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.light)
+              theme: muses
+                  ? MusesTheme.build(Brightness.light)
                   : AppTheme.light(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -472,8 +472,8 @@ void main() {
               ),
             ],
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.dark)
+              theme: muses
+                  ? MusesTheme.build(Brightness.dark)
                   : AppTheme.dark(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -530,8 +530,8 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -576,7 +576,7 @@ void main() {
           .opacity;
       for (var attempt = 0; attempt < 3; attempt++) {
         // The idle capsule has no More; its mini player is a menu command.
-        if (mornye) {
+        if (muses) {
           unawaited(toggleDesktopMiniPlayer());
         } else {
           await tester.tap(find.byKey(const ValueKey('desktop-player-mini')));
@@ -663,8 +663,8 @@ void main() {
             playbackStateProvider.overrideWith((ref) => playback.stream),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

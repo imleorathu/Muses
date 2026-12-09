@@ -7,41 +7,41 @@ import 'package:flutter/services.dart' show SystemChannels;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/library_search_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/track_provider.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/screens/settings/extensions_page.dart';
-import 'package:mornye/services/library_search.dart';
-import 'package:mornye/services/music_player_service.dart'
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/library_search_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/track_provider.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/screens/settings/extensions_page.dart';
+import 'package:muses/services/library_search.dart';
+import 'package:muses/services/music_player_service.dart'
     show PlayableMedia, PlaybackResumePreview;
-import 'package:mornye/utils/adaptive_layout.dart'
+import 'package:muses/utils/adaptive_layout.dart'
     show searchDesktopRecentHeight;
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart';
-import 'package:mornye/widgets/lazy_tab_view.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart';
+import 'package:muses/widgets/lazy_tab_view.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/muses_context_menu.dart';
 
 import 'support/tooltip_finder.dart';
 
 void main() {
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets('Home keeps Resume without a player '
-          '(desktop: $desktop, Mornye: $mornye)', (tester) async {
+          '(desktop: $desktop, Muses: $muses)', (tester) async {
         debugDesktopPlatformOverride = desktop;
         addTearDown(() => debugDesktopPlatformOverride = null);
         tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -59,7 +59,7 @@ void main() {
           tester,
           _StartupExtensions(),
           _StartupExplore(),
-          mornye: mornye,
+          muses: muses,
           feedDisabled: true,
           resume: const (
             media: PlayableMedia(
@@ -86,9 +86,9 @@ void main() {
               .value,
           closeTo(23 / 180, 0.001),
         );
-        // A Mornye computer labels the button instead of giving it a tooltip.
+        // A Muses computer labels the button instead of giving it a tooltip.
         await tester.tap(
-          desktop && mornye ? find.text('Play') : findByTooltip('Play'),
+          desktop && muses ? find.text('Play') : findByTooltip('Play'),
         );
         await tester.pumpAndSettle();
         expect(controller.resumes, 1);
@@ -100,7 +100,7 @@ void main() {
   }
 
   for (final result in ['nothing played', 'load error']) {
-    testWidgets('Mornye Home holds the card until Recently Played settles '
+    testWidgets('Muses Home holds the card until Recently Played settles '
         '($result)', (tester) async {
       tester.view.physicalSize = const Size(430, 932);
       tester.view.devicePixelRatio = 1;
@@ -153,7 +153,7 @@ void main() {
       tester,
       _StartupExtensions(),
       _StartupExplore(),
-      mornye: false,
+      muses: false,
       feedDisabled: true,
       resume: const (
         media: PlayableMedia(
@@ -186,14 +186,14 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  for (final (desktop, mornye) in [
+  for (final (desktop, muses) in [
     (false, false),
     (false, true),
-    // The Mornye desktop Search shows the feed as Browse tiles instead.
+    // The Muses desktop Search shows the feed as Browse tiles instead.
     (true, false),
   ]) {
     testWidgets('Search keeps its feed layout through slow startup '
-        '(desktop: $desktop, Mornye: $mornye)', (tester) async {
+        '(desktop: $desktop, Muses: $muses)', (tester) async {
       debugDesktopPlatformOverride = desktop;
       addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = desktop
@@ -207,7 +207,7 @@ void main() {
         tester,
         extensions,
         explore,
-        mornye: mornye,
+        muses: muses,
         mode: HomeTabMode.search,
       );
 
@@ -257,15 +257,15 @@ void main() {
     });
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('Home shows its own sections whatever the feed does '
-        '(Mornye=$mornye)', (tester) async {
+        '(Muses=$muses)', (tester) async {
       final extensions = _StartupExtensions();
       final explore = _StartupExplore();
-      await _pumpStartupHome(tester, extensions, explore, mornye: mornye);
+      await _pumpStartupHome(tester, extensions, explore, muses: muses);
       expect(find.byType(ShimmerLoading), findsNothing);
       expect(find.byType(TextField), findsNothing);
-      expect(find.text('Shortcuts'), mornye ? findsNothing : findsOneWidget);
+      expect(find.text('Shortcuts'), muses ? findsNothing : findsOneWidget);
 
       extensions.update(
         const ExtensionState(extensions: [_feedExtension], isInitialized: true),
@@ -289,32 +289,32 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Featured albums'), findsNothing);
       expect(find.byType(TextField), findsNothing);
-      expect(find.text('Shortcuts'), mornye ? findsNothing : findsOneWidget);
+      expect(find.text('Shortcuts'), muses ? findsNothing : findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));
     });
   }
 
-  for (final (mornye, result) in [
-    for (final mornye in [false, true])
+  for (final (muses, result) in [
+    for (final muses in [false, true])
       for (final result in [
         'no extensions',
         'initialization error',
         'feed error',
         'empty feed',
       ])
-        (mornye, result),
+        (muses, result),
   ]) {
     testWidgets('Search leaves startup loading after $result '
-        '(Mornye=$mornye)', (tester) async {
+        '(Muses=$muses)', (tester) async {
       final extensions = _StartupExtensions();
       final explore = _StartupExplore();
       await _pumpStartupHome(
         tester,
         extensions,
         explore,
-        mornye: mornye,
+        muses: muses,
         mode: HomeTabMode.search,
       );
       expect(find.byType(ShimmerLoading), findsOneWidget);
@@ -363,15 +363,15 @@ void main() {
     });
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'Search with its feed disabled skips startup loading (Mornye=$mornye)',
+      'Search with its feed disabled skips startup loading (Muses=$muses)',
       (tester) async {
         await _pumpStartupHome(
           tester,
           _StartupExtensions(),
           _StartupExplore(),
-          mornye: mornye,
+          muses: muses,
           mode: HomeTabMode.search,
           feedDisabled: true,
         );
@@ -427,7 +427,7 @@ void main() {
         tester,
         extensions,
         _StartupExplore(),
-        mornye: false,
+        muses: false,
         mode: HomeTabMode.search,
         homeVisible: homeVisible,
         pages: pages,
@@ -515,7 +515,7 @@ void main() {
               trackProvider.overrideWith(_Search.new),
             ],
             child: MaterialApp(
-              theme: MornyeTheme.build(Brightness.dark),
+              theme: MusesTheme.build(Brightness.dark),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: const HomeTab(mode: HomeTabMode.search),
@@ -553,7 +553,7 @@ void main() {
 
           expect(find.text('Download'), findsOneWidget);
           expect(find.text('Go to Album'), findsOneWidget);
-          final menu = tester.getRect(find.byType(MornyeContextMenu));
+          final menu = tester.getRect(find.byType(MusesContextMenu));
           if (anchor.bottom + 8 + menu.height > size.height - 16 &&
               anchor.top - menu.height - 8 < 16) {
             // A tall featured card can leave no room on either side. The menu
@@ -574,16 +574,16 @@ void main() {
           expect(menu.bottom, lessThanOrEqualTo(size.height - 16));
           await tester.tapAt(const Offset(5, 5));
           await tester.pumpAndSettle();
-          expect(find.byType(MornyeContextMenu), findsNothing);
+          expect(find.byType(MusesContextMenu), findsNothing);
         }
         expect(tester.takeException(), isNull);
       },
     );
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('desktop Search keeps typing after clearing the query '
-        '(Mornye: $mornye)', (tester) async {
+        '(Muses: $muses)', (tester) async {
       debugDesktopPlatformOverride = true;
       addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = const Size(1280, 800);
@@ -594,7 +594,7 @@ void main() {
         _StartupExtensions(),
         _StartupExplore(),
         mode: HomeTabMode.search,
-        mornye: mornye,
+        muses: muses,
         feedDisabled: true,
       );
       final field = find.byType(EditableText);
@@ -618,7 +618,7 @@ void main() {
   }
 
   for (final titleBarInContent in [true, false]) {
-    testWidgets('Mornye search toolbar supports mouse selection '
+    testWidgets('Muses search toolbar supports mouse selection '
         '(native title bar: $titleBarInContent)', (tester) async {
       debugDesktopPlatformOverride = true;
       debugDesktopTitleBarInContentOverride = titleBarInContent;
@@ -762,7 +762,7 @@ void main() {
             trackProvider.overrideWith(() => search),
           ],
           child: MaterialApp(
-            theme: MornyeTheme.build(Brightness.dark),
+            theme: MusesTheme.build(Brightness.dark),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const _Tabs(),
@@ -837,7 +837,7 @@ void main() {
           trackProvider.overrideWith(() => search),
         ],
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const _Tabs(),
@@ -909,8 +909,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('Paste with an empty clipboard says so (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('Paste with an empty clipboard says so (Muses: $muses)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(430, 932);
@@ -938,8 +938,8 @@ void main() {
             trackProvider.overrideWith(() => search),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -1030,7 +1030,7 @@ void main() {
           trackProvider.overrideWith(_CollectionSearch.new),
         ],
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(body: HomeTab(mode: HomeTabMode.search)),
@@ -1101,7 +1101,7 @@ void main() {
               trackProvider.overrideWith(() => search),
             ],
             child: MaterialApp(
-              theme: MornyeTheme.build(brightness),
+              theme: MusesTheme.build(brightness),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: const HomeTab(mode: HomeTabMode.search),
@@ -1125,7 +1125,7 @@ void main() {
           find.descendant(
             of: find.ancestor(
               of: find.text('Found $itemType 0'),
-              matching: find.byType(MornyeGlassPanel),
+              matching: find.byType(MusesGlassPanel),
             ),
             matching: find.byType(BackdropFilter),
           ),
@@ -1144,7 +1144,7 @@ void main() {
           find.descendant(
             of: find.ancestor(
               of: find.text('Found $itemType 119'),
-              matching: find.byType(MornyeGlassPanel),
+              matching: find.byType(MusesGlassPanel),
             ),
             matching: find.byType(BackdropFilter),
           ),
@@ -1173,7 +1173,7 @@ void main() {
           trackProvider.overrideWith(_Search.new),
         ],
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const HomeTab(mode: HomeTabMode.search),
@@ -1193,9 +1193,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('Quick Picks line up with the other feed sections on a '
-        'tablet (Mornye=$mornye)', (tester) async {
+        'tablet (Muses=$muses)', (tester) async {
       // Past both styles' centering widths, so the feed takes a side inset.
       tester.view.physicalSize = const Size(1800, 1000);
       tester.view.devicePixelRatio = 1;
@@ -1234,8 +1234,8 @@ void main() {
             trackProvider.overrideWith(_Search.new),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -1283,7 +1283,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Mornye desktop Search centers the field over a row of recent '
+  testWidgets('Muses desktop Search centers the field over a row of recent '
       'cards and can search the library instead', (tester) async {
     debugDesktopPlatformOverride = true;
     addTearDown(() => debugDesktopPlatformOverride = null);
@@ -1337,7 +1337,7 @@ void main() {
           }),
         ],
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const HomeTab(mode: HomeTabMode.search),
@@ -1435,7 +1435,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Mornye desktop Search says when its feed failed', (
+  testWidgets('Muses desktop Search says when its feed failed', (
     tester,
   ) async {
     debugDesktopPlatformOverride = true;
@@ -1490,7 +1490,7 @@ void main() {
   });
 
   for (final withSearchExtension in [false, true]) {
-    testWidgets('Mornye Home without a feed still shows local playback '
+    testWidgets('Muses Home without a feed still shows local playback '
         '(search extension: $withSearchExtension)', (tester) async {
       tester.view.physicalSize = const Size(430, 932);
       tester.view.devicePixelRatio = 1;
@@ -1523,7 +1523,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: MornyeTheme.build(Brightness.dark),
+            theme: MusesTheme.build(Brightness.dark),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const HomeTab(mode: HomeTabMode.browse),
@@ -1605,7 +1605,7 @@ Future<void> _pumpStartupHome(
   WidgetTester tester,
   _StartupExtensions extensions,
   _StartupExplore explore, {
-  bool mornye = true,
+  bool muses = true,
   HomeTabMode mode = HomeTabMode.browse,
   bool feedDisabled = false,
   ValueNotifier<bool>? homeVisible,
@@ -1642,7 +1642,7 @@ Future<void> _pumpStartupHome(
         }),
     ],
     child: MaterialApp(
-      theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+      theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: homeVisible == null

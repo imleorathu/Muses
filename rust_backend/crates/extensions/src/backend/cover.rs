@@ -3,10 +3,10 @@
 use super::Backend;
 use crate::files::{StagedFile, SyncBatch};
 use cap_std::fs::OpenOptions;
-use mornye_core::app_version::AppVersion;
-use mornye_core::cover::{MAX_DOWNLOAD_BYTES, resize};
-use mornye_core::tags::{CoverArt, extract_cover};
-use mornye_network::{
+use muses_core::app_version::AppVersion;
+use muses_core::cover::{MAX_DOWNLOAD_BYTES, resize};
+use muses_core::tags::{CoverArt, extract_cover};
+use muses_network::{
     HttpRequest, NetworkService, NetworkSession, random_user_agent, url::UrlParts,
 };
 use sha2::{Digest, Sha256};
@@ -65,7 +65,7 @@ impl LibraryArtwork {
     /// Library caching may retain unsupported image bytes when the resize
     /// fails.
     pub(super) fn new(cover: CoverArt, check: &Check<'_>) -> Self {
-        let Ok(thumbnail) = mornye_core::cover::library_thumbnail_entry(&cover.data, check) else {
+        let Ok(thumbnail) = muses_core::cover::library_thumbnail_entry(&cover.data, check) else {
             return Self {
                 data: cover.data.into(),
                 mime: cover.mime,
@@ -428,7 +428,7 @@ impl Backend {
         batch: Option<&SyncBatch>,
         check: &Check<'_>,
     ) -> Result<String, String> {
-        let format = mornye_core::tags::library_extension(audio_path, hint);
+        let format = muses_core::tags::library_extension(audio_path, hint);
         // The scan's MP4-family reader also accepts .mp4/.aac. The standalone
         // cover export deliberately keeps its narrower legacy suffix policy.
         let format = matches!(format.as_str(), "mp4" | "aac").then_some("m4a");
@@ -471,7 +471,7 @@ impl Backend {
                     let mut file = input
                         .open_native_read()
                         .map_err(|error| error.to_string())?;
-                    let data = mornye_core::cover::read_folder_image(&mut file, check)?;
+                    let data = muses_core::cover::read_folder_image(&mut file, check)?;
                     let mime = if data.starts_with(b"\x89PNG") {
                         "image/png"
                     } else {
@@ -623,7 +623,7 @@ impl Backend {
             return Err("empty library artwork".into());
         }
         let output = if content_addressed {
-            let stem = mornye_core::cover::library_content_stem(&cover.data);
+            let stem = muses_core::cover::library_content_stem(&cover.data);
             let extension = if cover.data.starts_with(b"\x89PNG") {
                 "png"
             } else if cover.data.starts_with(b"\xff\xd8") {

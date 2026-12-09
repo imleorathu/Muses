@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/header_toolbar_actions.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/header_toolbar_actions.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -17,7 +17,7 @@ const _sort = 'Sort';
 /// when [disabledSecond], and a Sort button when [sort].
 Future<List<String>> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required int count,
   bool sort = false,
   bool disabledSecond = false,
@@ -29,7 +29,7 @@ Future<List<String>> _pump(
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -91,15 +91,15 @@ List<Rect> _controls(WidgetTester tester) {
 void main() {
   tearDown(() => debugDesktopPlatformOverride = null);
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final sort in [false, true]) {
       for (final count in [1, 2, 3, 5]) {
         final total = count + (sort ? 1 : 0);
         testWidgets('$count actions${sort ? ' and Sort' : ''} '
-            '(${mornye ? 'Mornye' : 'Material'})', (tester) async {
+            '(${muses ? 'Muses' : 'Material'})', (tester) async {
           final ran = await _pump(
             tester,
-            mornye: mornye,
+            muses: muses,
             count: count,
             sort: sort,
           );
@@ -116,14 +116,14 @@ void main() {
           }
 
           // Side by side they never touch in Material and share one
-          // capsule in Mornye.
+          // capsule in Muses.
           for (var i = 1; i < controls.length; i++) {
             final gap = controls[i].left - controls[i - 1].right;
-            expect(gap, mornye ? greaterThanOrEqualTo(0) : 8);
+            expect(gap, muses ? greaterThanOrEqualTo(0) : 8);
           }
           expect(
-            find.byType(MornyeActionCapsule),
-            mornye && controls.length == 2 ? findsOneWidget : findsNothing,
+            find.byType(MusesActionCapsule),
+            muses && controls.length == 2 ? findsOneWidget : findsNothing,
           );
           final back = tester.getRect(
             findByTooltip('Back').hitTestable().first,
@@ -152,12 +152,12 @@ void main() {
     }
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('a disabled action stays disabled, as a button and in the '
-        'menu (${mornye ? 'Mornye' : 'Material'})', (tester) async {
+        'menu (${muses ? 'Muses' : 'Material'})', (tester) async {
       var ran = await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         count: 2,
         disabledSecond: true,
       );
@@ -167,7 +167,7 @@ void main() {
 
       ran = await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         count: 3,
         sort: true,
         disabledSecond: true,
@@ -181,15 +181,15 @@ void main() {
     });
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('desktop shows every action as before '
-        '(${mornye ? 'Mornye' : 'Material'})', (tester) async {
+        '(${muses ? 'Muses' : 'Material'})', (tester) async {
       debugDesktopPlatformOverride = true;
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             home: Scaffold(
               body: Center(
@@ -216,7 +216,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_controls(tester), hasLength(6));
       expect(find.byType(HeaderMoreButton), findsNothing);
-      expect(find.byType(MornyeActionCapsule), findsNothing);
+      expect(find.byType(MusesActionCapsule), findsNothing);
       final row = tester.widget<Row>(
         find
             .descendant(

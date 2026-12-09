@@ -4,13 +4,13 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/services/ffmpeg_probe.dart';
-import 'package:mornye/services/ffmpeg_support.dart';
-import 'package:mornye/services/motion_artwork_download.dart';
-import 'package:mornye/services/motion_artwork_proxy.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/string_utils.dart';
+import 'package:muses/services/ffmpeg_probe.dart';
+import 'package:muses/services/ffmpeg_support.dart';
+import 'package:muses/services/motion_artwork_download.dart';
+import 'package:muses/services/motion_artwork_proxy.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/string_utils.dart';
 
 typedef MotionArtworkAlbum = ({String album, String artist});
 

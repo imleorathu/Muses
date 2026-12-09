@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/mornye_liquid_backdrop.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/muses_liquid_backdrop.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 void main() {
   Future<void> pumpSwitch(
@@ -19,7 +19,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.light),
+          theme: MusesTheme.build(Brightness.light),
           home: MediaQuery(
             data: MediaQueryData(disableAnimations: reduceMotion),
             child: Scaffold(
@@ -128,11 +128,11 @@ void main() {
   }
 
   group('held lens', () {
-    setUp(() => MornyeGlass.debugShaderFilterSupport = true);
-    tearDown(() => MornyeGlass.debugShaderFilterSupport = null);
+    setUp(() => MusesGlass.debugShaderFilterSupport = true);
+    tearDown(() => MusesGlass.debugShaderFilterSupport = null);
 
     final lens = find.byWidgetPredicate(
-      (widget) => widget is MornyeLiquidBackdrop && widget.interaction,
+      (widget) => widget is MusesLiquidBackdrop && widget.interaction,
     );
 
     testWidgets('a tap carries the white thumb across', (tester) async {

@@ -4,52 +4,52 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/link/desktop/link_arriving_files.dart';
-import 'package:mornye/services/link/desktop/link_catalog_exporter.dart';
-import 'package:mornye/services/link/desktop/link_catalog_index.dart';
-import 'package:mornye/services/link/desktop/link_desktop_backend.dart';
-import 'package:mornye/services/link/desktop/link_desktop_ops.dart';
-import 'package:mornye/services/link/desktop/link_library_executor.dart';
-import 'package:mornye/services/link/desktop/link_library_jobs_host.dart';
-import 'package:mornye/services/link/desktop/link_desktop_transfers.dart';
-import 'package:mornye/services/link/desktop/link_downloads.dart';
-import 'package:mornye/services/link/desktop/link_host_files.dart';
-import 'package:mornye/services/link/desktop/link_phone_catalogs.dart';
-import 'package:mornye/services/link/client/link_client_controller.dart';
-import 'package:mornye/services/link/desktop/link_phone_host_lifetime.dart';
-import 'package:mornye/services/link/desktop/link_phone_library.dart';
-import 'package:mornye/services/link/desktop/link_phone_sources.dart';
-import 'package:mornye/services/link/desktop/link_player.dart';
-import 'package:mornye/services/link/desktop/link_transfer_songs.dart';
-import 'package:mornye/services/link/desktop/link_web_covers.dart';
-import 'package:mornye/services/link/features/link_library_lookup.dart';
-import 'package:mornye/services/link/features/link_track_resolver.dart';
-import 'package:mornye/services/link/link_host_router.dart';
-import 'package:mornye/services/link/link_lyrics_translations.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/link/link_transfers.dart';
-import 'package:mornye/services/link/sync/link_app_settings_sync.dart';
-import 'package:mornye/services/link/sync/link_profile_sync.dart';
-import 'package:mornye/services/link/sync/link_sound_sync_handlers.dart';
-import 'package:mornye/services/link/sync/link_sound_sync_protocol.dart';
-import 'package:mornye/services/link/sync/link_sync_handlers.dart';
-import 'package:mornye/services/link/together/link_together_deck.dart';
-import 'package:mornye/services/link/together/link_together_host.dart';
-import 'package:mornye/services/local_network_access.dart';
-import 'package:mornye/services/lyrics_translation_sharing.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/source_deletion_events.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/link/desktop/link_arriving_files.dart';
+import 'package:muses/services/link/desktop/link_catalog_exporter.dart';
+import 'package:muses/services/link/desktop/link_catalog_index.dart';
+import 'package:muses/services/link/desktop/link_desktop_backend.dart';
+import 'package:muses/services/link/desktop/link_desktop_ops.dart';
+import 'package:muses/services/link/desktop/link_library_executor.dart';
+import 'package:muses/services/link/desktop/link_library_jobs_host.dart';
+import 'package:muses/services/link/desktop/link_desktop_transfers.dart';
+import 'package:muses/services/link/desktop/link_downloads.dart';
+import 'package:muses/services/link/desktop/link_host_files.dart';
+import 'package:muses/services/link/desktop/link_phone_catalogs.dart';
+import 'package:muses/services/link/client/link_client_controller.dart';
+import 'package:muses/services/link/desktop/link_phone_host_lifetime.dart';
+import 'package:muses/services/link/desktop/link_phone_library.dart';
+import 'package:muses/services/link/desktop/link_phone_sources.dart';
+import 'package:muses/services/link/desktop/link_player.dart';
+import 'package:muses/services/link/desktop/link_transfer_songs.dart';
+import 'package:muses/services/link/desktop/link_web_covers.dart';
+import 'package:muses/services/link/features/link_library_lookup.dart';
+import 'package:muses/services/link/features/link_track_resolver.dart';
+import 'package:muses/services/link/link_host_router.dart';
+import 'package:muses/services/link/link_lyrics_translations.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/link/link_transfers.dart';
+import 'package:muses/services/link/sync/link_app_settings_sync.dart';
+import 'package:muses/services/link/sync/link_profile_sync.dart';
+import 'package:muses/services/link/sync/link_sound_sync_handlers.dart';
+import 'package:muses/services/link/sync/link_sound_sync_protocol.dart';
+import 'package:muses/services/link/sync/link_sync_handlers.dart';
+import 'package:muses/services/link/together/link_together_deck.dart';
+import 'package:muses/services/link/together/link_together_host.dart';
+import 'package:muses/services/local_network_access.dart';
+import 'package:muses/services/lyrics_translation_sharing.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/source_deletion_events.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-final _log = AppLogger('MornyeLink');
+final _log = AppLogger('MusesLink');
 
 /// Whether the owner turned the server on (default off).
 const linkDesktopEnabledKey = 'link_desktop_enabled';
@@ -83,7 +83,7 @@ String linkDefaultDeviceName() {
   } on Object {
     // Some sandboxes hide the host name.
   }
-  return 'Mornye';
+  return 'Muses';
 }
 
 String? _cleanName(String? name) {
@@ -212,7 +212,7 @@ class LinkDesktopHostState {
   );
 }
 
-/// Runs the Mornye Link server on desktop: keeps its settings, starts and
+/// Runs the Muses Link server on desktop: keeps its settings, starts and
 /// stops it, exports the catalog, answers forwarded requests through
 /// [linkHostRouterProvider] and pushes the desktop player to phones.
 ///
@@ -367,10 +367,10 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
     if (!_phone) return linkDefaultDeviceName();
     try {
       return _cleanName(await ref.read(linkPhoneHostIdentityProvider).name()) ??
-          'Mornye';
+          'Muses';
     } on Object catch (error) {
       _log.w('Could not read this phone\'s name: $error');
-      return 'Mornye';
+      return 'Muses';
     }
   }
 
@@ -479,7 +479,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
       enabled = prefs.getBool(_enabledKey) ?? false;
       name = _cleanName(prefs.getString(_nameKey));
     } on Object catch (error) {
-      _log.w('Could not read the Mornye Link settings: $error');
+      _log.w('Could not read the Muses Link settings: $error');
     }
     name ??= await _defaultName();
     if (!ref.mounted) return;
@@ -498,7 +498,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
     try {
       await write(await SharedPreferences.getInstance());
     } on Object catch (error) {
-      _log.w('Could not save the Mornye Link settings: $error');
+      _log.w('Could not save the Muses Link settings: $error');
     }
   }
 
@@ -509,7 +509,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
         Object error,
         StackTrace stack,
       ) {
-        _log.e('Mornye Link step failed', error, stack);
+        _log.e('Muses Link step failed', error, stack);
       });
 
   /// Turns the server on or off and remembers the choice.
@@ -586,7 +586,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
       if (!ref.mounted) return;
       state = state.copyWith(phase: LinkHostPhase.running, server: server);
     } on Object catch (error, stack) {
-      _log.e('Could not start Mornye Link', error, stack);
+      _log.e('Could not start Muses Link', error, stack);
       _cancelBackend();
       if (ref.mounted) {
         state = state.copyWith(
@@ -612,7 +612,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
       }
       return status.server;
     } on Object catch (error) {
-      _log.d('No running Mornye Link server: $error');
+      _log.d('No running Muses Link server: $error');
       return null;
     }
   }
@@ -628,7 +628,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
         await _backend.stop();
         _log.i('Link: host stopped ($reason)');
       } on Object catch (error) {
-        _log.w('Could not stop Mornye Link: $error');
+        _log.w('Could not stop Muses Link: $error');
       }
     }
     // After the stop, so an export finishing meanwhile fetches nothing.
@@ -696,7 +696,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
   /// Registers every feature's forwarded ops on [router]. Each start
   /// registers again, which replaces the earlier handlers.
   ///
-  /// Integration point for the other Mornye Link units: add their
+  /// Integration point for the other Muses Link units: add their
   /// registrars here, for example L4's
   /// `registerLinkSyncHandlers(router, ref);` for `collections`, `history`
   /// and the Subsonic playlist, star and scrobble ops.
@@ -1352,7 +1352,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
       if (changed) _lastSentState = null;
       _onPlayerChanged();
     } on Object catch (error, stack) {
-      _log.e('Could not export the Mornye Link catalog', error, stack);
+      _log.e('Could not export the Muses Link catalog', error, stack);
       _rescanAfterExport.addAll(rescan);
     } finally {
       _exporting = false;
@@ -1544,14 +1544,14 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
       _serverStarted = false;
       unawaited(
         _backend.stop().catchError((Object error) {
-          _log.w('Could not stop Mornye Link: $error');
+          _log.w('Could not stop Muses Link: $error');
         }),
       );
     }
   }
 }
 
-/// The desktop Mornye Link host. It lives for the app's lifetime; the app
+/// The desktop Muses Link host. It lives for the app's lifetime; the app
 /// root reads it on desktop so the server starts when the owner turned it
 /// on.
 final linkDesktopHostProvider =

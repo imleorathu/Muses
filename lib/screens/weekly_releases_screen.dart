@@ -3,31 +3,31 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/weekly_releases_provider.dart';
-import 'package:mornye/services/weekly_releases.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/animation_utils.dart'
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/weekly_releases_provider.dart';
+import 'package:muses/services/weekly_releases.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/animation_utils.dart'
     show ShimmerLoading, SkeletonBox;
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_refresh_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/desktop/desktop_album_grid.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_refresh_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/desktop/desktop_album_grid.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopTextAction;
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/mornye_chrome.dart' show MornyeSegmentedControl;
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/radio/radio_common.dart'
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/muses_chrome.dart' show MusesSegmentedControl;
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/radio/radio_common.dart'
     show RadioSectionHeading;
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 class WeeklyReleasesScreen extends ConsumerStatefulWidget {
   const WeeklyReleasesScreen({super.key, this.days = 7});
@@ -66,7 +66,7 @@ class _WeeklyReleasesScreenState extends ConsumerState<WeeklyReleasesScreen> {
   @override
   Widget build(BuildContext context) {
     final feed = ref.watch(weeklyReleasesProvider(_refresh));
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _buildDesktop(context, feed);
     }
     return Scaffold(
@@ -161,7 +161,7 @@ class _WeeklyReleasesScreenState extends ConsumerState<WeeklyReleasesScreen> {
                         if (releases.isNotEmpty)
                           SliverList.separated(
                             itemCount: releases.length,
-                            separatorBuilder: (_, _) => context.isMornye
+                            separatorBuilder: (_, _) => context.isMuses
                                 ? const Divider(height: 1, indent: 88)
                                 : const SizedBox(height: 2),
                             itemBuilder: (context, index) {
@@ -194,7 +194,7 @@ class _WeeklyReleasesScreenState extends ConsumerState<WeeklyReleasesScreen> {
                                   extensionId: release.providerId,
                                 ),
                               );
-                              if (context.isMornye) return tile;
+                              if (context.isMuses) return tile;
                               return Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16,
@@ -225,7 +225,7 @@ class _WeeklyReleasesScreenState extends ConsumerState<WeeklyReleasesScreen> {
     );
   }
 
-  /// Mornye on a computer: the releases as the Library's album grid, a
+  /// Muses on a computer: the releases as the Library's album grid, a
   /// 15 pt heading over each week, on the window background.
   Widget _buildDesktop(
     BuildContext context,
@@ -346,7 +346,7 @@ class _WeeklyReleasesScreenState extends ConsumerState<WeeklyReleasesScreen> {
         width: (labels.length * (widest + 32) + 6).clamp(240.0, 480.0),
         child: Semantics(
           label: context.l10n.weeklyReleases,
-          child: MornyeSegmentedControl(
+          child: MusesSegmentedControl(
             compact: true,
             labels: labels,
             selectedIndex: math.max(0, _periods.indexOf(_days)),

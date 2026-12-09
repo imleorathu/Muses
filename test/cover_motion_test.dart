@@ -7,20 +7,20 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/desktop/hover_play_button.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/desktop/hover_play_button.dart';
 
 const _url = 'https://covers.example.com/cover.jpg';
 const _placeholderKey = ValueKey('placeholder');
 const _artKey = ValueKey('art');
 
-Widget _app(Widget child, {bool mornye = false, bool reduced = false}) =>
+Widget _app(Widget child, {bool muses = false, bool reduced = false}) =>
     MaterialApp(
-      theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+      theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
       home: Builder(
         builder: (context) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
@@ -148,12 +148,12 @@ void main() {
       expect(widget.fadeOutCurve, material.curve);
       expect(widget.fadeInDuration, Duration.zero);
 
-      await tester.pumpWidget(_app(_cover(), mornye: true));
-      // Let the app's theme animation reach the Mornye theme.
+      await tester.pumpWidget(_app(_cover(), muses: true));
+      // Let the app's theme animation reach the Muses theme.
       await tester.pump(const Duration(seconds: 1));
       widget = tester.widget(find.byType(CachedNetworkImage));
-      expect(widget.fadeOutDuration, MornyeMotion.effectsFast.duration);
-      expect(widget.fadeOutCurve, MornyeMotion.effectsFast.curve);
+      expect(widget.fadeOutDuration, MusesMotion.effectsFast.duration);
+      expect(widget.fadeOutCurve, MusesMotion.effectsFast.curve);
     });
 
     testWidgets('reduced motion and an explicit zero cut the cover in', (
@@ -174,7 +174,7 @@ void main() {
   });
 
   group('desktop cover hover', () {
-    Widget tile({bool mornye = false, bool reduced = false}) => _app(
+    Widget tile({bool muses = false, bool reduced = false}) => _app(
       SizedBox.square(
         dimension: 160,
         child: GestureDetector(
@@ -189,7 +189,7 @@ void main() {
           ),
         ),
       ),
-      mornye: mornye,
+      muses: muses,
       reduced: reduced,
     );
 
@@ -232,11 +232,11 @@ void main() {
       });
     }
 
-    testWidgets('Mornye dims the cover and darkens it while pressed', (
+    testWidgets('Muses dims the cover and darkens it while pressed', (
       tester,
     ) async {
       debugDesktopPlatformOverride = true;
-      await tester.pumpWidget(tile(mornye: true));
+      await tester.pumpWidget(tile(muses: true));
       final scrim = find.byKey(const ValueKey('desktop-hover-scrim'));
       expect(tester.widget<AnimatedOpacity>(scrim).opacity, 0);
 

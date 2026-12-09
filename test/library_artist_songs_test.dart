@@ -5,14 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart'
     show databaseFactoryFfi, sqfliteFfiInit;
-import 'package:mornye/providers/library_artist_songs_provider.dart';
-import 'package:mornye/providers/library_song_reads.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_row_mapper.dart';
-import 'package:mornye/services/library_search.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
-import 'package:mornye/utils/library_artist_name.dart';
+import 'package:muses/providers/library_artist_songs_provider.dart';
+import 'package:muses/providers/library_song_reads.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_row_mapper.dart';
+import 'package:muses/services/library_search.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/utils/library_artist_name.dart';
 
 Map<String, dynamic> _download(
   String id,

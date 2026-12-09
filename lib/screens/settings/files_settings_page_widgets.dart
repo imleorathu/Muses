@@ -20,7 +20,7 @@ class _FolderOption extends StatelessWidget {
     return AppSheetOption(
       // In line with the other rows of the connected group.
       contentPadding: EdgeInsets.symmetric(
-        horizontal: context.isMornye ? 24 : context.tokens.rowPaddingH,
+        horizontal: context.isMuses ? 24 : context.tokens.rowPaddingH,
         vertical: 4,
       ),
       title: Text(title),
@@ -223,7 +223,7 @@ class _FilenameFormatEditorSheetState
   }
 
   Widget _tagChip(ColorScheme colorScheme, String tag) {
-    if (context.isMornye) {
+    if (context.isMuses) {
       return AppChoiceChip(
         label: Text(tag),
         selected: false,

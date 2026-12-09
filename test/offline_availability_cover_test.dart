@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/network_offline_actions.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/network_offline_actions.dart';
 
 UnifiedLibraryItem _item(String path) => UnifiedLibraryItem(
   id: path,
@@ -84,15 +84,15 @@ void main() {
     expect(badge.right, cover.right);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('the badge uses the tonal icon container (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('the badge uses the tonal icon container (Muses: $muses)', (
       tester,
     ) async {
-      final theme = mornye
-          ? MornyeTheme.build(Brightness.dark)
+      final theme = muses
+          ? MusesTheme.build(Brightness.dark)
           : ThemeData(colorSchemeSeed: Colors.teal);
       await _pump(tester, _item(server), theme: theme);
-      // The nearest box is the badge; Mornye's page transition adds its own.
+      // The nearest box is the badge; Muses's page transition adds its own.
       final decoration =
           tester
                   .widget<DecoratedBox>(

@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/home_layout.dart';
-import 'package:mornye/models/home_pin.dart';
-import 'package:mornye/providers/home_pins_provider.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/home_layout_page.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/home_sections.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/home_layout.dart';
+import 'package:muses/models/home_pin.dart';
+import 'package:muses/providers/home_pins_provider.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/home_layout_page.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/home_sections.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
 
 /// The pin of a Library album, artist or genre row.
 HomePin homePinOfBrowseEntry(LibraryBrowseEntry entry, HomePinKind kind) {
@@ -81,7 +81,7 @@ ContextMenuAction homePinMenuAction(
 void _sayWhenPinsHidden(BuildContext context, WidgetRef ref) {
   final section =
       HomeSection.pins.availableIn(
-        mornye: context.isMornye,
+        muses: context.isMuses,
         desktop: isDesktopPlatform,
       )
       ? HomeSection.pins

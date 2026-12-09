@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/network_smb_client.dart';
+import 'package:muses/services/network_smb_client.dart';
 
 void main() {
   test(

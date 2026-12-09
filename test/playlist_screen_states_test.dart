@@ -6,17 +6,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/screens/playlist_screen.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/screens/playlist_screen.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/theme/muses_theme.dart';
 
-const _channel = MethodChannel('com.zarz.mornye/backend');
+const _channel = MethodChannel('com.musesapp.muses/backend');
 
 Future<void> _pumpPlaylist(
   WidgetTester tester, {
   required String playlistId,
-  required bool mornye,
+  required bool muses,
   required Future<Object?> Function() metadata,
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -37,7 +37,7 @@ Future<void> _pumpPlaylist(
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : ThemeData(),
+        theme: muses ? MusesTheme.build(Brightness.light) : ThemeData(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: PlaylistScreen(
@@ -53,15 +53,15 @@ Future<void> _pumpPlaylist(
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('no song count while the playlist loads (mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('no song count while the playlist loads (muses: $muses)', (
       tester,
     ) async {
       final pending = Completer<Object?>();
       await _pumpPlaylist(
         tester,
-        playlistId: 'loading-$mornye',
-        mornye: mornye,
+        playlistId: 'loading-$muses',
+        muses: muses,
         metadata: () => pending.future,
       );
       await tester.pump(const Duration(milliseconds: 500));
@@ -71,13 +71,13 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('no song count after the playlist failed (mornye: $mornye)', (
+    testWidgets('no song count after the playlist failed (muses: $muses)', (
       tester,
     ) async {
       await _pumpPlaylist(
         tester,
-        playlistId: 'failed-$mornye',
-        mornye: mornye,
+        playlistId: 'failed-$muses',
+        muses: muses,
         metadata: () async =>
             throw PlatformException(code: 'failed', message: 'offline'),
       );
@@ -93,13 +93,13 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('a playlist without songs offers Retry (mornye: $mornye)', (
+    testWidgets('a playlist without songs offers Retry (muses: $muses)', (
       tester,
     ) async {
       await _pumpPlaylist(
         tester,
-        playlistId: 'empty-$mornye',
-        mornye: mornye,
+        playlistId: 'empty-$muses',
+        muses: muses,
         metadata: () async => jsonEncode({
           'playlist_info': {'name': 'Example Playlist'},
           'track_list': <Object>[],

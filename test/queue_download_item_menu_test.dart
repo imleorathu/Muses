@@ -3,21 +3,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/network_upload_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/queue_tab.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/library_track_menu.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/download_item.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/network_upload_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/queue_tab.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/library_track_menu.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -62,7 +62,7 @@ DownloadItem _download(
 Future<AppLocalizations> _pumpQueue(
   WidgetTester tester,
   DownloadItem item, {
-  required bool mornye,
+  required bool muses,
   bool settle = true,
   List<DownloadItem> others = const [],
 }) async {
@@ -77,7 +77,7 @@ Future<AppLocalizations> _pumpQueue(
         downloadQueueProvider.overrideWith(() => _Queue([item, ...others])),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const Scaffold(body: QueueTab(librarySection: 'downloads')),
@@ -116,15 +116,15 @@ List<String> _mockClipboard(WidgetTester tester) {
 void main() {
   tearDown(() => debugDesktopPlatformOverride = null);
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('a queued row adds album and copy to its menu '
-        '(Mornye: $mornye)', (tester) async {
+        '(Muses: $muses)', (tester) async {
       debugDesktopPlatformOverride = false;
       final copied = _mockClipboard(tester);
       final l10n = await _pumpQueue(
         tester,
         _download(DownloadStatus.queued),
-        mornye: mornye,
+        muses: muses,
       );
 
       // The only waiting download is next and has nowhere to move.
@@ -154,7 +154,7 @@ void main() {
     });
 
     testWidgets('only the download next in line drops Download next '
-        '(Mornye: $mornye)', (tester) async {
+        '(Muses: $muses)', (tester) async {
       debugDesktopPlatformOverride = false;
       final l10n = await _pumpQueue(
         tester,
@@ -163,7 +163,7 @@ void main() {
           _download(DownloadStatus.queued, name: 'Later'),
           _download(DownloadStatus.queued, name: 'Last'),
         ],
-        mornye: mornye,
+        muses: muses,
       );
 
       expect(_rowButton(l10n.queueDownloadNext), findsNWidgets(2));
@@ -182,13 +182,13 @@ void main() {
     });
 
     testWidgets('a failed row gets album and copy and keeps its dialog '
-        '(Mornye: $mornye)', (tester) async {
+        '(Muses: $muses)', (tester) async {
       debugDesktopPlatformOverride = false;
       final copied = _mockClipboard(tester);
       final l10n = await _pumpQueue(
         tester,
         _download(DownloadStatus.failed),
-        mornye: mornye,
+        muses: muses,
       );
 
       await tester.tap(find.text('Song'));
@@ -219,12 +219,12 @@ void main() {
     });
 
     testWidgets('a downloading row opens album and copy on right-click '
-        '(Mornye: $mornye)', (tester) async {
+        '(Muses: $muses)', (tester) async {
       debugDesktopPlatformOverride = true;
       final l10n = await _pumpQueue(
         tester,
         _download(DownloadStatus.downloading, progress: 0.5),
-        mornye: mornye,
+        muses: muses,
         settle: false,
       );
 

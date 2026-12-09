@@ -1,5 +1,5 @@
-import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/constants/app_info.dart';
+import 'package:muses/utils/logger.dart';
 
 class AppCrashReport {
   AppCrashReport.fromMap(Map<String, dynamic> values)

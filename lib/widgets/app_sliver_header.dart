@@ -3,21 +3,21 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart'
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart'
     show desktopWindowActive;
-import 'package:mornye/widgets/header_toolbar_actions.dart';
-import 'package:mornye/widgets/mornye_page_sheet.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/app_bar_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/widgets/header_toolbar_actions.dart';
+import 'package:muses/widgets/muses_page_sheet.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/app_bar_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
-/// The fade a Mornye phone tab root lays over the status bar's band.
+/// The fade a Muses phone tab root lays over the status bar's band.
 const statusBarFadeKey = ValueKey('app-sliver-header-status-bar-fade');
 
 /// The collapsing header used by every top-level tab and every settings-style
@@ -77,7 +77,7 @@ class AppSliverHeader extends StatelessWidget {
   /// What the default back button does, in place of popping the page.
   final VoidCallback? onBack;
 
-  /// Mornye desktop: sets the toolbar on a lighter band with a hairline
+  /// Muses desktop: sets the toolbar on a lighter band with a hairline
   /// under it, as the reference app's album grid does. Other pages keep the
   /// page color.
   final bool desktopBand;
@@ -89,7 +89,7 @@ class AppSliverHeader extends StatelessWidget {
   /// The content's own side inset, when it is not [wideListInset].
   final double? contentInset;
 
-  /// A Mornye computer's tab root: a pinned toolbar row over the large
+  /// A Muses computer's tab root: a pinned toolbar row over the large
   /// title, which scrolls away under it.
   final Widget? desktopToolbar;
 
@@ -105,15 +105,15 @@ class AppSliverHeader extends StatelessWidget {
   /// Square slot for [titleTrailing]: a 44pt avatar in a 56pt touch target.
   static const double _titleTrailingExtent = 56;
 
-  /// Air between the status bar and a Mornye tab root's large title.
+  /// Air between the status bar and a Muses tab root's large title.
   static const double _tabRootTopGap = 6;
 
   /// Air between the Settings tab band and its form, as measured.
   static const double _formTopGap = 20;
 
-  /// How much higher a Mornye desktop tab root sets its large title, to sit
+  /// How much higher a Muses desktop tab root sets its large title, to sit
   /// where the reference app's does.
-  static const double _mornyeDesktopRootLift = 11.5;
+  static const double _musesDesktopRootLift = 11.5;
 
   static final _titleLineHeightCache = <Object, double>{};
 
@@ -163,7 +163,7 @@ class AppSliverHeader extends StatelessWidget {
         child: child,
       );
 
-  /// A glass toolbar button's size on a Mornye phone.
+  /// A glass toolbar button's size on a Muses phone.
   static const double _barButton = 44;
 
   /// [child] on a round glass disc when [glass].
@@ -199,8 +199,8 @@ class AppSliverHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     // Pages inside a page sheet take its fixed header. A custom [leading]
     // gives way to the sheet's Back, which still runs the page's PopScope.
-    if (_showLeading && MornyePageSheetScope.maybeOf(context) != null) {
-      return MornyePageSheetHeader(
+    if (_showLeading && MusesPageSheetScope.maybeOf(context) != null) {
+      return MusesPageSheetHeader(
         title: title,
         actions: actions,
         alignToContent: alignToContent,
@@ -219,7 +219,7 @@ class AppSliverHeader extends StatelessWidget {
     // it; only its actions stay, at the column's trailing end.
     if (_showLeading &&
         leading == null &&
-        MornyeSettingsForm.of(context) &&
+        MusesSettingsForm.of(context) &&
         _isNestedNavigatorRoot(context)) {
       final actions = this.actions;
       return SliverToBoxAdapter(
@@ -245,7 +245,7 @@ class AppSliverHeader extends StatelessWidget {
     }
     // A page pushed inside the Settings form keeps the band as its toolbar:
     // a small back button and its title start the column instead.
-    if (showLeading && leading == null && MornyeSettingsForm.of(context)) {
+    if (showLeading && leading == null && MusesSettingsForm.of(context)) {
       final actions = this.actions;
       return SliverToBoxAdapter(
         child: LayoutBuilder(
@@ -287,15 +287,15 @@ class AppSliverHeader extends StatelessWidget {
         ),
       );
     }
-    // Mornye desktop pages take a 52pt toolbar with a small title.
-    if (_showLeading && context.isMornye && isDesktopPlatform) {
-      return _MornyeDesktopToolbar(
+    // Muses desktop pages take a 52pt toolbar with a small title.
+    if (_showLeading && context.isMuses && isDesktopPlatform) {
+      return _MusesDesktopToolbar(
         title: title,
         actions: actions,
         band: desktopBand,
         leading: showLeading
             ? leading ??
-                  MornyeToolbarDisc(
+                  MusesToolbarDisc(
                     tooltip: MaterialLocalizations.of(
                       context,
                     ).backButtonTooltip,
@@ -318,18 +318,18 @@ class AppSliverHeader extends StatelessWidget {
     final expandedTitleStyle = TextStyle(
       fontSize: tokens.headerExpandedTitleSize,
       fontWeight: FontWeight.bold,
-      // A Mornye computer spaces the title as the reference app's (+0.4pt).
-      letterSpacing: !context.isMornye
+      // A Muses computer spaces the title as the reference app's (+0.4pt).
+      letterSpacing: !context.isMuses
           ? null
           : isDesktopPlatform
           ? 0.4
           : -0.7,
       color: colorScheme.onSurface,
     );
-    // A Mornye tab root on a phone has nothing in its toolbar row, so the
+    // A Muses tab root on a phone has nothing in its toolbar row, so the
     // large title starts right under the status bar, as on iOS.
     final titleLed =
-        context.isMornye &&
+        context.isMuses &&
         !isDesktopPlatform &&
         !_showLeading &&
         (actions?.isEmpty ?? true);
@@ -344,19 +344,19 @@ class AppSliverHeader extends StatelessWidget {
         ? math.max(kToolbarHeight, _tabRootTopGap + lineHeight + tokens.gapLg)
         : showLeading
         ? math.max(shortened, AppTokens.standard.headerExpandedHeight)
-        : context.isMornye && isDesktopPlatform
-        ? shortened - _mornyeDesktopRootLift
+        : context.isMuses && isDesktopPlatform
+        ? shortened - _musesDesktopRootLift
         : shortened;
-    // A Mornye computer's tab root keeps no bar either: its title leaves
+    // A Muses computer's tab root keeps no bar either: its title leaves
     // with the page, as on the reference app's Home and Radio.
     final desktopRoot =
-        context.isMornye &&
+        context.isMuses &&
         isDesktopPlatform &&
         !_showLeading &&
         (actions?.isEmpty ?? true);
     // Only its own toolbar row stays, when it has one.
     final toolbar = desktopRoot ? desktopToolbar : null;
-    final toolbarExtent = toolbar == null ? 0.0 : _MornyeDesktopToolbar.height;
+    final toolbarExtent = toolbar == null ? 0.0 : _MusesDesktopToolbar.height;
     final maxHeight = toolbar == null
         ? expandedHeight + (titleLed ? 0 : topPadding)
         : math.max(
@@ -369,14 +369,14 @@ class AppSliverHeader extends StatelessWidget {
         (titleLed || desktopRoot) &&
         (toolbar != null || !isShortWindow(screenSize));
     final edgeInset = detailHeaderEdgeInset(context);
-    // A Mornye phone's page controls float on glass with plain glyphs, as
+    // A Muses phone's page controls float on glass with plain glyphs, as
     // the system's toolbar buttons do.
-    final barGlass = _showLeading && context.isMornye && !isDesktopPlatform;
+    final barGlass = _showLeading && context.isMuses && !isDesktopPlatform;
     final contentOffset = alignToContent
         ? contentInset ?? wideListInset(context)
         : 0.0;
     final contentMargin =
-        (context.isMornye ? mornyePageMargin() : _contentMargin) +
+        (context.isMuses ? musesPageMargin() : _contentMargin) +
         contentOffset;
     final trailingInset = edgeInset + contentOffset;
     final titleEnd = titleTrailing == null
@@ -513,7 +513,7 @@ class AppSliverHeader extends StatelessWidget {
               child: _onBarGlass(
                 barGlass,
                 leading ??
-                    (context.isMornye
+                    (context.isMuses
                         ? AppIconButton(
                             tooltip: MaterialLocalizations.of(
                               context,
@@ -598,7 +598,7 @@ class AppSliverHeader extends StatelessWidget {
             final scale = fontSize / tokens.headerExpandedTitleSize;
             // Tracking eases out with the collapse, as drawn after the
             // scale, so the collapsed style takes over without a jump.
-            final scaledTitleStyle = context.isMornye && scale > 0
+            final scaledTitleStyle = context.isMuses && scale > 0
                 ? expandedTitleStyle.copyWith(
                     letterSpacing: -0.7 * expandRatio / scale,
                   )
@@ -655,7 +655,7 @@ class AppSliverHeader extends StatelessWidget {
                     trailingButton(fontSize / tokens.headerExpandedTitleSize),
                   ],
                 );
-          if (context.isMornye) return bar;
+          if (context.isMuses) return bar;
           // Collapsed expressive bars sit on a container tone, like a
           // scrolled-under app bar, and fade back to the surface on expand.
           return ColoredBox(
@@ -684,11 +684,11 @@ class SidebarRootPage extends InheritedWidget {
   bool updateShouldNotify(SidebarRootPage oldWidget) => false;
 }
 
-/// The Mornye desktop page toolbar, as in the reference app: a pinned 52pt
+/// The Muses desktop page toolbar, as in the reference app: a pinned 52pt
 /// row, optionally on a band a step lighter than the page with a hairline
 /// under it, a 13pt secondary title and round glass buttons.
-class _MornyeDesktopToolbar extends StatelessWidget {
-  const _MornyeDesktopToolbar({
+class _MusesDesktopToolbar extends StatelessWidget {
+  const _MusesDesktopToolbar({
     required this.title,
     required this.actions,
     required this.leading,
@@ -743,7 +743,7 @@ class _MornyeDesktopToolbar extends StatelessWidget {
               ),
             )
           : null,
-      leadingWidth: leading == null ? 0 : 8 + MornyeToolbarDisc.size + 4,
+      leadingWidth: leading == null ? 0 : 8 + MusesToolbarDisc.size + 4,
       leading: leading == null
           ? null
           : Padding(
@@ -774,7 +774,7 @@ class _MornyeDesktopToolbar extends StatelessWidget {
           : [
               IconButtonTheme(
                 data: IconButtonThemeData(
-                  style: MornyeToolbarDisc.style(colorScheme, active: active),
+                  style: MusesToolbarDisc.style(colorScheme, active: active),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -791,7 +791,7 @@ class _MornyeDesktopToolbar extends StatelessWidget {
   }
 }
 
-/// Toolbar controls of a Mornye phone page on one glass shape, round for a
+/// Toolbar controls of a Muses phone page on one glass shape, round for a
 /// single control, with their glyphs in the page's text color.
 class _BarGlass extends StatelessWidget {
   const _BarGlass({required this.children});
@@ -808,16 +808,16 @@ class _BarGlass extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ).merge(IconButtonTheme.of(context).style),
     ),
-    child: MornyeActionCapsule(
+    child: MusesActionCapsule(
       inset: children.length > 1 ? 2 : 0,
       children: children,
     ),
   );
 }
 
-/// A round glass toolbar button of the Mornye desktop toolbar.
-class MornyeToolbarDisc extends StatelessWidget {
-  const MornyeToolbarDisc({
+/// A round glass toolbar button of the Muses desktop toolbar.
+class MusesToolbarDisc extends StatelessWidget {
+  const MusesToolbarDisc({
     super.key,
     required this.tooltip,
     required this.icon,

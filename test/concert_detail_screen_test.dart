@@ -5,21 +5,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/artist_concert.dart';
-import 'package:mornye/screens/artist_concerts_screen.dart';
-import 'package:mornye/screens/concert_detail_screen.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/animation_utils.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/artist_concert.dart';
+import 'package:muses/screens/artist_concerts_screen.dart';
+import 'package:muses/screens/concert_detail_screen.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/animation_utils.dart';
 
 import 'support/tooltip_finder.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const backend = MethodChannel('com.zarz.mornye/backend');
-  const calendar = MethodChannel('com.zarz.mornye/concert_calendar');
+  const backend = MethodChannel('com.musesapp.muses/backend');
+  const calendar = MethodChannel('com.musesapp.muses/concert_calendar');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
@@ -39,7 +39,7 @@ void main() {
   Widget app(Widget home, {Brightness brightness = Brightness.light}) =>
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(brightness),
+          theme: MusesTheme.build(brightness),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: home,
@@ -162,9 +162,9 @@ void main() {
     },
   );
 
-  for (final mornye in [true, false]) {
+  for (final muses in [true, false]) {
     testWidgets(
-      'a concert without a venue shows its place alone (mornye: $mornye)',
+      'a concert without a venue shows its place alone (muses: $muses)',
       (tester) async {
         tester.view.physicalSize = const Size(390, 1000);
         tester.view.devicePixelRatio = 1;
@@ -194,7 +194,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.light) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.light) : ThemeData(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: ConcertDetailScreen(
@@ -220,7 +220,7 @@ void main() {
   }
 
   testWidgets(
-    'a Mornye computer keeps the app theme and every concert action',
+    'a Muses computer keeps the app theme and every concert action',
     (tester) async {
       tester.view.physicalSize = const Size(1200, 800);
       tester.view.devicePixelRatio = 1;

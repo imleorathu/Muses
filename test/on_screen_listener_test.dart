@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/on_screen_listener.dart';
+import 'package:muses/widgets/on_screen_listener.dart';
 
 void main() {
   testWidgets('tells when the page scrolls its child away and back', (

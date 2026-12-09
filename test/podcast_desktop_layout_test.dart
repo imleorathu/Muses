@@ -4,28 +4,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/podcasts/podcast_downloads_screen.dart';
-import 'package:mornye/screens/podcasts/podcast_list_screens.dart';
-import 'package:mornye/screens/podcasts/podcast_show_screen.dart';
-import 'package:mornye/services/media_chapters.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_download_row.dart';
-import 'package:mornye/widgets/desktop/desktop_media_row.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/podcasts/podcast_episode_details.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/podcasts/podcast_downloads_screen.dart';
+import 'package:muses/screens/podcasts/podcast_list_screens.dart';
+import 'package:muses/screens/podcasts/podcast_show_screen.dart';
+import 'package:muses/services/media_chapters.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_download_row.dart';
+import 'package:muses/widgets/desktop/desktop_media_row.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/podcasts/podcast_episode_details.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/track_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -138,7 +138,7 @@ List<Override> _overrides({List<PodcastDownloadEntry> entries = const []}) => [
 Future<void> _pump(
   WidgetTester tester,
   Widget home, {
-  bool mornye = true,
+  bool muses = true,
   List<PodcastDownloadEntry> entries = const [],
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -149,7 +149,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: _overrides(entries: entries),
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home,
@@ -165,7 +165,7 @@ Finder _rowOf(String title) =>
     find.ancestor(of: find.text(title), matching: find.byType(DesktopMediaRow));
 
 void main() {
-  group('Mornye computer', () {
+  group('Muses computer', () {
     setUp(() => debugDesktopPlatformOverride = true);
     tearDown(() => debugDesktopPlatformOverride = null);
 
@@ -274,7 +274,7 @@ void main() {
     await _pump(
       tester,
       const PodcastShowScreen(feedUrl: _feedUrl),
-      mornye: false,
+      muses: false,
     );
     expect(find.byType(TrackCard), findsNWidgets(3));
     expect(find.byType(DesktopMediaRow), findsNothing);

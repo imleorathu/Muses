@@ -4,19 +4,19 @@ import 'package:flutter/physics.dart';
 import 'package:material_3_expressive/material_3_expressive.dart'
     show M3EMotion;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/page_transitions.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/decorative_phase.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/loaded_sliver_fade_in.dart';
-import 'package:mornye/widgets/repainting_shader_mask.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/page_transitions.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/decorative_phase.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/loaded_sliver_fade_in.dart';
+import 'package:muses/widgets/repainting_shader_mask.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// Wraps a child in a staggered fade-in + slide-up animation.
 ///
@@ -54,7 +54,7 @@ class StaggeredListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!animate ||
         index >= _maxAnimatedItems ||
-        context.isMornye ||
+        context.isMuses ||
         MediaQuery.disableAnimationsOf(context)) {
       return child;
     }
@@ -275,7 +275,7 @@ class SkeletonBox extends StatelessWidget {
 class TrackListSkeleton extends StatelessWidget {
   final int itemCount;
 
-  /// Mornye only; Material loading screens show the real header.
+  /// Muses only; Material loading screens show the real header.
   final bool showCoverHeader;
 
   /// The Material rows start below a collection header, as on a playlist
@@ -294,7 +294,7 @@ class TrackListSkeleton extends StatelessWidget {
     if (isDesktopPlatform) {
       return _DesktopTrackListSkeleton(itemCount: itemCount, showArtwork: true);
     }
-    if (context.isMornye) {
+    if (context.isMuses) {
       return ShimmerLoading(
         child: SingleChildScrollView(
           child: Column(
@@ -302,7 +302,7 @@ class TrackListSkeleton extends StatelessWidget {
               if (showCoverHeader)
                 const _CollectionHeaderSkeleton(showSubtitle: false),
               for (var index = 0; index < itemCount; index++)
-                _MornyeTrackSkeleton(
+                _MusesTrackSkeleton(
                   numbered: false,
                   index: index,
                   showPreview: true,
@@ -450,7 +450,7 @@ class AlbumTrackListSkeleton extends StatelessWidget {
   final bool showArtistLine;
   final bool showDuration;
 
-  /// Mornye only; Material loading screens show the real header.
+  /// Muses only; Material loading screens show the real header.
   final bool showCoverHeader;
 
   const AlbumTrackListSkeleton({
@@ -467,20 +467,20 @@ class AlbumTrackListSkeleton extends StatelessWidget {
     if (isDesktopPlatform) {
       return _DesktopTrackListSkeleton(
         itemCount: itemCount,
-        albumLayout: context.isMornye,
+        albumLayout: context.isMuses,
         showArtistLine: showArtistLine,
         showQuality: showQuality,
         showDuration: showDuration,
       );
     }
-    if (context.isMornye) {
+    if (context.isMuses) {
       return ShimmerLoading(
         child: SingleChildScrollView(
           child: Column(
             children: [
               if (showCoverHeader) const _CollectionHeaderSkeleton(),
               for (var index = 0; index < itemCount; index++)
-                _MornyeTrackSkeleton(
+                _MusesTrackSkeleton(
                   numbered: true,
                   index: index,
                   showPreview: true,
@@ -504,7 +504,7 @@ class AlbumTrackListSkeleton extends StatelessWidget {
 }
 
 /// Uses the loaded desktop table's columns and row density. The collection
-/// header is already visible above these rows, including in the Mornye style.
+/// header is already visible above these rows, including in the Muses style.
 class _DesktopTrackListSkeleton extends StatelessWidget {
   const _DesktopTrackListSkeleton({
     required this.itemCount,
@@ -715,7 +715,7 @@ class _DesktopTrackListSkeleton extends StatelessWidget {
   }
 }
 
-/// Mirrors Mornye's collection header: full-width square artwork and a
+/// Mirrors Muses's collection header: full-width square artwork and a
 /// compact primary action between two circular controls. Material loading
 /// screens show the real [AlbumDetailHeader] instead.
 class _CollectionHeaderSkeleton extends StatelessWidget {
@@ -844,21 +844,21 @@ class CollectionHeaderSkeletonRows {
 
   static Widget actions(BuildContext context) {
     if (isDesktopPlatform) {
-      final target = context.isMornye ? 36.0 : 40.0;
+      final target = context.isMuses ? 36.0 : 40.0;
       return ShimmerLoading(
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: context.isMornye ? 10 : 8,
+          spacing: context.isMuses ? 10 : 8,
           children: [
-            if (context.isMornye)
+            if (context.isMuses)
               SkeletonBox(
                 width: target,
                 height: target,
                 borderRadius: target / 2,
               ),
             SkeletonBox(
-              width: context.isMornye ? 130 : 112,
-              height: context.isMornye ? 36 : 40,
+              width: context.isMuses ? 130 : 112,
+              height: context.isMuses ? 36 : 40,
               borderRadius: 20,
             ),
             SkeletonBox(
@@ -866,7 +866,7 @@ class CollectionHeaderSkeletonRows {
               height: target,
               borderRadius: target / 2,
             ),
-            if (!context.isMornye)
+            if (!context.isMuses)
               SkeletonBox(
                 width: target,
                 height: target,
@@ -932,7 +932,7 @@ class ArtistScreenSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.isMornye) {
+    if (context.isMuses) {
       return ShimmerLoading(
         child: SingleChildScrollView(
           child: Column(
@@ -1021,7 +1021,7 @@ class ArtistScreenSkeleton extends StatelessWidget {
                   child: SkeletonBox(width: 110, height: 24, borderRadius: 4),
                 ),
                 for (var index = 0; index < _popularCount; index++)
-                  _MornyeTrackSkeleton(numbered: false, index: index),
+                  _MusesTrackSkeleton(numbered: false, index: index),
               ],
               const Padding(
                 padding: EdgeInsets.fromLTRB(20, 24, 20, 12),
@@ -1192,8 +1192,8 @@ class _ArtistAlbumShelfSkeleton extends StatelessWidget {
   }
 }
 
-class _MornyeTrackSkeleton extends StatelessWidget {
-  const _MornyeTrackSkeleton({
+class _MusesTrackSkeleton extends StatelessWidget {
+  const _MusesTrackSkeleton({
     required this.numbered,
     required this.index,
     this.showPreview = false,
@@ -1313,7 +1313,7 @@ class HomeSearchSkeleton extends StatelessWidget {
         ],
         HomeSearchSkeletonLayout.overview => [
           _headerSkeleton(context, 60),
-          if (context.isMornye)
+          if (context.isMuses)
             const _TopResultsSkeleton()
           else
             const _CoverShelfSkeleton(round: false),
@@ -1329,7 +1329,7 @@ class HomeSearchSkeleton extends StatelessWidget {
   /// A section title and its trailing action, inset like the loaded header.
   static Widget _headerSkeleton(BuildContext context, double width) {
     // A computer's 15 pt headings, on their edge, with no trailing action.
-    if (searchMornyeDesktop(context)) {
+    if (searchMusesDesktop(context)) {
       final edge = searchCoverEdge(context);
       return Padding(
         padding: EdgeInsetsDirectional.fromSTEB(edge, 27, edge, 17),
@@ -1343,7 +1343,7 @@ class HomeSearchSkeleton extends StatelessWidget {
     }
     return Padding(
       padding:
-          (context.isMornye
+          (context.isMuses
                   ? const EdgeInsetsDirectional.fromSTEB(20, 16, 12, 10)
                   : const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8))
               .add(EdgeInsets.symmetric(horizontal: wideListInset(context))),
@@ -1367,11 +1367,11 @@ class HomeSearchSkeleton extends StatelessWidget {
     int itemCount, {
     required bool round,
   }) {
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final colorScheme = Theme.of(context).colorScheme;
     final inset = wideListInset(context);
     // A computer's result rows sit flat on the page, in columns.
-    if (searchMornyeDesktop(context)) {
+    if (searchMusesDesktop(context)) {
       final edge = searchCoverEdge(context);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1395,7 +1395,7 @@ class HomeSearchSkeleton extends StatelessWidget {
     final rows = List.generate(itemCount, (index) {
       return Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: mornye ? 12 : 16,
+          horizontal: muses ? 12 : 16,
           vertical: context.tokens.trackRowPaddingV,
         ),
         child: Row(
@@ -1420,22 +1420,22 @@ class HomeSearchSkeleton extends StatelessWidget {
                 ],
               ),
             ),
-            if (!mornye)
+            if (!muses)
               const SkeletonBox(width: 10, height: 16, borderRadius: 4),
           ],
         ),
       );
     });
-    // Material uses the result groups' own container tier; Mornye's glass
+    // Material uses the result groups' own container tier; Muses's glass
     // results keep a faint neutral wash.
-    final groupColor = mornye
+    final groupColor = muses
         ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
         : colorScheme.surfaceContainer;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _headerSkeleton(context, headerWidth),
-        if (mornye)
+        if (muses)
           Container(
             margin: EdgeInsets.symmetric(horizontal: 16 + inset),
             decoration: BoxDecoration(
@@ -1507,7 +1507,7 @@ class _CoverCellSkeleton extends StatelessWidget {
         SkeletonBox(
           width: extent,
           height: extent,
-          borderRadius: round ? extent / 2 : (context.isMornye ? 8 : 12),
+          borderRadius: round ? extent / 2 : (context.isMuses ? 8 : 12),
         ),
         const SizedBox(height: 8),
         SkeletonBox(
@@ -1619,7 +1619,7 @@ class _CoverShelfSkeleton extends StatelessWidget {
   }
 }
 
-/// Flat search result rows on a Mornye computer while the search loads: a
+/// Flat search result rows on a Muses computer while the search loads: a
 /// 34 pt cover and two lines over a rule, in [columns].
 class _DesktopRowsSkeleton extends StatelessWidget {
   const _DesktopRowsSkeleton({required this.columns, required this.rows});
@@ -1691,7 +1691,7 @@ class _DesktopRowsSkeleton extends StatelessWidget {
   }
 }
 
-/// Mornye's mixed result preview cards while the search loads.
+/// Muses's mixed result preview cards while the search loads.
 class _TopResultsSkeleton extends StatelessWidget {
   const _TopResultsSkeleton();
 
@@ -1702,7 +1702,7 @@ class _TopResultsSkeleton extends StatelessWidget {
       context,
     ).colorScheme.onSurface.withValues(alpha: 0.08);
     // A computer's picks are flat rows, so their placeholders are too.
-    if (searchMornyeDesktop(context)) {
+    if (searchMusesDesktop(context)) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: edge),
         child: LayoutBuilder(
@@ -1866,7 +1866,7 @@ class AnimatedSelectionCheckbox extends StatelessWidget {
 ///
 /// The bump is a push on a spring at rest at scale 1: it rises to about
 /// 1.15 and settles back, on Material's fast spatial spring (which dips
-/// slightly below 1 on the way) or on Mornye's fast spring (which does
+/// slightly below 1 on the way) or on Muses's fast spring (which does
 /// not). A count that grows again mid-bump pushes from the scale and speed
 /// on screen instead of starting over. Reduced motion shows the new count
 /// without one.
@@ -1890,7 +1890,7 @@ class _AnimatedBadgeState extends State<AnimatedBadge>
 
   /// The push of each style's spring, by Animation speed: a slower spring
   /// reaches the same height on a gentler push.
-  static final _pushes = <(bool mornye, double timeScale), double>{};
+  static final _pushes = <(bool muses, double timeScale), double>{};
 
   /// The speed, in scale units a second, at which a push from rest on
   /// [spring] peaks at [AnimatedBadge.bumpHeight].
@@ -1921,11 +1921,11 @@ class _AnimatedBadgeState extends State<AnimatedBadge>
     super.didUpdateWidget(oldWidget);
     if (widget.count > _previousCount &&
         !MediaQuery.disableAnimationsOf(context)) {
-      final mornye = context.isMornye;
-      final spring = mornye
-          ? MornyeMotion.fastSpring
+      final muses = context.isMuses;
+      final spring = muses
+          ? MusesMotion.fastSpring
           : MotionPace.spring(_materialSpring);
-      final push = _pushes[(mornye, MotionPace.timeScale)] ??= _pushFor(spring);
+      final push = _pushes[(muses, MotionPace.timeScale)] ??= _pushFor(spring);
       // A badge already rising faster than a push keeps its speed.
       _controller.animateWith(
         SpringSimulation(

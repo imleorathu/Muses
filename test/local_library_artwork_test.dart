@@ -7,21 +7,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/local_album_screen.dart';
-import 'package:mornye/screens/mornye_library_screen.dart';
-import 'package:mornye/services/downloaded_embedded_cover_resolver.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/local_library_artwork_builder.dart';
-import 'package:mornye/widgets/mornye_artist_header.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/local_album_screen.dart';
+import 'package:muses/screens/muses_library_screen.dart';
+import 'package:muses/services/downloaded_embedded_cover_resolver.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/local_library_artwork_builder.dart';
+import 'package:muses/widgets/muses_artist_header.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -32,7 +32,7 @@ class _History extends DownloadHistoryNotifier {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final png = base64Decode(
@@ -75,7 +75,7 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  Widget app(Widget home, {bool mornye = false}) => ProviderScope(
+  Widget app(Widget home, {bool muses = false}) => ProviderScope(
     overrides: [
       settingsProvider.overrideWith(
         () => FixedSettingsNotifier(
@@ -89,7 +89,7 @@ void main() {
       ),
     ],
     child: MaterialApp(
-      theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+      theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: home,
@@ -268,8 +268,8 @@ void main() {
     },
   );
 
-  for (final mornye in [false, true]) {
-    testWidgets('blank album cover keeps the scanned track cover ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('blank album cover keeps the scanned track cover ($muses)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(430, 1200);
@@ -295,16 +295,16 @@ void main() {
                 ),
               ],
             ),
-            mornye: mornye,
+            muses: muses,
           ),
         );
         await tester.pumpAndSettle();
       });
       await tester.pumpAndSettle();
       expect(
-        mornye
+        muses
             ? tester
-                  .widget<MornyeArtistSurface>(find.byType(MornyeArtistSurface))
+                  .widget<MusesArtistSurface>(find.byType(MusesArtistSurface))
                   .imageSource
             : tester
                   .widget<AlbumDetailHeader>(find.byType(AlbumDetailHeader))
@@ -316,7 +316,7 @@ void main() {
     });
 
     for (final stale in [false, true]) {
-      testWidgets('album header recovers artwork ($mornye, stale: $stale)', (
+      testWidgets('album header recovers artwork ($muses, stale: $stale)', (
         tester,
       ) async {
         tester.view.physicalSize = const Size(430, 1200);
@@ -343,7 +343,7 @@ void main() {
                   ),
                 ],
               ),
-              mornye: mornye,
+              muses: muses,
             ),
           );
           await tester.pumpAndSettle();
@@ -351,10 +351,10 @@ void main() {
         await tester.pumpAndSettle();
         await pumpUntil(
           tester,
-          () => mornye
+          () => muses
               ? tester
-                        .widget<MornyeArtistSurface>(
-                          find.byType(MornyeArtistSurface),
+                        .widget<MusesArtistSurface>(
+                          find.byType(MusesArtistSurface),
                         )
                         .imageSource ==
                     preview
@@ -371,7 +371,7 @@ void main() {
     }
   }
 
-  testWidgets('Mornye album grid replaces a stale scan path', (tester) async {
+  testWidgets('Muses album grid replaces a stale scan path', (tester) async {
     final preview = await playerPreview(tester);
     await tester.runAsync(() async {
       await tester.pumpWidget(
@@ -398,12 +398,12 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: MornyeTheme.build(Brightness.light),
+            theme: MusesTheme.build(Brightness.light),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
-              body: MornyeLibraryScreen(
-                page: MornyeLibraryPage.albums,
+              body: MusesLibraryScreen(
+                page: MusesLibraryPage.albums,
                 onOpenSection: (_) {},
               ),
             ),

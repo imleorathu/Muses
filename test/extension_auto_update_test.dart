@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/extension_auto_update_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/repo_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/download_item.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/extension_auto_update_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/repo_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _registryUrl = 'https://example.com/registry.json';

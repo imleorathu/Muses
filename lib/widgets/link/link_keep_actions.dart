@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/link/features/link_auto_keep.dart';
-import 'package:mornye/services/link/features/link_phone_client.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/link/features/link_auto_keep.dart';
+import 'package:muses/services/link/features/link_phone_client.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
 
-export 'package:mornye/services/link/features/link_auto_keep.dart'
+export 'package:muses/services/link/features/link_auto_keep.dart'
     show linkKeptLoved, linkKeptPlaylist;
 
 /// The More menu action of a playlist or Loved ([collection], a
@@ -40,7 +40,7 @@ ContextMenuAction? linkKeepAction(
 /// A collection header's meta row ([items]), which ends with "Kept on this
 /// phone" while [collection] is kept. The label fades in on the fast effects
 /// spring and the row resizes on the spatial spring when it is kept from
-/// the open page; both are still with reduced motion and in the Mornye
+/// the open page; both are still with reduced motion and in the Muses
 /// style, whose header meta never moves.
 class LinkKeptMetaRow extends ConsumerStatefulWidget {
   const LinkKeptMetaRow({

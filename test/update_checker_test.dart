@@ -9,12 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/services/update_checker.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/update_dialog.dart';
+import 'package:muses/services/update_checker.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/widgets/update_dialog.dart';
 
 Map<String, Object?> release(String version) => {
   'tag_name': 'v$version',
@@ -22,13 +22,13 @@ Map<String, Object?> release(String version) => {
   'draft': false,
   'body': '- Release notes',
   'published_at': '2026-09-26T06:32:33Z',
-  'html_url': 'https://github.com/mornyeapp/Mornye/releases/tag/v$version',
+  'html_url': 'https://github.com/musesapp/Muses/releases/tag/v$version',
   'assets': [
     for (final abi in ['arm32', 'arm64'])
       {
-        'name': 'Mornye-v$version-$abi.apk',
+        'name': 'Muses-v$version-$abi.apk',
         'browser_download_url':
-            'https://example.test/Mornye-v$version-$abi.apk',
+            'https://example.test/Muses-v$version-$abi.apk',
         'digest': 'sha256:${List.filled(64, 'a').join()}',
       },
   ],
@@ -107,14 +107,14 @@ void main() {
     });
   }
 
-  test('discovers Mornye release assets after the app rename', () async {
+  test('discovers Muses release assets after the app rename', () async {
     final renamedRelease = release('5.2.1')
       ..['assets'] = [
         for (final abi in ['arm32', 'arm64'])
           {
-            'name': 'Mornye-5.2.1-$abi.apk',
+            'name': 'Muses-5.2.1-$abi.apk',
             'browser_download_url':
-                'https://example.test/Mornye-5.2.1-$abi.apk',
+                'https://example.test/Muses-5.2.1-$abi.apk',
             'digest': 'sha256:${List.filled(64, 'a').join()}',
           },
       ];
@@ -129,7 +129,7 @@ void main() {
     final update = await checker.checkForUpdate();
     expect(
       update?.apkDownloadUrl,
-      'https://example.test/Mornye-5.2.1-arm64.apk',
+      'https://example.test/Muses-5.2.1-arm64.apk',
     );
     expect(update?.apkSha256, List.filled(64, 'a').join());
   });
@@ -339,9 +339,9 @@ void main() {
     expect(await checker.checkForUpdate(), isNull);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'freshly discovered release opens the update dialog ($mornye)',
+      'freshly discovered release opens the update dialog ($muses)',
       (tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
@@ -359,7 +359,7 @@ void main() {
           ProviderScope(
             overrides: [lowEndDeviceProvider.overrideWithValue(false)],
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : null,
+              theme: muses ? MusesTheme.build(Brightness.dark) : null,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(

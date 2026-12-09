@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
-import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/lyrics_translation_alignment.dart';
+import 'package:muses/services/lyrics_ai_client.dart';
+import 'package:muses/services/lyrics_translation.dart';
+import 'package:muses/services/lyrics_translation_alignment.dart';
 
 const _config = LyricsAiConfig(
   provider: LyricsAiProvider.anthropic,

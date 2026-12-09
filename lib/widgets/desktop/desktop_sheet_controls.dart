@@ -1,10 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
 
-export 'package:mornye/widgets/desktop/desktop_push_button.dart';
+export 'package:muses/widgets/desktop/desktop_push_button.dart';
 
-// The parts of the app's own sheets for Mornye on a computer, where a sheet
+// The parts of the app's own sheets for Muses on a computer, where a sheet
 // is a small panel: bold 13 pt headings, plain rows, checkmarks for a
 // choice and push buttons at the bottom end.
 

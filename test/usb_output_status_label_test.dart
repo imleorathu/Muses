@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/services/music_playback_deck.dart';
-import 'package:mornye/utils/usb_output_status_label.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/services/music_playback_deck.dart';
+import 'package:muses/utils/usb_output_status_label.dart';
 
 void main() {
   for (final language in ['en', 'id']) {

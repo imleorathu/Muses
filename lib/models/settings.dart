@@ -1,10 +1,10 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:mornye/models/album_track_time.dart';
-import 'package:mornye/models/automix_options.dart';
-import 'package:mornye/models/home_layout.dart';
-import 'package:mornye/models/library_layout.dart';
-import 'package:mornye/models/metadata_separators.dart';
-import 'package:mornye/utils/artist_utils.dart';
+import 'package:muses/models/album_track_time.dart';
+import 'package:muses/models/automix_options.dart';
+import 'package:muses/models/home_layout.dart';
+import 'package:muses/models/library_layout.dart';
+import 'package:muses/models/metadata_separators.dart';
+import 'package:muses/utils/artist_utils.dart';
 
 part 'settings.g.dart';
 
@@ -392,7 +392,7 @@ class AppSettings {
   /// A full screen cover keeps its sides, and so ends above the title.
   final bool playerCoverWhole;
 
-  /// Mornye: the cover's colours drift behind the player where no artwork
+  /// Muses: the cover's colours drift behind the player where no artwork
   /// fills the page.
   final bool playerMovingBackground;
 
@@ -480,7 +480,7 @@ class AppSettings {
   @JsonKey(fromJson: homeLayoutFromJson)
   final HomeLayout homeLayout;
 
-  /// The order of the Mornye Library overview's rows and the ones unchecked.
+  /// The order of the Muses Library overview's rows and the ones unchecked.
   @JsonKey(fromJson: libraryLayoutFromJson)
   final LibraryLayout libraryLayout;
   final bool separateSingles;
@@ -507,7 +507,7 @@ class AppSettings {
   /// shows for a moment on a swipe from the top.
   final bool hideStatusBar;
 
-  /// Mornye on a computer: Songs is a striped table across the window. Off
+  /// Muses on a computer: Songs is a striped table across the window. Off
   /// brings back the earlier inset list with fewer columns.
   final bool desktopSongsTable;
 
@@ -539,7 +539,7 @@ class AppSettings {
   final bool lockScreenLyricsInWidget;
   final bool motionArtworkEnabled;
 
-  /// Mornye: animated artwork fills the screen once the player's controls
+  /// Muses: animated artwork fills the screen once the player's controls
   /// have hidden, by themselves after a quiet spell or on a tap.
   final bool fullScreenMotionArtwork;
 
@@ -593,7 +593,7 @@ class AppSettings {
   final String
   localLibraryAutoScan; // Auto-scan mode: 'off', 'on_open', 'daily', 'weekly'
 
-  /// Hide a Mornye Link device's songs from the Library while it is not
+  /// Hide a Muses Link device's songs from the Library while it is not
   /// connected: a phone's on the desktop, a computer's on a phone.
   final bool linkHideDisconnectedSongs;
 
@@ -866,7 +866,7 @@ class AppSettings {
     this.lyricsProviders = const [
       'apple_music',
       'lrcred',
-      'mornye_lyrics',
+      'muses_lyrics',
       'lyricsplus',
       'lrclib',
     ],
@@ -925,11 +925,11 @@ class AppSettings {
       : startupTab;
 
   /// The cover art style the player shows: the one chosen, else the app
-  /// style's own, full screen in Material and a card in Mornye.
-  String playerCoverStyleFor({required bool mornye}) =>
+  /// style's own, full screen in Material and a card in Muses.
+  String playerCoverStyleFor({required bool muses}) =>
       playerCoverStyle.isNotEmpty
       ? playerCoverStyle
-      : mornye
+      : muses
       ? 'default'
       : 'fullscreen';
 
@@ -1433,7 +1433,7 @@ class AppSettings {
     return settings.copyWith(
       lyricsProviders: {
         for (final provider in settings.lyricsProviders)
-          provider == 'spotiflac_lyrics' ? 'mornye_lyrics' : provider,
+          provider == 'spotiflac_lyrics' ? 'muses_lyrics' : provider,
       }.toList(),
     );
   }

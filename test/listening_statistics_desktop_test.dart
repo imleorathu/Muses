@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/listening_statistics_screen.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/listening_statistics_screen.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -29,7 +29,7 @@ ListeningSummary _summary() => ListeningSummary.fromRows([
 
 Future<void> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required bool desktop,
   ListeningSummary? summary,
 }) async {
@@ -47,7 +47,7 @@ Future<void> _pump(
         ),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const ListeningStatisticsScreen(),
@@ -58,10 +58,10 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('Mornye on a computer lists ranked rows without cards', (
+  testWidgets('Muses on a computer lists ranked rows without cards', (
     tester,
   ) async {
-    await _pump(tester, mornye: true, desktop: true);
+    await _pump(tester, muses: true, desktop: true);
     expect(find.byType(AppContentCard), findsNothing);
     expect(find.byType(ListTile), findsNothing);
     expect(find.byType(SettingsGroup), findsNothing);
@@ -81,10 +81,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Mornye on a computer toggles recording with a checkbox', (
+  testWidgets('Muses on a computer toggles recording with a checkbox', (
     tester,
   ) async {
-    await _pump(tester, mornye: true, desktop: true);
+    await _pump(tester, muses: true, desktop: true);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(ListeningStatisticsScreen)),
     );
@@ -94,11 +94,11 @@ void main() {
     expect(container.read(settingsProvider).listeningStatisticsEnabled, false);
   });
 
-  testWidgets('Mornye on a computer switches to a year and back a year', (
+  testWidgets('Muses on a computer switches to a year and back a year', (
     tester,
   ) async {
     final year = DateTime.now().year;
-    await _pump(tester, mornye: true, desktop: true);
+    await _pump(tester, muses: true, desktop: true);
     expect(find.bySemanticsLabel('Previous year'), findsNothing);
     await tester.tap(find.text('$year'));
     await tester.pumpAndSettle();
@@ -107,12 +107,12 @@ void main() {
     expect(find.text('${year - 1}'), findsOneWidget);
   });
 
-  testWidgets('Mornye on a computer says so when nothing was played', (
+  testWidgets('Muses on a computer says so when nothing was played', (
     tester,
   ) async {
     await _pump(
       tester,
-      mornye: true,
+      muses: true,
       desktop: true,
       summary: const ListeningSummary(),
     );
@@ -124,11 +124,11 @@ void main() {
     expect(find.byType(DesktopRankRow), findsNothing);
   });
 
-  for (final (mornye, desktop) in [(true, false), (false, true)]) {
-    testWidgets('mornye $mornye on desktop $desktop keeps the list tiles', (
+  for (final (muses, desktop) in [(true, false), (false, true)]) {
+    testWidgets('muses $muses on desktop $desktop keeps the list tiles', (
       tester,
     ) async {
-      await _pump(tester, mornye: mornye, desktop: desktop);
+      await _pump(tester, muses: muses, desktop: desktop);
       expect(find.byType(AppContentCard), findsOneWidget);
       expect(find.byType(SettingsSwitchItem), findsOneWidget);
       expect(find.byType(DesktopRankRow), findsNothing);

@@ -1,17 +1,17 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
 
 void main() {
   tearDown(() => debugDesktopPlatformOverride = null);
 
-  for (final (style, delay) in [('Material', 500), ('Mornye', 800)]) {
-    ThemeData theme() => style == 'Mornye'
-        ? MornyeTheme.build(Brightness.light)
+  for (final (style, delay) in [('Material', 500), ('Muses', 800)]) {
+    ThemeData theme() => style == 'Muses'
+        ? MusesTheme.build(Brightness.light)
         : AppTheme.light();
 
     testWidgets('$style desktop tooltips wait $delay ms for a hover', (
@@ -50,13 +50,13 @@ void main() {
     });
   }
 
-  testWidgets('Mornye desktop toolbar buttons show no tooltip on a hover but '
+  testWidgets('Muses desktop toolbar buttons show no tooltip on a hover but '
       'keep it for screen readers', (tester) async {
     debugDesktopPlatformOverride = true;
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.dark),
+        theme: MusesTheme.build(Brightness.dark),
         home: Scaffold(
           body: CustomScrollView(
             slivers: [

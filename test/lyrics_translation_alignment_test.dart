@@ -4,12 +4,12 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
-import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/lyrics_translation_alignment.dart';
-import 'package:mornye/services/lyrics_translation_sharing.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/utils/lyrics_timeline.dart';
+import 'package:muses/services/lyrics_ai_client.dart';
+import 'package:muses/services/lyrics_translation.dart';
+import 'package:muses/services/lyrics_translation_alignment.dart';
+import 'package:muses/services/lyrics_translation_sharing.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/utils/lyrics_timeline.dart';
 
 LyricLine _line({int offset = 0}) => LyricLine(
   time: Duration(seconds: offset),

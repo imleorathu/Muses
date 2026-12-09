@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/mornye_glass_press.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/muses_glass_press.dart';
 
 Widget _app(Widget child, {bool reduced = false}) => ProviderScope(
   child: MaterialApp(
@@ -135,7 +135,7 @@ void main() {
     expect(find.byType(AnimatedSwitcher), findsNothing);
   });
 
-  testWidgets('a Mornye desktop glass circle lights in one frame, no swell', (
+  testWidgets('a Muses desktop glass circle lights in one frame, no swell', (
     tester,
   ) async {
     debugDesktopPlatformOverride = true;
@@ -143,7 +143,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           home: Scaffold(
             body: Center(
               child: HeaderCircleButton(
@@ -157,7 +157,7 @@ void main() {
       ),
     );
     expect(
-      tester.widget<MornyeGlassPress>(find.byType(MornyeGlassPress)).enabled,
+      tester.widget<MusesGlassPress>(find.byType(MusesGlassPress)).enabled,
       isFalse,
     );
     final style = tester.widget<IconButton>(find.byType(IconButton)).style!;
@@ -176,7 +176,7 @@ void main() {
     expect(style.backgroundColor?.resolve({WidgetState.pressed}), lit);
   });
 
-  testWidgets('a Mornye desktop capsule lights only its button, at once', (
+  testWidgets('a Muses desktop capsule lights only its button, at once', (
     tester,
   ) async {
     debugDesktopPlatformOverride = true;
@@ -184,10 +184,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           home: Scaffold(
             body: Center(
-              child: MornyeActionCapsule(
+              child: MusesActionCapsule(
                 children: [
                   HeaderCircleButton(
                     icon: Icons.more_horiz,
@@ -202,7 +202,7 @@ void main() {
       ),
     );
     expect(
-      tester.widget<MornyeGlassPress>(find.byType(MornyeGlassPress)).enabled,
+      tester.widget<MusesGlassPress>(find.byType(MusesGlassPress)).enabled,
       isFalse,
     );
     final style = tester.widget<IconButton>(find.byType(IconButton)).style!;
@@ -220,7 +220,7 @@ void main() {
     );
   });
 
-  testWidgets('a Mornye desktop tonal circle stays still under the pointer', (
+  testWidgets('a Muses desktop tonal circle stays still under the pointer', (
     tester,
   ) async {
     debugDesktopPlatformOverride = true;
@@ -228,7 +228,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           home: Scaffold(
             body: Center(
               child: HeaderCircleButton(
@@ -243,7 +243,7 @@ void main() {
       ),
     );
     expect(
-      tester.widget<MornyeGlassPress>(find.byType(MornyeGlassPress)).enabled,
+      tester.widget<MusesGlassPress>(find.byType(MusesGlassPress)).enabled,
       isFalse,
     );
     final scheme = Theme.of(

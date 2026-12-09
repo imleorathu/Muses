@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
 
 /// The most trailing controls a phone page toolbar shows.
 const headerToolbarLimit = 2;
@@ -95,7 +95,7 @@ Future<bool> showHeaderMenu(
 );
 
 /// Trailing toolbar controls that never touch: 8 dp apart in Material, in
-/// one glass capsule in Mornye. Desktop lays them out as before.
+/// one glass capsule in Muses. Desktop lays them out as before.
 class HeaderToolbarGroup extends StatelessWidget {
   const HeaderToolbarGroup({super.key, required this.children});
 
@@ -108,7 +108,7 @@ class HeaderToolbarGroup extends StatelessWidget {
     if (isDesktopPlatform) {
       return Row(mainAxisSize: MainAxisSize.min, children: children);
     }
-    if (context.isMornye) return MornyeActionCapsule(children: children);
+    if (context.isMuses) return MusesActionCapsule(children: children);
     return Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: children);
   }
 }

@@ -1,30 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/app_crash_banner.dart';
-import 'package:mornye/widgets/expressive_button.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/app_crash_banner.dart';
+import 'package:muses/widgets/expressive_button.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart'
-    show mornyeGlassLevelProvider;
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_menu_button.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
-import 'package:mornye/utils/ordered_range_selection.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/runtime_profile_provider.dart'
+    show musesGlassLevelProvider;
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_menu_button.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/utils/ordered_range_selection.dart';
 
 part 'log_screen_widgets.dart';
 
@@ -154,7 +154,7 @@ class _LogScreenState extends State<LogScreen> {
     glassLevel: ProviderScope.containerOf(
       context,
       listen: false,
-    ).read(mornyeGlassLevelProvider).name,
+    ).read(musesGlassLevelProvider).name,
   );
 
   void _copyLogs() async {
@@ -325,7 +325,7 @@ class _LogScreenState extends State<LogScreen> {
     final logs = _filteredLogs;
     final isFiltered = _selectedLevel != 'ALL' || _searchQuery.isNotEmpty;
 
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: PopScope(
         canPop: !_selectionMode,
         onPopInvokedWithResult: (didPop, result) {
@@ -433,7 +433,7 @@ class _LogScreenState extends State<LogScreen> {
               ...settingsSectionSlivers(
                 title: context.l10n.logFilterSection,
                 children: [
-                  if (MornyeSettingsForm.of(context))
+                  if (MusesSettingsForm.of(context))
                     SettingsFormChoiceRow(
                       title: context.l10n.logFilterLevel,
                       labels: [
@@ -457,7 +457,7 @@ class _LogScreenState extends State<LogScreen> {
                       child: Row(
                         children: [
                           // A computer's rows carry no leading glyph.
-                          if (!MornyeSettingsTheme.desktopList(context)) ...[
+                          if (!MusesSettingsTheme.desktopList(context)) ...[
                             AppIcon(
                               Icons.filter_list,
                               color: colorScheme.onSurfaceVariant,
@@ -509,9 +509,9 @@ class _LogScreenState extends State<LogScreen> {
                         ],
                       ),
                     ),
-                  if (context.isMornye &&
-                      !MornyeSettingsForm.of(context) &&
-                      !MornyeSettingsTheme.desktopList(context))
+                  if (context.isMuses &&
+                      !MusesSettingsForm.of(context) &&
+                      !MusesSettingsTheme.desktopList(context))
                     Divider(
                       height: 1,
                       indent: 56,
@@ -525,8 +525,8 @@ class _LogScreenState extends State<LogScreen> {
                     ),
                     child: AppSearchField(
                       compact:
-                          MornyeSettingsForm.of(context) ||
-                          MornyeSettingsTheme.desktopList(context),
+                          MusesSettingsForm.of(context) ||
+                          MusesSettingsTheme.desktopList(context),
                       controller: _searchController,
                       hintText: context.l10n.logSearchHint,
                       clearTooltip: context.l10n.logClearSearch,
@@ -551,7 +551,7 @@ class _LogScreenState extends State<LogScreen> {
               ),
 
               // The desktop Settings form says it as a note on its column.
-              logs.isEmpty && MornyeSettingsForm.of(context)
+              logs.isEmpty && MusesSettingsForm.of(context)
                   ? SliverToBoxAdapter(
                       child: SettingsInfoCard(
                         icon: Icons.article_outlined,
@@ -611,7 +611,7 @@ class _LogScreenState extends State<LogScreen> {
                       builder: (context, width) => SliverSettingsGroup(
                         // In the desktop form the rows' text starts on the
                         // control column, under the section header.
-                        margin: MornyeSettingsForm.of(context)
+                        margin: MusesSettingsForm.of(context)
                             ? EdgeInsetsDirectional.fromSTEB(
                                 settingsFormColumn(width).controls - 8,
                                 4,

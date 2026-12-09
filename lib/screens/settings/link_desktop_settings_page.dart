@@ -5,32 +5,32 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/link/desktop/link_desktop_backend.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/beta_badge.dart';
-import 'package:mornye/widgets/desktop/link_text_input_dialog.dart';
-import 'package:mornye/widgets/link/link_row_action.dart';
-import 'package:mornye/widgets/link/link_transfers_view.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/link/desktop/link_desktop_backend.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/beta_badge.dart';
+import 'package:muses/widgets/desktop/link_text_input_dialog.dart';
+import 'package:muses/widgets/link/link_row_action.dart';
+import 'package:muses/widgets/link/link_transfers_view.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// The username third-party Subsonic apps enter; the server accepts any.
-const linkSubsonicUsername = 'mornye';
+const linkSubsonicUsername = 'muses';
 
 /// The security code grouped for reading: `1a2b 3c4d`.
 String _groupedCode(String code) =>
     code.length == 8 ? '${code.substring(0, 4)} ${code.substring(4)}' : code;
 
-/// Desktop settings for Mornye Link: share the Library with the phone app,
+/// Desktop settings for Muses Link: share the Library with the phone app,
 /// pair phones, remove them, follow the songs copied with them and mint
 /// keys for other Subsonic apps.
 class LinkDesktopSettingsPage extends ConsumerWidget {
@@ -78,7 +78,7 @@ class LinkDesktopSettingsPage extends ConsumerWidget {
                 tone: SettingsInfoTone.error,
                 icon: Icons.error_outline,
                 message: l10n.linkDesktopStatusFailed(host.error ?? ''),
-                action: MornyeSettingsForm.of(context)
+                action: MusesSettingsForm.of(context)
                     ? SettingsFormPushButton(
                         title: l10n.dialogRetry,
                         onPressed: () => unawaited(notifier.retry()),
@@ -274,7 +274,7 @@ List<Widget> linkHostPhoneRows(
       SettingsItem(
         key: const ValueKey('link-pair'),
         icon: Icons.add,
-        showIconInMornye: phone,
+        showIconInMuses: phone,
         title: l10n.linkDesktopPairPhone,
         subtitle: phone
             ? l10n.linkPhoneHostPairSubtitle
@@ -386,7 +386,7 @@ class _DeviceRow extends ConsumerWidget {
     return SettingsItem(
       key: ValueKey('link-device-${device.deviceId}'),
       icon: device.isSubsonicApp ? Icons.vpn_key_outlined : Icons.phone_android,
-      showIconInMornye: phone,
+      showIconInMuses: phone,
       title: name,
       subtitle: device.isSubsonicApp
           ? '${l10n.linkDesktopSubsonicApp} · $status'

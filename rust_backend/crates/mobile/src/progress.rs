@@ -1,6 +1,6 @@
 use crate::cancellation::{CancellationError, RequestLease};
-use mornye_core::downloads::DownloadState as CoreState;
-use mornye_core::progress::{ProgressError, ProgressSubscription};
+use muses_core::downloads::DownloadState as CoreState;
+use muses_core::progress::{ProgressError, ProgressSubscription};
 use std::sync::Arc;
 
 #[derive(Debug, thiserror::Error)]

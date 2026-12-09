@@ -5,14 +5,14 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/link/features/link_phone_features.dart';
-import 'package:mornye/services/link/features/link_phone_files.dart';
-import 'package:mornye/services/link/features/link_phone_library.dart';
-import 'package:mornye/services/link/features/link_phone_library_sync.dart';
-import 'package:mornye/services/link/features/link_phone_options.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/services/link/features/link_phone_features.dart';
+import 'package:muses/services/link/features/link_phone_files.dart';
+import 'package:muses/services/link/features/link_phone_library.dart';
+import 'package:muses/services/link/features/link_phone_library_sync.dart';
+import 'package:muses/services/link/features/link_phone_options.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
 import 'support/link_fakes.dart';
 

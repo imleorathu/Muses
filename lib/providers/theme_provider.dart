@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/models/theme_settings.dart';
+import 'package:muses/models/theme_settings.dart';
 
 final initialThemeSettingsProvider = Provider<ThemeSettings>(
   (ref) => ThemeSettings(style: defaultAppThemeStyle()),
@@ -76,17 +76,17 @@ class DynamicColors {
 /// The accent to load, moving an install off the old default once. Every
 /// theme save wrote the accent, so a stored red usually only means red was
 /// the default. Red picked after this stays.
-MornyeAccent _loadMornyeAccent(SharedPreferences prefs) {
-  final stored = prefs.getString(kMornyeAccentKey);
-  if (prefs.getBool(kMornyeAccentMovedToBlueKey) ?? false) {
-    return mornyeAccentFromString(stored);
+MusesAccent _loadMusesAccent(SharedPreferences prefs) {
+  final stored = prefs.getString(kMusesAccentKey);
+  if (prefs.getBool(kMusesAccentMovedToBlueKey) ?? false) {
+    return musesAccentFromString(stored);
   }
-  unawaited(prefs.setBool(kMornyeAccentMovedToBlueKey, true));
-  if (stored == MornyeAccent.red.name) {
-    unawaited(prefs.setString(kMornyeAccentKey, MornyeAccent.blue.name));
-    return MornyeAccent.blue;
+  unawaited(prefs.setBool(kMusesAccentMovedToBlueKey, true));
+  if (stored == MusesAccent.red.name) {
+    unawaited(prefs.setString(kMusesAccentKey, MusesAccent.blue.name));
+    return MusesAccent.blue;
   }
-  return mornyeAccentFromString(stored);
+  return musesAccentFromString(stored);
 }
 
 ThemeSettings loadBootstrapThemeSettings(SharedPreferences prefs) {
@@ -96,7 +96,7 @@ ThemeSettings loadBootstrapThemeSettings(SharedPreferences prefs) {
     seedColorValue: prefs.getInt(kSeedColorKey) ?? kDefaultSeedColor,
     useAmoled: prefs.getBool(kUseAmoledKey) ?? false,
     style: themeStyleFromString(prefs.getString(kThemeStyleKey)),
-    mornyeAccent: _loadMornyeAccent(prefs),
+    musesAccent: _loadMusesAccent(prefs),
     useSystemFont: prefs.getBool(kUseSystemFontKey) ?? false,
     customFontId: prefs.getString(kCustomFontIdKey) ?? '',
     customFontName: prefs.getString(kCustomFontNameKey) ?? '',
@@ -105,10 +105,10 @@ ThemeSettings loadBootstrapThemeSettings(SharedPreferences prefs) {
     ),
     lyricsBlur: normalizeLyricsBlur(prefs.getDouble(kLyricsBlurKey)),
     lyricsOffsetMs: normalizeLyricsOffsetMs(prefs.getInt(kLyricsOffsetKey)),
-    mornyeGlassClarity: normalizeMornyeGlassClarity(
-      prefs.getDouble(kMornyeGlassClarityKey),
+    musesGlassClarity: normalizeMusesGlassClarity(
+      prefs.getDouble(kMusesGlassClarityKey),
     ),
-    mornyeGlassOutlines: prefs.getBool(kMornyeGlassOutlinesKey) ?? true,
+    musesGlassOutlines: prefs.getBool(kMusesGlassOutlinesKey) ?? true,
   );
 }
 
@@ -183,9 +183,9 @@ class ThemeNotifier extends Notifier<ThemeSettings> {
       if (previous == null || previous.style != snapshot.style) {
         writes.add(prefs.setString(kThemeStyleKey, snapshot.style.name));
       }
-      if (previous == null || previous.mornyeAccent != snapshot.mornyeAccent) {
+      if (previous == null || previous.musesAccent != snapshot.musesAccent) {
         writes.add(
-          prefs.setString(kMornyeAccentKey, snapshot.mornyeAccent.name),
+          prefs.setString(kMusesAccentKey, snapshot.musesAccent.name),
         );
       }
       if (previous == null ||
@@ -215,15 +215,15 @@ class ThemeNotifier extends Notifier<ThemeSettings> {
         writes.add(prefs.setInt(kLyricsOffsetKey, snapshot.lyricsOffsetMs));
       }
       if (previous == null ||
-          previous.mornyeGlassClarity != snapshot.mornyeGlassClarity) {
+          previous.musesGlassClarity != snapshot.musesGlassClarity) {
         writes.add(
-          prefs.setDouble(kMornyeGlassClarityKey, snapshot.mornyeGlassClarity),
+          prefs.setDouble(kMusesGlassClarityKey, snapshot.musesGlassClarity),
         );
       }
       if (previous == null ||
-          previous.mornyeGlassOutlines != snapshot.mornyeGlassOutlines) {
+          previous.musesGlassOutlines != snapshot.musesGlassOutlines) {
         writes.add(
-          prefs.setBool(kMornyeGlassOutlinesKey, snapshot.mornyeGlassOutlines),
+          prefs.setBool(kMusesGlassOutlinesKey, snapshot.musesGlassOutlines),
         );
       }
       if (writes.isNotEmpty) {
@@ -260,8 +260,8 @@ class ThemeNotifier extends Notifier<ThemeSettings> {
     await _saveToStorage();
   }
 
-  Future<void> setMornyeAccent(MornyeAccent accent) async {
-    _editState((current) => current.copyWith(mornyeAccent: accent));
+  Future<void> setMusesAccent(MusesAccent accent) async {
+    _editState((current) => current.copyWith(musesAccent: accent));
     await _saveToStorage();
   }
 
@@ -292,16 +292,16 @@ class ThemeNotifier extends Notifier<ThemeSettings> {
     if (persist) await _saveToStorage();
   }
 
-  Future<void> setMornyeGlassClarity(
+  Future<void> setMusesGlassClarity(
     double value, {
     bool persist = true,
   }) async {
-    _editState((current) => current.copyWith(mornyeGlassClarity: value));
+    _editState((current) => current.copyWith(musesGlassClarity: value));
     if (persist) await _saveToStorage();
   }
 
-  Future<void> setMornyeGlassOutlines(bool value) async {
-    _editState((current) => current.copyWith(mornyeGlassOutlines: value));
+  Future<void> setMusesGlassOutlines(bool value) async {
+    _editState((current) => current.copyWith(musesGlassOutlines: value));
     await _saveToStorage();
   }
 }

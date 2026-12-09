@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/controllers/embedded_cover_versions.dart';
+import 'package:muses/controllers/embedded_cover_versions.dart';
 
 void main() {
   test('a new cover reaches only the rows of its file', () {

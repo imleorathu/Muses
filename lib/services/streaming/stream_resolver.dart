@@ -3,9 +3,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
-import 'package:mornye/services/streaming/icy.dart';
-import 'package:mornye/services/streaming/open_http.dart';
-import 'package:mornye/services/streaming/stream_playlist.dart';
+import 'package:muses/services/streaming/icy.dart';
+import 'package:muses/services/streaming/open_http.dart';
+import 'package:muses/services/streaming/stream_playlist.dart';
 
 /// Why a stream link could not be opened.
 enum StreamOpenFailure {

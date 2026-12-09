@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/providers/track_provider.dart';
-import 'package:mornye/widgets/artist_featured_album_card.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/providers/track_provider.dart';
+import 'package:muses/widgets/artist_featured_album_card.dart';
 
 import 'support/tooltip_finder.dart';
 

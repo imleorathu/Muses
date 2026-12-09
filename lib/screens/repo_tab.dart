@@ -1,40 +1,40 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoIcons;
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/screens/repo/repo_desktop_catalog.dart';
-import 'package:mornye/widgets/app_text_field.dart';
-import 'package:mornye/widgets/app_refresh_indicator.dart';
-import 'package:mornye/widgets/extension_row.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/album_detail_header.dart'
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/screens/repo/repo_desktop_catalog.dart';
+import 'package:muses/widgets/app_text_field.dart';
+import 'package:muses/widgets/app_refresh_indicator.dart';
+import 'package:muses/widgets/extension_row.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/album_detail_header.dart'
     show HeaderCircleButton;
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/profile_avatar.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/profile_avatar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/repo_provider.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/screens/repo/extension_details_screen.dart';
-import 'package:mornye/screens/repo/repositories_screen.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/app_choice_chip.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/repo_provider.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/screens/repo/extension_details_screen.dart';
+import 'package:muses/screens/repo/repositories_screen.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/app_choice_chip.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
 
 class RepoTab extends ConsumerStatefulWidget {
   const RepoTab({super.key});
@@ -147,16 +147,16 @@ class _RepoTabState extends ConsumerState<RepoTab> {
     }
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
-    // A Mornye computer lists the store under category headings, with Home's
+    // A Muses computer lists the store under category headings, with Home's
     // edges and the search field in the toolbar.
-    final mornyeDesktop = context.isMornye && isDesktopPlatform;
+    final musesDesktop = context.isMuses && isDesktopPlatform;
     // Controls share the centered column of the extension list on tablets.
     // Desktop fills the pane with a grid instead, with the same edges as the
     // other tabs.
     final edge =
         16 +
-        (mornyeDesktop ? homeContentInset(context) : wideListInset(context));
-    final desktopColumns = isDesktopPlatform && !mornyeDesktop
+        (musesDesktop ? homeContentInset(context) : wideListInset(context));
+    final desktopColumns = isDesktopPlatform && !musesDesktop
         ? _desktopGridColumns(MediaQuery.sizeOf(context).width - edge * 2)
         : 1;
     final categories = [
@@ -170,7 +170,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
 
     final repositories = hasRegistryUrl
         ? AppIconButton(
-            icon: Icon(context.isMornye ? CupertinoIcons.link : Icons.link),
+            icon: Icon(context.isMuses ? CupertinoIcons.link : Icons.link),
             tooltip: context.l10n.storeRepositoriesTitle,
             onPressed: () => pushPage<void>(
               context,
@@ -178,8 +178,8 @@ class _RepoTabState extends ConsumerState<RepoTab> {
             ),
           )
         : null;
-    final onTitleLine = context.isMornye && !isDesktopPlatform;
-    // The profile ends the title's line on every Mornye tab, so it is found
+    final onTitleLine = context.isMuses && !isDesktopPlatform;
+    // The profile ends the title's line on every Muses tab, so it is found
     // in the same place whichever tab is open.
     final titleTrailing = !onTitleLine
         ? null
@@ -208,9 +208,9 @@ class _RepoTabState extends ConsumerState<RepoTab> {
           slivers: [
             AppSliverHeader.tabRoot(
               alignToContent: true,
-              contentInset: mornyeDesktop ? homeContentInset(context) : null,
+              contentInset: musesDesktop ? homeContentInset(context) : null,
               title: context.l10n.storeTitle,
-              // On a Mornye phone the buttons end the title's line, so the
+              // On a Muses phone the buttons end the title's line, so the
               // title needs no toolbar row above it.
               titleTrailing: titleTrailing,
               // A 48 pt button, a 6 pt gap and the 56 pt avatar.
@@ -218,7 +218,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
               actions: [
                 if (!onTitleLine) ?repositories,
                 // Ready to type in, as Library's toolbar field.
-                if (mornyeDesktop && hasRegistryUrl)
+                if (musesDesktop && hasRegistryUrl)
                   SizedBox(
                     width: 220,
                     child: AppSearchField(
@@ -248,7 +248,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
                 ),
               )
             else ...[
-              if (!mornyeDesktop)
+              if (!musesDesktop)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(edge, 8, edge, 8),
@@ -264,7 +264,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
                   ),
                 ),
 
-              if (mornyeDesktop)
+              if (musesDesktop)
                 SliverToBoxAdapter(
                   child: _DesktopCategoryControl(
                     edge: edge,
@@ -309,7 +309,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
                     colorScheme: colorScheme,
                   ),
                 )
-              else if (mornyeDesktop)
+              else if (musesDesktop)
                 ...repoDesktopCatalogSlivers(
                   context,
                   extensions: filteredExtensions,
@@ -318,7 +318,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
                   showRepository: showRepository,
                   showCategory: selectedCategory == null,
                   categoryIcon: (category) =>
-                      mornyeIconFor(_getCategoryIcon(category)),
+                      musesIconFor(_getCategoryIcon(category)),
                   onInstall: _installExtension,
                   onUpdate: _updateExtension,
                   onOpen: _showExtensionDetails,
@@ -387,7 +387,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
       );
     }
 
-    if (context.isMornye) {
+    if (context.isMuses) {
       return SliverPadding(
         padding: EdgeInsets.symmetric(horizontal: edge - context.tokens.gapLg),
         sliver: SliverList.builder(
@@ -435,7 +435,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
         onUpdate: () => _updateExtension(ext),
         onTap: () => _showExtensionDetails(ext),
       );
-      // Mornye computers list the store with headings instead.
+      // Muses computers list the store with headings instead.
       return SettingsGroup(
         connected: true,
         margin: EdgeInsets.zero,
@@ -474,7 +474,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
     ColorScheme colorScheme,
     String? error,
   ) {
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _buildDesktopSetupRepoState(context, colorScheme, error);
     }
     // Bottom padding keeps the content optically centered in the area
@@ -514,8 +514,8 @@ class _RepoTabState extends ConsumerState<RepoTab> {
                 decoration: InputDecoration(
                   hintText: context.l10n.storeRepoUrlHint,
                   labelText: context.l10n.storeRepoUrlLabel,
-                  // Mornye draws no outline for a raised label to sit on.
-                  floatingLabelBehavior: context.isMornye
+                  // Muses draws no outline for a raised label to sit on.
+                  floatingLabelBehavior: context.isMuses
                       ? FloatingLabelBehavior.never
                       : null,
                   prefixIcon: const Icon(Icons.link),
@@ -600,7 +600,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
     );
   }
 
-  /// The first repository form on a Mornye computer: a small gray glyph, a
+  /// The first repository form on a Muses computer: a small gray glyph, a
   /// 17 pt title, a compact field, the reason in red and one accent capsule.
   Widget _buildDesktopSetupRepoState(
     BuildContext context,
@@ -758,7 +758,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
     });
   }
 
-  /// A Mornye computer's quiet state: a short centered gray [message], a
+  /// A Muses computer's quiet state: a short centered gray [message], a
   /// smaller [detail] and one small capsule for [action].
   Widget _buildDesktopQuietState({
     required String message,
@@ -807,7 +807,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
   }
 
   Widget _buildErrorState(String error, ColorScheme colorScheme) {
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _buildDesktopQuietState(
         message: context.l10n.storeLoadError,
         detail: context.friendlyError(error),
@@ -858,7 +858,7 @@ class _RepoTabState extends ConsumerState<RepoTab> {
       ref.read(repoProvider.notifier).clearSearch();
     }
 
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _buildDesktopQuietState(
         message: hasFilters
             ? context.l10n.storeEmptyNoResults
@@ -1004,7 +1004,7 @@ class _CategoryChipRow extends StatelessWidget {
   }
 }
 
-/// The categories of a Mornye computer: a pointer-sized segmented control as
+/// The categories of a Muses computer: a pointer-sized segmented control as
 /// wide as its labels, centered as Radio's page switcher.
 class _DesktopCategoryControl extends StatelessWidget {
   const _DesktopCategoryControl({
@@ -1044,7 +1044,7 @@ class _DesktopCategoryControl extends StatelessWidget {
             width: wanted < constraints.maxWidth
                 ? wanted
                 : constraints.maxWidth,
-            child: MornyeSegmentedControl(
+            child: MusesSegmentedControl(
               labels: labels,
               selectedIndex: selectedIndex,
               compact: true,
@@ -1072,9 +1072,9 @@ class _CategoryChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (context.isMornye) {
-      // Label only, as the filter rows of the other Mornye pages.
-      return MornyeFilterChip(label: label, selected: isSelected, onTap: onTap);
+    if (context.isMuses) {
+      // Label only, as the filter rows of the other Muses pages.
+      return MusesFilterChip(label: label, selected: isSelected, onTap: onTap);
     }
     return AppChoiceChip(
       label: Text(label),
@@ -1146,10 +1146,10 @@ class _RepoListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.isMornye && isDesktopPlatform) return _buildDesktop(context);
+    if (context.isMuses && isDesktopPlatform) return _buildDesktop(context);
     final tokens = context.tokens;
     // Placeholders keep their contrast on the Material group surface.
-    final surface = context.isMornye ? null : settingsGroupColor(context);
+    final surface = context.isMuses ? null : settingsGroupColor(context);
     final buttonWidth = _storeButtonWidth(context);
     final rows = [
       for (var index = 0; index < _count; index++)
@@ -1216,7 +1216,7 @@ class _RepoListSkeleton extends StatelessWidget {
           ),
         ),
     ];
-    if (context.isMornye) {
+    if (context.isMuses) {
       return Padding(
         padding: EdgeInsets.fromLTRB(
           edge - tokens.gapLg,
@@ -1341,8 +1341,8 @@ class _ExtensionItem extends StatelessWidget {
       onTap: onTap,
       avatar: ExtensionAvatar(
         imageUrl: extension.iconUrl,
-        fallbackIcon: context.isMornye
-            ? mornyeIconFor(_getCategoryIcon(extension.category))
+        fallbackIcon: context.isMuses
+            ? musesIconFor(_getCategoryIcon(extension.category))
             : _getCategoryIcon(extension.category),
         background: extension.isInstalled
             ? colorScheme.primaryContainer
@@ -1354,8 +1354,8 @@ class _ExtensionItem extends StatelessWidget {
       title: Row(
         children: [
           Expanded(child: Text(extension.displayName)),
-          // Mornye sets the version under the row's button.
-          if (!context.isMornye)
+          // Muses sets the version under the row's button.
+          if (!context.isMuses)
             Container(
               padding: tokens.badgePadding,
               decoration: BoxDecoration(
@@ -1413,7 +1413,7 @@ class _ExtensionItem extends StatelessWidget {
       trailingWidth: trailingWidth ?? _storeButtonWidth(context),
       trailing: isDownloading
           ? const AppLoadingIndicator(size: 24)
-          : !context.isMornye
+          : !context.isMuses
           ? ExpressiveButton(
               onPressed: extension.hasUpdate
                   ? onUpdate
@@ -1436,13 +1436,13 @@ class _ExtensionItem extends StatelessWidget {
                     : context.l10n.storeInstall,
               ),
             )
-          : _mornyeAction(context),
+          : _musesAction(context),
     );
   }
 
-  /// Mornye's end of a row: a small capsule that installs or updates, or a
+  /// Muses's end of a row: a small capsule that installs or updates, or a
   /// quiet Installed, and the version as a caption under it.
-  Widget _mornyeAction(BuildContext context) {
+  Widget _musesAction(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
@@ -1473,7 +1473,7 @@ class _ExtensionItem extends StatelessWidget {
             onPressed: extension.hasUpdate ? onUpdate : onInstall,
             style: FilledButton.styleFrom(
               shape: const StadiumBorder(),
-              backgroundColor: MornyeTheme.controlFill(context),
+              backgroundColor: MusesTheme.controlFill(context),
               foregroundColor: colorScheme.primary,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               minimumSize: const Size(72, 30),

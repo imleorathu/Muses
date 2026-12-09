@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
-import 'package:mornye/services/motion_artwork_store.dart';
+import 'package:muses/providers/player_motion_artwork_provider.dart';
+import 'package:muses/services/motion_artwork_store.dart';
 
 void main() {
   test(

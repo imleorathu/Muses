@@ -1,4 +1,4 @@
-//! Google Cast for Android and iOS (`mornye_cast::CastService`). Android
+//! Google Cast for Android and iOS (`muses_cast::CastService`). Android
 //! keeps Google's sender and uses the media server methods; iOS uses the
 //! whole service. Events are pulled with `next_event`, as the platforms do
 //! for download progress.
@@ -43,7 +43,7 @@ impl Events {
 
 #[derive(uniffi::Object)]
 pub struct CastBridge {
-    service: mornye_cast::CastService,
+    service: muses_cast::CastService,
     events: Arc<Events>,
 }
 
@@ -54,7 +54,7 @@ impl CastBridge {
         let events = Arc::new(Events::default());
         let sink = Arc::clone(&events);
         let service =
-            mornye_cast::CastService::new(move |event, payload| sink.push(event, payload))
+            muses_cast::CastService::new(move |event, payload| sink.push(event, payload))
                 .map_err(|error| CastBridgeError::Failed(error.to_string()))?;
         Ok(Arc::new(Self { service, events }))
     }

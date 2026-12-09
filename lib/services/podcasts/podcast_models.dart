@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-import 'package:mornye/constants/app_info.dart';
+import 'package:muses/constants/app_info.dart';
 
 /// The user agent sent with feed, chapter and episode requests.
 const podcastUserAgent = '${AppInfo.appName}/${AppInfo.version}';

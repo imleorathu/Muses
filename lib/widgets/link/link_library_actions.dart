@@ -4,37 +4,37 @@ import 'dart:math' as math;
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/screens/track_metadata_edit_sheet.dart';
-import 'package:mornye/services/batch_metadata_re_enrich.dart';
-import 'package:mornye/services/link/features/link_library_jobs_client.dart';
-import 'package:mornye/services/link/features/link_phone_client.dart';
-import 'package:mornye/services/link/features/link_track_refs.dart';
-import 'package:mornye/services/link/link_library_jobs.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/batch_convert_sheet.dart';
-import 'package:mornye/widgets/batch_progress_dialog.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/screens/track_metadata_edit_sheet.dart';
+import 'package:muses/services/batch_metadata_re_enrich.dart';
+import 'package:muses/services/link/features/link_library_jobs_client.dart';
+import 'package:muses/services/link/features/link_phone_client.dart';
+import 'package:muses/services/link/features/link_track_refs.dart';
+import 'package:muses/services/link/link_library_jobs.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/audio_conversion_utils.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/batch_convert_sheet.dart';
+import 'package:muses/widgets/batch_progress_dialog.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart'
     show NetworkDesktopGlyphButton;
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/re_enrich_field_dialog.dart';
-import 'package:mornye/widgets/re_enrich_review_sheet.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/re_enrich_field_dialog.dart';
+import 'package:muses/widgets/re_enrich_review_sheet.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 String linkLibraryActionLabel(BuildContext context, LinkLibraryAction action) =>
     switch (action) {
@@ -151,7 +151,7 @@ Future<void> runLinkLibraryAction(
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
-        mornyeGlass: false,
+        musesGlass: false,
         builder: (sheetContext) => BatchConvertSheet(
           formats: formats,
           title: context.l10n.linkFileActionOn(
@@ -708,7 +708,7 @@ class LinkLibraryJobRow extends StatelessWidget {
       progress,
       if (job.failed > 0) l10n.linkFileJobFailedCount(job.failed),
     ].join(' · ');
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _desktop(
         context,
         subtitle: subtitle,
@@ -773,7 +773,7 @@ class LinkLibraryJobRow extends StatelessWidget {
     );
   }
 
-  /// Mornye on a computer: a plain row with 11 pt detail lines, a gray
+  /// Muses on a computer: a plain row with 11 pt detail lines, a gray
   /// status or a stop glyph at its end and a thin progress bar.
   Widget _desktop(
     BuildContext context, {
@@ -787,7 +787,7 @@ class LinkLibraryJobRow extends StatelessWidget {
     TextStyle detail(Color color) =>
         TextStyle(fontSize: 11, height: 14 / 11, color: color);
     return DesktopPlainRow(
-      icon: mornyeIconFor(linkLibraryActionIcon(job.action)),
+      icon: musesIconFor(linkLibraryActionIcon(job.action)),
       title: linkLibraryActionLabel(context, job.action),
       subtitle: subtitle,
       rule: showDivider,

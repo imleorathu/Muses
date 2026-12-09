@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
 /// The ink of a tile in a shelf of covers. The reference app's desktop
 /// shelves change nothing under a hover or a held press and open on
-/// release, so a Mornye computer draws no fill and skips [onLongPress];
+/// release, so a Muses computer draws no fill and skips [onLongPress];
 /// its tiles keep their menus on a right click.
 class ShelfTileInk extends StatelessWidget {
   const ShelfTileInk({
@@ -22,7 +22,7 @@ class ShelfTileInk extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final quiet = context.isMornye && isDesktopPlatform;
+    final quiet = context.isMuses && isDesktopPlatform;
     return InkWell(
       onTap: onTap,
       onLongPress: quiet ? null : onLongPress,

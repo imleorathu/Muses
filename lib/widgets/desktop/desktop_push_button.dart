@@ -1,9 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoColors;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
 
-/// Under this, a Mornye computer draws the app's shared buttons as push
+/// Under this, a Muses computer draws the app's shared buttons as push
 /// buttons, for a phone-built action shown in a desktop block.
 class DesktopPushButtonScope extends InheritedWidget {
   const DesktopPushButtonScope({super.key, required super.child});
@@ -15,7 +15,7 @@ class DesktopPushButtonScope extends InheritedWidget {
   bool updateShouldNotify(DesktopPushButtonScope oldWidget) => false;
 }
 
-/// One choice of a Mornye computer's scope row (the filters above search
+/// One choice of a Muses computer's scope row (the filters above search
 /// results): a 24 pt gray capsule with 12 pt text, darker when chosen.
 class DesktopScopeCapsule extends StatelessWidget {
   const DesktopScopeCapsule({
@@ -66,7 +66,7 @@ class DesktopScopeCapsule extends StatelessWidget {
   }
 }
 
-/// A Mornye computer push button: a small gray capsule, or the accent one
+/// A Muses computer push button: a small gray capsule, or the accent one
 /// for a panel's default action. A press dims it.
 class DesktopPushButton extends StatelessWidget {
   const DesktopPushButton({

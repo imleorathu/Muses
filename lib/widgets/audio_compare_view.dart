@@ -604,12 +604,12 @@ class _CompareExplanationState extends State<_CompareExplanation> {
     final turn = AppMotion.spatialFast(
       context,
       still,
-      mornye: MornyeMotion.fast,
+      muses: MusesMotion.fast,
     );
     final unfold = AppMotion.spatial(
       context,
       still,
-      mornye: MornyeMotion.standard,
+      muses: MusesMotion.standard,
     );
     final body = _open
         ? Padding(
@@ -811,7 +811,7 @@ class _CompareProgress extends StatelessWidget {
           SizedBox(height: tokens.gapMd),
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: context.isMornye
+            child: context.isMuses
                 ? CupertinoButton(
                     key: const ValueKey('audio-compare-cancel'),
                     minimumSize: Size.square(tokens.minTouchTarget),
@@ -864,7 +864,7 @@ class _CompareNotice extends StatelessWidget {
     return AppContentCard(
       elevation: 0,
       color: warning ? cs.tertiaryContainer : cs.errorContainer,
-      mornyeSurface: false,
+      musesSurface: false,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(borderRadius: tokens.borderRadiusCard),
       child: Padding(
@@ -891,7 +891,7 @@ class _CompareNotice extends StatelessWidget {
                   ],
                   if (action != null) ...[
                     SizedBox(height: tokens.gapMd),
-                    context.isMornye
+                    context.isMuses
                         ? CupertinoButton(
                             padding: EdgeInsets.zero,
                             minimumSize: Size.square(tokens.minTouchTarget),
@@ -971,13 +971,13 @@ class _CompareGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!context.isMornye) {
+    if (!context.isMuses) {
       return SettingsGroup(connected: true, children: children);
     }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Material(
-        color: MornyeTheme.controlFill(context),
+        color: MusesTheme.controlFill(context),
         borderRadius: BorderRadius.circular(28),
         clipBehavior: Clip.antiAlias,
         child: Column(mainAxisSize: MainAxisSize.min, children: children),
@@ -1004,9 +1004,9 @@ class _CompareRow extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final tokens = context.tokens;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     if (desktopInfoLayout(context)) return _desktop(context);
-    final inset = mornye ? 16.0 : tokens.rowPaddingH;
+    final inset = muses ? 16.0 : tokens.rowPaddingH;
     return MergeSemantics(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1037,7 +1037,7 @@ class _CompareRow extends StatelessWidget {
                             value,
                             textAlign: TextAlign.end,
                             style:
-                                (mornye
+                                (muses
                                         ? theme.textTheme.bodyLarge
                                         : theme.textTheme.bodyMedium)
                                     ?.copyWith(
@@ -1068,9 +1068,9 @@ class _CompareRow extends StatelessWidget {
             Divider(
               height: 1,
               indent: inset,
-              endIndent: mornye ? 0 : inset,
-              color: mornye
-                  ? MornyeTheme.metadataDividerColor(context)
+              endIndent: muses ? 0 : inset,
+              color: muses
+                  ? MusesTheme.metadataDividerColor(context)
                   : cs.outlineVariant.withValues(alpha: 0.3),
             ),
         ],
@@ -1223,8 +1223,8 @@ class _ResidualTimelineState extends State<_ResidualTimeline> {
                 onChanged: _setChannel,
               ),
             )
-          else if (context.isMornye)
-            MornyeSegmentedControl(
+          else if (context.isMuses)
+            MusesSegmentedControl(
               labels: labels,
               selectedIndex: _channel.index,
               samplesBackdrop: false,
@@ -1340,7 +1340,7 @@ class _ResidualTimelineState extends State<_ResidualTimeline> {
                   ),
                 ),
                 if (selected != null && widget.onSeek != null)
-                  context.isMornye
+                  context.isMuses
                       ? CupertinoButton(
                           key: const ValueKey('audio-compare-seek'),
                           minimumSize: Size.square(tokens.minTouchTarget),

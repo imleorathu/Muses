@@ -3,47 +3,47 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/app_text_field.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_choice_chip.dart';
-import 'package:mornye/theme/mornye_icons.dart' show mornyeArrowForward;
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/app_text_field.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_choice_chip.dart';
+import 'package:muses/theme/muses_icons.dart' show musesArrowForward;
+import 'package:muses/theme/muses_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/screens/network_storage_screen.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart'
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/screens/network_storage_screen.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/music_player_provider.dart'
     show playbackResumeProvider;
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/folder_path_template.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_folders.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/saf_download_tree.dart';
-import 'package:mornye/widgets/settings_choice_item.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/batch_progress_dialog.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/folder_path_template.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/saf_download_tree.dart';
+import 'package:muses/widgets/settings_choice_item.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/batch_progress_dialog.dart';
 
 part 'files_settings_page_widgets.dart';
 part 'files_settings_page_reorganize.dart';
@@ -150,7 +150,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
                             ? context.l10n.setupAppDocumentsFolder
                             : isDesktopPlatform
                             ? 'Music/$desktopOutputFolderName'
-                            : 'Download/Mornye')
+                            : 'Download/Muses')
                       : settings.downloadDirectory,
                   onTap: () => _pickDirectory(context, ref),
                 ),
@@ -320,7 +320,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
                         .read(settingsProvider.notifier)
                         .setAlbumFolderStructure,
                   ),
-                if (!settings.separateSingles && MornyeSettingsForm.of(context))
+                if (!settings.separateSingles && MusesSettingsForm.of(context))
                   _folderOrganizationFormRow(context, settings)
                 else if (!settings.separateSingles)
                   SettingsItem(
@@ -362,7 +362,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
                 ),
                 // The desktop form shows both filters as checkboxes, with no
                 // row to fold them away.
-                if (!MornyeSettingsForm.of(context))
+                if (!MusesSettingsForm.of(context))
                   SettingsItem(
                     icon: Icons.filter_alt_outlined,
                     title: context.l10n.downloadArtistNameFilters,
@@ -384,7 +384,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
                     showDivider: !_artistFolderFiltersExpanded,
                   ),
                 if (_artistFolderFiltersExpanded ||
-                    MornyeSettingsForm.of(context)) ...[
+                    MusesSettingsForm.of(context)) ...[
                   SettingsSwitchItem(
                     icon: Icons.person_outline,
                     title: context.l10n.downloadUsePrimaryArtistOnly,
@@ -595,7 +595,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
   }
 
   Future<String> _getDefaultAndroidDirectory() async {
-    const directDownloadPath = '/storage/emulated/0/Download/Mornye';
+    const directDownloadPath = '/storage/emulated/0/Download/Muses';
     try {
       final downloadDir = Directory(directDownloadPath);
       if (!await downloadDir.exists()) {
@@ -607,7 +607,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
       final externalDir = await getExternalStorageDirectory();
       if (externalDir != null) {
         final downloadDir = Directory(
-          '${externalDir.parent.parent.parent.parent.path}/Download/Mornye',
+          '${externalDir.parent.parent.parent.parent.path}/Download/Muses',
         );
         if (!await downloadDir.exists()) {
           await downloadDir.create(recursive: true);
@@ -616,7 +616,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
       }
     } catch (_) {}
     final appDir = await getApplicationDocumentsDirectory();
-    final fallbackDir = Directory('${appDir.path}/Mornye');
+    final fallbackDir = Directory('${appDir.path}/Muses');
     if (!await fallbackDir.exists()) await fallbackDir.create(recursive: true);
     return fallbackDir.path;
   }
@@ -716,7 +716,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
                 AppSheetOption.choice(
                   leading: AppIcon(
                     Icons.cloud,
-                    color: context.isMornye
+                    color: context.isMuses
                         ? colorScheme.primary
                         : colorScheme.onSurfaceVariant,
                   ),
@@ -947,31 +947,31 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
                     'none',
                     context.l10n.folderOrganizationNone,
                     context.l10n.folderOrganizationNoneSubtitle,
-                    'Mornye/$track',
+                    'Muses/$track',
                   ),
                   (
                     'playlist',
                     context.l10n.folderOrganizationByPlaylist,
                     context.l10n.folderOrganizationByPlaylistSubtitle,
-                    'Mornye/${l10n.folderExamplePlaylistName}/$track',
+                    'Muses/${l10n.folderExamplePlaylistName}/$track',
                   ),
                   (
                     'artist',
                     context.l10n.folderOrganizationByArtist,
                     context.l10n.folderOrganizationByArtistSubtitle,
-                    'Mornye/${l10n.folderExampleArtistName}/$track',
+                    'Muses/${l10n.folderExampleArtistName}/$track',
                   ),
                   (
                     'album',
                     context.l10n.folderOrganizationByAlbum,
                     context.l10n.folderOrganizationByAlbumSubtitle,
-                    'Mornye/${l10n.folderExampleAlbumName}/$track',
+                    'Muses/${l10n.folderExampleAlbumName}/$track',
                   ),
                   (
                     'artist_album',
                     context.l10n.folderOrganizationByArtistAlbum,
                     context.l10n.folderOrganizationByArtistAlbumSubtitle,
-                    'Mornye/${l10n.trackArtist}/${l10n.trackAlbum}/$track',
+                    'Muses/${l10n.trackArtist}/${l10n.trackAlbum}/$track',
                   ),
                   (
                     'custom',

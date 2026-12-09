@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart'
     show M3EButton;
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/desktop/desktop_scroll_arrows.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
 
 import 'support/search_results_fixture.dart';
 
@@ -21,7 +21,7 @@ const _grid = AppSettings(
   searchViewMode: 'grid',
 );
 
-/// The list or grid view tool: a labeled glyph without a tooltip on a Mornye
+/// The list or grid view tool: a labeled glyph without a tooltip on a Muses
 /// computer, a tool in the grouped toolbar on Material.
 Finder _viewTool(String tooltip) => find
     .byWidgetPredicate(
@@ -31,7 +31,7 @@ Finder _viewTool(String tooltip) => find
     )
     .hitTestable();
 
-/// The Mornye desktop filter menu glyph, read by its label.
+/// The Muses desktop filter menu glyph, read by its label.
 Finder _filtersButton() => find.bySemanticsLabel('Filters').hitTestable();
 
 Future<void> _rightClick(WidgetTester tester, Finder finder) async {
@@ -73,14 +73,14 @@ Future<void> _dismissSnackBars(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('Mornye desktop results move between kinds without chips', (
+  testWidgets('Muses desktop results move between kinds without chips', (
     tester,
   ) async {
     final results = SearchFixtureResults(count: 3, songCount: 8);
     await pumpSearchFixture(
       tester,
       size: _desktop,
-      mornye: true,
+      muses: true,
       desktop: true,
       settings: _grid,
       results: results,
@@ -101,14 +101,14 @@ void main() {
   });
 
   for (final view in ['list', 'grid']) {
-    testWidgets('Mornye $view keeps custom and empty filters reachable', (
+    testWidgets('Muses $view keeps custom and empty filters reachable', (
       tester,
     ) async {
       final results = SearchFixtureResults(count: 0, songCount: 2);
       await pumpSearchFixture(
         tester,
         size: _desktop,
-        mornye: true,
+        muses: true,
         desktop: true,
         settings: _grid.copyWith(searchViewMode: view),
         results: results,
@@ -137,13 +137,13 @@ void main() {
     });
   }
 
-  testWidgets('Mornye All view opens with Search Results cards', (
+  testWidgets('Muses All view opens with Search Results cards', (
     tester,
   ) async {
     await pumpSearchFixture(
       tester,
       size: const Size(1000, 1800),
-      mornye: true,
+      muses: true,
       desktop: true,
       settings: _grid,
       results: SearchFixtureResults(count: 3, songCount: 8),
@@ -171,8 +171,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style wide results keep the rows until grid is picked', (
       tester,
@@ -180,7 +180,7 @@ void main() {
       await pumpSearchFixture(
         tester,
         size: _desktop,
-        mornye: mornye,
+        muses: muses,
         desktop: true,
         results: SearchFixtureResults(count: 3, songCount: 8),
         filters: searchFixtureAllFilters,
@@ -216,14 +216,14 @@ void main() {
         await pumpSearchFixture(
           tester,
           size: size,
-          mornye: mornye,
+          muses: muses,
           desktop: desktop,
           settings: _grid,
           results: results,
           filters: searchFixtureAllFilters,
         );
         await tester.tap(
-          find.text(mornye && desktop ? 'Albums' : 'Albums filter'),
+          find.text(muses && desktop ? 'Albums' : 'Albums filter'),
         );
         await tester.pumpAndSettle();
         expect(results.requestedFilters.last, 'album');
@@ -294,20 +294,20 @@ void main() {
       await pumpSearchFixture(
         tester,
         size: _desktop,
-        mornye: mornye,
+        muses: muses,
         desktop: true,
         settings: _grid,
         results: SearchFixtureResults(count: 4),
         filters: searchFixtureAllFilters,
       );
-      await tester.tap(find.text(mornye ? 'Artists' : 'Artists filter'));
+      await tester.tap(find.text(muses ? 'Artists' : 'Artists filter'));
       await tester.pumpAndSettle();
       final cell = find.byKey(const ValueKey('artist-artist-0'));
       expect(cell, findsOneWidget);
       expect(
         find.descendant(
           of: cell,
-          matching: find.byType(mornye ? ClipRRect : ClipPath),
+          matching: find.byType(muses ? ClipRRect : ClipPath),
         ),
         findsWidgets,
       );
@@ -326,7 +326,7 @@ void main() {
       await pumpSearchFixture(
         tester,
         size: _desktop,
-        mornye: mornye,
+        muses: muses,
         desktop: true,
         settings: _grid,
         results: results,
@@ -334,11 +334,11 @@ void main() {
       );
       expect(results.requestedFilters, [null]);
 
-      // Material opens with songs, as covers like every other kind. Mornye
+      // Material opens with songs, as covers like every other kind. Muses
       // opens with a mixed preview, and songs follow the albums.
       final headers = [
         for (final title in [
-          if (mornye) ...[
+          if (muses) ...[
             'Search Results',
             'Artists',
             'Albums',
@@ -357,7 +357,7 @@ void main() {
       // Sort ends the filter row, so each Show all ends its own header.
       final sortTop = tester.getCenter(find.text('Sort').hitTestable()).dy;
       expect(sortTop, lessThan(headers.first));
-      if (!mornye) {
+      if (!muses) {
         expect(
           tester.getCenter(find.text('All')).dy,
           moreOrLessEquals(sortTop, epsilon: 12),
@@ -387,8 +387,8 @@ void main() {
         );
       }
       expect(find.byType(DesktopScrollArrows), findsNWidgets(4));
-      // Only Mornye's mixed preview cards form a grid.
-      expect(find.byType(SliverGrid), mornye ? findsOneWidget : findsNothing);
+      // Only Muses's mixed preview cards form a grid.
+      expect(find.byType(SliverGrid), muses ? findsOneWidget : findsNothing);
 
       // Show all switches to that kind's filter.
       await tester.tap(find.bySemanticsLabel('Show all Albums'));
@@ -413,7 +413,7 @@ void main() {
       await pumpSearchFixture(
         tester,
         size: _tablet,
-        mornye: mornye,
+        muses: muses,
         settings: _grid,
         results: results,
         filters: searchFixtureCollectionFilters,
@@ -443,7 +443,7 @@ void main() {
       await pumpSearchFixture(
         tester,
         size: const Size(820, 1400),
-        mornye: mornye,
+        muses: muses,
         desktop: true,
         settings: settings,
       );
@@ -456,12 +456,12 @@ void main() {
       await pumpSearchFixture(
         tester,
         size: _desktop,
-        mornye: mornye,
+        muses: muses,
         desktop: true,
         settings: settings,
         filters: searchFixtureAllFilters,
       );
-      await tester.tap(find.text(mornye ? 'Songs' : 'Songs filter'));
+      await tester.tap(find.text(muses ? 'Songs' : 'Songs filter'));
       await tester.pumpAndSettle();
       expect(find.byType(SliverGrid), findsOneWidget);
       expect(_songCell(0), findsOneWidget);
@@ -489,7 +489,7 @@ void main() {
       await pumpSearchFixture(
         tester,
         size: _desktop,
-        mornye: mornye,
+        muses: muses,
         desktop: true,
         settings: albumSettings,
         filters: searchFixtureAllFilters,
@@ -510,7 +510,7 @@ void main() {
       await pumpSearchFixture(
         tester,
         size: _desktop,
-        mornye: mornye,
+        muses: muses,
         desktop: true,
         settings: albumSettings,
         filters: searchFixtureAllFilters,
@@ -531,7 +531,7 @@ void main() {
       await pumpSearchFixture(
         tester,
         size: _desktop,
-        mornye: mornye,
+        muses: muses,
         desktop: true,
         settings: songSettings,
         filters: searchFixtureAllFilters,
@@ -543,7 +543,7 @@ void main() {
       await pumpSearchFixture(
         tester,
         size: _desktop,
-        mornye: mornye,
+        muses: muses,
         desktop: true,
         settings: _grid,
         filters: searchFixtureAllFilters,
@@ -551,11 +551,11 @@ void main() {
       );
       expect(find.byType(TrackListSkeleton), findsNothing);
       final shelfCover = largestBox();
-      if (!mornye) expect(shelfCover, searchCoverShelfExtent);
+      if (!muses) expect(shelfCover, searchCoverShelfExtent);
       await pumpSearchFixture(
         tester,
         size: _desktop,
-        mornye: mornye,
+        muses: muses,
         desktop: true,
         settings: _grid,
         filters: searchFixtureAllFilters,
@@ -574,7 +574,7 @@ void main() {
       await pumpSearchFixture(
         tester,
         size: _desktop,
-        mornye: mornye,
+        muses: muses,
         desktop: true,
         brightness: Brightness.light,
         textDirection: TextDirection.rtl,
@@ -582,7 +582,7 @@ void main() {
         filters: searchFixtureAllFilters,
         results: SearchFixtureResults(count: 3),
       );
-      await tester.tap(find.text(mornye ? 'Albums' : 'Albums filter'));
+      await tester.tap(find.text(muses ? 'Albums' : 'Albums filter'));
       await tester.pumpAndSettle();
       expect(
         tester.getCenter(find.byKey(const ValueKey('album-album-0'))).dx,

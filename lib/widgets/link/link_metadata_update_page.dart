@@ -1,25 +1,25 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/link/features/link_metadata_update.dart';
-import 'package:mornye/services/link/features/link_phone_features.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/error_card.dart' show EmptyState;
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/link/features/link_metadata_update.dart';
+import 'package:muses/services/link/features/link_phone_features.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/error_card.dart' show EmptyState;
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
 
 final _log = AppLogger('LinkMetadata');
 
@@ -27,7 +27,7 @@ final _log = AppLogger('LinkMetadata');
 Future<void> showLinkMetadataUpdate(BuildContext context) =>
     Navigator.of(context).push(
       slidePageRoute<void>(
-        page: const MornyeSettingsTheme(child: LinkMetadataUpdatePage()),
+        page: const MusesSettingsTheme(child: LinkMetadataUpdatePage()),
       ),
     );
 
@@ -43,7 +43,7 @@ class LinkMetadataUpdateSettingsItem extends ConsumerWidget {
     return SettingsItem(
       key: const ValueKey('link-metadata-update-row'),
       icon: Icons.sync_outlined,
-      showIconInMornye: true,
+      showIconInMuses: true,
       title: context.l10n.linkMetadataUpdateTitle,
       subtitle: context.l10n.linkMetadataUpdateSubtitle(name),
       onTap: () => showLinkMetadataUpdate(context),
@@ -223,7 +223,7 @@ class _LinkMetadataUpdatePageState
 
   void _openSong(LinkMetadataCandidate candidate) => Navigator.of(context).push(
     slidePageRoute<void>(
-      page: MornyeSettingsTheme(
+      page: MusesSettingsTheme(
         child: _LinkMetadataSongPage(
           candidate: candidate,
           selection: _selection,
@@ -412,7 +412,7 @@ class _LinkMetadataUpdatePageState
     void onPressed() =>
         all ? _selection.selectNone(candidates) : _selection.selectAll();
     const key = ValueKey('link-metadata-select');
-    if (context.isMornye) {
+    if (context.isMuses) {
       return CupertinoButton(
         key: key,
         padding: const EdgeInsets.symmetric(horizontal: 12),

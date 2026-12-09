@@ -1,4 +1,4 @@
-import 'package:mornye/models/track.dart';
+import 'package:muses/models/track.dart';
 
 /// Ordered row IDs for a catalog album or playlist. Each page supplies its
 /// own ID format so repeated appearances of a song can be selected separately.

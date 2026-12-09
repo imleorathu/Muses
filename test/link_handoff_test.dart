@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/link/features/link_handoff.dart';
-import 'package:mornye/services/link/features/link_phone_files.dart';
-import 'package:mornye/services/link/features/link_phone_player.dart';
-import 'package:mornye/services/link/features/link_track_resolver.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/playable_media.dart';
+import 'package:muses/services/link/features/link_handoff.dart';
+import 'package:muses/services/link/features/link_phone_files.dart';
+import 'package:muses/services/link/features/link_phone_player.dart';
+import 'package:muses/services/link/features/link_track_resolver.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/playable_media.dart';
 
 import 'support/link_fakes.dart';
 

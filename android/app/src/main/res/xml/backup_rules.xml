@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <!--
-      Mornye provides an explicit, schema-aware Backup & Restore
+      Muses provides an explicit, schema-aware Backup & Restore
       feature. Platform backup must not copy device-bound SAF grants, paths,
       queues, extension credentials, or signed sessions to another install.
     -->

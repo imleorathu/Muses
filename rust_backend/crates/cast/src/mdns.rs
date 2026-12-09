@@ -46,7 +46,7 @@ impl Browse {
         };
         let parse = service.parse;
         let spawned = std::thread::Builder::new()
-            .name("mornye-cast-discovery".into())
+            .name("muses-cast-discovery".into())
             .spawn(move || {
                 // Fullname to device id, for removals that carry only the name.
                 let mut names = BTreeMap::<String, String>::new();

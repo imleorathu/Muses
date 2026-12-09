@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/lyrics_translation_alignment.dart';
+import 'package:muses/services/lyrics_translation.dart';
+import 'package:muses/services/lyrics_translation_alignment.dart';
 
 final _sourceHash = RegExp(r'^[0-9a-f]{64}$');
 final _languageTag = RegExp(r'^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$');

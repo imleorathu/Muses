@@ -1,37 +1,37 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/link_pairing_dialogs.dart';
-import 'package:mornye/screens/settings/link_phone_host_section.dart';
-import 'package:mornye/services/link/client/link_client_controller.dart';
-import 'package:mornye/services/link/client/link_client_discovery.dart';
-import 'package:mornye/services/link/client/link_client_pairing.dart';
-import 'package:mornye/services/link/client/link_client_session.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/services/link/features/link_phone_client.dart';
-import 'package:mornye/services/link/features/link_phone_options.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/link/sync/link_app_settings_sync.dart';
-import 'package:mornye/services/link/sync/link_profile_sync.dart';
-import 'package:mornye/services/link/sync/link_sound_sync_runner.dart';
-import 'package:mornye/services/local_network_access.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/link/link_metadata_update_page.dart';
-import 'package:mornye/widgets/link/link_row_action.dart';
-import 'package:mornye/widgets/link/link_transfers_view.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/link_pairing_dialogs.dart';
+import 'package:muses/screens/settings/link_phone_host_section.dart';
+import 'package:muses/services/link/client/link_client_controller.dart';
+import 'package:muses/services/link/client/link_client_discovery.dart';
+import 'package:muses/services/link/client/link_client_pairing.dart';
+import 'package:muses/services/link/client/link_client_session.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/services/link/features/link_phone_client.dart';
+import 'package:muses/services/link/features/link_phone_options.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/link/sync/link_app_settings_sync.dart';
+import 'package:muses/services/link/sync/link_profile_sync.dart';
+import 'package:muses/services/link/sync/link_sound_sync_runner.dart';
+import 'package:muses/services/local_network_access.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/link/link_metadata_update_page.dart';
+import 'package:muses/widgets/link/link_row_action.dart';
+import 'package:muses/widgets/link/link_transfers_view.dart';
+import 'package:muses/widgets/settings_group.dart';
 
-/// Mornye on your computer: paired computers (or shared phones) with their
+/// Muses on your computer: paired computers (or shared phones) with their
 /// connection and the songs copied with them, what this phone shares with
 /// them, the hosts found on the network, pairing, and sharing this phone
 /// with other phones.
@@ -356,7 +356,7 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
     final host = publicOrigin?.host ?? Uri.parse(record.address).host;
     return SettingsItem(
       icon: record.isPhone ? Icons.phone_android : Icons.computer,
-      showIconInMornye: true,
+      showIconInMuses: true,
       iconColor: active && state.connection == LinkConnectionState.connected
           ? scheme.primary
           : null,
@@ -393,7 +393,7 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
     return SettingsItem(
       key: ValueKey('link-public-address-${record.serverId}'),
       icon: Icons.public,
-      showIconInMornye: true,
+      showIconInMuses: true,
       title: l10n.linkPublicUrlTitle,
       subtitle: record.publicAddress ?? l10n.linkPublicUrlNotSet,
       onTap: _busy ? null : () => _editPublicAddress(record),
@@ -429,7 +429,7 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
     final note = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: Scaffold(
         body: CustomScrollView(
           slivers: [
@@ -499,7 +499,7 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
                   SettingsItem(
                     key: const ValueKey('link-sync-library'),
                     icon: Icons.sync,
-                    showIconInMornye: true,
+                    showIconInMuses: true,
                     title: l10n.linkSyncLibraryTitle,
                     subtitle: l10n.linkSyncLibrarySubtitle,
                   ),
@@ -554,7 +554,7 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
                 for (final (i, server) in unpaired.indexed)
                   SettingsItem(
                     icon: server.isPhone ? Icons.phone_android : Icons.computer,
-                    showIconInMornye: true,
+                    showIconInMuses: true,
                     title: server.name,
                     subtitle: server.host,
                     showDivider: i < unpaired.length - 1,
@@ -563,7 +563,7 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
                 if (unpaired.isEmpty)
                   SettingsItem(
                     icon: Icons.wifi,
-                    showIconInMornye: true,
+                    showIconInMuses: true,
                     title: searching
                         ? l10n.linkSearching
                         : l10n.linkNoneFoundTitle,

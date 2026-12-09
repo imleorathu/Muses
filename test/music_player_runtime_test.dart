@@ -8,59 +8,59 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/models/library_collections.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/app_state_database.dart';
-import 'package:mornye/services/autoplay_personalization.dart';
-import 'package:mornye/services/autoplay_history.dart';
-import 'package:mornye/services/autoplay_ranker.dart';
-import 'package:mornye/services/autoplay_taste.dart';
-import 'package:mornye/services/background_favorites.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/services/track_artwork_folder.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/models/library_collections.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/app_state_database.dart';
+import 'package:muses/services/autoplay_personalization.dart';
+import 'package:muses/services/autoplay_history.dart';
+import 'package:muses/services/autoplay_ranker.dart';
+import 'package:muses/services/autoplay_taste.dart';
+import 'package:muses/services/background_favorites.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/services/track_artwork_folder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/services/cast_output.dart';
-import 'package:mornye/services/cast_playback_deck.dart' show CastSongRefused;
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_collections_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_mixes.dart' show LibraryMixKind;
-import 'package:mornye/services/library_search.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/services/link/desktop/link_player.dart';
-import 'package:mornye/services/link/features/link_desktop_remote.dart';
-import 'package:mornye/services/link/features/link_handoff.dart';
-import 'package:mornye/services/link/features/link_phone_client.dart';
-import 'package:mornye/services/link/features/link_phone_player.dart';
-import 'package:mornye/services/link/features/link_remote_playback.dart';
-import 'package:mornye/services/link/features/link_track_refs.dart';
-import 'package:mornye/services/link/features/link_track_resolver.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/direct_usb_handover.dart';
-import 'package:mornye/services/media_library_browser.dart';
-import 'package:mornye/services/media3_playback_deck.dart'
+import 'package:muses/services/cast_output.dart';
+import 'package:muses/services/cast_playback_deck.dart' show CastSongRefused;
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_collections_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_mixes.dart' show LibraryMixKind;
+import 'package:muses/services/library_search.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/services/link/desktop/link_player.dart';
+import 'package:muses/services/link/features/link_desktop_remote.dart';
+import 'package:muses/services/link/features/link_handoff.dart';
+import 'package:muses/services/link/features/link_phone_client.dart';
+import 'package:muses/services/link/features/link_phone_player.dart';
+import 'package:muses/services/link/features/link_remote_playback.dart';
+import 'package:muses/services/link/features/link_track_refs.dart';
+import 'package:muses/services/link/features/link_track_resolver.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/direct_usb_handover.dart';
+import 'package:muses/services/media_library_browser.dart';
+import 'package:muses/services/media3_playback_deck.dart'
     show Media3EngineDeck;
-import 'package:mornye/services/music_playback_deck.dart'
+import 'package:muses/services/music_playback_deck.dart'
     show UsbAudioStatus, UsbVolumeState, usbAudioStatus, usbHardwareVolume;
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/services/network_metadata_service.dart';
-import 'package:mornye/services/network_playback_cache.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/playback_notification.dart';
-import 'package:mornye/services/remote_playback.dart';
-import 'package:mornye/services/source_deletion_events.dart';
-import 'package:mornye/services/source_metadata_events.dart';
-import 'package:mornye/services/suggestion_outcomes.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/services/network_metadata_service.dart';
+import 'package:muses/services/network_playback_cache.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/services/playback_notification.dart';
+import 'package:muses/services/remote_playback.dart';
+import 'package:muses/services/source_deletion_events.dart';
+import 'package:muses/services/source_metadata_events.dart';
+import 'package:muses/services/suggestion_outcomes.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/lyrics_parser.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart'
     show databaseFactoryFfi, sqfliteFfiInit;
@@ -1458,7 +1458,7 @@ void main() {
   });
 
   test('Android volume buttons and slider use the active DAC range', () async {
-    const channel = MethodChannel('com.zarz.mornye/usb_pcm');
+    const channel = MethodChannel('com.musesapp.muses/usb_pcm');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     final levels = <double>[];
@@ -2945,7 +2945,7 @@ void main() {
     });
 
     group('with the USB output on', () {
-      const usb = MethodChannel('com.zarz.mornye/usb_pcm');
+      const usb = MethodChannel('com.musesapp.muses/usb_pcm');
       const settings = AppSettings(pauseOnMute: false, usbBitPerfect: true);
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -4647,7 +4647,7 @@ void main() {
       final cached = await File(
         '${directory.path}/copy.flac',
       ).writeAsString('audio');
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(
@@ -4692,7 +4692,7 @@ void main() {
       var document = plain;
       final copyTags = <String, String>{};
       final copies = <File>[];
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(channel, (call) async {
@@ -4818,7 +4818,7 @@ void main() {
       ).writeAsString('new');
       final copying = Completer<void>();
       final release = Completer<String>();
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       var copies = 0;
@@ -5479,14 +5479,14 @@ void main() {
       expect(secondDecks.single.outputOptions!.values, everyElement(isTrue));
       final toggled = <String>[];
       first.configureNotification(
-        presentation: const PlaybackNotification(mornye: true),
+        presentation: const PlaybackNotification(muses: true),
         toggleFavorite: (item) async {
           toggled.add('first:${item.id}');
           return true;
         },
       );
       second.configureNotification(
-        presentation: const PlaybackNotification(mornye: true),
+        presentation: const PlaybackNotification(muses: true),
         toggleFavorite: (item) async {
           toggled.add('second:${item.id}');
           return false;

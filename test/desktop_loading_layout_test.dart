@@ -5,18 +5,18 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/screens/extension_collection_screens.dart';
-import 'package:mornye/services/backend/native_backend_transport.dart';
-import 'package:mornye/services/backend/rust_ffi_backend.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/error_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/screens/extension_collection_screens.dart';
+import 'package:muses/services/backend/native_backend_transport.dart';
+import 'package:muses/services/backend/rust_ffi_backend.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/error_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _PendingMetadata implements NativeBackendTransport {
@@ -59,7 +59,7 @@ void main() {
 
   Future<void> mount(
     WidgetTester tester, {
-    required bool mornye,
+    required bool muses,
     required double width,
     required Widget child,
     double textScale = 1,
@@ -70,7 +70,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Align(
@@ -94,19 +94,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final width in [600.0, 1100.0, 1800.0]) {
       for (final view in ['songs', 'catalog album', 'library album']) {
         testWidgets(
-          'desktop loading matches the $view row geometry at $width, Mornye=$mornye',
+          'desktop loading matches the $view row geometry at $width, Muses=$muses',
           (tester) async {
             final album = view != 'songs';
             final showArtistLine = view == 'library album';
-            final albumLayout = album && mornye;
+            final albumLayout = album && muses;
             final textScale = width == 600 ? 2.0 : 1.0;
             await mount(
               tester,
-              mornye: mornye,
+              muses: muses,
               width: width,
               textScale: textScale,
               child: Builder(
@@ -167,7 +167,7 @@ void main() {
 
             await mount(
               tester,
-              mornye: mornye,
+              muses: muses,
               width: width,
               textScale: textScale,
               child: album
@@ -205,12 +205,12 @@ void main() {
         );
       }
 
-      testWidgets('artist loading fits scaled text at $width, Mornye=$mornye', (
+      testWidgets('artist loading fits scaled text at $width, Muses=$muses', (
         tester,
       ) async {
         await mount(
           tester,
-          mornye: mornye,
+          muses: muses,
           width: width,
           textScale: 2,
           child: const ArtistScreenSkeleton(showCoverHeader: false),
@@ -230,7 +230,7 @@ void main() {
       });
     }
 
-    testWidgets('collection loading keeps one desktop header, Mornye=$mornye', (
+    testWidgets('collection loading keeps one desktop header, Muses=$muses', (
       tester,
     ) async {
       final pending = _PendingMetadata();
@@ -245,11 +245,11 @@ void main() {
       await PlatformBridge.clearTrackCache();
       await mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         width: 900,
         child: ExtensionAlbumScreen(
           extensionId: 'example-metadata',
-          albumId: 'loading-$mornye',
+          albumId: 'loading-$muses',
           albumName: 'Album',
         ),
       );
@@ -266,7 +266,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('a collection that fails says so, Mornye=$mornye', (
+    testWidgets('a collection that fails says so, Muses=$muses', (
       tester,
     ) async {
       final pending = _PendingMetadata();
@@ -281,11 +281,11 @@ void main() {
       await PlatformBridge.clearTrackCache();
       await mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         width: 900,
         child: ExtensionAlbumScreen(
           extensionId: 'example-metadata',
-          albumId: 'failed-$mornye',
+          albumId: 'failed-$muses',
           albumName: 'Album',
         ),
       );
@@ -295,8 +295,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('No tracks found'), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
-      // A Mornye computer says it in a gray line, not a red card.
-      expect(find.byType(ErrorCard), mornye ? findsNothing : findsOneWidget);
+      // A Muses computer says it in a gray line, not a red card.
+      expect(find.byType(ErrorCard), muses ? findsNothing : findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));

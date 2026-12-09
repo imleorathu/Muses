@@ -2,28 +2,28 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/audiobook_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/audiobooks/audiobook_folders_screen.dart';
-import 'package:mornye/screens/audiobooks/audiobooks_screen.dart';
-import 'package:mornye/services/media_chapters.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/audiobooks/audiobook_add_folder.dart';
-import 'package:mornye/widgets/audiobooks/audiobook_view_data.dart';
-import 'package:mornye/widgets/audiobooks/audiobooks_view.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/audiobook_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/audiobooks/audiobook_folders_screen.dart';
+import 'package:muses/screens/audiobooks/audiobooks_screen.dart';
+import 'package:muses/services/media_chapters.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/audiobooks/audiobook_add_folder.dart';
+import 'package:muses/widgets/audiobooks/audiobook_view_data.dart';
+import 'package:muses/widgets/audiobooks/audiobooks_view.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart' show Database;
 
@@ -210,7 +210,7 @@ class _Harness {
 
 Future<_Harness> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required AudiobooksState state,
   void Function(_Store store)? progress,
   Widget home = const AudiobooksScreen(),
@@ -249,7 +249,7 @@ Future<_Harness> _pump(
         playbackPlayingProvider.overrideWith((ref) => false),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home,
@@ -269,13 +269,13 @@ Future<void> _step(WidgetTester tester) async {
 
 void _forBothStyles(
   String description,
-  Future<void> Function(WidgetTester tester, bool mornye) body,
+  Future<void> Function(WidgetTester tester, bool muses) body,
 ) {
-  for (final mornye in [false, true]) {
-    testWidgets('$description (${mornye ? 'Mornye' : 'Material'})', (
+  for (final muses in [false, true]) {
+    testWidgets('$description (${muses ? 'Muses' : 'Material'})', (
       tester,
     ) async {
-      await body(tester, mornye);
+      await body(tester, muses);
     });
   }
 }
@@ -283,11 +283,11 @@ void _forBothStyles(
 void main() {
   _forBothStyles('first use explains a folder and adds one from the device', (
     tester,
-    mornye,
+    muses,
   ) async {
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       state: AudiobooksState(isLoaded: true),
       picked: (
         kind: AudiobookFolderKind.localPath,
@@ -320,11 +320,11 @@ void main() {
 
   _forBothStyles('a folder on network storage is browsed and added', (
     tester,
-    mornye,
+    muses,
   ) async {
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       state: AudiobooksState(isLoaded: true),
     );
     await tester.pumpAndSettle();
@@ -353,14 +353,14 @@ void main() {
 
   _forBothStyles('books show their progress and Continue resumes a book', (
     tester,
-    mornye,
+    muses,
   ) async {
     final started = _book('Started', added: DateTime(2026, 3, 1));
     final finished = _book('Heard', added: DateTime(2026, 2, 1));
     final fresh = _book('Fresh', added: DateTime(2026, 1, 1));
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       state: AudiobooksState(
         isLoaded: true,
         folders: [_folder],
@@ -415,10 +415,10 @@ void main() {
     expect(play.items.first.collectionId, started.id);
   });
 
-  _forBothStyles('sort from More reorders the grid', (tester, mornye) async {
+  _forBothStyles('sort from More reorders the grid', (tester, muses) async {
     await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       state: AudiobooksState(
         isLoaded: true,
         folders: [_folder],
@@ -464,11 +464,11 @@ void main() {
 
   _forBothStyles('a search field filters many books by title and author', (
     tester,
-    mornye,
+    muses,
   ) async {
     await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       state: AudiobooksState(
         isLoaded: true,
         folders: [_folder],
@@ -493,11 +493,11 @@ void main() {
 
   _forBothStyles('the scan shows a quiet progress line', (
     tester,
-    mornye,
+    muses,
   ) async {
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       state: AudiobooksState(
         isLoaded: true,
         folders: [_folder],
@@ -527,11 +527,11 @@ void main() {
 
   _forBothStyles('More rescans and opens the folders page', (
     tester,
-    mornye,
+    muses,
   ) async {
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       state: AudiobooksState(
         isLoaded: true,
         folders: [_folder],
@@ -556,11 +556,11 @@ void main() {
 
   _forBothStyles('the folders page confirms a removal and keeps the files', (
     tester,
-    mornye,
+    muses,
   ) async {
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       home: const AudiobookFoldersScreen(),
       state: AudiobooksState(
         isLoaded: true,
@@ -591,13 +591,13 @@ void main() {
 
   _forBothStyles('the folders page is a plain list on a computer', (
     tester,
-    mornye,
+    muses,
   ) async {
     debugDesktopPlatformOverride = true;
     addTearDown(() => debugDesktopPlatformOverride = null);
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       home: const AudiobookFoldersScreen(),
       state: AudiobooksState(
         isLoaded: true,
@@ -607,7 +607,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    if (!mornye) {
+    if (!muses) {
       expect(find.byType(DesktopPlainRow), findsNothing);
       expect(find.byType(SettingsGroup), findsWidgets);
       return;
@@ -639,11 +639,11 @@ void main() {
 
   _forBothStyles('a folder that cannot be read offers a retry', (
     tester,
-    mornye,
+    muses,
   ) async {
     final harness = await _pump(
       tester,
-      mornye: mornye,
+      muses: muses,
       state: AudiobooksState(
         isLoaded: true,
         folders: [_folder],
@@ -672,7 +672,7 @@ void main() {
   ) async {
     await _pump(
       tester,
-      mornye: false,
+      muses: false,
       home: const Scaffold(body: AudiobooksView(showHeader: false)),
       state: AudiobooksState(
         isLoaded: true,

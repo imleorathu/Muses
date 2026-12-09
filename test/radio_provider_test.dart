@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/radio/radio_database.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/radio/radio_database.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 RadioStation _station(String key, {String? name, String? stream}) =>

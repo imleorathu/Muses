@@ -4,9 +4,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/autoplay_personalization.dart';
-import 'package:mornye/services/autoplay_taste.dart';
-import 'package:mornye/services/playable_media.dart';
+import 'package:muses/services/autoplay_personalization.dart';
+import 'package:muses/services/autoplay_taste.dart';
+import 'package:muses/services/playable_media.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const _d = AutoplayTasteModel.dimensions;

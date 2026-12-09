@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/cast_output.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/cast_device_picker.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/cast_output.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/cast_device_picker.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
 
 /// A sender whose `connect` reports a session of the chosen device's kind.
 class _FakeSender implements CastTransport {
@@ -82,13 +82,13 @@ void main() {
 
   Future<void> open(
     WidgetTester tester, {
-    required bool mornye,
+    required bool muses,
     Set<CastKind>? kinds,
   }) async {
     tester.view.physicalSize = const Size(420, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    // Mornye's glass reads the settings.
+    // Muses's glass reads the settings.
     final container = ProviderContainer(
       overrides: [
         initialSettingsProvider.overrideWithValue(const AppSettings()),
@@ -99,8 +99,8 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          theme: mornye
-              ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+          theme: muses
+              ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
               : AppTheme.light(),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -130,11 +130,11 @@ void main() {
   Map<String, Object?>? lastCall(String method) =>
       sender.calls.lastWhere((call) => call.$1 == method).$2;
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style lists every kind, connects and stops', (tester) async {
-      await open(tester, mornye: mornye);
+      await open(tester, muses: muses);
       expect(find.text('Cast to TV'), findsOneWidget);
       expect(
         find.text(
@@ -191,7 +191,7 @@ void main() {
         'host': '192.0.2.10',
         'kind': 'cast',
       });
-      await open(tester, mornye: mornye, kinds: CastKind.others);
+      await open(tester, muses: muses, kinds: CastKind.others);
       expect(find.text('Other TVs and speakers'), findsOneWidget);
       expect(
         find.text('DLNA and FCast devices on the same Wi-Fi network'),
@@ -219,8 +219,8 @@ void main() {
   for (final computer in [true, false]) {
     testWidgets(
       computer
-          ? 'a Mornye computer panel searches quietly and ends in Done'
-          : 'a Mornye phone keeps its searching row',
+          ? 'a Muses computer panel searches quietly and ends in Done'
+          : 'a Muses phone keeps its searching row',
       (tester) async {
         debugDesktopPlatformOverride = computer;
         addTearDown(() => debugDesktopPlatformOverride = null);
@@ -229,7 +229,7 @@ void main() {
           transport: _FailingConnect(sender),
           nativePicker: false,
         );
-        await open(tester, mornye: true);
+        await open(tester, muses: true);
         final panel = find.byKey(const ValueKey('cast-device-desktop'));
         if (!computer) {
           expect(panel, findsNothing);
@@ -272,7 +272,7 @@ void main() {
     const nothing =
         'No devices found yet. Check that the TV or speaker is on and on '
         'the same Wi-Fi as this device.';
-    await open(tester, mornye: false);
+    await open(tester, muses: false);
     await tester.pump(const Duration(seconds: 10));
     expect(find.text(searching), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
@@ -296,15 +296,15 @@ void main() {
     expect(find.text(nothing), findsOneWidget);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('a failed connect stays open and says so in the sheet '
-        '(${mornye ? 'Mornye' : 'Material'})', (tester) async {
+        '(${muses ? 'Muses' : 'Material'})', (tester) async {
       output.dispose();
       final failing = output = CastOutput(
         transport: _FailingConnect(sender),
         nativePicker: false,
       );
-      await open(tester, mornye: mornye);
+      await open(tester, muses: muses);
       sender.devices(_receivers);
       await tester.pump();
       await tester.tap(find.text('Den'));

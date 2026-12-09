@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/windows_media_playback_deck.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/services/windows_media_playback_deck.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const channel = MethodChannel('com.zarz.mornye/windows_media_player');
+  const channel = MethodChannel('com.musesapp.muses/windows_media_player');
 
   test('follows the default output and its volume', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;

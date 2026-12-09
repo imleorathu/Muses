@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/utils/reveal_in_file_manager.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/utils/reveal_in_file_manager.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
 
 /// The icon of every "Show in Finder" entry.
 const revealInFileManagerIcon = Icons.open_in_new;

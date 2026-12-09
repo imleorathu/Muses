@@ -3,34 +3,34 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/weekly_releases_provider.dart';
-import 'package:mornye/screens/listening_statistics_screen.dart';
-import 'package:mornye/screens/weekly_releases_screen.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/services/weekly_releases.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_album_grid.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/radio/radio_common.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/weekly_releases_provider.dart';
+import 'package:muses/screens/listening_statistics_screen.dart';
+import 'package:muses/screens/weekly_releases_screen.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/services/weekly_releases.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_album_grid.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/radio/radio_common.dart';
 
 import 'support/fixed_settings.dart';
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     Widget app(Widget page) => MaterialApp(
-      theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+      theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: page,
     );
     testWidgets(
-      'listening recap shows totals and supports annual view ($mornye)',
+      'listening recap shows totals and supports annual view ($muses)',
       (tester) async {
         final requested = <({int days, int year})>[];
         await tester.pumpWidget(
@@ -85,7 +85,7 @@ void main() {
     );
 
     testWidgets(
-      'a period with no listening shows no empty top lists ($mornye)',
+      'a period with no listening shows no empty top lists ($muses)',
       (tester) async {
         await tester.pumpWidget(
           ProviderScope(
@@ -110,7 +110,7 @@ void main() {
     );
 
     testWidgets(
-      'a period with no listening says when recording is off ($mornye)',
+      'a period with no listening says when recording is off ($muses)',
       (tester) async {
         await tester.pumpWidget(
           ProviderScope(
@@ -138,7 +138,7 @@ void main() {
     );
 
     testWidgets(
-      'listening recap shows network covers and none for broken ones ($mornye)',
+      'listening recap shows network covers and none for broken ones ($muses)',
       (tester) async {
         const cover = 'network://nas/Album/cover.jpg';
         Map<String, Object?> row(String key, String artwork, int minutes) => {
@@ -196,7 +196,7 @@ void main() {
     );
 
     testWidgets(
-      'new releases supports week/month and explains incomplete providers ($mornye)',
+      'new releases supports week/month and explains incomplete providers ($muses)',
       (tester) async {
         final now = DateTime.now();
         await tester.pumpWidget(
@@ -234,7 +234,7 @@ void main() {
     );
 
     testWidgets(
-      'new releases without favorite artists says how to add one ($mornye)',
+      'new releases without favorite artists says how to add one ($muses)',
       (tester) async {
         await tester.pumpWidget(
           ProviderScope(
@@ -287,7 +287,7 @@ void main() {
 void _desktopReleaseTests() {
   Future<void> pump(
     WidgetTester tester, {
-    required bool mornye,
+    required bool muses,
     required FutureOr<WeeklyReleaseFeed> Function() feed,
     int days = 30,
   }) async {
@@ -304,7 +304,7 @@ void _desktopReleaseTests() {
           weeklyReleasesProvider.overrideWith((ref, refresh) async => feed()),
         ],
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: WeeklyReleasesScreen(days: days),
@@ -333,7 +333,7 @@ void _desktopReleaseTests() {
   testWidgets('desktop releases are Library album tiles grouped by week', (
     tester,
   ) async {
-    await pump(tester, mornye: true, feed: feed);
+    await pump(tester, muses: true, feed: feed);
     expect(find.byType(ListTile), findsNothing);
     expect(find.byType(DesktopAlbumTile), findsNWidgets(4));
     // Three different weeks, each under its own 15 pt heading.
@@ -354,7 +354,7 @@ void _desktopReleaseTests() {
   testWidgets('desktop releases keep the week and month switch', (
     tester,
   ) async {
-    await pump(tester, mornye: true, feed: feed, days: 7);
+    await pump(tester, muses: true, feed: feed, days: 7);
     expect(find.text('Release a'), findsOneWidget);
     expect(find.text('Release d'), findsNothing);
     await tester.tap(find.text('30 days'));
@@ -365,14 +365,14 @@ void _desktopReleaseTests() {
   testWidgets('desktop releases say a failure in a gray line with Retry', (
     tester,
   ) async {
-    await pump(tester, mornye: true, feed: () => throw StateError('offline'));
+    await pump(tester, muses: true, feed: () => throw StateError('offline'));
     expect(find.byType(ErrorCard), findsNothing);
     expect(find.text('Could not check new releases.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });
 
   testWidgets('Material on a computer keeps the release list', (tester) async {
-    await pump(tester, mornye: false, feed: feed);
+    await pump(tester, muses: false, feed: feed);
     expect(find.byType(DesktopAlbumTile), findsNothing);
     expect(find.byType(ListTile), findsWidgets);
   });

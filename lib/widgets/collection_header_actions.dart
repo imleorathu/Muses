@@ -1,16 +1,16 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/expressive_button_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/expressive_button_group.dart';
 
 /// Love all, download all and add to playlist buttons of a track collection
-/// header, laid out for desktop, Mornye or Material. All three are disabled
+/// header, laid out for desktop, Muses or Material. All three are disabled
 /// while [tracks] is empty.
 class CollectionHeaderActions extends StatelessWidget {
   const CollectionHeaderActions({
@@ -27,7 +27,7 @@ class CollectionHeaderActions extends StatelessWidget {
   final List<Track> tracks;
   final VoidCallback onLoveAll;
 
-  /// The Material download glyph; Mornye uses its filled arrow.
+  /// The Material download glyph; Muses uses its filled arrow.
   final IconData downloadIcon;
   final VoidCallback onDownloadAll;
   final bool tonalDownload;
@@ -37,7 +37,7 @@ class CollectionHeaderActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = tracks.isNotEmpty;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final love = Consumer(
       builder: (context, ref, _) {
         ref.watch(libraryCollectionsProvider.select((state) => state.loved));
@@ -57,9 +57,9 @@ class CollectionHeaderActions extends StatelessWidget {
       },
     );
     final download = HeaderFilledButton(
-      icon: mornye ? CupertinoIcons.arrow_down_circle_fill : downloadIcon,
+      icon: muses ? CupertinoIcons.arrow_down_circle_fill : downloadIcon,
       tonal: tonalDownload,
-      label: mornye
+      label: muses
           ? context.l10n.dialogDownload
           : context.l10n.downloadAllCount(tracks.length),
       onPressed: enabled ? onDownloadAll : null,
@@ -73,11 +73,11 @@ class CollectionHeaderActions extends StatelessWidget {
     if (isDesktopPlatform) {
       return Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: mornye ? 12 : 10,
+        spacing: muses ? 12 : 10,
         children: [love, download, addToPlaylist],
       );
     }
-    if (mornye) {
+    if (muses) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

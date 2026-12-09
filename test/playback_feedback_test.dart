@@ -4,17 +4,17 @@ import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/music_player_runtime.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/playback_feedback.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/music_player_runtime.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/playback_feedback.dart';
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('playback errors show themed feedback (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('playback errors show themed feedback (Muses: $muses)', (
       tester,
     ) async {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -31,7 +31,7 @@ void main() {
           child: MaterialApp(
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
             builder: (_, child) =>
                 AppScaffoldMessenger(child: PlaybackFeedback(child: child!)),
             home: const Scaffold(body: SizedBox.expand()),
@@ -53,8 +53,8 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.byType(MornyeGlassPanel),
-        mornye ? findsOneWidget : findsNothing,
+        find.byType(MusesGlassPanel),
+        muses ? findsOneWidget : findsNothing,
       );
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
@@ -65,7 +65,7 @@ void main() {
     });
 
     testWidgets(
-      'superseded errors do not linger after playback recovers ($mornye)',
+      'superseded errors do not linger after playback recovers ($muses)',
       (tester) async {
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.resumed,
@@ -83,7 +83,7 @@ void main() {
             child: MaterialApp(
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
               builder: (_, child) =>
                   AppScaffoldMessenger(child: PlaybackFeedback(child: child!)),
               home: const Scaffold(body: SizedBox.expand()),
@@ -121,7 +121,7 @@ void main() {
       },
     );
 
-    testWidgets('muted feedback is transient and themed (Mornye: $mornye)', (
+    testWidgets('muted feedback is transient and themed (Muses: $muses)', (
       tester,
     ) async {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -134,17 +134,17 @@ void main() {
       addTearDown(runtime.dispose);
       // Notices emitted before the shell mounts must not be replayed.
       runtime.notifyMutedPlayback();
-      final message = mornye
+      final message = muses
           ? 'Volume media nol. Lagu dijeda. Tekan play lagi untuk tetap memutar.'
           : 'Media volume is zero. Playback paused. Press play again to continue.';
       await tester.pumpWidget(
         ProviderScope(
           overrides: [musicPlayerRuntimeProvider.overrideWithValue(runtime)],
           child: MaterialApp(
-            locale: Locale(mornye ? 'id' : 'en'),
+            locale: Locale(muses ? 'id' : 'en'),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
             builder: (_, child) =>
                 AppScaffoldMessenger(child: PlaybackFeedback(child: child!)),
             home: const Scaffold(body: SizedBox.expand()),
@@ -157,8 +157,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(message), findsOneWidget);
       expect(
-        find.byType(MornyeGlassPanel),
-        mornye ? findsOneWidget : findsNothing,
+        find.byType(MusesGlassPanel),
+        muses ? findsOneWidget : findsNothing,
       );
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();

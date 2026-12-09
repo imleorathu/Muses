@@ -1,26 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/collection_suggestions_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/services/collection_suggestions.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/desktop/track_list_table.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
-import 'package:mornye/widgets/preview_button.dart';
-import 'package:mornye/widgets/track_card.dart';
-import 'package:mornye/widgets/track_collection_quick_actions.dart';
-import 'package:mornye/widgets/track_detail_actions.dart';
-import 'package:mornye/widgets/track_list_tile.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/collection_suggestions_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/services/collection_suggestions.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/desktop/track_list_table.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/widgets/preview_button.dart';
+import 'package:muses/widgets/track_card.dart';
+import 'package:muses/widgets/track_collection_quick_actions.dart';
+import 'package:muses/widgets/track_detail_actions.dart';
+import 'package:muses/widgets/track_list_tile.dart';
 
 /// Songs like an album's, single's or playlist's under it, each with a
 /// preview, an add button and a tap that downloads it. Phones list them as
@@ -37,7 +37,7 @@ class CollectionSuggestionsSliver extends ConsumerStatefulWidget {
   });
 
   /// The page lists its songs in the computer's album layout, whose insets
-  /// the section then follows in Mornye.
+  /// the section then follows in Muses.
   final bool albumLayout;
 
   /// Identifies the collection across rebuilds, such as `album:<id>`.
@@ -165,9 +165,9 @@ class _CollectionSuggestionsSliverState
         for (final (i, track) in tracks.indexed)
           'suggestion:$i:${track.source}:${track.id}',
       ];
-      // A Mornye computer continues the song table above: no second column
+      // A Muses computer continues the song table above: no second column
       // header, no numbers, and an add button on every row.
-      final plain = context.isMornye;
+      final plain = context.isMuses;
       final edge = context.tokens.gapXs * 2;
       // Under an album's list the heading and covers start with its disc
       // headings and footer, the text takes its rows' size, and the add
@@ -301,7 +301,7 @@ class _SuggestionsHeader extends StatelessWidget {
     final note = related
         ? l10n.collectionSuggestionsRelated
         : l10n.collectionSuggestionsByArtists;
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       // A section title as on the app's other computer pages, with a small
       // glyph button for another round.
       return Row(
@@ -359,7 +359,7 @@ class _SuggestionsHeader extends StatelessWidget {
       padding: EdgeInsetsDirectional.fromSTEB(
         connectedRunTitleInset,
         0,
-        context.isMornye ? 4 : connectedRunTrailingInset,
+        context.isMuses ? 4 : connectedRunTrailingInset,
         8,
       ),
       child: Row(

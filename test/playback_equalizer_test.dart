@@ -3,11 +3,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/equalizer_settings.dart';
-import 'package:mornye/services/music_playback_deck.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/playback_equalizer.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/models/equalizer_settings.dart';
+import 'package:muses/services/music_playback_deck.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/services/playback_equalizer.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -25,7 +25,7 @@ void main() {
     for (final name in [
       'xyz.luan/audioplayers.global',
       'xyz.luan/audioplayers.global/events',
-      'com.zarz.mornye/usb_pcm/events',
+      'com.musesapp.muses/usb_pcm/events',
     ]) {
       messenger.setMockMethodCallHandler(
         MethodChannel(name),
@@ -33,7 +33,7 @@ void main() {
       );
     }
     messenger.setMockMethodCallHandler(
-      const MethodChannel('com.zarz.mornye/usb_pcm'),
+      const MethodChannel('com.musesapp.muses/usb_pcm'),
       (call) async => call.method == 'prepare'
           ? {
               'ready': true,

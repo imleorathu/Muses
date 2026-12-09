@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/batch_metadata_re_enrich.dart';
-import 'package:mornye/services/library_database.dart';
+import 'package:muses/services/batch_metadata_re_enrich.dart';
+import 'package:muses/services/library_database.dart';
 
 LocalLibraryItem _song({bool hasLyrics = false}) => LocalLibraryItem(
   id: 'song',

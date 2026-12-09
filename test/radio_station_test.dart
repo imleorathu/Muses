@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/radio/radio_station.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/radio/radio_station.dart';
 
 void main() {
   const directoryStation = RadioStation(

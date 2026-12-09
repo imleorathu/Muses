@@ -5,16 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/track_provider.dart';
-import 'package:mornye/screens/artist_screen.dart';
-import 'package:mornye/services/backend/native_backend_transport.dart';
-import 'package:mornye/services/backend/rust_ffi_backend.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/track_provider.dart';
+import 'package:muses/screens/artist_screen.dart';
+import 'package:muses/services/backend/native_backend_transport.dart';
+import 'package:muses/services/backend/rust_ffi_backend.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeTransport implements NativeBackendTransport {
@@ -76,7 +76,7 @@ Map<String, dynamic> _metadata(ArtistAlbum album) => {
 Future<void> _pumpArtist(
   WidgetTester tester, {
   required bool desktop,
-  required bool mornye,
+  required bool muses,
   required String artistId,
   List<ArtistAlbum>? albums,
   Future<Object?> Function(MethodCall)? backend,
@@ -87,7 +87,7 @@ Future<void> _pumpArtist(
     desktop ? const Size(1200, 1600) : const Size(430, 932),
   );
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(channel, backend ?? (_) async => null);
@@ -107,7 +107,7 @@ Future<void> _pumpArtist(
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: ArtistScreen(
@@ -166,18 +166,18 @@ void main() {
   });
 
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       final variant =
           '${desktop ? 'desktop' : 'mobile'} '
-          '${mornye ? 'Mornye' : 'Material'}';
+          '${muses ? 'Muses' : 'Material'}';
       testWidgets('$variant: each artist shelf is newest first', (
         tester,
       ) async {
         await _pumpArtist(
           tester,
           desktop: desktop,
-          mornye: mornye,
-          artistId: 'supplied-$desktop-$mornye',
+          muses: muses,
+          artistId: 'supplied-$desktop-$muses',
           albums: [
             _album('old-album', '2010'),
             _album('new-single', '2026-09', type: 'single'),
@@ -214,18 +214,18 @@ void main() {
       testWidgets('$variant: later pages merge by date without duplicates', (
         tester,
       ) async {
-        final artistId = 'fetched-$desktop-$mornye';
+        final artistId = 'fetched-$desktop-$muses';
         final next = '$artistId-page-2';
         final calls = <String>[];
         await _pumpArtist(
           tester,
           desktop: desktop,
-          mornye: mornye,
+          muses: muses,
           artistId: artistId,
           backend: (call) async {
             if (call.method != 'getProviderMetadata') return null;
             final args = call.arguments as Map<Object?, Object?>;
-            // Mornye's newest album card also reads that album's note.
+            // Muses's newest album card also reads that album's note.
             if (args['resource_type'] != 'artist') return null;
             final id = args['resource_id'] as String;
             calls.add(id);

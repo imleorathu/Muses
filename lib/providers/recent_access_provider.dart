@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/services/app_state_database.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/app_state_database.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/utils/logger.dart';
 
 const _maxRecentItems = 20;
 final _log = AppLogger('RecentAccess');

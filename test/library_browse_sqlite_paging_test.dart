@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/album_completeness.dart';
-import 'package:mornye/services/library_queue_store.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/album_completeness.dart';
+import 'package:muses/services/library_queue_store.dart';
 
 import 'support/fixed_settings.dart';
 import 'support/library_paging_fixture.dart';

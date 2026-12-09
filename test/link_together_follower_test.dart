@@ -1,8 +1,8 @@
 // ignore: depend_on_referenced_packages
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/link/together/link_together_follower.dart';
-import 'package:mornye/services/link/together/link_together_protocol.dart';
+import 'package:muses/services/link/together/link_together_follower.dart';
+import 'package:muses/services/link/together/link_together_protocol.dart';
 
 import 'support/link_together_fakes.dart';
 

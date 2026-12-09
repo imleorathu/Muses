@@ -3,29 +3,29 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/library_search_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/queue_tab.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/playable_media.dart' show PlayableMedia;
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/download_item.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/library_search_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/queue_tab.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/playable_media.dart' show PlayableMedia;
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 import 'package:material_3_expressive/material_3_expressive.dart'
     show M3EButton;
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/tool_button_group.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/tool_button_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -162,7 +162,7 @@ void main() {
   Future<void> pumpLibrary(
     WidgetTester tester, {
     bool desktop = false,
-    bool mornye = false,
+    bool muses = false,
     bool reduceMotion = false,
     String viewMode = 'list',
     int songCount = 3,
@@ -204,8 +204,8 @@ void main() {
           ...overrides,
         ],
         child: MaterialApp(
-          theme: mornye
-              ? MornyeTheme.build(Brightness.light)
+          theme: muses
+              ? MusesTheme.build(Brightness.light)
               : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -215,10 +215,10 @@ void main() {
             ).copyWith(disableAnimations: reduceMotion),
             child: child!,
           ),
-          // Mornye opens Songs as a section page from its Library root.
+          // Muses opens Songs as a section page from its Library root.
           home: Scaffold(
             body: QueueTab(
-              librarySection: librarySection ?? (mornye ? 'all' : null),
+              librarySection: librarySection ?? (muses ? 'all' : null),
             ),
           ),
         ),
@@ -230,10 +230,10 @@ void main() {
   AppLocalizations l10nOf(WidgetTester tester) =>
       AppLocalizations.of(tester.element(find.byType(QueueTab)));
 
-  Finder shuffleButton(WidgetTester tester, {required bool mornye}) {
+  Finder shuffleButton(WidgetTester tester, {required bool muses}) {
     final l10n = l10nOf(tester);
     // Material's Shuffle is a segment of the tool group.
-    return (mornye
+    return (muses
             ? find.text(l10n.actionShuffle)
             : find.byWidgetPredicate(
                 (widget) =>
@@ -242,19 +242,19 @@ void main() {
         .hitTestable();
   }
 
-  /// Mornye on a computer keeps Shuffle in the toolbar's More menu.
+  /// Muses on a computer keeps Shuffle in the toolbar's More menu.
   Future<Finder> revealShuffle(
     WidgetTester tester, {
     required bool desktop,
-    required bool mornye,
+    required bool muses,
   }) async {
-    if (desktop && mornye) {
+    if (desktop && muses) {
       await tester.tap(
         findByTooltip(const DefaultMaterialLocalizations().moreButtonTooltip),
       );
       await settle(tester, 10);
     }
-    return shuffleButton(tester, mornye: mornye);
+    return shuffleButton(tester, muses: muses);
   }
 
   Future<void> openTab(WidgetTester tester, String label) async {
@@ -265,24 +265,24 @@ void main() {
   }
 
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
-      final views = mornye ? ['list'] : ['list', 'grid'];
+    for (final muses in [false, true]) {
+      final views = muses ? ['list'] : ['list', 'grid'];
       for (final viewMode in views) {
         testWidgets('Songs offers Shuffle (desktop: $desktop, '
-            'Mornye: $mornye, view: $viewMode)', (tester) async {
+            'Muses: $muses, view: $viewMode)', (tester) async {
           await pumpLibrary(
             tester,
             desktop: desktop,
-            mornye: mornye,
+            muses: muses,
             viewMode: viewMode,
           );
           final shuffle = await revealShuffle(
             tester,
             desktop: desktop,
-            mornye: mornye,
+            muses: muses,
           );
           expect(shuffle, findsOneWidget);
-          if (!mornye) {
+          if (!muses) {
             // The first of the page's tools, in their group and its colours,
             // with the group's 48dp target.
             final group = find.ancestor(
@@ -305,14 +305,14 @@ void main() {
       }
 
       testWidgets('Shuffle queues the listed songs with shuffle on '
-          '(desktop: $desktop, Mornye: $mornye)', (tester) async {
+          '(desktop: $desktop, Muses: $muses)', (tester) async {
         final lists = <LibrarySongListRequest>[];
         final playback = _Playback();
         final player = _Player();
         await pumpLibrary(
           tester,
           desktop: desktop,
-          mornye: mornye,
+          muses: muses,
           overrides: [
             playbackProvider.overrideWith(() => playback),
             musicPlayerControllerProvider.overrideWithValue(player),
@@ -323,7 +323,7 @@ void main() {
           ],
         );
         await tester.tap(
-          await revealShuffle(tester, desktop: desktop, mornye: mornye),
+          await revealShuffle(tester, desktop: desktop, muses: muses),
         );
         await settle(tester, 10);
 
@@ -339,9 +339,9 @@ void main() {
     }
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('Shuffle reads the whole filtered list the page shows in '
-        'part (Mornye: $mornye)', (tester) async {
+        'part (Muses: $muses)', (tester) async {
       UnifiedLibraryItem song(String id) =>
           UnifiedLibraryItem.fromDownloadHistory(
             DownloadHistoryItem(
@@ -359,7 +359,7 @@ void main() {
       final player = _Player();
       await pumpLibrary(
         tester,
-        mornye: mornye,
+        muses: muses,
         totalCount: 10,
         overrides: [
           playbackProvider.overrideWith(() => playback),
@@ -380,7 +380,7 @@ void main() {
       await tester.tap(find.text(l10n.libraryFilterApply));
       await settle(tester, 10);
 
-      await tester.tap(shuffleButton(tester, mornye: mornye));
+      await tester.tap(shuffleButton(tester, muses: muses));
       await settle(tester, 10);
 
       final container = ProviderScope.containerOf(
@@ -408,7 +408,7 @@ void main() {
   testWidgets('Material shows Shuffle on Songs only', (tester) async {
     await pumpLibrary(tester);
     final l10n = l10nOf(tester);
-    expect(shuffleButton(tester, mornye: false), findsOneWidget);
+    expect(shuffleButton(tester, muses: false), findsOneWidget);
 
     for (final tab in [
       l10n.historyFilterAlbums,
@@ -417,22 +417,22 @@ void main() {
       l10n.libraryFolders,
     ]) {
       await openTab(tester, tab);
-      expect(shuffleButton(tester, mornye: false), findsNothing, reason: tab);
+      expect(shuffleButton(tester, muses: false), findsNothing, reason: tab);
     }
     await openTab(tester, l10n.searchSongs);
-    expect(shuffleButton(tester, mornye: false), findsOneWidget);
+    expect(shuffleButton(tester, muses: false), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('selecting songs hides Shuffle with the tools '
-        '(Mornye: $mornye)', (tester) async {
-      await pumpLibrary(tester, mornye: mornye);
-      expect(shuffleButton(tester, mornye: mornye), findsOneWidget);
+        '(Muses: $muses)', (tester) async {
+      await pumpLibrary(tester, muses: muses);
+      expect(shuffleButton(tester, muses: muses), findsOneWidget);
 
       await tester.longPress(find.text('Song 1').hitTestable());
       await settle(tester, 10);
-      expect(shuffleButton(tester, mornye: mornye), findsNothing);
+      expect(shuffleButton(tester, muses: muses), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -451,44 +451,44 @@ void main() {
     expect(find.text(l10n.selectionSelected(1)), findsNothing);
     await openTab(tester, l10n.searchSongs);
     expect(find.text(l10n.selectionSelected(1)), findsNothing);
-    expect(shuffleButton(tester, mornye: false), findsOneWidget);
+    expect(shuffleButton(tester, muses: false), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   for (final section in ['albums', 'playlists']) {
-    testWidgets('Mornye shows no Shuffle on the $section section', (
+    testWidgets('Muses shows no Shuffle on the $section section', (
       tester,
     ) async {
-      await pumpLibrary(tester, mornye: true, librarySection: section);
-      expect(shuffleButton(tester, mornye: true), findsNothing);
+      await pumpLibrary(tester, muses: true, librarySection: section);
+      expect(shuffleButton(tester, muses: true), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('an empty Library shows no Shuffle (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('an empty Library shows no Shuffle (Muses: $muses)', (
       tester,
     ) async {
-      await pumpLibrary(tester, mornye: mornye, songCount: 0);
-      expect(shuffleButton(tester, mornye: mornye), findsNothing);
+      await pumpLibrary(tester, muses: muses, songCount: 0);
+      expect(shuffleButton(tester, muses: muses), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
 
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       for (final reduceMotion in [false, true]) {
         testWidgets('a hidden search field comes back from the header '
-            '(desktop: $desktop, Mornye: $mornye, '
+            '(desktop: $desktop, Muses: $muses, '
             'reduced motion: $reduceMotion)', (tester) async {
           await pumpLibrary(
             tester,
             desktop: desktop,
-            mornye: mornye,
+            muses: muses,
             reduceMotion: reduceMotion,
           );
           final l10n = l10nOf(tester);
-          final action = findByTooltip(l10n.mornyeSearch).hitTestable();
+          final action = findByTooltip(l10n.musesSearch).hitTestable();
           final outer = tester
               .widget<NestedScrollView>(find.byType(NestedScrollView))
               .controller!;
@@ -504,8 +504,8 @@ void main() {
           // The field shows at the top, so the header repeats nothing.
           expect(action, findsNothing);
 
-          // Mornye on a computer keeps the field in the toolbar.
-          if (desktop && mornye) {
+          // Muses on a computer keeps the field in the toolbar.
+          if (desktop && muses) {
             outer.jumpTo(outer.position.maxScrollExtent);
             await settle(tester, 10);
             expect(action, findsNothing);

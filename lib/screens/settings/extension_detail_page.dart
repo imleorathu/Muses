@@ -3,30 +3,30 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoIcons, CupertinoTextField;
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_text_field.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_text_field.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/repo_provider.dart';
-import 'package:mornye/controllers/extension_action_forms.dart';
-import 'package:mornye/controllers/extension_auth_launcher.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/utils/extension_country_name.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/extension_health.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
-import 'package:mornye/widgets/extension_icon_image.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/repo_provider.dart';
+import 'package:muses/controllers/extension_action_forms.dart';
+import 'package:muses/controllers/extension_auth_launcher.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/utils/extension_country_name.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/extension_health.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/widgets/extension_icon_image.dart';
 
 part 'extension_detail_page_widgets.dart';
 
@@ -104,7 +104,7 @@ class _ExtensionDetailPageState extends ConsumerState<ExtensionDetailPage> {
     final hasError = extension.status == 'error';
     final healthStatus = extState.healthStatuses[extension.id];
 
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: PopScope(
         canPop: true,
         child: Scaffold(
@@ -131,8 +131,8 @@ class _ExtensionDetailPageState extends ConsumerState<ExtensionDetailPage> {
                                 width: 56,
                                 height: 56,
                                 decoration: BoxDecoration(
-                                  color: context.isMornye
-                                      ? MornyeTheme.controlFill(context)
+                                  color: context.isMuses
+                                      ? MusesTheme.controlFill(context)
                                       : hasError
                                       ? colorScheme.errorContainer
                                       : colorScheme.primaryContainer,
@@ -164,7 +164,7 @@ class _ExtensionDetailPageState extends ConsumerState<ExtensionDetailPage> {
                                                 error,
                                                 stackTrace,
                                               ) => AppIcon(
-                                                context.isMornye
+                                                context.isMuses
                                                     ? (hasError
                                                           ? CupertinoIcons
                                                                 .exclamationmark_circle
@@ -182,7 +182,7 @@ class _ExtensionDetailPageState extends ConsumerState<ExtensionDetailPage> {
                                         ),
                                       )
                                     : AppIcon(
-                                        context.isMornye
+                                        context.isMuses
                                             ? (hasError
                                                   ? CupertinoIcons
                                                         .exclamationmark_circle
@@ -248,15 +248,15 @@ class _ExtensionDetailPageState extends ConsumerState<ExtensionDetailPage> {
                             ),
                           ],
                           const SizedBox(height: 16),
-                          if (context.isMornye)
+                          if (context.isMuses)
                             Divider(
-                              color: MornyeTheme.metadataDividerColor(context),
+                              color: MusesTheme.metadataDividerColor(context),
                             ),
                           _InfoRow(
                             label: context.l10n.extensionId,
                             value: extension.id,
                           ),
-                          if (!context.isMornye)
+                          if (!context.isMuses)
                             _InfoRow(
                               label: context.l10n.extensionsVersion(
                                 extension.version,
@@ -489,7 +489,7 @@ class _ExtensionDetailPageState extends ConsumerState<ExtensionDetailPage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         AppIcon(
-                          context.isMornye
+                          context.isMuses
                               ? CupertinoIcons.trash
                               : Icons.delete_outline,
                         ),

@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/app.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/theme/app_scroll_physics.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/app.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/theme_provider.dart';
+import 'package:muses/theme/app_scroll_physics.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -35,9 +35,9 @@ void main() {
       }
     });
 
-    test('is Mornye on macOS and Material on Windows and Linux', () {
+    test('is Muses on macOS and Material on Windows and Linux', () {
       simulateDesktop(TargetPlatform.macOS);
-      expect(themeStyleFromString(null), AppThemeStyle.mornye);
+      expect(themeStyleFromString(null), AppThemeStyle.muses);
       simulateDesktop(TargetPlatform.windows);
       expect(themeStyleFromString(null), AppThemeStyle.material);
       simulateDesktop(TargetPlatform.linux);
@@ -48,7 +48,7 @@ void main() {
       simulateDesktop(TargetPlatform.macOS);
       SharedPreferences.setMockInitialValues({});
       var prefs = await SharedPreferences.getInstance();
-      expect(loadBootstrapThemeSettings(prefs).style, AppThemeStyle.mornye);
+      expect(loadBootstrapThemeSettings(prefs).style, AppThemeStyle.muses);
 
       SharedPreferences.setMockInitialValues({kThemeStyleKey: 'material'});
       prefs = await SharedPreferences.getInstance();
@@ -106,7 +106,7 @@ void main() {
 
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       expect(await material(tester), isA<AndroidGlideScrollPhysics>());
-      // The Mornye style keeps the plain bounce there.
+      // The Muses style keeps the plain bounce there.
       expect(await physicsFor(tester), isNot(isA<AndroidGlideScrollPhysics>()));
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       final onIPhone = await material(tester);

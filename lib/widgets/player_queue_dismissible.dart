@@ -2,12 +2,12 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoColors, CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/queue_swipe.dart';
-import 'package:mornye/widgets/swipe_commit_haptic.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/queue_swipe.dart';
+import 'package:muses/widgets/swipe_commit_haptic.dart';
 
 /// Removing a row affects the queue only, never the song on disk.
 ///
@@ -74,8 +74,8 @@ class _PlayerQueueDismissibleState extends State<PlayerQueueDismissible>
   // disposed before it can remove anything.
   Future<bool> _confirmRemove() async {
     if (!MediaQuery.disableAnimationsOf(context)) {
-      if (context.isMornye) {
-        final motion = MornyeMotion.fast;
+      if (context.isMuses) {
+        final motion = MusesMotion.fast;
         _collapse.duration = motion.duration;
         _heightCurve.curve = motion.curve;
       } else {
@@ -118,16 +118,16 @@ class _PlayerQueueDismissibleState extends State<PlayerQueueDismissible>
     direction: widget.enabled
         ? DismissDirection.endToStart
         : DismissDirection.none,
-    dismissThresholds: context.isMornye
+    dismissThresholds: context.isMuses
         ? const {DismissDirection.endToStart: 0.5}
         : const {},
     onUpdate: (details) {
       _haptic.update(details.reached);
-      if (context.isMornye) _progress.value = details.progress;
+      if (context.isMuses) _progress.value = details.progress;
     },
     confirmDismiss: (_) => _confirmRemove(),
-    background: context.isMornye
-        ? _buildMornyeBackground(context)
+    background: context.isMuses
+        ? _buildMusesBackground(context)
         : Container(
             alignment: AlignmentDirectional.centerEnd,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -155,7 +155,7 @@ class _PlayerQueueDismissibleState extends State<PlayerQueueDismissible>
       actions: actions,
       enabled: widget.enabled,
       // Matches the row's corners, as the removal strip does.
-      borderRadius: context.isMornye
+      borderRadius: context.isMuses
           ? BorderRadius.circular(12)
           : widget.materialRadius,
       // One node, so screen readers find Play next on the row itself.
@@ -170,7 +170,7 @@ class _PlayerQueueDismissibleState extends State<PlayerQueueDismissible>
     );
   }
 
-  Widget _buildMornyeBackground(BuildContext context) => DecoratedBox(
+  Widget _buildMusesBackground(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: CupertinoColors.systemRed.resolveFrom(context),
       borderRadius: BorderRadius.circular(12),

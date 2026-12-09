@@ -3,10 +3,10 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/preference_blob_store.dart';
-import 'package:mornye/services/sqlite_helpers.dart' show normalizeLookupText;
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/preference_blob_store.dart';
+import 'package:muses/services/sqlite_helpers.dart' show normalizeLookupText;
+import 'package:muses/utils/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _key = 'autoplay_rotation_v1';

@@ -4,9 +4,9 @@ import 'dart:typed_data';
 
 import 'package:dart_smb2/dart_smb2.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/network_library_scanner.dart';
-import 'package:mornye/services/network_smb_client.dart';
-import 'package:mornye/services/network_storage_service.dart';
+import 'package:muses/services/network_library_scanner.dart';
+import 'package:muses/services/network_smb_client.dart';
+import 'package:muses/services/network_storage_service.dart';
 
 final _date = DateTime.utc(2026);
 

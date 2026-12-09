@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('LinkArrivingFiles');
 
@@ -338,7 +338,7 @@ class _Arrival {
   }
 
   void close() {
-    if (!_done.isCompleted) _fail('Mornye Link stopped');
+    if (!_done.isCompleted) _fail('Muses Link stopped');
     _timer.cancel();
   }
 }

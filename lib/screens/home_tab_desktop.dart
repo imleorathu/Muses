@@ -1,18 +1,18 @@
 part of 'home_tab.dart';
 
-/// Whether Home lays out for the Mornye style on a computer, where its own
+/// Whether Home lays out for the Muses style on a computer, where its own
 /// blocks sit on the window background like the matched shelves.
-bool _homeMornyeDesktop(BuildContext context) =>
-    context.isMornye && isDesktopPlatform;
+bool _homeMusesDesktop(BuildContext context) =>
+    context.isMuses && isDesktopPlatform;
 
-/// The widest a Mornye desktop list of rows grows on a wide pane.
+/// The widest a Muses desktop list of rows grows on a wide pane.
 const _homeDesktopRowsMaxWidth = 560.0;
 
-/// The hairline between Mornye desktop rows.
+/// The hairline between Muses desktop rows.
 Color _homeDesktopRule(ColorScheme scheme) =>
     scheme.onSurface.withValues(alpha: 0.15);
 
-/// A flat row of a Mornye desktop list: a gray glyph, a 13 pt title, an
+/// A flat row of a Muses desktop list: a gray glyph, a 13 pt title, an
 /// optional 11 pt gray line and [trailing]. A press dims it.
 class _HomeDesktopRow extends StatelessWidget {
   const _HomeDesktopRow({
@@ -216,7 +216,7 @@ class _HomeDesktopGlyphButton extends StatelessWidget {
   );
 }
 
-/// A thin progress track for Mornye desktop rows and cards.
+/// A thin progress track for Muses desktop rows and cards.
 class _HomeDesktopProgress extends StatelessWidget {
   const _HomeDesktopProgress({required this.value, this.semanticsLabel});
 

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/player_track_crossfade.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/player_track_crossfade.dart';
 
 double _opacity(WidgetTester tester, Finder finder) {
   var opacity = 1.0;
@@ -15,13 +15,13 @@ double _opacity(WidgetTester tester, Finder finder) {
 }
 
 void main() {
-  for (final (style, mornye) in [('Material', false), ('Mornye', true)]) {
+  for (final (style, muses) in [('Material', false), ('Muses', true)]) {
     for (final reducedMotion in [false, true]) {
       testWidgets('$style titles fade through without overlapping '
           '(reduced motion: $reducedMotion)', (tester) async {
         Widget app(String title) => MaterialApp(
-          theme: mornye
-              ? MornyeTheme.build(Brightness.light)
+          theme: muses
+              ? MusesTheme.build(Brightness.light)
               : AppTheme.light(),
           home: MediaQuery(
             data: MediaQueryData(disableAnimations: reducedMotion),

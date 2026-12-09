@@ -4,20 +4,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/album_track_time.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/library_settings_page.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/song_row_tap.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/album_track_time.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/library_settings_page.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/song_row_tap.dart';
 
 const _title = 'Tapping a song';
 const _playDescription =
@@ -37,7 +37,7 @@ class _Extensions extends ExtensionNotifier {
 
 Future<ProviderContainer> _pumpPage(
   WidgetTester tester, {
-  bool mornye = false,
+  bool muses = false,
   AppSettings settings = const AppSettings(),
   String target = _title,
 }) async {
@@ -58,7 +58,7 @@ Future<ProviderContainer> _pumpPage(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const LibrarySettingsPage(),
@@ -82,20 +82,20 @@ Finder _option(String label) => find.text(label).first;
 void main() {
   tearDown(() => debugDesktopPlatformOverride = null);
 
-  for (final mornye in [false, true]) {
-    testWidgets('album duration choices apply in place and persist ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('album duration choices apply in place and persist ($muses)', (
       tester,
     ) async {
       const title = 'Track duration in albums';
-      final container = await _pumpPage(tester, mornye: mornye, target: title);
+      final container = await _pumpPage(tester, muses: muses, target: title);
       final row = find.byWidgetPredicate(
         (w) => w is SettingsSegmentedRow && w.title == title,
       );
       expect(
         find.descendant(
           of: row,
-          matching: mornye
-              ? find.byType(MornyeSegmentedControl)
+          matching: muses
+              ? find.byType(MusesSegmentedControl)
               : find.byType(SettingsSegmentedChoice<String>),
         ),
         findsOneWidget,
@@ -129,11 +129,11 @@ void main() {
       }
     });
 
-    testWidgets('the album file format switch saves its value ($mornye)', (
+    testWidgets('the album file format switch saves its value ($muses)', (
       tester,
     ) async {
       const title = 'Show file format in albums';
-      final container = await _pumpPage(tester, mornye: mornye, target: title);
+      final container = await _pumpPage(tester, muses: muses, target: title);
       final row = find.byWidgetPredicate(
         (w) => w is SettingsSwitchItem && w.title == title,
       );
@@ -150,9 +150,9 @@ void main() {
     });
 
     testWidgets('the artist pictures switch is off, saves on and is found '
-        'by search ($mornye)', (tester) async {
+        'by search ($muses)', (tester) async {
       const title = 'Find artist pictures';
-      final container = await _pumpPage(tester, mornye: mornye, target: title);
+      final container = await _pumpPage(tester, muses: muses, target: title);
       final row = find.byWidgetPredicate(
         (w) => w is SettingsSwitchItem && w.title == title,
       );
@@ -179,18 +179,18 @@ void main() {
       );
     });
 
-    testWidgets('a two-way choice that opens details by default ($mornye)', (
+    testWidgets('a two-way choice that opens details by default ($muses)', (
       tester,
     ) async {
-      final container = await _pumpPage(tester, mornye: mornye);
+      final container = await _pumpPage(tester, muses: muses);
       final row = find.byWidgetPredicate(
         (w) => w is SettingsSearchTarget && w.label == _title,
       );
       expect(
         find.descendant(
           of: row,
-          matching: mornye
-              ? find.byType(MornyeSegmentedControl)
+          matching: muses
+              ? find.byType(MusesSegmentedControl)
               : find.byType(SettingsSegmentedChoice<String>),
         ),
         findsOneWidget,

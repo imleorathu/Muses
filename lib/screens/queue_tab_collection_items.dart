@@ -407,14 +407,14 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            color: context.isMornye
+            color: context.isMuses
                 ? iconBgColor ?? colorScheme.surfaceContainerHighest
                 : colorScheme.secondaryContainer,
             borderRadius: BorderRadius.circular(8),
           ),
           child: AppIcon(
             icon ?? Icons.folder,
-            color: context.isMornye
+            color: context.isMuses
                 ? Colors.white
                 : colorScheme.onSecondaryContainer,
             size: 28,
@@ -423,7 +423,7 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
 
     final card = AppContentCard(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      mornyeSurface: false,
+      musesSurface: false,
       onTap: onTap,
       onLongPress: onLongPress,
       child: Padding(
@@ -568,14 +568,14 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
         coverWidget ??
         Container(
           decoration: BoxDecoration(
-            color: context.isMornye
+            color: context.isMuses
                 ? iconBgColor ?? colorScheme.surfaceContainerHighest
                 : colorScheme.secondaryContainer,
             borderRadius: BorderRadius.circular(8),
           ),
           child: AppIcon(
             icon ?? Icons.folder,
-            color: context.isMornye
+            color: context.isMuses
                 ? Colors.white
                 : colorScheme.onSecondaryContainer,
             size: 40,
@@ -608,7 +608,7 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
     VoidCallback? onLongPress,
   }) {
     // A computer captions the tile as the album grid: two 13 pt lines.
-    final desktop = context.isMornye && isDesktopPlatform;
+    final desktop = context.isMuses && isDesktopPlatform;
     final dark = colorScheme.brightness == Brightness.dark;
     return Semantics(
       button: true,
@@ -636,7 +636,7 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              // Mornye's small body text is the secondary colour.
+              // Muses's small body text is the secondary colour.
               style: desktop
                   ? TextStyle(
                       fontSize: 13,

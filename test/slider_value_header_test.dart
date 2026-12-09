@@ -2,16 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/automix_settings.dart';
-import 'package:mornye/widgets/music_haptics_settings.dart';
-import 'package:mornye/widgets/playback_normalization_settings.dart';
-import 'package:mornye/widgets/slider_value_header.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/automix_settings.dart';
+import 'package:muses/widgets/music_haptics_settings.dart';
+import 'package:muses/widgets/playback_normalization_settings.dart';
+import 'package:muses/widgets/slider_value_header.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -19,7 +19,7 @@ void main() {
   Future<ProviderContainer> pump(
     WidgetTester tester,
     Widget child, {
-    bool mornye = false,
+    bool muses = false,
   }) async {
     final container = ProviderContainer(
       overrides: [
@@ -38,8 +38,8 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          theme: mornye
-              ? MornyeTheme.build(Brightness.light)
+          theme: muses
+              ? MusesTheme.build(Brightness.light)
               : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -52,7 +52,7 @@ void main() {
 
   /// The tonal pill around [value], if Material drew one.
   ShapeDecoration? pill(WidgetTester tester, String value) {
-    // Mornye's page transition draws its edge shadow in a DecoratedBox too.
+    // Muses's page transition draws its edge shadow in a DecoratedBox too.
     final boxes = find.ancestor(
       of: find.text(value),
       matching: find.byWidgetPredicate(
@@ -92,11 +92,11 @@ void main() {
     );
   });
 
-  testWidgets('Mornye shows the value as detail text', (tester) async {
+  testWidgets('Muses shows the value as detail text', (tester) async {
     await pump(
       tester,
       const SliderValueHeader(title: 'Strength', value: '40%'),
-      mornye: true,
+      muses: true,
     );
     expect(find.text('40%'), findsOneWidget);
     expect(pill(tester, '40%'), isNull);
@@ -125,7 +125,7 @@ void main() {
     },
   );
 
-  testWidgets('Mornye settings sliders keep their inline labels', (
+  testWidgets('Muses settings sliders keep their inline labels', (
     tester,
   ) async {
     await pump(
@@ -137,7 +137,7 @@ void main() {
           AutoMixSettings(),
         ],
       ),
-      mornye: true,
+      muses: true,
     );
     expect(find.text('Sensitivity: 50%'), findsOneWidget);
     expect(find.text('Pre-amp: 0 dB (target -18 LUFS)'), findsOneWidget);

@@ -6,21 +6,21 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/models/library_collections.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/services/collection_restore_codec.dart';
-import 'package:mornye/services/link/sync/link_collection_sync_schema.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/collection_track_batch.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
-import 'package:mornye/services/sqlite_native_snapshot.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/library_collections.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/services/collection_restore_codec.dart';
+import 'package:muses/services/link/sync/link_collection_sync_schema.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/collection_track_batch.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/services/sqlite_native_snapshot.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('LibraryCollectionsDb');
 
 const _dbFileName = 'library_collections.db';
 
-/// v3 adds Mornye Link change tracking (tables and triggers) beside the
+/// v3 adds Muses Link change tracking (tables and triggers) beside the
 /// unchanged collection tables.
 const _dbVersion = 3;
 

@@ -3,16 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/preview_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/preview_button.dart';
-import 'package:mornye/widgets/track_collection_quick_actions.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/preview_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/preview_button.dart';
+import 'package:muses/widgets/track_collection_quick_actions.dart';
 
 import 'support/app_icon_finder.dart';
 
@@ -95,11 +95,11 @@ void main() {
     });
   }
 
-  testWidgets('Mornye keeps its own button on a cover', (tester) async {
+  testWidgets('Muses keeps its own button on a cover', (tester) async {
     await pumpButton(
       tester,
       overArtwork: true,
-      theme: MornyeTheme.build(Brightness.dark),
+      theme: MusesTheme.build(Brightness.dark),
     );
     expect(findAppIcon(Icons.play_arrow), findsNothing);
   });

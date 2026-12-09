@@ -1,17 +1,17 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_text_field.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_text_field.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart';
 
 /// Width of the label column of the editor's fields in the desktop info
 /// layout.
 const double metadataEditorLabelWidth = 110;
 
 Color metadataEditorFieldFill(BuildContext context, ColorScheme cs) {
-  if (context.isMornye) return Colors.transparent;
+  if (context.isMuses) return Colors.transparent;
   final isDark = Theme.of(context).brightness == Brightness.dark;
   return isDark
       ? Color.alphaBlend(Colors.white.withValues(alpha: 0.05), cs.surface)
@@ -123,7 +123,7 @@ class MetadataTextField extends StatelessWidget {
               ),
             ),
           ),
-          if (context.isMornye) ...[
+          if (context.isMuses) ...[
             CupertinoTextField(
               controller: controller,
               keyboardType: keyboard,

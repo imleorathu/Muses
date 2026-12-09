@@ -20,11 +20,11 @@ publish = false
 
 [workspace.dependencies]
 image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
-mornye-core = { path = "crates/core" }
-mornye-extensions = { path = "crates/extensions" }
-mornye-network = { path = "crates/network" }
-mornye-providers = { path = "crates/providers" }
-mornye-cast = { path = "crates/cast" }
+muses-core = { path = "crates/core" }
+muses-extensions = { path = "crates/extensions" }
+muses-network = { path = "crates/network" }
+muses-providers = { path = "crates/providers" }
+muses-cast = { path = "crates/cast" }
 # Crates enable `bindgen` per target: rquickjs-sys ships Windows bindings.
 rquickjs = "=0.15.0"
 base64 = "0.23"
@@ -81,8 +81,8 @@ libc = "=0.2.191"
 windows-sys = "0.61"
 # Desktop library folder watching (crates/desktop).
 notify = "=9.0.0"
-# Mornye Link server (crates/link): HTTPS, WebSocket, mDNS, certificates.
-mornye-link = { path = "crates/link" }
+# Muses Link server (crates/link): HTTPS, WebSocket, mDNS, certificates.
+muses-link = { path = "crates/link" }
 hyper = { version = "=1.13.0", features = ["server", "http1"] }
 tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring", "tls12"] }
 tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
@@ -103,10 +103,10 @@ codegen-units = 1
 
 # Audio and image work is CPU bound and keeps the speed level: the Direct USB
 # resampler runs six times slower at "s". Costs about 0.4 MB on Android.
-[profile.release.package.mornye-mobile]
+[profile.release.package.muses-mobile]
 opt-level = 3
 
-[profile.release.package.mornye-core]
+[profile.release.package.muses-core]
 opt-level = 3
 
 [profile.release.package.claxon]

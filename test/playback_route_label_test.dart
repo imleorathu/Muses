@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/services/cast_output.dart';
-import 'package:mornye/widgets/playback_route_label.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/services/cast_output.dart';
+import 'package:muses/widgets/playback_route_label.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

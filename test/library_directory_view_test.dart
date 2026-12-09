@@ -6,27 +6,27 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/download_history.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/library_directory_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/library_directory_screen.dart';
-import 'package:mornye/services/library_directory_index.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/desktop/hover_play_button.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/library_directory_view.dart';
-import 'package:mornye/widgets/library_track_selection_bar.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/download_history.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/library_directory_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/library_directory_screen.dart';
+import 'package:muses/services/library_directory_index.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/desktop/hover_play_button.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/library_directory_view.dart';
+import 'package:muses/widgets/library_track_selection_bar.dart';
+import 'package:muses/widgets/track_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -81,7 +81,7 @@ Future<_Playback> _pump(
   LibraryDirectoryIndex? index,
   UnifiedLibraryItem Function(String id) song = _item,
   Widget? home,
-  bool mornye = false,
+  bool muses = false,
   bool desktop = false,
 }) async {
   debugDesktopPlatformOverride = desktop;
@@ -111,7 +111,7 @@ Future<_Playback> _pump(
         playbackProvider.overrideWith(() => playback),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home ?? const LibraryDirectoryScreen(),
@@ -285,14 +285,14 @@ void main() {
     expect(find.text('This folder is no longer in your Library'), findsOne);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('songs that fail to load say so (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('songs that fail to load say so (Muses: $muses)', (
       tester,
     ) async {
       var fail = true;
       await _pump(
         tester,
-        mornye: mornye,
+        muses: muses,
         song: (id) => fail ? throw StateError('unreadable') : _item(id),
       );
 
@@ -306,8 +306,8 @@ void main() {
     });
   }
 
-  testWidgets('Mornye lists folders and songs as flat rows', (tester) async {
-    await _pump(tester, mornye: true);
+  testWidgets('Muses lists folders and songs as flat rows', (tester) async {
+    await _pump(tester, muses: true);
 
     final rows = tester.widgetList<TrackCard>(find.byType(TrackCard));
     expect(rows, isNotEmpty);
@@ -452,10 +452,10 @@ void main() {
     expect(playback.starts.single, 0);
   });
 
-  testWidgets('Mornye on a computer lists folders as a compact file list', (
+  testWidgets('Muses on a computer lists folders as a compact file list', (
     tester,
   ) async {
-    final playback = await _pump(tester, mornye: true, desktop: true);
+    final playback = await _pump(tester, muses: true, desktop: true);
 
     // No cover grid, no phone cards and no artwork over the page.
     expect(find.byType(DesktopHoverPlayButton), findsNothing);
@@ -528,10 +528,10 @@ void main() {
     expect(playback.queues.single, [_paths['a1'], _paths['a2'], _paths['cue']]);
   });
 
-  testWidgets('Mornye on a computer shows no back button on a sidebar root', (
+  testWidgets('Muses on a computer shows no back button on a sidebar root', (
     tester,
   ) async {
-    await _pump(tester, mornye: true, desktop: true, home: const SizedBox());
+    await _pump(tester, muses: true, desktop: true, home: const SizedBox());
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
     unawaited(
       navigator.push(
@@ -553,10 +553,10 @@ void main() {
     expect(findByTooltip('Back'), findsOneWidget);
   });
 
-  testWidgets('Mornye on a computer says an empty Library in a gray line', (
+  testWidgets('Muses on a computer says an empty Library in a gray line', (
     tester,
   ) async {
-    await _pump(tester, mornye: true, desktop: true, index: _index(const {}));
+    await _pump(tester, muses: true, desktop: true, index: _index(const {}));
 
     expect(find.text('No folders yet'), findsOneWidget);
     expect(find.textContaining('Local Library settings'), findsOneWidget);

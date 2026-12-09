@@ -1,8 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoActivityIndicator;
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 /// Indeterminate loading only. Downloads/analysis keep their real progress.
 class AppLoadingIndicator extends StatelessWidget {
@@ -28,7 +28,7 @@ class AppLoadingIndicator extends StatelessWidget {
         TickerMode.valuesOf(context).enabled;
     return SizedBox.square(
       dimension: size,
-      child: !context.isMornye
+      child: !context.isMuses
           ? MaterialExpressiveScope(
               child: FittedBox(
                 child: M3ELoadingIndicator(

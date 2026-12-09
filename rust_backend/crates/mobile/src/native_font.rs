@@ -23,7 +23,7 @@ pub(crate) fn execute(
         hash.update(chunk);
     }
     check()?;
-    Ok(json!({"sha256": mornye_core::lower_hex(&hash.finalize())}))
+    Ok(json!({"sha256": muses_core::lower_hex(&hash.finalize())}))
 }
 
 fn validate(bytes: &[u8]) -> Result<(), &'static str> {
@@ -115,7 +115,7 @@ mod tests {
         bytes[MAX_BYTES - 1] = 42;
         assert_eq!(
             execute(&bytes, &|| Ok(())).unwrap(),
-            json!({"sha256": mornye_core::lower_hex(&Sha256::digest(&bytes))})
+            json!({"sha256": muses_core::lower_hex(&Sha256::digest(&bytes))})
         );
         let total_chunks = bytes.len() / HASH_CHUNK_BYTES;
         for cancel_at in [0, 2, total_chunks + 1] {

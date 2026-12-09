@@ -1,11 +1,11 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart'
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart'
     show DesktopScopeCapsule;
 
 /// A single tonal selection inside a sheet, without a second glass layer.
@@ -42,7 +42,7 @@ class AppChoiceChip extends StatelessWidget {
         ),
       );
     }
-    if (!context.isMornye) {
+    if (!context.isMuses) {
       final icon = this.icon == null ? null : symbolIconWidget(this.icon!);
       final content = count == null
           ? label
@@ -95,8 +95,8 @@ class AppChoiceChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         color: selected
             ? scheme.primary.withValues(alpha: 0.12)
-            : MornyeTheme.controlFill(context),
-        disabledColor: MornyeTheme.controlFill(context, enabled: false),
+            : MusesTheme.controlFill(context),
+        disabledColor: MusesTheme.controlFill(context, enabled: false),
         onPressed: onSelected == null ? null : () => onSelected!(!selected),
         child: DefaultTextStyle(
           style: Theme.of(context).textTheme.bodyMedium!.copyWith(

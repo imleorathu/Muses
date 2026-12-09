@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/motion_artwork_store.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/player_motion_artwork_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/motion_artwork_store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -176,7 +176,7 @@ void main() {
               (await File(path).readAsBytes()).single == 2,
           download: (_, _) async => throw StateError('must not download'),
         );
-        const channel = MethodChannel('com.zarz.mornye/backend');
+        const channel = MethodChannel('com.musesapp.muses/backend');
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         messenger.setMockMethodCallHandler(channel, (call) async {

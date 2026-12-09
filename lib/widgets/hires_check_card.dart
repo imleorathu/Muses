@@ -1,21 +1,21 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/hires_check_service.dart';
-import 'package:mornye/services/audio_analysis_jobs.dart';
-import 'package:mornye/services/network_audio_analysis_input.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/user_facing_error.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart';
-import 'package:mornye/widgets/settings_form.dart' show SettingsFormPushButton;
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/hires_report_content.dart';
-import 'package:mornye/widgets/hires_report_view.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/hires_check_service.dart';
+import 'package:muses/services/audio_analysis_jobs.dart';
+import 'package:muses/services/network_audio_analysis_input.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/user_facing_error.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart';
+import 'package:muses/widgets/settings_form.dart' show SettingsFormPushButton;
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/hires_report_content.dart';
+import 'package:muses/widgets/hires_report_view.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// On-demand inspection of one whole FLAC/WAV file: integrity, real bit
@@ -125,7 +125,7 @@ class _HiResCheckCardState extends State<HiResCheckCard> {
     final l10n = context.l10n;
     final result = _result;
     final report = result?.report;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final onShare = result != null && result.supported && report != null
         ? () => _share(result, report)
         : null;
@@ -193,7 +193,7 @@ class _HiResCheckCardState extends State<HiResCheckCard> {
       color: settingsGroupColor(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
-        padding: EdgeInsets.all(mornye ? 20 : 16),
+        padding: EdgeInsets.all(muses ? 20 : 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -214,7 +214,7 @@ class _HiResCheckCardState extends State<HiResCheckCard> {
                     height: 20,
                     child: AppLoadingIndicator(size: 20, strokeWidth: 2.5),
                   )
-                else if (mornye && (result != null || _error != null)) ...[
+                else if (muses && (result != null || _error != null)) ...[
                   if (onShare != null)
                     Tooltip(
                       message: l10n.hiResReportShare,
@@ -284,7 +284,7 @@ class _HiResCheckCardState extends State<HiResCheckCard> {
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
-                child: mornye
+                child: muses
                     ? AppActionButton(
                         outlined: true,
                         tonal: true,

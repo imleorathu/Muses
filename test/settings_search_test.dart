@@ -7,16 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/about_page.dart';
-import 'package:mornye/screens/settings/settings_tab.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/about_page.dart';
+import 'package:muses/screens/settings/settings_tab.dart';
+import 'package:muses/services/app_remote_config_service.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/page_back.dart';
 
@@ -67,8 +67,8 @@ void main() {
     },
   };
 
-  for (final mornye in [false, true]) {
-    testWidgets('support row updates cached progress after refresh ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('support row updates cached progress after refresh ($muses)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({
@@ -81,7 +81,7 @@ void main() {
       await pumpSettings(
         tester,
         service: service,
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
       );
       final support = find.byWidgetPredicate(
         (widget) =>
@@ -146,13 +146,13 @@ void main() {
     );
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('broad search builds only visible grouped results ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('broad search builds only visible grouped results ($muses)', (
       tester,
     ) async {
       await pumpSettings(
         tester,
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
       );
       await tester.enterText(find.byType(TextField), 'a');
       await tester.pump();

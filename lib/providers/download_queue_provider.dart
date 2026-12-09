@@ -6,84 +6,84 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/services/network_download_staging.dart';
+import 'package:muses/services/network_download_staging.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/models/download_result.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart'
+import 'package:muses/models/download_item.dart';
+import 'package:muses/models/download_result.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/local_library_provider.dart'
     show localLibraryProvider;
-import 'package:mornye/providers/download_lyrics_translation_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
-import 'package:mornye/providers/download_verification_retry_guard.dart';
-import 'package:mornye/providers/download_queue_state.dart';
-import 'package:mornye/providers/download_queue_policy.dart';
-import 'package:mornye/services/download_queue_persistence.dart';
-import 'package:mornye/providers/download_progress.dart';
-import 'package:mornye/services/download_file_finalizer.dart';
-import 'package:mornye/services/download_container_finalizer.dart';
-import 'package:mornye/services/download_completion_audio.dart';
-import 'package:mornye/services/download_metadata_resolver.dart';
-import 'package:mornye/services/download_metadata_embedding.dart';
-import 'package:mornye/services/download_saf_file_replacer.dart';
-import 'package:mornye/services/download_connectivity_policy.dart';
-import 'package:mornye/services/connectivity_monitor.dart';
-import 'package:mornye/services/download_keep_awake.dart';
-import 'package:mornye/services/download_scheduler.dart';
-import 'package:mornye/services/download_retry_backoff.dart';
-import 'package:mornye/services/source_deletion_events.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/download_request_payload.dart';
-import 'package:mornye/services/folder_cover_file.dart';
-import 'package:mornye/services/folder_path_template.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_reorganizer.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/download_motion_artwork_source.dart';
-import 'package:mornye/services/ffmpeg_conversion.dart';
-import 'package:mornye/services/ffmpeg_decryption.dart';
-import 'package:mornye/services/ffmpeg_models.dart';
-import 'package:mornye/services/ffmpeg_probe.dart';
-import 'package:mornye/services/hires_check_service.dart';
-import 'package:mornye/services/replaygain_service.dart';
-import 'package:mornye/services/album_replaygain_readiness.dart';
-import 'package:mornye/services/notification_service.dart';
-import 'package:mornye/services/verification_notification.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/desktop_folders.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/utils/saf_display_path.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
-import 'package:mornye/utils/int_utils.dart';
-import 'package:mornye/utils/path_match_keys.dart';
-import 'package:mornye/controllers/extension_auth_launcher.dart';
-import 'package:mornye/utils/download_error_type.dart';
-import 'package:mornye/utils/lyrics_metadata_helper.dart';
-import 'package:mornye/utils/progress_stream_poller.dart';
+import 'package:muses/providers/download_lyrics_translation_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/player_motion_artwork_provider.dart';
+import 'package:muses/providers/download_verification_retry_guard.dart';
+import 'package:muses/providers/download_queue_state.dart';
+import 'package:muses/providers/download_queue_policy.dart';
+import 'package:muses/services/download_queue_persistence.dart';
+import 'package:muses/providers/download_progress.dart';
+import 'package:muses/services/download_file_finalizer.dart';
+import 'package:muses/services/download_container_finalizer.dart';
+import 'package:muses/services/download_completion_audio.dart';
+import 'package:muses/services/download_metadata_resolver.dart';
+import 'package:muses/services/download_metadata_embedding.dart';
+import 'package:muses/services/download_saf_file_replacer.dart';
+import 'package:muses/services/download_connectivity_policy.dart';
+import 'package:muses/services/connectivity_monitor.dart';
+import 'package:muses/services/download_keep_awake.dart';
+import 'package:muses/services/download_scheduler.dart';
+import 'package:muses/services/download_retry_backoff.dart';
+import 'package:muses/services/source_deletion_events.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/download_request_payload.dart';
+import 'package:muses/services/folder_cover_file.dart';
+import 'package:muses/services/folder_path_template.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_reorganizer.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/download_motion_artwork_source.dart';
+import 'package:muses/services/ffmpeg_conversion.dart';
+import 'package:muses/services/ffmpeg_decryption.dart';
+import 'package:muses/services/ffmpeg_models.dart';
+import 'package:muses/services/ffmpeg_probe.dart';
+import 'package:muses/services/hires_check_service.dart';
+import 'package:muses/services/replaygain_service.dart';
+import 'package:muses/services/album_replaygain_readiness.dart';
+import 'package:muses/services/notification_service.dart';
+import 'package:muses/services/verification_notification.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/file_access.dart';
+import 'package:muses/utils/saf_display_path.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/utils/audio_conversion_utils.dart';
+import 'package:muses/utils/int_utils.dart';
+import 'package:muses/utils/path_match_keys.dart';
+import 'package:muses/controllers/extension_auth_launcher.dart';
+import 'package:muses/utils/download_error_type.dart';
+import 'package:muses/utils/lyrics_metadata_helper.dart';
+import 'package:muses/utils/progress_stream_poller.dart';
 
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/services/native_download_history.dart';
-import 'package:mornye/services/native_download_worker_monitor.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/services/native_download_history.dart';
+import 'package:muses/services/native_download_worker_monitor.dart';
 
-export 'package:mornye/providers/download_history_provider.dart';
-export 'package:mornye/providers/download_queue_policy.dart';
-export 'package:mornye/providers/download_queue_state.dart';
-export 'package:mornye/services/download_metadata_resolver.dart'
+export 'package:muses/providers/download_history_provider.dart';
+export 'package:muses/providers/download_queue_policy.dart';
+export 'package:muses/providers/download_queue_state.dart';
+export 'package:muses/services/download_metadata_resolver.dart'
     show copyTrackWithResolvedMetadata;
-export 'package:mornye/services/download_queue_persistence.dart'
+export 'package:muses/services/download_queue_persistence.dart'
     show encodeDownloadQueueItemForPersistence, downloadQueuePersistenceStatus;
 
-export 'package:mornye/services/history_database.dart'
+export 'package:muses/services/history_database.dart'
     show HistoryLookupRequest, HistoryBatchLookupRequest;
-export 'package:mornye/services/library_reorganizer.dart'
+export 'package:muses/services/library_reorganizer.dart'
     show
         LibraryReorganizationMove,
         LibraryReorganizationPlan,
@@ -111,7 +111,7 @@ final _multiUnderscoreRegex = RegExp(r'_+');
 
 double _log10(num x) => log(x) / ln10;
 final _yearRegex = RegExp(r'^(\d{4})');
-const _defaultOutputFolderName = 'Mornye';
+const _defaultOutputFolderName = 'Muses';
 const _defaultAndroidDownloadSubpath = 'Download/$_defaultOutputFolderName';
 const _maxSafFilenameUtf8Bytes = 180;
 const _maxSafDirSegmentUtf8Bytes = 120;
@@ -1607,7 +1607,7 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
       final buffer = StringBuffer();
 
       if (!fileExists) {
-        buffer.writeln('# Mornye Failed Downloads');
+        buffer.writeln('# Muses Failed Downloads');
         buffer.writeln('# Date: $dateStr');
         buffer.writeln('#');
         buffer.writeln('# Format: [Time] Track - Artist | URL | Error');

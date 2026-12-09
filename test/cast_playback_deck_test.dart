@@ -5,9 +5,9 @@ import 'package:audio_service/audio_service.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/cast_output.dart';
-import 'package:mornye/services/cast_playback_deck.dart';
-import 'package:mornye/services/playback_deck.dart';
+import 'package:muses/services/cast_output.dart';
+import 'package:muses/services/cast_playback_deck.dart';
+import 'package:muses/services/playback_deck.dart';
 
 /// A receiver that takes the audio's address and then says nothing.
 class _StuckLoadTransport implements CastTransport {

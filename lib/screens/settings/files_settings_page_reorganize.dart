@@ -228,8 +228,8 @@ class _ReorganizeConfirmDialog extends StatelessWidget {
                       children: [
                         // Mirrors in right-to-left layouts, unlike a text arrow.
                         AppIcon(
-                          context.isMornye
-                              ? mornyeArrowForward
+                          context.isMuses
+                              ? musesArrowForward
                               : Icons.arrow_forward_rounded,
                           size: arrowSize,
                           color: colorScheme.primary,

@@ -4,29 +4,29 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/link/features/link_library_lookup.dart';
-import 'package:mornye/providers/deleted_library_files.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/utils/file_access.dart' show deleteFile, fileExists;
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/providers/network_offline_provider.dart';
-import 'package:mornye/services/network_offline_saver.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/link/link_library_actions.dart';
-import 'package:mornye/services/link/link_library_jobs.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/link/features/link_library_lookup.dart';
+import 'package:muses/providers/deleted_library_files.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/utils/file_access.dart' show deleteFile, fileExists;
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/providers/network_offline_provider.dart';
+import 'package:muses/services/network_offline_saver.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/link/link_library_actions.dart';
+import 'package:muses/services/link/link_library_jobs.dart';
 
-export 'package:mornye/services/network_offline_saver.dart'
+export 'package:muses/services/network_offline_saver.dart'
     show canSaveNetworkOfflineSource;
 
 String offlineDeviceFilterLabel(BuildContext context) =>

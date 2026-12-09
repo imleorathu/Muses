@@ -3,30 +3,30 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/screens/artist_screen.dart';
-import 'package:mornye/screens/weekly_releases_screen.dart';
-import 'package:mornye/services/cover_cache_manager.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_shape.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/artist_album_sections.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/detail_header.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/shelf_tile_ink.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/screens/artist_screen.dart';
+import 'package:muses/screens/weekly_releases_screen.dart';
+import 'package:muses/services/cover_cache_manager.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_shape.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/artist_album_sections.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/detail_header.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/shelf_tile_ink.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
 
 class FavoriteArtistsScreen extends ConsumerWidget {
   const FavoriteArtistsScreen({super.key});
@@ -44,13 +44,13 @@ class FavoriteArtistsScreen extends ConsumerWidget {
         extension.id: extension.displayName,
     };
     final colorScheme = Theme.of(context).colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     String? providerName(CollectionArtistEntry artist) =>
         artist.providerId == null || artist.providerId!.isEmpty
         ? null
         : extensionNames[artist.providerId] ?? artist.providerId!;
 
-    if (mornye && isDesktopPlatform) {
+    if (muses && isDesktopPlatform) {
       return Scaffold(
         body: CustomScrollView(
           slivers: [
@@ -99,7 +99,7 @@ class FavoriteArtistsScreen extends ConsumerWidget {
               children: [
                 SettingsItem(
                   icon: Icons.new_releases_outlined,
-                  showIconInMornye: true,
+                  showIconInMuses: true,
                   title: context.l10n.weeklyReleases,
                   subtitle: context.l10n.weeklyReleasesDescription,
                   showDivider: false,
@@ -122,11 +122,11 @@ class FavoriteArtistsScreen extends ConsumerWidget {
           else
             SliverPadding(
               padding: EdgeInsets.symmetric(
-                horizontal: wideListInset(context) + (mornye ? 0 : 16),
+                horizontal: wideListInset(context) + (muses ? 0 : 16),
               ),
               sliver: SliverList.separated(
                 itemCount: artists.length,
-                separatorBuilder: (_, _) => mornye
+                separatorBuilder: (_, _) => muses
                     ? const Divider(height: 1)
                     : const SizedBox(height: 2),
                 itemBuilder: (context, index) {
@@ -158,7 +158,7 @@ class FavoriteArtistsScreen extends ConsumerWidget {
                     ),
                     onTap: () => _openArtist(context, artist),
                   );
-                  if (mornye) return tile;
+                  if (muses) return tile;
                   return Material(
                     color: settingsGroupColor(context),
                     clipBehavior: Clip.antiAlias,

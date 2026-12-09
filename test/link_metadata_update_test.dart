@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/download_history.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/services/link/features/link_metadata_update.dart';
-import 'package:mornye/services/link/features/link_save_offline.dart';
-import 'package:mornye/services/link/features/link_track_refs.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/metadata_persistence_service.dart';
+import 'package:muses/models/download_history.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/services/link/features/link_metadata_update.dart';
+import 'package:muses/services/link/features/link_save_offline.dart';
+import 'package:muses/services/link/features/link_track_refs.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/metadata_persistence_service.dart';
 
 const _server = LinkServerRecord(
   serverId: 'host-a',

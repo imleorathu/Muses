@@ -4,10 +4,10 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/player_artwork.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/player_artwork.dart';
 
 // The shared cover store keeps its warm-up for the rest of the isolate, so
 // this test lives in a file of its own.

@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/local_track_redownload_service.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_database.dart' show LibraryDatabase;
-import 'package:mornye/services/playable_media.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/local_track_redownload_service.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_database.dart' show LibraryDatabase;
+import 'package:muses/services/playable_media.dart';
 
 /// Keeps one file lookup for an unchanged, ordered collection selection.
 @immutable

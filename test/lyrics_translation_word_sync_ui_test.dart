@@ -5,13 +5,13 @@ import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/lyrics_translation_alignment.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/widgets/player_lyrics.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/lyrics_translation.dart';
+import 'package:muses/services/lyrics_translation_alignment.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/widgets/player_lyrics.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _source = ParsedLyrics(
@@ -104,10 +104,10 @@ Future<List<int>> _pixels(
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       for (final aiRomaji in [false, true]) {
         testWidgets('translation and pronunciation share pause/seek clock '
-            '(desktop=$desktop, mornye=$mornye, ai=$aiRomaji)', (tester) async {
+            '(desktop=$desktop, muses=$muses, ai=$aiRomaji)', (tester) async {
           debugDesktopPlatformOverride = desktop;
           addTearDown(() => debugDesktopPlatformOverride = null);
           tester.view.physicalSize = Size(desktop ? 1200 : 390, 800);
@@ -139,8 +139,8 @@ void main() {
               ],
             ],
           );
-          final theme = mornye
-              ? MornyeTheme.build(Brightness.dark)
+          final theme = muses
+              ? MusesTheme.build(Brightness.dark)
               : ThemeData.dark();
           await tester.pumpWidget(
             ProviderScope(

@@ -3,14 +3,14 @@ import 'dart:io';
 
 import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit_config.dart';
 import 'package:flutter/foundation.dart';
-import 'package:mornye/models/ffmpeg_models.dart';
-import 'package:mornye/services/audiobooks/audiobook_names.dart';
-import 'package:mornye/services/ffmpeg_support.dart';
-import 'package:mornye/services/media_chapters.dart';
-import 'package:mornye/services/network_metadata_service.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/ffmpeg_models.dart';
+import 'package:muses/services/audiobooks/audiobook_names.dart';
+import 'package:muses/services/ffmpeg_support.dart';
+import 'package:muses/services/media_chapters.dart';
+import 'package:muses/services/network_metadata_service.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('AudiobookProbe');
 

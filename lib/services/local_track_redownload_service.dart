@@ -1,9 +1,9 @@
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/extension.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/platform_bridge.dart';
+import 'package:muses/models/download_item.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/extension.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/platform_bridge.dart';
 
 class LocalTrackRedownloadResolution {
   final Track? match;

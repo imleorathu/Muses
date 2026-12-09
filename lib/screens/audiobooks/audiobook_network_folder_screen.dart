@@ -1,29 +1,29 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/audiobook_provider.dart';
-import 'package:mornye/screens/network_storage_screen.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/audiobooks/audiobook_add_folder.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/audiobook_provider.dart';
+import 'package:muses/screens/network_storage_screen.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/audiobooks/audiobook_add_folder.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopHairline;
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart'
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart'
     show networkDesktopInset;
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// Picks a folder on a saved network storage server for audiobooks: first
 /// the server, then its folders one level at a time. Pops with the folder
@@ -192,7 +192,7 @@ class _AudiobookNetworkFolderScreenState
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _up();
       },
-      child: MornyeSettingsTheme(
+      child: MusesSettingsTheme(
         child: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -260,7 +260,7 @@ class _AudiobookNetworkFolderScreenState
               SettingsItem(
                 key: ValueKey('audiobook-server:${connection.id}'),
                 icon: Icons.cloud_outlined,
-                showIconInMornye: true,
+                showIconInMuses: true,
                 title: connection.name,
                 subtitle: connection.root.host,
                 trailing: const AppIcon.adaptive(Icons.chevron_right),
@@ -442,7 +442,7 @@ class _AudiobookNetworkFolderScreenState
   }
 }
 
-bool _desktop(BuildContext context) => context.isMornye && isDesktopPlatform;
+bool _desktop(BuildContext context) => context.isMuses && isDesktopPlatform;
 
 /// The small gray chevron at the end of a row that opens a folder.
 class _DesktopChevron extends StatelessWidget {

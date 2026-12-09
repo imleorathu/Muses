@@ -5,13 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart'
     show M3EExtendedFab;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/setup_screen.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_folders.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/setup_screen.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,7 +34,7 @@ void main() {
     debugDesktopMusicDirectoryOverride = null;
   });
 
-  Future<void> pumpSetup(WidgetTester tester, {required bool mornye}) async {
+  Future<void> pumpSetup(WidgetTester tester, {required bool muses}) async {
     tester.view.physicalSize = const Size(1400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -42,7 +42,7 @@ void main() {
       ProviderScope(
         overrides: [settingsProvider.overrideWith(_Settings.new)],
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -58,10 +58,10 @@ void main() {
     matching: find.byType(CupertinoButton),
   );
 
-  testWidgets('a Mornye computer shows setup as a small centered panel', (
+  testWidgets('a Muses computer shows setup as a small centered panel', (
     tester,
   ) async {
-    await pumpSetup(tester, mornye: true);
+    await pumpSetup(tester, muses: true);
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.byType(M3EExtendedFab), findsNothing);
     expect(find.byType(AppProgressIndicator), findsNothing);
@@ -72,10 +72,10 @@ void main() {
     expect(tester.getSize(next).height, 28);
     expect(
       tester.widget<CupertinoButton>(next).color,
-      MornyeTheme.build(Brightness.dark).colorScheme.primary,
+      MusesTheme.build(Brightness.dark).colorScheme.primary,
     );
     expect(tester.getTopRight(next).dx, lessThanOrEqualTo(700 + 220));
-    final title = tester.widget<Text>(find.text('Mornye'));
+    final title = tester.widget<Text>(find.text('Muses'));
     expect(title.style?.fontSize, 26);
 
     await tester.tap(next);
@@ -96,7 +96,7 @@ void main() {
 
     await tester.tap(pushButton('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('/Users/listener/Music/Mornye'), findsOneWidget);
+    expect(find.text('/Users/listener/Music/Muses'), findsOneWidget);
     expect(pushButton('Change folder'), findsOneWidget);
     expect(pushButton('Get Started'), findsOneWidget);
     expect(
@@ -112,7 +112,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('Material computer setup keeps its wizard', (tester) async {
-    await pumpSetup(tester, mornye: false);
+    await pumpSetup(tester, muses: false);
     expect(find.text('1/3'), findsOneWidget);
     expect(find.byType(AppProgressIndicator), findsOneWidget);
     expect(
@@ -123,7 +123,7 @@ void main() {
     expect(find.byType(CupertinoButton), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  testWidgets('phone setup keeps its wizard in the Mornye style', (
+  testWidgets('phone setup keeps its wizard in the Muses style', (
     tester,
   ) async {
     debugDesktopPlatformOverride = false;
@@ -136,7 +136,7 @@ void main() {
       (_) async => PermissionStatus.granted.index,
     );
     addTearDown(() => messenger.setMockMethodCallHandler(permissions, null));
-    await pumpSetup(tester, mornye: true);
+    await pumpSetup(tester, muses: true);
     expect(find.text('1/4'), findsOneWidget);
     expect(find.byType(AppProgressIndicator), findsOneWidget);
     expect(find.text('Back'), findsNothing);

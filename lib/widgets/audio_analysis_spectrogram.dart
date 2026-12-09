@@ -291,10 +291,10 @@ class _SpectrogramView extends StatelessWidget {
       ),
     );
     // The plot stays black in both appearances; its controls need matching
-    // contrast even when the surrounding Mornye page uses the light theme.
-    return context.isMornye
+    // contrast even when the surrounding Muses page uses the light theme.
+    return context.isMuses
         ? Theme(
-            data: MornyeTheme.fromContext(context, brightness: Brightness.dark),
+            data: MusesTheme.fromContext(context, brightness: Brightness.dark),
             child: card,
           )
         : card;

@@ -1,7 +1,7 @@
 use super::{Check, LyricsError};
-use mornye_core::app_version::AppVersion;
-use mornye_core::lyrics::{decode_document, decode_response, errors};
-use mornye_network::{HttpRequest, HttpStream, NetworkService, NetworkSession};
+use muses_core::app_version::AppVersion;
+use muses_core::lyrics::{decode_document, decode_response, errors};
+use muses_network::{HttpRequest, HttpStream, NetworkService, NetworkSession};
 use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
 use std::sync::Arc;

@@ -6,16 +6,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/explore_cache_store.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/home_feed_region_setting.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/explore_cache_store.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/home_feed_region_setting.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/preference_blob_fixture.dart';
 
@@ -89,7 +89,7 @@ Future<void> _until(bool Function() condition) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late Map<String, dynamic> settings;
@@ -290,8 +290,8 @@ void main() {
     },
   );
 
-  for (final mornye in [false, true]) {
-    testWidgets('country picker saves a country with either theme ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('country picker saves a country with either theme ($muses)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -304,7 +304,7 @@ void main() {
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
             builder: (_, child) => AppScaffoldMessenger(child: child!),
             home: const Scaffold(
               body: SettingsGroup(children: [HomeFeedRegionSetting()]),

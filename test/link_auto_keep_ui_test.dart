@@ -1,21 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/library_tracks_folder_screen.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/services/link/features/link_auto_keep.dart';
-import 'package:mornye/services/link/features/link_phone_client.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/library_tracks_folder_screen.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/services/link/features/link_auto_keep.dart';
+import 'package:muses/services/link/features/link_phone_client.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/album_detail_header.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -78,7 +78,7 @@ void main() {
 
   Future<void> open(
     WidgetTester tester, {
-    required bool mornye,
+    required bool muses,
     required LibraryTracksFolderMode mode,
     LinkClientApi? client,
   }) async {
@@ -104,7 +104,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: LibraryTracksFolderScreen(
@@ -122,16 +122,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final (mode, collection) in [
       (LibraryTracksFolderMode.playlist, linkKeptPlaylist('mix')),
       (LibraryTracksFolderMode.loved, linkKeptLoved),
     ]) {
       testWidgets('keeps ${mode.name} on this phone from its menu '
-          '(Mornye: $mornye)', (tester) async {
+          '(Muses: $muses)', (tester) async {
         await open(
           tester,
-          mornye: mornye,
+          muses: muses,
           mode: mode,
           client: FakeLinkClient(),
         );
@@ -150,9 +150,9 @@ void main() {
               find.ancestor(of: sign, matching: find.byType(Opacity)).first,
             )
             .opacity;
-        // Material fades the label in on the effects spring; the Mornye
+        // Material fades the label in on the effects spring; the Muses
         // header meta stays still.
-        expect(opacity(), mornye ? 1 : lessThan(1));
+        expect(opacity(), muses ? 1 : lessThan(1));
         await tester.pumpAndSettle();
         expect(opacity(), 1);
         expect(
@@ -172,12 +172,12 @@ void main() {
       });
     }
 
-    testWidgets('no keep entry without a paired computer (Mornye: $mornye)', (
+    testWidgets('no keep entry without a paired computer (Muses: $muses)', (
       tester,
     ) async {
       await open(
         tester,
-        mornye: mornye,
+        muses: muses,
         mode: LibraryTracksFolderMode.playlist,
       );
       await openMenu(tester);
@@ -192,7 +192,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       LinkKeptCollections.prefsKey: [linkKeptPlaylist('mix')],
     });
-    await open(tester, mornye: false, mode: LibraryTracksFolderMode.playlist);
+    await open(tester, muses: false, mode: LibraryTracksFolderMode.playlist);
     final sign = find.text('Kept on this phone');
     expect(sign, findsOneWidget);
     final builder = tester.widget<TweenAnimationBuilder<double>>(

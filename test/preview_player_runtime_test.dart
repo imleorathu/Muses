@@ -4,11 +4,11 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/preview_player_provider.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/services/playback_deck.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/preview_player_provider.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/services/playback_deck.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -103,8 +103,8 @@ void main() {
   });
 
   group('deferred preview links', () {
-    const backend = MethodChannel('com.zarz.mornye/backend');
-    const link = 'mornye-preview:example-provider/track%2F1';
+    const backend = MethodChannel('com.musesapp.muses/backend');
+    const link = 'muses-preview:example-provider/track%2F1';
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     tearDown(() => messenger.setMockMethodCallHandler(backend, null));
@@ -251,7 +251,7 @@ void main() {
   });
 
   group('reading a preview link again', () {
-    const backend = MethodChannel('com.zarz.mornye/backend');
+    const backend = MethodChannel('com.musesapp.muses/backend');
     const old = 'https://e.test/old.mp3';
     const song = Track(
       id: 'song-1',

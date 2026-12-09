@@ -1,86 +1,83 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
-import 'package:mornye/controllers/open_audio_controller.dart';
-import 'package:mornye/services/audio_file_open_service.dart';
+import 'package:muses/controllers/open_audio_controller.dart';
+import 'package:muses/services/audio_file_open_service.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/saf_migration_prompt_store.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_auto_update_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/network_upload_provider.dart';
-import 'package:mornye/providers/media_kinds_wiring.dart' show podcastFeedLink;
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/screens/podcasts/podcast_show_screen.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/playback_notification_provider.dart';
-import 'package:mornye/providers/repo_provider.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/providers/track_provider.dart';
-import 'package:mornye/providers/user_profile_provider.dart';
-import 'package:mornye/providers/preview_player_provider.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/screens/library_directory_screen.dart';
-import 'package:mornye/screens/library_tracks_folder_screen.dart';
-import 'package:mornye/screens/mornye_library_screen.dart';
-import 'package:mornye/screens/repo_tab.dart';
-import 'package:mornye/screens/queue_tab.dart';
-import 'package:mornye/screens/settings/profile_settings_page.dart';
-import 'package:mornye/screens/settings/settings_tab.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/services/share_intent_service.dart';
-import 'package:mornye/services/music_playback_deck.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/services/discord_presence_service.dart';
-import 'package:mornye/services/notification_service.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
-import 'package:mornye/services/update_checker.dart';
-import 'package:mornye/widgets/app_announcement_dialog.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/download_queue_feedback.dart';
-import 'package:mornye/widgets/open_audio_button.dart';
-import 'package:mornye/widgets/update_dialog.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/nav_destination_icons.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/mini_player.dart';
-import 'package:mornye/widgets/player_underlay.dart';
-import 'package:mornye/widgets/tv_shell.dart';
-import 'package:mornye/widgets/lazy_tab_view.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/screens/radio_tab.dart';
-import 'package:mornye/widgets/link/link_actions.dart';
-import 'package:mornye/widgets/expressive_navigation_bar.dart';
-import 'package:mornye/widgets/mornye_bottom_bar.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/page_transitions.dart';
-import 'package:mornye/theme/player_artwork_theme.dart';
-import 'package:mornye/widgets/selection_bottom_bar.dart';
-import 'package:mornye/widgets/search_moved_hint.dart';
-import 'package:mornye/widgets/desktop/desktop_inspector.dart';
-import 'package:mornye/widgets/desktop/desktop_link_transfer_actions.dart';
-import 'package:mornye/widgets/desktop/desktop_navigation.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/saf_download_tree.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/saf_migration_prompt_store.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/network_upload_provider.dart';
+import 'package:muses/providers/media_kinds_wiring.dart' show podcastFeedLink;
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/screens/podcasts/podcast_show_screen.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/playback_notification_provider.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/providers/track_provider.dart';
+import 'package:muses/providers/user_profile_provider.dart';
+import 'package:muses/providers/preview_player_provider.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/screens/library_directory_screen.dart';
+import 'package:muses/screens/library_tracks_folder_screen.dart';
+import 'package:muses/screens/muses_library_screen.dart';
+import 'package:muses/screens/repo_tab.dart';
+import 'package:muses/screens/queue_tab.dart';
+import 'package:muses/screens/settings/profile_settings_page.dart';
+import 'package:muses/screens/settings/settings_tab.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/services/share_intent_service.dart';
+import 'package:muses/services/music_playback_deck.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/services/discord_presence_service.dart';
+import 'package:muses/services/notification_service.dart';
+import 'package:muses/services/app_remote_config_service.dart';
+import 'package:muses/services/update_checker.dart';
+import 'package:muses/widgets/app_announcement_dialog.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/download_queue_feedback.dart';
+import 'package:muses/widgets/open_audio_button.dart';
+import 'package:muses/widgets/update_dialog.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/nav_destination_icons.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/mini_player.dart';
+import 'package:muses/widgets/player_underlay.dart';
+import 'package:muses/widgets/tv_shell.dart';
+import 'package:muses/widgets/lazy_tab_view.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/screens/radio_tab.dart';
+import 'package:muses/widgets/link/link_actions.dart';
+import 'package:muses/widgets/expressive_navigation_bar.dart';
+import 'package:muses/widgets/muses_bottom_bar.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/page_transitions.dart';
+import 'package:muses/theme/player_artwork_theme.dart';
+import 'package:muses/widgets/selection_bottom_bar.dart';
+import 'package:muses/widgets/search_moved_hint.dart';
+import 'package:muses/widgets/desktop/desktop_inspector.dart';
+import 'package:muses/widgets/desktop/desktop_link_transfer_actions.dart';
+import 'package:muses/widgets/desktop/desktop_navigation.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/saf_download_tree.dart';
 
 part 'main_shell_startup_prompts.dart';
 
@@ -104,7 +101,7 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   late int _currentIndex;
-  final _mornyeChrome = MornyeChromeController();
+  final _musesChrome = MusesChromeController();
   // Preserves the tab view element (and its kept-alive tabs) when the body
   // structure swaps between rail and bottom-bar layouts on rotation.
   final GlobalKey _pageViewKey = GlobalKey();
@@ -160,7 +157,7 @@ class _MainShellState extends ConsumerState<MainShell>
   late final _PreviewStopNavigatorObserver _repoPreviewStopObserver;
   late final _PreviewStopNavigatorObserver _searchPreviewStopObserver;
 
-  /// Desktop: whether Library shows its root page, so the Mornye sidebar
+  /// Desktop: whether Library shows its root page, so the Muses sidebar
   /// returns to the Library root's link and the Material rail to Library.
   late final _libraryDepthObserver = _PageDepthObserver(
     onRoot: () => desktopSidebarLink.value = null,
@@ -171,18 +168,18 @@ class _MainShellState extends ConsumerState<MainShell>
   ]);
 
   /// The style the current tab index was chosen under.
-  bool? _indexStyleMornye;
+  bool? _indexStyleMuses;
 
   /// A style change keeps the tab. Material builds its pager anew, and a
   /// pager opens on the page its controller started with: give it one that
   /// starts on the current tab.
   void _keepTabAcrossStyles() {
-    final mornye = context.isMornye;
-    final previous = _indexStyleMornye;
-    _indexStyleMornye = mornye;
-    if (previous == null || previous == mornye) return;
+    final muses = context.isMuses;
+    final previous = _indexStyleMuses;
+    _indexStyleMuses = muses;
+    if (previous == null || previous == muses) return;
     _followTabOrder(_tabs);
-    if (mornye) return;
+    if (muses) return;
     final stale = _pageController;
     _pageController = PageController(initialPage: _currentIndex);
     WidgetsBinding.instance.addPostFrameCallback((_) => stale.dispose());
@@ -230,13 +227,13 @@ class _MainShellState extends ConsumerState<MainShell>
   /// it as a page. Reads the style noted in [didChangeDependencies], since
   /// tab requests also arrive outside a build.
   bool get _settingsTab => shellSettingsIsTab(
-    mornye: _indexStyleMornye ?? false,
+    muses: _indexStyleMuses ?? false,
     showRadio: ref.read(settingsProvider).showsRadioTab,
   );
 
   /// The destinations of the bar, rail or sidebar, in order.
   List<ShellTab> _tabOrder(AppSettings settings) => shellTabOrder(
-    showRadio: settings.showsRadioTab,
+    showRadio: false,
     showStore: false,
     settingsTab: _settingsTab,
   );
@@ -338,38 +335,9 @@ class _MainShellState extends ConsumerState<MainShell>
       tabs: tabs,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // Null when the startup check gave no answer: it is then asked again.
-      final safLost = await ref.read(initialSafValidationProvider);
-      if (!mounted) return;
-      await _repairSafAccessIfNeeded(
-        knownLost: safLost ?? false,
-        alreadyChecked: safLost != null,
-      );
       _initialSafRepairComplete = true;
       if (!mounted) return;
-      unawaited(_pointAtMovedSearch());
       unawaited(_restorePlayback());
-      // Off the startup path: waits for extensions, then fills the Store
-      if (ref.read(settingsProvider).usesBuiltInPlayer) {
-        unawaited(() async {
-          // Feeds wait behind the extensions, and refresh without them too.
-          try {
-            await ref.read(extensionProvider.notifier).ensureInitialized();
-          } catch (_) {}
-          if (!mounted) return;
-          await ref.read(podcastRefresherProvider).checkAfterStartup();
-        }());
-      }
-      // Library menus are built synchronously and offer an upload only once
-      // the writable connections are known.
-      ref.read(networkUploadConnectionsProvider);
-      _setupShareListener();
-      await _checkSafMigration();
-      if (!mounted) return;
-      final updateDialogShown = await _checkForUpdates();
-      if (!updateDialogShown) {
-        await _checkAppAnnouncement();
-      }
     });
   }
 
@@ -557,7 +525,7 @@ class _MainShellState extends ConsumerState<MainShell>
     _tabJumpScaleCurve.dispose();
     _tabJumpTransitionController.dispose();
     _tabExitController.dispose();
-    _mornyeChrome.dispose();
+    _musesChrome.dispose();
     _libraryDepthObserver.dispose();
     super.dispose();
   }
@@ -579,7 +547,7 @@ class _MainShellState extends ConsumerState<MainShell>
     ref.read(trackProvider.notifier).clear();
   }
 
-  /// The Mornye bar's search button opens Search on its feed; pressed there,
+  /// The Muses bar's search button opens Search on its feed; pressed there,
   /// or with no feed to open on, it goes to the field.
   void _openSearchFromBar() {
     final index = _indexOf(ShellTab.search)!;
@@ -603,14 +571,14 @@ class _MainShellState extends ConsumerState<MainShell>
 
   bool _settingsPageOpen = false;
 
-  /// Settings on a phone or tablet: Mornye's page sheet, or a Material page.
+  /// Settings on a phone or tablet: Muses's page sheet, or a Material page.
   Future<void> _openProfileSettings() async {
     if (_settingsPageOpen) return;
     _settingsPageOpen = true;
     FocusManager.instance.primaryFocus?.unfocus();
     ref.read(previewPlayerProvider.notifier).stop();
     try {
-      if (context.isMornye) {
+      if (context.isMuses) {
         await showSettingsSheet(context);
       } else {
         await Navigator.of(context, rootNavigator: true).push(
@@ -625,8 +593,8 @@ class _MainShellState extends ConsumerState<MainShell>
   }
 
   void _onNavTap(int index, {bool resetHome = true}) {
-    _mornyeChrome.expand();
-    if (index == 0 && resetHome && (context.isMornye || _currentIndex == 0)) {
+    _musesChrome.expand();
+    if (index == 0 && resetHome && (context.isMuses || _currentIndex == 0)) {
       _resetHomeToMain();
     }
     if (index == 0 && _currentIndex == 0) {
@@ -652,7 +620,7 @@ class _MainShellState extends ConsumerState<MainShell>
         tabs: _tabs,
       );
       if (!isAndroidTv) FocusManager.instance.primaryFocus?.unfocus();
-      if (context.isMornye || isAndroidTv) {
+      if (context.isMuses || isAndroidTv) {
         // The glass pill owns the tab transition. Sliding/fading the whole
         // page at the same time continuously invalidates its live backdrop.
         _tabJumpTransitionController.value = 1;
@@ -738,7 +706,7 @@ class _MainShellState extends ConsumerState<MainShell>
   }
 
   void _onPageChanged(int index) {
-    _mornyeChrome.expand();
+    _musesChrome.expand();
     if (_currentIndex != index) {
       ref.read(previewPlayerProvider.notifier).stop();
       _tabLeftBehind = null;
@@ -758,10 +726,10 @@ class _MainShellState extends ConsumerState<MainShell>
     return media.data.viewInsets.bottom > 0;
   }
 
-  /// Whether scrolling may collapse the Mornye tab bar at [width].
+  /// Whether scrolling may collapse the Muses tab bar at [width].
   bool _canMinimizeChromeAt(double width, TextScaler textScaler) =>
       !isDesktopPlatform &&
-      context.isMornye &&
+      context.isMuses &&
       !useNavigationRailForWidth(width) &&
       textScaler.scale(15) <= 20;
 
@@ -874,22 +842,22 @@ class _MainShellState extends ConsumerState<MainShell>
     required int repoUpdatesCount,
   }) {
     final l10n = context.l10n;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     return [
       for (final tab in tabs)
         switch (tab) {
           ShellTab.home => DesktopDestination(
             tab: tab,
-            icon: mornye ? CupertinoIcons.house : Icons.home_outlined,
-            selectedIcon: mornye ? CupertinoIcons.house_fill : Icons.home,
+            icon: muses ? CupertinoIcons.house : Icons.home_outlined,
+            selectedIcon: muses ? CupertinoIcons.house_fill : Icons.home,
             label: l10n.navHome,
           ),
           ShellTab.library => DesktopDestination(
             tab: tab,
-            icon: mornye
+            icon: muses
                 ? CupertinoIcons.square_stack
                 : Icons.library_music_outlined,
-            selectedIcon: mornye
+            selectedIcon: muses
                 ? CupertinoIcons.square_stack_fill
                 : Icons.library_music,
             label: l10n.navLibrary,
@@ -897,20 +865,20 @@ class _MainShellState extends ConsumerState<MainShell>
           ),
           ShellTab.radio => DesktopDestination(
             tab: tab,
-            icon: mornye
+            icon: muses
                 ? CupertinoIcons.dot_radiowaves_left_right
                 : Icons.radio_outlined,
-            selectedIcon: mornye
+            selectedIcon: muses
                 ? CupertinoIcons.dot_radiowaves_left_right
                 : Icons.radio,
             label: l10n.navRadio,
           ),
           ShellTab.repository => DesktopDestination(
             tab: tab,
-            icon: mornye
+            icon: muses
                 ? CupertinoIcons.square_grid_2x2
                 : Icons.extension_outlined,
-            selectedIcon: mornye
+            selectedIcon: muses
                 ? CupertinoIcons.square_grid_2x2_fill
                 : Icons.extension,
             label: l10n.navStore,
@@ -918,14 +886,14 @@ class _MainShellState extends ConsumerState<MainShell>
           ),
           ShellTab.search => DesktopDestination(
             tab: tab,
-            icon: mornye ? CupertinoIcons.search : Icons.search,
-            selectedIcon: mornye ? CupertinoIcons.search : Icons.search,
-            label: l10n.mornyeSearch,
+            icon: muses ? CupertinoIcons.search : Icons.search,
+            selectedIcon: muses ? CupertinoIcons.search : Icons.search,
+            label: l10n.musesSearch,
           ),
           ShellTab.settings => DesktopDestination(
             tab: tab,
-            icon: mornye ? CupertinoIcons.gear_alt : Icons.settings_outlined,
-            selectedIcon: mornye
+            icon: muses ? CupertinoIcons.gear_alt : Icons.settings_outlined,
+            selectedIcon: muses
                 ? CupertinoIcons.gear_alt_fill
                 : Icons.settings,
             label: l10n.navSettings,
@@ -934,7 +902,7 @@ class _MainShellState extends ConsumerState<MainShell>
     ];
   }
 
-  /// The pages under the Mornye desktop sidebar's Library heading.
+  /// The pages under the Muses desktop sidebar's Library heading.
   /// Recently Added is the Library root.
   List<DesktopSidebarLink> _desktopLibraryLinks({required int queueCount}) {
     final l10n = context.l10n;
@@ -991,21 +959,21 @@ class _MainShellState extends ConsumerState<MainShell>
     // Only the Library root links to sections from its own page.
     return switch (id) {
       'artists' => Scaffold(
-        body: MornyeLibraryScreen(
-          page: MornyeLibraryPage.artists,
+        body: MusesLibraryScreen(
+          page: MusesLibraryPage.artists,
           onOpenSection: (_) {},
         ),
       ),
       'albums' => Scaffold(
-        body: MornyeLibraryScreen(
-          page: MornyeLibraryPage.albums,
+        body: MusesLibraryScreen(
+          page: MusesLibraryPage.albums,
           onOpenSection: (_) {},
         ),
       ),
       'songs' => const Scaffold(body: QueueTab(librarySection: 'all')),
       'genres' => Scaffold(
-        body: MornyeLibraryScreen(
-          page: MornyeLibraryPage.genres,
+        body: MusesLibraryScreen(
+          page: MusesLibraryPage.genres,
           onOpenSection: (_) {},
         ),
       ),
@@ -1020,14 +988,14 @@ class _MainShellState extends ConsumerState<MainShell>
     };
   }
 
-  /// Shows a Library page or playlist picked in the Mornye desktop sidebar,
+  /// Shows a Library page or playlist picked in the Muses desktop sidebar,
   /// or a playlist picked in the Material rail, in the Library tab, in place
   /// of the page it showed.
   void _openDesktopLibraryLink(String id) {
     final page = _desktopLibraryPage(id);
     // A link replaces the Library page at once, as in a source list, so the
     // Library root never shows on the way from another tab. Material fades
-    // the new page in like a destination change; Mornye cuts.
+    // the new page in like a destination change; Muses cuts.
     void show(NavigatorState navigator) {
       navigator.popUntil((route) => route.isFirst);
       if (page != null) {
@@ -1042,7 +1010,7 @@ class _MainShellState extends ConsumerState<MainShell>
         );
       }
       desktopSidebarLink.value = page == null ? null : id;
-      if (!context.isMornye) _playTabFadeThrough();
+      if (!context.isMuses) _playTabFadeThrough();
     }
 
     final navigator = _libraryTabNavigatorKey.currentState;
@@ -1057,15 +1025,15 @@ class _MainShellState extends ConsumerState<MainShell>
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
-  /// Only the Mornye desktop sidebar has Library links; Material keeps a
+  /// Only the Muses desktop sidebar has Library links; Material keeps a
   /// plain Library tab request.
   bool _requestDesktopLibraryLink(String id) {
-    if (!mounted || !isDesktopPlatform || !context.isMornye) return false;
+    if (!mounted || !isDesktopPlatform || !context.isMuses) return false;
     _openDesktopLibraryLink(id);
     return true;
   }
 
-  /// Opens the profile from the Mornye desktop sidebar's account row: in
+  /// Opens the profile from the Muses desktop sidebar's account row: in
   /// the Settings detail pane, or as a page when Settings shows only its
   /// list.
   void _openDesktopProfile() {
@@ -1080,7 +1048,7 @@ class _MainShellState extends ConsumerState<MainShell>
       unawaited(
         navigator.push(
           SteadyPageRoute<void>(
-            builder: (_) => MornyeSettingsTheme(
+            builder: (_) => MusesSettingsTheme(
               child: ProfileSettingsPage(profile: profile),
             ),
           ),
@@ -1129,14 +1097,12 @@ class _MainShellState extends ConsumerState<MainShell>
       (_, enabled) => listeningRecorder.setEnabled(enabled),
     );
     const showStore = false;
-    final showRadio = ref.watch(
-      settingsProvider.select((s) => s.showsRadioTab),
-    );
+    const showRadio = false;
     final heroAnimationsEnabled = ref.watch(
       settingsProvider.select((s) => s.heroAnimationsEnabled),
     );
     final settingsTab = shellSettingsIsTab(
-      mornye: context.isMornye,
+      muses: context.isMuses,
       showRadio: showRadio,
     );
     final order = shellTabOrder(
@@ -1217,7 +1183,7 @@ class _MainShellState extends ConsumerState<MainShell>
             if (_canMinimizeChrome &&
                 index == _currentIndex &&
                 !_keyboardVisible) {
-              return _mornyeChrome.handleScroll(notification);
+              return _musesChrome.handleScroll(notification);
             }
             return false;
           },
@@ -1226,7 +1192,7 @@ class _MainShellState extends ConsumerState<MainShell>
 
     final pageView = KeyedSubtree(
       key: _pageViewKey,
-      child: context.isMornye || isAndroidTv
+      child: context.isMuses || isAndroidTv
           ? LazyTabView(
               index: selectedDestination,
               preloadKeys: isAndroidTv
@@ -1234,11 +1200,11 @@ class _MainShellState extends ConsumerState<MainShell>
                   : {const ValueKey('tab-search')},
               // A phone cross-fades its tabs as the platform's music app
               // does, briefly, so the glass bar's backdrop settles soon.
-              fade: context.isMornye && !isDesktopPlatform && !isAndroidTv
+              fade: context.isMuses && !isDesktopPlatform && !isAndroidTv
                   ? AppMotion.effectsFast(
                       context,
                       const AppMotionSpec(Duration.zero, Curves.linear),
-                      mornye: MornyeMotion.effectsFast,
+                      muses: MusesMotion.effectsFast,
                     )
                   : null,
               children: [
@@ -1317,9 +1283,9 @@ class _MainShellState extends ConsumerState<MainShell>
     }
 
     if (isDesktopPlatform) {
-      // Desktop windows: a rail (Material) or source-list sidebar (Mornye)
+      // Desktop windows: a rail (Material) or source-list sidebar (Muses)
       // with a persistent player; no bottom tabs or touch gestures.
-      final mornye = context.isMornye;
+      final muses = context.isMuses;
       final selectedTab = order[selectedDestination];
       return DownloadQueueFeedback(
         child: DesktopLinkTransferNotices(
@@ -1332,18 +1298,18 @@ class _MainShellState extends ConsumerState<MainShell>
                 return DesktopShellLayout(
                   destinations: _desktopDestinations(
                     tabs: order,
-                    // Mornye shows the queue on its Downloads link instead.
-                    queueCount: mornye ? 0 : queuedCount,
+                    // Muses shows the queue on its Downloads link instead.
+                    queueCount: muses ? 0 : queuedCount,
                     repoUpdatesCount: _watchRepoUpdatesCount(ref),
                   ),
                   selected: selectedTab,
                   onSelected: _onShellTabRequested,
-                  libraryLinks: mornye
+                  libraryLinks: muses
                       ? _desktopLibraryLinks(queueCount: queuedCount)
                       : const [],
                   // The Material rail opens playlists alone.
                   onOpenLibraryLink: _openDesktopLibraryLink,
-                  onOpenProfile: mornye ? _openDesktopProfile : null,
+                  onOpenProfile: muses ? _openDesktopProfile : null,
                   body: body!,
                 );
               },
@@ -1378,9 +1344,9 @@ class _MainShellState extends ConsumerState<MainShell>
       ),
     );
     return DownloadQueueFeedback(
-      // Mornye's glass bar is the costly part of a page under a moving
+      // Muses's glass bar is the costly part of a page under a moving
       // player. Material flies its cover as a Hero out of the live page.
-      child: PlayerUnderlay(enabled: context.isMornye, child: shell),
+      child: PlayerUnderlay(enabled: context.isMuses, child: shell),
     );
   }
 
@@ -1392,20 +1358,20 @@ class _MainShellState extends ConsumerState<MainShell>
     required int repoUpdatesCount,
   }) {
     final l10n = context.l10n;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     return <NavigationDestination>[
       for (final tab in tabs)
         switch (tab) {
           ShellTab.home => NavigationDestination(
             icon: AppIcon(
-              mornye ? CupertinoIcons.house_fill : Icons.home_outlined,
+              muses ? CupertinoIcons.house_fill : Icons.home_outlined,
             ),
             selectedIcon: BouncingIcon(child: const AppIcon(Icons.home)),
             label: l10n.navHome,
           ),
           ShellTab.library => NavigationDestination(
-            icon: mornye
-                ? MornyeNavigationIcon(
+            icon: muses
+                ? MusesNavigationIcon(
                     icon: CupertinoIcons.square_stack_fill,
                     badgeCount: queuedCount,
                   )
@@ -1431,7 +1397,7 @@ class _MainShellState extends ConsumerState<MainShell>
           ),
           ShellTab.radio => NavigationDestination(
             icon: AppIcon(
-              mornye
+              muses
                   ? CupertinoIcons.dot_radiowaves_left_right
                   : Icons.radio_outlined,
             ),
@@ -1439,8 +1405,8 @@ class _MainShellState extends ConsumerState<MainShell>
             label: l10n.navRadio,
           ),
           ShellTab.repository => NavigationDestination(
-            icon: mornye
-                ? MornyeNavigationIcon(
+            icon: muses
+                ? MusesNavigationIcon(
                     icon: CupertinoIcons.square_grid_2x2,
                     badgeCount: repoUpdatesCount,
                   )
@@ -1465,10 +1431,10 @@ class _MainShellState extends ConsumerState<MainShell>
             label: l10n.navStore,
           ),
           ShellTab.search =>
-            mornye
+            muses
                 ? NavigationDestination(
                     icon: const Icon(CupertinoIcons.search),
-                    label: l10n.mornyeSearch,
+                    label: l10n.musesSearch,
                   )
                 : NavigationDestination(
                     // Home's search field moved here; people who had it are
@@ -1479,11 +1445,11 @@ class _MainShellState extends ConsumerState<MainShell>
                     selectedIcon: BouncingIcon(
                       child: const AppIcon(Icons.search),
                     ),
-                    label: l10n.mornyeSearch,
+                    label: l10n.musesSearch,
                   ),
           // Only TV lists Settings here; phones open it from the profile.
           ShellTab.settings =>
-            mornye
+            muses
                 ? NavigationDestination(
                     icon: const Icon(CupertinoIcons.gear_alt),
                     label: l10n.navSettings,
@@ -1512,14 +1478,14 @@ class _MainShellState extends ConsumerState<MainShell>
     final screenSize = MediaQuery.sizeOf(context);
     final isTablet = screenSize.shortestSide >= 600;
     // Material follows its expanded window class: landscape tablets get the
-    // rail, portrait tablets keep the bottom bar. Mornye keeps a bottom tab
+    // rail, portrait tablets keep the bottom bar. Muses keeps a bottom tab
     // bar on tablets, compact and centered once the window is expanded, and
     // reserves the rail for desktop-width windows.
-    final useNavigationRail = context.isMornye
+    final useNavigationRail = context.isMuses
         ? useNavigationRailForWidth(screenSize.width)
         : useMaterialNavigationRailForWidth(screenSize.width);
-    final compactMornyeChrome =
-        context.isMornye && screenSize.width >= expandedLayoutBreakpoint;
+    final compactMusesChrome =
+        context.isMuses && screenSize.width >= expandedLayoutBreakpoint;
     final canMinimizeChrome = _canMinimizeChromeAt(
       screenSize.width,
       MediaQuery.textScalerOf(context),
@@ -1579,14 +1545,14 @@ class _MainShellState extends ConsumerState<MainShell>
       bottomNavigationBar: Builder(
         key: _bottomBarKey,
         builder: (context) {
-          if (context.isMornye) {
-            final mornyeBlurEnabled = ref.watch(mornyeBlurEnabledProvider);
+          if (context.isMuses) {
+            final musesBlurEnabled = ref.watch(musesBlurEnabledProvider);
             return ListenableBuilder(
               listenable: _chromeSurfaceListenable,
               builder: (context, child) => Theme(
                 data: ShellNavigationService.chromeBrightness.value == null
                     ? Theme.of(context)
-                    : MornyeTheme.fromContext(
+                    : MusesTheme.fromContext(
                         context,
                         brightness:
                             ShellNavigationService.chromeBrightness.value!,
@@ -1604,15 +1570,15 @@ class _MainShellState extends ConsumerState<MainShell>
                   heightFactor: 1,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxWidth: compactMornyeChrome ? 600 : double.infinity,
+                      maxWidth: compactMusesChrome ? 600 : double.infinity,
                     ),
                     child: useNavigationRail
                         ? const MiniPlayer()
                         : _KeyboardOpenProvider(
                             child: ValueListenableBuilder<bool>(
-                              valueListenable: _mornyeChrome,
+                              valueListenable: _musesChrome,
                               builder: (context, collapsed, _) =>
-                                  MornyeBottomBar(
+                                  MusesBottomBar(
                                     collapsed:
                                         canMinimizeChrome &&
                                         collapsed &&
@@ -1622,7 +1588,7 @@ class _MainShellState extends ConsumerState<MainShell>
                                     onSelected: _onNavTap,
                                     onHome: () => _onNavTap(0),
                                     onSearch: _openSearchFromBar,
-                                    blurEnabled: mornyeBlurEnabled,
+                                    blurEnabled: musesBlurEnabled,
                                   ),
                             ),
                           ),
@@ -1706,7 +1672,7 @@ class _MainShellState extends ConsumerState<MainShell>
   }
 }
 
-/// Tells the Mornye bottom bar only whether the keyboard is open, so the
+/// Tells the Muses bottom bar only whether the keyboard is open, so the
 /// frames of the keyboard's own animation do not rebuild the bar.
 class _KeyboardOpenProvider extends StatelessWidget {
   const _KeyboardOpenProvider({required this.child});

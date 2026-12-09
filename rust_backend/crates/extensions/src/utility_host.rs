@@ -1,6 +1,6 @@
 use crate::runtime::{Control, ExtensionServices};
-use mornye_core::matching;
-pub(crate) use mornye_network::random_user_agent;
+use muses_core::matching;
+pub(crate) use muses_network::random_user_agent;
 use rquickjs::{Ctx, Function, Object, Value};
 use std::sync::Arc;
 

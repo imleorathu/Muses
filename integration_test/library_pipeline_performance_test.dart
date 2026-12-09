@@ -8,19 +8,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/mornye_library_screen.dart';
-import 'package:mornye/services/library_collections_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_search.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/muses_library_screen.dart';
+import 'package:muses/services/library_collections_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_search.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 import '../test/support/library_native_fixture.dart';
 import '../test/support/library_paging_fixture.dart';
@@ -356,13 +356,13 @@ void main() {
           UncontrolledProviderScope(
             container: container!,
             child: MaterialApp(
-              theme: MornyeTheme.build(Brightness.dark),
+              theme: MusesTheme.build(Brightness.dark),
               locale: const Locale('en'),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
-                body: MornyeLibraryScreen(
-                  page: MornyeLibraryPage.albums,
+                body: MusesLibraryScreen(
+                  page: MusesLibraryPage.albums,
                   onOpenSection: (_) {},
                 ),
               ),

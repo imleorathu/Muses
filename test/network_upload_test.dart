@@ -4,8 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/network_download_staging.dart';
-import 'package:mornye/services/network_storage_service.dart';
+import 'package:muses/services/network_download_staging.dart';
+import 'package:muses/services/network_storage_service.dart';
 
 class _Dav {
   late HttpServer server;
@@ -106,7 +106,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // These integration tests use an authenticated in-process WebDAV server.
   HttpOverrides.global = null;
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   late _Dav dav;
   late NetworkStorageService storage;
   late NetworkDownloadStaging staging;
@@ -262,7 +262,7 @@ void main() {
         utf8.decode(dav.files['/music/Artist/Album/Song #1.lrc']!),
         '[00:01.00]Lyrics',
       );
-      expect(dav.files.keys.any((p) => p.endsWith('.mornye-tmp')), false);
+      expect(dav.files.keys.any((p) => p.endsWith('.muses-tmp')), false);
       expect(await file.exists(), true);
       await staging.discard('item');
       expect(await file.exists(), false);

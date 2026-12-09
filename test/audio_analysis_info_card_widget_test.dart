@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/audio_analysis_cache.dart';
-import 'package:mornye/widgets/audio_analysis_widget.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/audio_analysis_cache.dart';
+import 'package:muses/widgets/audio_analysis_widget.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();

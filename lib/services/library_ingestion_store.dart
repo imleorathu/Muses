@@ -1,10 +1,10 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/services/library_cleanup.dart';
-import 'package:mornye/services/library_native_adapter.dart';
-import 'package:mornye/services/library_row_mapper.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/library_cleanup.dart';
+import 'package:muses/services/library_native_adapter.dart';
+import 'package:muses/services/library_row_mapper.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('LibraryDatabase');
 

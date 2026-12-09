@@ -8,7 +8,7 @@ mod windows;
 
 use cap_std::ambient_authority;
 use cap_std::fs::{Dir, File, OpenOptions};
-pub(crate) use mornye_core::fs::clean;
+pub(crate) use muses_core::fs::clean;
 use std::collections::BTreeMap;
 use std::io;
 use std::path::{Component, Path, PathBuf};
@@ -648,7 +648,7 @@ impl FilePath {
             // dot name hidden when it is created, and the rename keeps that on
             // the song. Scanners skip the `.partial` suffix instead.
             let name = format!(
-                "mornye-{}.partial",
+                "muses-{}.partial",
                 crate::binary::encode(&nonce, "hex").expect("hex encoding")
             );
             #[cfg(unix)]

@@ -1,16 +1,16 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:html/dom.dart' as dom;
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/editorial_notes.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/editorial_notes.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopHairline, DesktopTextAction;
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart'
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
     show DesktopSheetButtons;
 
 /// A short editorial preview below the album controls, with a full reading sheet.
@@ -26,7 +26,7 @@ class AlbumDescription extends StatefulWidget {
   final String title;
   final String description;
 
-  /// Mornye on a computer: up to three lines in the header over its
+  /// Muses on a computer: up to three lines in the header over its
   /// actions, the last fading out before a MORE label, as in the reference.
   final bool inHeader;
 
@@ -110,7 +110,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
       useRootNavigator: true,
       builder: (context) {
         final theme = Theme.of(context);
-        if (context.isMornye && isDesktopPlatform) {
+        if (context.isMuses && isDesktopPlatform) {
           return _desktopPanel(context, text);
         }
         // As tall as the text, up to most of the screen.
@@ -129,7 +129,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
                     children: [
                       HeaderCircleButton(
                         buttonSize: 48,
-                        icon: context.isMornye
+                        icon: context.isMuses
                             ? CupertinoIcons.xmark
                             : Icons.close,
                         tooltip: MaterialLocalizations.of(
@@ -159,7 +159,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
                       child: Text.rich(
                         text,
                         style: theme.textTheme.bodyLarge?.copyWith(
-                          fontSize: context.isMornye ? 18 : 16,
+                          fontSize: context.isMuses ? 18 : 16,
                           height: 1.45,
                           color: theme.colorScheme.onSurface,
                         ),
@@ -432,7 +432,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
     final theme = Theme.of(context);
     final more = MaterialLocalizations.of(context).moreButtonTooltip;
     if (widget.inHeader) return _headerPreview(context, text, more);
-    final desktop = context.isMornye && isDesktopPlatform;
+    final desktop = context.isMuses && isDesktopPlatform;
     final previewStyle = desktop
         ? theme.textTheme.bodyMedium?.copyWith(
             fontSize: 13,
@@ -440,7 +440,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
             color: theme.colorScheme.onSurfaceVariant,
           )
         : theme.textTheme.bodyLarge?.copyWith(
-            fontSize: context.isMornye ? 17 : 16,
+            fontSize: context.isMuses ? 17 : 16,
             height: 1.4,
             color: theme.colorScheme.onSurfaceVariant,
           );
@@ -487,7 +487,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
                       if (hasMore) ...[
                         const SizedBox(width: 8),
                         Text(
-                          context.isMornye ? more.toUpperCase() : more,
+                          context.isMuses ? more.toUpperCase() : more,
                           style: theme.textTheme.labelLarge?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: theme.colorScheme.onSurface,

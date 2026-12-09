@@ -4,9 +4,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/link/desktop/link_phone_catalogs.dart';
-import 'package:mornye/services/link/link_host_router.dart';
-import 'package:mornye/services/link/link_protocol.dart';
+import 'package:muses/services/link/desktop/link_phone_catalogs.dart';
+import 'package:muses/services/link/link_host_router.dart';
+import 'package:muses/services/link/link_protocol.dart';
 
 const _phone = 'phone-1';
 

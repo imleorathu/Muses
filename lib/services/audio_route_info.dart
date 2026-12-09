@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('AudioRoute');
 
@@ -218,7 +218,7 @@ List<int> _ints(Object? value) => value is List
       ]
     : const [];
 
-const _channel = MethodChannel('com.zarz.mornye/audio_route');
+const _channel = MethodChannel('com.musesapp.muses/audio_route');
 
 /// Reads the current route; [path] adds what the platform decoder sees for a
 /// local file. Returns null where the platform has no implementation.

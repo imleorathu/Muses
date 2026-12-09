@@ -4,14 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/ios_library_folder_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/ios_library_folder_sheet.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const backend = MethodChannel('com.zarz.mornye/backend');
+  const backend = MethodChannel('com.musesapp.muses/backend');
   const paths = MethodChannel('plugins.flutter.io/path_provider');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -39,11 +39,11 @@ void main() {
     await root.delete(recursive: true);
   });
 
-  Future<void> openSheet(WidgetTester tester, {bool mornye = false}) async {
+  Future<void> openSheet(WidgetTester tester, {bool muses = false}) async {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -67,14 +67,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('internal music bypasses Files (Mornye=$mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('internal music bypasses Files (Muses=$muses)', (
       tester,
     ) async {
-      final music = File('${documents.path}/Mornye/example.flac');
+      final music = File('${documents.path}/Muses/example.flac');
       music.parent.createSync(recursive: true);
       music.writeAsBytesSync([1, 2, 3]);
-      await openSheet(tester, mornye: mornye);
+      await openSheet(tester, muses: muses);
       expect(find.text('Choose from Files'), findsOneWidget);
       await tester.tap(find.text('App Documents Folder'));
       await tester.pumpAndSettle();

@@ -4,17 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/player_volume_control.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/player_volume_control.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -24,10 +24,10 @@ const _switchTitle = 'Confirm loud volume';
 /// The volume bar over a fake system volume that echoes every write, like
 /// the platform does.
 class _Bar {
-  _Bar(this.tester, {required this.mornye});
+  _Bar(this.tester, {required this.muses});
 
   final WidgetTester tester;
-  final bool mornye;
+  final bool muses;
   final writes = <double>[];
   final volumes = StreamController<double>.broadcast();
 
@@ -53,7 +53,7 @@ class _Bar {
           ),
         ],
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(body: Center(child: PlayerVolumeControl())),
@@ -65,9 +65,9 @@ class _Bar {
     await tester.pumpAndSettle();
   }
 
-  Finder get _track => mornye ? find.byType(Slider) : find.byType(AppSlider);
+  Finder get _track => muses ? find.byType(Slider) : find.byType(AppSlider);
 
-  double get value => mornye
+  double get value => muses
       ? tester.widget<Slider>(find.byType(Slider)).value
       : tester.widget<AppSlider>(find.byType(AppSlider)).value;
 
@@ -105,11 +105,11 @@ class _Bar {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style: a long drag past the level asks once', (tester) async {
-      final bar = _Bar(tester, mornye: mornye);
+      final bar = _Bar(tester, muses: muses);
       await bar.pump();
       final finger = await bar.press(0.4);
       await bar.moveTo(finger, 0.6);
@@ -150,18 +150,18 @@ void main() {
     testWidgets('$style: reports while asking and after a cancel hold', (
       tester,
     ) async {
-      final bar = _Bar(tester, mornye: mornye);
+      final bar = _Bar(tester, muses: muses);
       await bar.pump();
-      void changed(double value) => mornye
+      void changed(double value) => muses
           ? tester.widget<Slider>(find.byType(Slider)).onChanged!(value)
           : tester.widget<AppSlider>(find.byType(AppSlider)).onChanged!(value);
-      void ended(double value) => mornye
+      void ended(double value) => muses
           ? tester.widget<Slider>(find.byType(Slider)).onChangeEnd!(value)
           : tester.widget<AppSlider>(find.byType(AppSlider)).onChangeEnd!(
               value,
             );
 
-      if (mornye) {
+      if (muses) {
         tester.widget<Slider>(find.byType(Slider)).onChangeStart!(0.5);
       }
       changed(0.9);
@@ -189,7 +189,7 @@ void main() {
       expect(bar.writes.where((value) => value > 0.8 + 1e-9), isEmpty);
 
       // A new touch asks again; Continue applies the finger's last value.
-      if (mornye) {
+      if (muses) {
         tester.widget<Slider>(find.byType(Slider)).onChangeStart!(0.8);
       } else {
         // The bar's pointer listener marks the start of a touch.
@@ -211,7 +211,7 @@ void main() {
     testWidgets('$style: confirm passes, then re-arms below the level', (
       tester,
     ) async {
-      final bar = _Bar(tester, mornye: mornye);
+      final bar = _Bar(tester, muses: muses);
       await bar.pump();
       await bar.drag(0.4, 0.97);
       expect(find.text(_dialogTitle), findsOneWidget);
@@ -244,7 +244,7 @@ void main() {
     testWidgets('$style: a tap past the level asks and stops at it', (
       tester,
     ) async {
-      final bar = _Bar(tester, mornye: mornye);
+      final bar = _Bar(tester, muses: muses);
       await bar.pump();
       await tester.tapAt(bar.at(0.97));
       await tester.pumpAndSettle();
@@ -258,7 +258,7 @@ void main() {
     testWidgets('$style: a loud volume already set does not ask', (
       tester,
     ) async {
-      final bar = _Bar(tester, mornye: mornye);
+      final bar = _Bar(tester, muses: muses);
       await bar.pump(volume: 0.95);
       expect(find.text(_dialogTitle), findsNothing);
       expect(bar.value, 0.95);
@@ -277,7 +277,7 @@ void main() {
     });
 
     testWidgets('$style: with the setting off nothing changes', (tester) async {
-      final bar = _Bar(tester, mornye: mornye);
+      final bar = _Bar(tester, muses: muses);
       await bar.pump(enabled: false);
       await bar.drag(0.4, 1.0);
       expect(find.text(_dialogTitle), findsNothing);
@@ -303,8 +303,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.light(),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -325,8 +325,8 @@ void main() {
       await tester.tap(find.text(_switchTitle));
       await tester.pumpAndSettle();
       expect(container.read(settingsProvider).confirmLoudVolume, isTrue);
-      final choice = mornye
-          ? find.byType(MornyeSegmentedControl)
+      final choice = muses
+          ? find.byType(MusesSegmentedControl)
           : find.byType(SettingsSegmentedChoice<int>);
       await tester.ensureVisible(choice);
       await tester.pumpAndSettle();

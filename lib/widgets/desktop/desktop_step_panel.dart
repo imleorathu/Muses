@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Widest a Mornye computer step panel gets, a panel's reading width.
+/// Widest a Muses computer step panel gets, a panel's reading width.
 const double desktopStepPanelWidth = 440;
 
-/// Tallest a Mornye computer step panel gets, so the buttons stay close to
+/// Tallest a Muses computer step panel gets, so the buttons stay close to
 /// the step instead of at the bottom of a tall window.
 const double desktopStepPanelHeight = 380;
 
-/// A Mornye computer walkthrough (setup, then the tutorial) as one small
+/// A Muses computer walkthrough (setup, then the tutorial) as one small
 /// centered panel: [body] above, step dots at the bottom left, then
 /// [leadingActions], and push buttons at the bottom right with [actions].
 class DesktopStepPanel extends StatelessWidget {

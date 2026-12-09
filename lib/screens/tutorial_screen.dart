@@ -4,24 +4,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/scroll_edge_fade.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_step_panel.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/scroll_edge_fade.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_step_panel.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/tv_navigation.dart';
 
 class TutorialScreen extends ConsumerStatefulWidget {
   const TutorialScreen({super.key});
@@ -108,7 +108,7 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
       (Icons.palette_rounded, l10n.tutorialSettingsTip3),
     ];
 
-    // A Mornye computer goes on from setup's small centered panel.
+    // A Muses computer goes on from setup's small centered panel.
     final tutorial = _desktopPanel(context)
         ? Scaffold(
             backgroundColor: colorScheme.surface,
@@ -268,7 +268,7 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
     final indicatorMotion = AppMotion.spatialFast(
       context,
       const AppMotionSpec(Duration.zero, Curves.linear),
-      mornye: MornyeMotion.fast,
+      muses: MusesMotion.fast,
     );
 
     return Scaffold(
@@ -393,7 +393,7 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
                       children: List.generate(_totalPages, (index) {
                         final isActive = _currentPage == index;
                         // The fast spatial spring overshoots by itself in
-                        // Material; Mornye settles without a bounce.
+                        // Material; Muses settles without a bounce.
                         return AnimatedContainer(
                           duration: indicatorMotion.duration,
                           curve: indicatorMotion.curve,
@@ -510,7 +510,7 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
   }
 }
 
-/// The Mornye computer tips: a small gray glyph beside each 13 pt line,
+/// The Muses computer tips: a small gray glyph beside each 13 pt line,
 /// on the window with no tile behind the glyph.
 class _DesktopTipList extends StatelessWidget {
   const _DesktopTipList(this.tips);
@@ -561,9 +561,9 @@ class _DesktopTipList extends StatelessWidget {
   }
 }
 
-/// True where the tutorial goes on from setup's Mornye computer panel.
+/// True where the tutorial goes on from setup's Muses computer panel.
 bool _desktopPanel(BuildContext context) =>
-    isDesktopPlatform && context.isMornye;
+    isDesktopPlatform && context.isMuses;
 
 class _AnimatedReadyCard extends StatelessWidget {
   final String text;
@@ -641,7 +641,7 @@ class _InteractiveSearchExampleState extends State<_InteractiveSearchExample> {
     final grow = AppMotion.spatial(
       context,
       const AppMotionSpec(Duration.zero, Curves.linear),
-      mornye: MornyeMotion.standard,
+      muses: MusesMotion.standard,
     );
     if (_desktopPanel(context)) {
       // The toolbar's small field and a result row, with no frame around.
@@ -1017,7 +1017,7 @@ class _InteractiveDownloadExampleState
   }
 }
 
-/// A sample song row as a Mornye computer list draws one: a 34 pt cover,
+/// A sample song row as a Muses computer list draws one: a 34 pt cover,
 /// gray bars for the title and artist, hairlines above and below.
 class _DesktopDemoRow extends StatelessWidget {
   const _DesktopDemoRow({required this.cover, required this.trailing});
@@ -1106,12 +1106,12 @@ class _TutorialPage extends StatelessWidget {
 
     final isActive = currentIndex == index;
     // The icon drops into place on the default spatial spring, which lands
-    // with a slight overshoot in Material and none in Mornye; the text
+    // with a slight overshoot in Material and none in Muses; the text
     // fades on the effects spring.
     final drop = AppMotion.spatial(
       context,
       const AppMotionSpec(Duration.zero, Curves.linear),
-      mornye: MornyeMotion.standard,
+      muses: MusesMotion.standard,
     );
     final fade = AppMotion.effects(
       context,

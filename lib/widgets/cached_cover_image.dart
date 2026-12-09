@@ -6,14 +6,14 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:path/path.dart' as p;
-import 'package:mornye/services/cover_cache_manager.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/services/downloaded_embedded_cover_resolver.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/image_cache_utils.dart';
+import 'package:muses/services/cover_cache_manager.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/services/downloaded_embedded_cover_resolver.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/image_cache_utils.dart';
 
 class CachedCoverImage extends StatelessWidget {
   static const int _defaultMinCacheExtent = 64;
@@ -760,7 +760,7 @@ Future<void> precacheMetadataBackdrop(
       ? normalized
       : coverFilePath(normalized);
   final brightness = Theme.of(context).brightness;
-  final neutral = !context.isMornye;
+  final neutral = !context.isMuses;
   try {
     await Future.wait([
       precacheImage(
@@ -792,7 +792,7 @@ Future<void> prepareTrackDetailsCover(
   final embedded = await trackDetailsEmbeddedCover(filePath);
   if (!context.mounted) return;
   // Only Material's header has the blurred backdrop.
-  if (context.isMornye) {
+  if (context.isMuses) {
     precacheCoverImage(context, embedded ?? fallback);
     return;
   }

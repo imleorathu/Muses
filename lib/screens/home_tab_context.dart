@@ -68,7 +68,7 @@ class _HomeHiResSection extends ConsumerWidget {
     child: _HomeLibraryAlbumsShelf(
       albums:
           ref.watch(homeHiResAlbumsProvider.select((s) => s.value)) ?? const [],
-      inset: context.isMornye ? inset + 8 : inset,
+      inset: context.isMuses ? inset + 8 : inset,
     ),
   );
 }
@@ -91,7 +91,7 @@ class _HomeLinkSection extends ConsumerWidget {
     final title = device.count > 1
         ? l10n.homeLinkConnectedDevices(device.count)
         : l10n.homeLinkConnectedTo(device.name);
-    if (_homeMornyeDesktop(context)) {
+    if (_homeMusesDesktop(context)) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: inset),
         child: _HomeDesktopRows(
@@ -108,7 +108,7 @@ class _HomeLinkSection extends ConsumerWidget {
     }
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: context.isMornye ? inset + 8 : inset,
+        horizontal: context.isMuses ? inset + 8 : inset,
       ),
       child: SettingsGroup(
         margin: EdgeInsets.zero,
@@ -116,7 +116,7 @@ class _HomeLinkSection extends ConsumerWidget {
           SettingsItem(
             key: const ValueKey('home-link-device'),
             icon: device.phone ? Icons.phone_android : Icons.computer,
-            showIconInMornye: true,
+            showIconInMuses: true,
             title: title,
             showDivider: false,
             onTap: () => _open(context, device),

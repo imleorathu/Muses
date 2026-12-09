@@ -5,24 +5,24 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/controllers/open_audio_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/system_volume_provider.dart';
-import 'package:mornye/services/app_navigation_service.dart';
-import 'package:mornye/services/music_playback_deck.dart'
+import 'package:muses/constants/app_info.dart';
+import 'package:muses/controllers/open_audio_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/system_volume_provider.dart';
+import 'package:muses/services/app_navigation_service.dart';
+import 'package:muses/services/music_playback_deck.dart'
     show usbHardwareVolume;
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_refresh_indicator.dart';
-import 'package:mornye/widgets/open_audio_button.dart';
-import 'package:mornye/widgets/desktop/desktop_commands.dart';
-import 'package:mornye/widgets/desktop/desktop_inspector.dart';
-import 'package:mornye/widgets/desktop/desktop_player_bar.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart';
-import 'package:mornye/widgets/desktop/desktop_window_controls.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_refresh_indicator.dart';
+import 'package:muses/widgets/open_audio_button.dart';
+import 'package:muses/widgets/desktop/desktop_commands.dart';
+import 'package:muses/widgets/desktop/desktop_inspector.dart';
+import 'package:muses/widgets/desktop/desktop_player_bar.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart';
+import 'package:muses/widgets/desktop/desktop_window_controls.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Keyboard shortcuts for desktop builds, plus the macOS menu bar that
@@ -403,7 +403,7 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final material = MaterialLocalizations.of(context);
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final showPlayer = ref.watch(playerUiEnabledProvider);
     final showStore = ref.watch(
       settingsProvider.select((s) => s.showExtensionStore),
@@ -417,7 +417,7 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
       widget.state,
       l10n,
       material,
-      mornye,
+      muses,
       showPlayer,
       showStore,
       showRadio,
@@ -456,7 +456,7 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
       ShellTab.library => l10n.navLibrary,
       ShellTab.radio => l10n.navRadio,
       ShellTab.repository => l10n.navStore,
-      ShellTab.search => l10n.mornyeSearch,
+      ShellTab.search => l10n.musesSearch,
       ShellTab.settings => l10n.navSettings,
     };
     return [
@@ -495,7 +495,7 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
         menus: [
           _command(l10n.openAudioFiles, DesktopCommand.openAudioFiles),
           _command(l10n.openAudioFolder, DesktopCommand.openAudioFolder),
-          _command(l10n.mornyeSearch, DesktopCommand.search),
+          _command(l10n.musesSearch, DesktopCommand.search),
         ],
       ),
       PlatformMenu(

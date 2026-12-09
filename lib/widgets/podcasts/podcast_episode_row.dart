@@ -3,27 +3,27 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/editorial_notes.dart' show editorialNotesLine;
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_media_row.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_row_grid.dart';
-import 'package:mornye/widgets/desktop/desktop_selection.dart';
-import 'package:mornye/widgets/desktop/reveal_action.dart';
-import 'package:mornye/widgets/podcasts/podcast_common.dart';
-import 'package:mornye/widgets/podcasts/podcast_episode_details.dart';
-import 'package:mornye/widgets/queue_swipe.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/editorial_notes.dart' show editorialNotesLine;
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_media_row.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_row_grid.dart';
+import 'package:muses/widgets/desktop/desktop_selection.dart';
+import 'package:muses/widgets/desktop/reveal_action.dart';
+import 'package:muses/widgets/podcasts/podcast_common.dart';
+import 'package:muses/widgets/podcasts/podcast_episode_details.dart';
+import 'package:muses/widgets/queue_swipe.dart';
+import 'package:muses/widgets/track_card.dart';
 import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 
 /// How a row takes part in a list's selection of episodes.
@@ -109,7 +109,7 @@ class PodcastEpisodeRow extends ConsumerWidget {
       );
     }
 
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return Builder(
         builder: (rowContext) => _desktopRow(
           rowContext,
@@ -182,7 +182,7 @@ class PodcastEpisodeRow extends ConsumerWidget {
     );
   }
 
-  /// The row of a Mornye computer: a song table's cousin with a mark for
+  /// The row of a Muses computer: a song table's cousin with a mark for
   /// the current or a new episode, the length or time left at the end and
   /// the download glyph before More.
   Widget _desktopRow(
@@ -386,7 +386,7 @@ class _ProgressLine extends StatelessWidget {
   }
 }
 
-/// An episode as a cell of a [DesktopRowGrid], for Mornye on a computer, as
+/// An episode as a cell of a [DesktopRowGrid], for Muses on a computer, as
 /// the reference app's episode grid: the show over the episode's title and
 /// two lines of its notes, and the progress and time left while started. A
 /// tap plays it with [queue]; More and a right press open its menu.
@@ -561,7 +561,7 @@ class PodcastDownloadControl extends ConsumerWidget {
   }
 }
 
-/// The download slot of a Mornye desktop episode row: a gray glyph for a
+/// The download slot of a Muses desktop episode row: a gray glyph for a
 /// saved file, a small ring while it downloads, a red mark after a failure,
 /// and Download only while [revealed]. A blank slot keeps rows aligned.
 class PodcastDesktopDownloadGlyph extends ConsumerWidget {

@@ -4,18 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/track_metadata_screen.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/track_metadata_screen.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/muses_context_menu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/tooltip_finder.dart';
@@ -44,7 +44,7 @@ class _Player extends MusicPlayerController {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.zarz.mornye/backend');
+  const channel = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
@@ -63,12 +63,12 @@ void main() {
   });
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final local in [false, true]) {
       for (final format in ['flac', 'opus']) {
-        for (final menu in [false, if (mornye) true]) {
+        for (final menu in [false, if (muses) true]) {
           testWidgets('metadata Play carries $format file information '
-              '(Mornye=$mornye, local=$local, menu=$menu)', (tester) async {
+              '(Muses=$muses, local=$local, menu=$menu)', (tester) async {
             await tester.binding.setSurfaceSize(const Size(393, 852));
             addTearDown(() => tester.binding.setSurfaceSize(null));
             final player = _Player();
@@ -120,8 +120,8 @@ void main() {
                   musicPlayerControllerProvider.overrideWithValue(player),
                 ],
                 child: MaterialApp(
-                  theme: mornye
-                      ? MornyeTheme.build(Brightness.dark)
+                  theme: muses
+                      ? MusesTheme.build(Brightness.dark)
                       : AppTheme.dark(),
                   localizationsDelegates:
                       AppLocalizations.localizationsDelegates,
@@ -136,7 +136,7 @@ void main() {
               await tester.pumpAndSettle();
               await tester.tap(
                 find.descendant(
-                  of: find.byType(MornyeContextMenu),
+                  of: find.byType(MusesContextMenu),
                   matching: find.text('Play'),
                 ),
               );
@@ -184,7 +184,7 @@ void main() {
 
     for (final exists in [true, false]) {
       testWidgets('metadata header holds the song actions '
-          '(Mornye=$mornye, file exists=$exists)', (tester) async {
+          '(Muses=$muses, file exists=$exists)', (tester) async {
         await tester.binding.setSurfaceSize(const Size(393, 852));
         addTearDown(() => tester.binding.setSurfaceSize(null));
         if (!exists) {
@@ -203,8 +203,8 @@ void main() {
               musicPlayerControllerProvider.overrideWithValue(player),
             ],
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.dark)
+              theme: muses
+                  ? MusesTheme.build(Brightness.dark)
                   : AppTheme.dark(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -245,7 +245,7 @@ void main() {
     }
 
     testWidgets('Add to queue takes the song a swipe moved to '
-        '(Mornye=$mornye)', (tester) async {
+        '(Muses=$muses)', (tester) async {
       await tester.binding.setSurfaceSize(const Size(393, 852));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final player = _Player();
@@ -266,8 +266,8 @@ void main() {
             musicPlayerControllerProvider.overrideWithValue(player),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -296,7 +296,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Play on a CUE sheet track plays it (Mornye=$mornye)', (
+    testWidgets('Play on a CUE sheet track plays it (Muses=$muses)', (
       tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(393, 852));
@@ -309,8 +309,8 @@ void main() {
             musicPlayerControllerProvider.overrideWithValue(player),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

@@ -5,19 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/routes/now_playing_route.dart';
-import 'package:mornye/services/motion_artwork_store.dart';
-import 'package:mornye/services/remote_playback.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/mini_player.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart';
-import 'package:mornye/widgets/mornye_glass_press.dart';
-import 'package:mornye/widgets/player_artwork.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/player_motion_artwork_provider.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/routes/now_playing_route.dart';
+import 'package:muses/services/motion_artwork_store.dart';
+import 'package:muses/services/remote_playback.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/mini_player.dart';
+import 'package:muses/widgets/muses_context_menu.dart';
+import 'package:muses/widgets/muses_glass_press.dart';
+import 'package:muses/widgets/player_artwork.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/tooltip_finder.dart';
@@ -71,9 +71,9 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   for (final configuration in [
-    (name: 'Material', mornye: false, compact: false),
-    (name: 'Mornye', mornye: true, compact: false),
-    (name: 'Mornye compact', mornye: true, compact: true),
+    (name: 'Material', muses: false, compact: false),
+    (name: 'Muses', muses: true, compact: false),
+    (name: 'Muses compact', muses: true, compact: true),
   ]) {
     Future<_Controller> pumpPlayer(
       WidgetTester tester, {
@@ -110,13 +110,13 @@ void main() {
             playbackLoadingProvider.overrideWithValue(loading),
             activeRemotePlaybackProvider.overrideWithValue(remote),
             musicPlayerControllerProvider.overrideWithValue(controller),
-            mornyeLiquidGlassProvider.overrideWithValue(false),
+            musesLiquidGlassProvider.overrideWithValue(false),
             backdropBlurEnabledProvider.overrideWithValue(false),
           ],
           child: MaterialApp(
             navigatorObservers: [?observer],
-            theme: configuration.mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: configuration.muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -352,7 +352,7 @@ void main() {
           await gesture.moveBy(const Offset(-10, 0));
           await tester.pump(const Duration(milliseconds: 16));
         }
-        // The Mornye glass leans toward a held finger, carrying the cover
+        // The Muses glass leans toward a held finger, carrying the cover
         // with it; only the lines move against the cover.
         final coverShift = tester.getCenter(cover).dx - coverRect.center.dx;
         final moved = tester.getTopLeft(title).dx - start.dx;
@@ -393,7 +393,7 @@ void main() {
         await tester.tap(find.text('Song'));
         final route = observer.pushed.whereType<NowPlayingRoute>().single;
         final geometry = route.miniPlayerGeometry!()!;
-        // The surface without the Mornye bar's bottom padding.
+        // The surface without the Muses bar's bottom padding.
         final mini = tester.getRect(find.byType(MiniPlayer));
         expect(geometry.surface.topLeft, mini.topLeft);
         expect(geometry.surface.width, mini.width);
@@ -432,7 +432,7 @@ void main() {
     });
 
     testWidgets('${configuration.name}: a player that lands past the bar '
-        '${configuration.mornye ? 'lowers it' : 'leaves it in place'}', (
+        '${configuration.muses ? 'lowers it' : 'leaves it in place'}', (
       tester,
     ) async {
       addTearDown(() => NowPlayingRoute.landingDip.value = 0);
@@ -441,7 +441,7 @@ void main() {
       final rest = top();
       NowPlayingRoute.landingDip.value = 7;
       await tester.pump();
-      expect(top() - rest, configuration.mornye ? 7 : 0);
+      expect(top() - rest, configuration.muses ? 7 : 0);
       NowPlayingRoute.landingDip.value = 0;
       await tester.pump();
       expect(top(), rest);
@@ -449,7 +449,7 @@ void main() {
 
     testWidgets(
       '${configuration.name}: a hold '
-      '${configuration.mornye ? 'shows the song over its menu' : 'opens no menu'}',
+      '${configuration.muses ? 'shows the song over its menu' : 'opens no menu'}',
       (tester) async {
         final observer = _PushObserver();
         await pumpPlayer(tester, observer: observer);
@@ -457,21 +457,21 @@ void main() {
         await tester.longPress(find.text('Song'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 600));
-        if (!configuration.mornye) {
-          expect(find.byType(MornyeMenuPreview), findsNothing);
+        if (!configuration.muses) {
+          expect(find.byType(MusesMenuPreview), findsNothing);
           return;
         }
         expect(observer.pushed.length, pushedBefore + 1);
         expect(observer.pushed.last, isNot(isA<NowPlayingRoute>()));
         // The card on screen; an unseen copy only sizes the pair.
-        final preview = find.byType(MornyeMenuPreview).hitTestable();
+        final preview = find.byType(MusesMenuPreview).hitTestable();
         expect(preview, findsOneWidget);
         // The bar is up as that card, so it is not drawn under it.
         double barOpacity() => tester
             .widget<Opacity>(
               find
                   .ancestor(
-                    of: find.byType(MornyeGlassPress),
+                    of: find.byType(MusesGlassPress),
                     matching: find.byType(Opacity),
                   )
                   .first,
@@ -714,7 +714,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    if (configuration.mornye) {
+    if (configuration.muses) {
       testWidgets('${configuration.name}: a drag up lifts the cover off toward '
           'where the player draws it', (tester) async {
         addTearDown(() => NowPlayingRoute.debugRestingCover = null);

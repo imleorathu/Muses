@@ -5,39 +5,39 @@ import 'dart:math' as math;
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/collapsing_header_scroll_mixin.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/audiobook_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/image_cache_utils.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/app_text_field.dart';
-import 'package:mornye/widgets/audiobooks/audiobook_view_data.dart';
-import 'package:mornye/widgets/audiobooks/audiobook_widgets.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/collection_scaffold.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_media_row.dart';
-import 'package:mornye/widgets/desktop/detail_header.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/mornye_artist_header.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/controllers/collapsing_header_scroll_mixin.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/audiobook_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/image_cache_utils.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/app_text_field.dart';
+import 'package:muses/widgets/audiobooks/audiobook_view_data.dart';
+import 'package:muses/widgets/audiobooks/audiobook_widgets.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/collection_scaffold.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_media_row.dart';
+import 'package:muses/widgets/desktop/detail_header.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/muses_artist_header.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// One audiobook, built like an album page: cover, title, author, narrator,
 /// length and time left, one wide Start or Continue button, then the
@@ -170,7 +170,7 @@ class _AudiobookScreenState extends ConsumerState<AudiobookScreen>
             const AppSliverHeader.page(title: ''),
             SliverFillRemaining(
               hasScrollBody: false,
-              child: context.isMornye && isDesktopPlatform
+              child: context.isMuses && isDesktopPlatform
                   ? (loaded
                         ? NetworkDesktopNote(
                             message: context.l10n.audiobookBookGone,
@@ -178,7 +178,7 @@ class _AudiobookScreenState extends ConsumerState<AudiobookScreen>
                         : const AlbumTrackListSkeleton(itemCount: 6))
                   : loaded
                   ? EmptyState(
-                      icon: audiobookIcon(mornye: context.isMornye),
+                      icon: audiobookIcon(muses: context.isMuses),
                       title: context.l10n.audiobookBookGone,
                     )
                   : const TrackListSkeleton(itemCount: 6),
@@ -188,8 +188,8 @@ class _AudiobookScreenState extends ConsumerState<AudiobookScreen>
       );
     }
     final cover = book.coverPath;
-    if (!context.isMornye) return _buildPage(context, book);
-    return MornyeArtistSurface(
+    if (!context.isMuses) return _buildPage(context, book);
+    return MusesArtistSurface(
       imageSource: cover,
       neutralActions: true,
       child: Builder(builder: (context) => _buildPage(context, book)),
@@ -210,7 +210,7 @@ class _AudiobookScreenState extends ConsumerState<AudiobookScreen>
     final outline = ref.watch(audiobookOutlineProvider(book.id));
     final rows = outline.value;
     final inset = wideListInset(context);
-    final desktop = context.isMornye && isDesktopPlatform;
+    final desktop = context.isMuses && isDesktopPlatform;
     // On a computer the lists and titles start at the header's artwork edge.
     final listStart = desktop
         ? desktopMediaListInset(context, detail: true)
@@ -340,7 +340,7 @@ class _AudiobookScreenState extends ConsumerState<AudiobookScreen>
       color: colorScheme.secondaryContainer,
       child: Center(
         child: AppIcon.adaptive(
-          audiobookIcon(mornye: context.isMornye),
+          audiobookIcon(muses: context.isMuses),
           size: size,
           color: colorScheme.onSecondaryContainer,
         ),
@@ -350,7 +350,7 @@ class _AudiobookScreenState extends ConsumerState<AudiobookScreen>
         ? placeholder(80)
         : LocalOrNetworkCoverImage(
             url: cover,
-            localCacheWidth: context.isMornye
+            localCacheWidth: context.isMuses
                 ? cacheWidth
                 : metadataBackdropCacheExtent(context),
             placeholder: (_) => ColoredBox(color: colorScheme.surface),
@@ -385,7 +385,7 @@ class _AudiobookScreenState extends ConsumerState<AudiobookScreen>
     List<List<ContextMenuAction>> menu() => _menu(book, progress);
     return AlbumDetailHeader(
       title: book.title,
-      immersive: context.isMornye,
+      immersive: context.isMuses,
       expandedHeight: calculateExpandedHeight(context),
       showTitleInAppBar: false,
       showTitleListenable: showTitleNotifier,
@@ -415,11 +415,11 @@ class _AudiobookScreenState extends ConsumerState<AudiobookScreen>
                         fontFamily: Theme.of(
                           header,
                         ).textTheme.titleMedium?.fontFamily,
-                        color: context.isMornye
+                        color: context.isMuses
                             ? colorScheme.primary
                             : HeaderPalette.of(header).onSurfaceVariant,
                         fontSize: context.tokens.headerSubtitleSize,
-                        fontWeight: context.isMornye
+                        fontWeight: context.isMuses
                             ? FontWeight.w400
                             : FontWeight.w600,
                       ),
@@ -481,17 +481,17 @@ int? _rowAt(List<AudiobookOutlineRow> rows, int partIndex, Duration position) {
   return low < rows.length && rows[low].partIndex == partIndex ? low : null;
 }
 
-/// The sides of the chapter and bookmark lists: an album list's on a Mornye
+/// The sides of the chapter and bookmark lists: an album list's on a Muses
 /// computer, lined up with the header's artwork.
 EdgeInsetsGeometry _listPadding(BuildContext context) {
-  if (!(context.isMornye && isDesktopPlatform)) {
+  if (!(context.isMuses && isDesktopPlatform)) {
     return EdgeInsets.symmetric(horizontal: wideListInset(context));
   }
   final start = desktopMediaListInset(context, detail: true);
   return EdgeInsetsDirectional.only(start: start, end: start - 8);
 }
 
-/// The quiet line on a Mornye computer for files that cannot be found,
+/// The quiet line on a Muses computer for files that cannot be found,
 /// with a Rescan capsule in place of the warning card.
 class _DesktopMissingLine extends StatelessWidget {
   const _DesktopMissingLine({required this.start, required this.onRescan});
@@ -661,7 +661,7 @@ class _ChapterRow extends StatelessWidget {
         if (played) l10n.audiobookPlayed,
       ],
     ];
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return Opacity(
         opacity: missing ? 0.5 : 1,
         child: _desktop(context, title, partway: partway, played: played),
@@ -855,7 +855,7 @@ class _BookmarkList extends ConsumerWidget {
     final bookmarks =
         ref.watch(audiobookBookmarksProvider(book.id)).value ?? const [];
     final theme = Theme.of(context);
-    final desktop = context.isMornye && isDesktopPlatform;
+    final desktop = context.isMuses && isDesktopPlatform;
     if (bookmarks.isEmpty && desktop) {
       final start = desktopMediaListInset(context, detail: true);
       return SliverToBoxAdapter(
@@ -873,7 +873,7 @@ class _BookmarkList extends ConsumerWidget {
     }
     if (bookmarks.isEmpty) {
       final inset = wideListInset(context);
-      final start = (context.isMornye ? 20.0 : context.tokens.gapLg + 4);
+      final start = (context.isMuses ? 20.0 : context.tokens.gapLg + 4);
       return SliverToBoxAdapter(
         child: Padding(
           padding: EdgeInsets.fromLTRB(

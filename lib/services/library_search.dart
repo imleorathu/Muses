@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/services/library_shadow_sql.dart';
-import 'package:mornye/services/sqlite_helpers.dart' show libraryArtistLabelSql;
-import 'package:mornye/utils/library_artist_name.dart';
+import 'package:muses/services/library_shadow_sql.dart';
+import 'package:muses/services/sqlite_helpers.dart' show libraryArtistLabelSql;
+import 'package:muses/utils/library_artist_name.dart';
 
 part 'library_search_typos.dart';
 

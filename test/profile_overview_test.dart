@@ -6,32 +6,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/library_counts_provider.dart';
-import 'package:mornye/providers/library_genres_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/profile_overview_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/user_profile_provider.dart';
-import 'package:mornye/screens/settings/profile_edit_page.dart';
-import 'package:mornye/screens/lyrics_share_screen.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/library_counts_provider.dart';
+import 'package:muses/providers/library_genres_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/profile_overview_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/user_profile_provider.dart';
+import 'package:muses/screens/settings/profile_edit_page.dart';
+import 'package:muses/screens/lyrics_share_screen.dart'
     show LyricsCardBackground, LyricsCardShape;
-import 'package:mornye/screens/settings/profile_settings_page.dart';
-import 'package:mornye/screens/settings/profile_share_screen.dart';
-import 'package:mornye/services/autoplay_personalization.dart'
+import 'package:muses/screens/settings/profile_settings_page.dart';
+import 'package:muses/screens/settings/profile_share_screen.dart';
+import 'package:muses/services/autoplay_personalization.dart'
     show AutoplayFeedbackKind;
-import 'package:mornye/services/autoplay_taste.dart' show AutoplayTastePlay;
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/listening_rewind.dart';
-import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/services/user_profile_store.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/mornye_chrome.dart' show MornyeGlassPanel;
+import 'package:muses/services/autoplay_taste.dart' show AutoplayTastePlay;
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/listening_rewind.dart';
+import 'package:muses/services/listening_statistics.dart';
+import 'package:muses/services/user_profile_store.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/muses_chrome.dart' show MusesGlassPanel;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -709,7 +709,7 @@ void main() {
     });
   }
 
-  testWidgets('a saved card is announced in the Mornye style', (tester) async {
+  testWidgets('a saved card is announced in the Muses style', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -730,7 +730,7 @@ void main() {
           initialSettingsProvider.overrideWithValue(const AppSettings()),
         ],
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: ProfileShareScreen(
@@ -755,11 +755,11 @@ void main() {
     });
     await tester.pump();
     expect(saved, 1);
-    // Mornye shows its glass message, not a Material snack bar.
+    // Muses shows its glass message, not a Material snack bar.
     expect(
       find.ancestor(
         of: find.text('Profile card saved'),
-        matching: find.byType(MornyeGlassPanel),
+        matching: find.byType(MusesGlassPanel),
       ),
       findsOneWidget,
     );

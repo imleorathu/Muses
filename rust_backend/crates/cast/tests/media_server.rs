@@ -1,7 +1,7 @@
 //! The media server over real sockets: files with ranges, relays, and the
 //! headers DLNA renderers look for.
 
-use mornye_cast::MediaServer;
+use muses_cast::MediaServer;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};

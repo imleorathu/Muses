@@ -1,14 +1,12 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/utils/desktop_platform.dart';
 
 const String kThemeModeKey = 'theme_mode';
 const String kUseDynamicColorKey = 'use_dynamic_color';
 const String kSeedColorKey = 'seed_color';
 const String kUseAmoledKey = 'use_amoled';
 const String kThemeStyleKey = 'theme_style';
-const String kMornyeAccentKey = 'mornye_accent';
-const String kMornyeAccentMovedToBlueKey = 'mornye_accent_moved_to_blue';
+const String kMusesAccentKey = 'muses_accent';
+const String kMusesAccentMovedToBlueKey = 'muses_accent_moved_to_blue';
 const String kUseSystemFontKey = 'use_system_font';
 const String kCustomFontIdKey = 'custom_font_id';
 const String kCustomFontNameKey = 'custom_font_name';
@@ -18,7 +16,7 @@ double normalizeLyricsTextScale(num? value) =>
     value != null && value.isFinite ? value.toDouble().clamp(0.8, 1.4) : 1.0;
 const String kLyricsBlurKey = 'lyrics_blur';
 
-/// How strongly Mornye blurs the lyric lines around the current one: 0 turns
+/// How strongly Muses blurs the lyric lines around the current one: 0 turns
 /// it off, 1 is the default.
 double normalizeLyricsBlur(num? value) =>
     value != null && value.isFinite ? value.toDouble().clamp(0.0, 1.5) : 1.0;
@@ -31,29 +29,29 @@ const int kMaxLyricsOffsetMs = 2000;
 int normalizeLyricsOffsetMs(num? value) => value != null && value.isFinite
     ? value.round().clamp(-kMaxLyricsOffsetMs, kMaxLyricsOffsetMs)
     : 0;
-const String kMornyeGlassClarityKey = 'mornye_glass_clarity';
-const String kMornyeGlassOutlinesKey = 'mornye_glass_outlines';
-const double kDefaultMornyeGlassClarity = 0.75;
+const String kMusesGlassClarityKey = 'muses_glass_clarity';
+const String kMusesGlassOutlinesKey = 'muses_glass_outlines';
+const double kDefaultMusesGlassClarity = 0.75;
 
-double normalizeMornyeGlassClarity(num? value) =>
+double normalizeMusesGlassClarity(num? value) =>
     value != null && value.isFinite
     ? value.toDouble().clamp(0.0, 1.0)
-    : kDefaultMornyeGlassClarity;
+    : kDefaultMusesGlassClarity;
 
-enum AppThemeStyle { material, mornye }
+enum AppThemeStyle { material, muses }
 
-enum MornyeAccent { red, orange, green, teal, blue, purple, pink }
+enum MusesAccent { red, orange, green, teal, blue, purple, pink }
 
-MornyeAccent mornyeAccentFromString(String? value) =>
-    MornyeAccent.values.firstWhere(
+MusesAccent musesAccentFromString(String? value) =>
+    MusesAccent.values.firstWhere(
       (accent) => accent.name == value,
-      orElse: () => MornyeAccent.blue,
+      orElse: () => MusesAccent.blue,
     );
 
-/// Style is locked exclusively to the Mornye theme.
-AppThemeStyle defaultAppThemeStyle() => AppThemeStyle.mornye;
+/// Style is locked exclusively to the Muses theme.
+AppThemeStyle defaultAppThemeStyle() => AppThemeStyle.muses;
 
-AppThemeStyle themeStyleFromString(String? value) => AppThemeStyle.mornye;
+AppThemeStyle themeStyleFromString(String? value) => AppThemeStyle.muses;
 
 /// Fallback seed when dynamic color and a custom seed are unavailable.
 const int kDefaultSeedColor = 0xFF1DB954;
@@ -64,31 +62,31 @@ class ThemeSettings {
   final int seedColorValue;
   final bool useAmoled;
   final AppThemeStyle style;
-  final MornyeAccent mornyeAccent;
+  final MusesAccent musesAccent;
   final bool useSystemFont;
   final String customFontId;
   final String customFontName;
   final double lyricsTextScale;
   final double lyricsBlur;
   final int lyricsOffsetMs;
-  final double mornyeGlassClarity;
-  final bool mornyeGlassOutlines;
+  final double musesGlassClarity;
+  final bool musesGlassOutlines;
 
   const ThemeSettings({
     this.themeMode = ThemeMode.system,
     this.useDynamicColor = true,
     this.seedColorValue = kDefaultSeedColor,
     this.useAmoled = false,
-    this.style = AppThemeStyle.mornye,
-    this.mornyeAccent = MornyeAccent.blue,
+    this.style = AppThemeStyle.muses,
+    this.musesAccent = MusesAccent.blue,
     this.useSystemFont = false,
     this.customFontId = '',
     this.customFontName = '',
     this.lyricsTextScale = 1,
     this.lyricsBlur = 1,
     this.lyricsOffsetMs = 0,
-    this.mornyeGlassClarity = kDefaultMornyeGlassClarity,
-    this.mornyeGlassOutlines = true,
+    this.musesGlassClarity = kDefaultMusesGlassClarity,
+    this.musesGlassOutlines = true,
   });
 
   Color get seedColor => Color(seedColorValue);
@@ -99,23 +97,23 @@ class ThemeSettings {
     int? seedColorValue,
     bool? useAmoled,
     AppThemeStyle? style,
-    MornyeAccent? mornyeAccent,
+    MusesAccent? musesAccent,
     bool? useSystemFont,
     String? customFontId,
     String? customFontName,
     double? lyricsTextScale,
     double? lyricsBlur,
     int? lyricsOffsetMs,
-    double? mornyeGlassClarity,
-    bool? mornyeGlassOutlines,
+    double? musesGlassClarity,
+    bool? musesGlassOutlines,
   }) {
     return ThemeSettings(
       themeMode: themeMode ?? this.themeMode,
       useDynamicColor: useDynamicColor ?? this.useDynamicColor,
       seedColorValue: seedColorValue ?? this.seedColorValue,
       useAmoled: useAmoled ?? this.useAmoled,
-      style: AppThemeStyle.mornye,
-      mornyeAccent: mornyeAccent ?? this.mornyeAccent,
+      style: AppThemeStyle.muses,
+      musesAccent: musesAccent ?? this.musesAccent,
       useSystemFont: useSystemFont ?? this.useSystemFont,
       customFontId: customFontId ?? this.customFontId,
       customFontName: customFontName ?? this.customFontName,
@@ -126,10 +124,10 @@ class ThemeSettings {
       lyricsOffsetMs: normalizeLyricsOffsetMs(
         lyricsOffsetMs ?? this.lyricsOffsetMs,
       ),
-      mornyeGlassClarity: normalizeMornyeGlassClarity(
-        mornyeGlassClarity ?? this.mornyeGlassClarity,
+      musesGlassClarity: normalizeMusesGlassClarity(
+        musesGlassClarity ?? this.musesGlassClarity,
       ),
-      mornyeGlassOutlines: mornyeGlassOutlines ?? this.mornyeGlassOutlines,
+      musesGlassOutlines: musesGlassOutlines ?? this.musesGlassOutlines,
     );
   }
 
@@ -139,15 +137,15 @@ class ThemeSettings {
     kSeedColorKey: seedColorValue,
     kUseAmoledKey: useAmoled,
     kThemeStyleKey: style.name,
-    kMornyeAccentKey: mornyeAccent.name,
+    kMusesAccentKey: musesAccent.name,
     kUseSystemFontKey: useSystemFont,
     kCustomFontIdKey: customFontId,
     kCustomFontNameKey: customFontName,
     kLyricsTextScaleKey: lyricsTextScale,
     kLyricsBlurKey: lyricsBlur,
     kLyricsOffsetKey: lyricsOffsetMs,
-    kMornyeGlassClarityKey: mornyeGlassClarity,
-    kMornyeGlassOutlinesKey: mornyeGlassOutlines,
+    kMusesGlassClarityKey: musesGlassClarity,
+    kMusesGlassOutlinesKey: musesGlassOutlines,
   };
 
   factory ThemeSettings.fromJson(Map<String, dynamic> json) {
@@ -157,7 +155,7 @@ class ThemeSettings {
       seedColorValue: json[kSeedColorKey] as int? ?? kDefaultSeedColor,
       useAmoled: json[kUseAmoledKey] as bool? ?? false,
       style: themeStyleFromString(json[kThemeStyleKey] as String?),
-      mornyeAccent: mornyeAccentFromString(json[kMornyeAccentKey] as String?),
+      musesAccent: musesAccentFromString(json[kMusesAccentKey] as String?),
       useSystemFont: json[kUseSystemFontKey] as bool? ?? false,
       customFontId: json[kCustomFontIdKey] as String? ?? '',
       customFontName: json[kCustomFontNameKey] as String? ?? '',
@@ -166,10 +164,10 @@ class ThemeSettings {
       ),
       lyricsBlur: normalizeLyricsBlur(json[kLyricsBlurKey] as num?),
       lyricsOffsetMs: normalizeLyricsOffsetMs(json[kLyricsOffsetKey] as num?),
-      mornyeGlassClarity: normalizeMornyeGlassClarity(
-        json[kMornyeGlassClarityKey] as num?,
+      musesGlassClarity: normalizeMusesGlassClarity(
+        json[kMusesGlassClarityKey] as num?,
       ),
-      mornyeGlassOutlines: json[kMornyeGlassOutlinesKey] as bool? ?? true,
+      musesGlassOutlines: json[kMusesGlassOutlinesKey] as bool? ?? true,
     );
   }
 
@@ -182,15 +180,15 @@ class ThemeSettings {
         other.seedColorValue == seedColorValue &&
         other.useAmoled == useAmoled &&
         other.style == style &&
-        other.mornyeAccent == mornyeAccent &&
+        other.musesAccent == musesAccent &&
         other.useSystemFont == useSystemFont &&
         other.customFontId == customFontId &&
         other.customFontName == customFontName &&
         other.lyricsTextScale == lyricsTextScale &&
         other.lyricsBlur == lyricsBlur &&
         other.lyricsOffsetMs == lyricsOffsetMs &&
-        other.mornyeGlassClarity == mornyeGlassClarity &&
-        other.mornyeGlassOutlines == mornyeGlassOutlines;
+        other.musesGlassClarity == musesGlassClarity &&
+        other.musesGlassOutlines == musesGlassOutlines;
   }
 
   @override
@@ -200,15 +198,15 @@ class ThemeSettings {
       seedColorValue.hashCode ^
       useAmoled.hashCode ^
       style.hashCode ^
-      mornyeAccent.hashCode ^
+      musesAccent.hashCode ^
       useSystemFont.hashCode ^
       customFontId.hashCode ^
       customFontName.hashCode ^
       lyricsTextScale.hashCode ^
       lyricsBlur.hashCode ^
       lyricsOffsetMs.hashCode ^
-      mornyeGlassClarity.hashCode ^
-      mornyeGlassOutlines.hashCode;
+      musesGlassClarity.hashCode ^
+      musesGlassOutlines.hashCode;
 }
 
 ThemeMode themeModeFromString(String? value) {

@@ -1,13 +1,13 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/audio_quality_badges.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/audio_quality_badges.dart'
     show ExplicitMarkedTitle;
-import 'package:mornye/widgets/desktop/compact_menu.dart' show CompactMenuPress;
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_scroll_arrows.dart';
-import 'package:mornye/widgets/now_playing_indicator.dart';
+import 'package:muses/widgets/desktop/compact_menu.dart' show CompactMenuPress;
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
+import 'package:muses/widgets/now_playing_indicator.dart';
 
 /// Rows in three lines that scroll sideways, as the reference app sets its
 /// episode lists on a desktop: columns 374pt apart, rows 118pt. A null

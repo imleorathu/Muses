@@ -6,13 +6,13 @@ import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:media_kit/media_kit.dart';
-import 'package:mornye/models/equalizer_settings.dart';
-import 'package:mornye/services/media_kit_audio_filters.dart';
-import 'package:mornye/services/music_playback_deck.dart'
+import 'package:muses/models/equalizer_settings.dart';
+import 'package:muses/services/media_kit_audio_filters.dart';
+import 'package:muses/services/music_playback_deck.dart'
     show UsbDsdUnavailable;
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/playback_equalizer.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/services/playback_equalizer.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('MediaKitDeck');
 
@@ -66,7 +66,7 @@ class MediaKitEngine implements MpvEngine, MpvPlaylistEngine {
         // opened (see [outputNotes]); mpv writes little else at this level
         // while a song plays.
         configuration: const PlayerConfiguration(
-          title: 'Mornye',
+          title: 'Muses',
           logLevel: MPVLogLevel.v,
         ),
       ) {
@@ -74,11 +74,11 @@ class MediaKitEngine implements MpvEngine, MpvPlaylistEngine {
     _configured = Future.wait([
       // Names the PulseAudio and PipeWire stream. The app applies ReplayGain
       // itself, so mpv's stays at its default (off).
-      setProperty('audio-client-name', 'Mornye'),
+      setProperty('audio-client-name', 'Muses'),
       // media_kit caches streams on disk, which fails where the cache folder
       // is not writable and reports a load error. Memory is enough for audio.
       setProperty('cache-on-disk', 'no'),
-      // Mornye reads sidecar lyrics itself. A failed mpv subtitle autoload
+      // Muses reads sidecar lyrics itself. A failed mpv subtitle autoload
       // must not turn an otherwise playable song into a source error.
       setProperty('sub-auto', 'no'),
       // Music playback needs scheduling headroom rather than the shortest
@@ -707,7 +707,7 @@ class MediaKitPlaybackDeck implements PlaybackDeck, QueuedPlaybackDeck {
       // including the filter probes of _probeFilters.
       if (_isRejectedFilterValue(error)) return;
       _log.w('mpv ${error.prefix}: ${error.text}');
-      if (error.text.contains('mornye_tempo')) {
+      if (error.text.contains('muses_tempo')) {
         // The speed a shift through scaletempo set needs that filter; play
         // the unshifted speed instead and keep this chain from returning.
         _rejectedSpec = _appliedSpec;
@@ -1211,7 +1211,7 @@ class MediaKitPlaybackDeck implements PlaybackDeck, QueuedPlaybackDeck {
   /// first deck probes once while it has no source.
   Future<void> _probeFilters() => _probe ??= () async {
     for (final name in MpvAudioFilterChain.optionalFilters) {
-      if (await _engine.setProperty('af', '@mornye_probe:lavfi-$name') < 0) {
+      if (await _engine.setProperty('af', '@muses_probe:lavfi-$name') < 0) {
         _missingFilters.add(name);
       }
     }
@@ -1227,7 +1227,7 @@ class MediaKitPlaybackDeck implements PlaybackDeck, QueuedPlaybackDeck {
   Future<void> _probeTempoFilters() => _tempoProbe ??= () async {
     final missing = <String>{};
     for (final name in MpvTempo.optionalFilters) {
-      if (await _engine.setProperty('af', '@mornye_probe:lavfi-$name') < 0) {
+      if (await _engine.setProperty('af', '@muses_probe:lavfi-$name') < 0) {
         missing.add(name);
       }
     }

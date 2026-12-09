@@ -2,26 +2,26 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/batch_metadata_re_enrich.dart';
-import 'package:mornye/services/cover_image_picker.dart';
-import 'package:mornye/services/metadata_cover_resources.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/metadata_text_field.dart';
-import 'package:mornye/widgets/re_enrich_field_dialog.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/batch_metadata_re_enrich.dart';
+import 'package:muses/services/cover_image_picker.dart';
+import 'package:muses/services/metadata_cover_resources.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/metadata_text_field.dart';
+import 'package:muses/widgets/re_enrich_field_dialog.dart';
 
 const _coverPath = '/picked/cover.png';
 
-Widget _app(Widget child, {required bool mornye}) => ProviderScope(
+Widget _app(Widget child, {required bool muses}) => ProviderScope(
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.dark) : null,
+    theme: muses ? MusesTheme.build(Brightness.dark) : null,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: child),
@@ -36,8 +36,8 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style Set common values picks, shows and returns a cover', (
       tester,
@@ -49,7 +49,7 @@ void main() {
       ReEnrichFieldSelection? result;
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           Builder(
             builder: (context) => CupertinoButton(
               onPressed: () async {
@@ -97,7 +97,7 @@ void main() {
       // Clearing takes the cover back out, and nothing is left to apply.
       await _tap(
         tester,
-        mornye
+        muses
             ? find.byIcon(CupertinoIcons.xmark_circle_fill)
             : find.byWidgetPredicate(
                 (widget) =>
@@ -125,7 +125,7 @@ void main() {
       var fail = true;
       await tester.pumpWidget(
         _app(
-          mornye: mornye,
+          muses: muses,
           Builder(
             builder: (context) => CupertinoButton(
               onPressed: () => showReEnrichFieldDialog(
@@ -162,7 +162,7 @@ void main() {
 
       fail = false;
       // The Material row shows the reason in place of its "Pick Cover" line.
-      await _tap(tester, find.text(mornye ? 'Pick Cover' : 'Cover Art'));
+      await _tap(tester, find.text(muses ? 'Pick Cover' : 'Cover Art'));
       expect(notice, findsNothing);
       expect(find.text('front.png'), findsOneWidget);
     });
@@ -175,7 +175,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       _app(
-        mornye: false,
+        muses: false,
         Builder(
           builder: (context) => CupertinoButton(
             onPressed: () => showReEnrichFieldDialog(context, selectedCount: 2),
@@ -202,7 +202,7 @@ void main() {
     );
     await tester.pumpWidget(
       _app(
-        mornye: false,
+        muses: false,
         Builder(
           builder: (context) => CupertinoButton(
             onPressed: () async {
@@ -227,7 +227,7 @@ void main() {
     expect(result?.manualCoverPath, isNull);
   });
 
-  group('on a Mornye computer', () {
+  group('on a Muses computer', () {
     setUp(() => debugDesktopPlatformOverride = true);
     tearDown(() => debugDesktopPlatformOverride = null);
 
@@ -243,7 +243,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
-          mornye: true,
+          muses: true,
           Builder(
             builder: (context) => CupertinoButton(
               onPressed: () async {

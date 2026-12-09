@@ -14,11 +14,11 @@ case "$PLATFORM" in
 esac
 
 if [[ "$PLATFORM" == "android" ]]; then
-  ANDROID_ABIS_RAW="${MORNYE_RUST_ANDROID_ABIS-arm64-v8a,armeabi-v7a}"
+  ANDROID_ABIS_RAW="${MUSES_RUST_ANDROID_ABIS-arm64-v8a,armeabi-v7a}"
   case "$ANDROID_ABIS_RAW" in
     arm64-v8a|armeabi-v7a|arm64-v8a,armeabi-v7a|armeabi-v7a,arm64-v8a) ;;
     *)
-      echo "Error: MORNYE_RUST_ANDROID_ABIS must contain arm64-v8a and/or armeabi-v7a, comma-separated without spaces or duplicates." >&2
+      echo "Error: MUSES_RUST_ANDROID_ABIS must contain arm64-v8a and/or armeabi-v7a, comma-separated without spaces or duplicates." >&2
       exit 1
       ;;
   esac
@@ -35,14 +35,14 @@ export LIBSQLITE3_FLAGS="${LIBSQLITE3_FLAGS:-} $BUNDLED_SQLITE_FLAGS"
 # do not force target-feature=+aes on Android.
 
 # Desktop: the C ABI library loaded by dart:ffi (crates/desktop). It needs no
-# UniFFI bindings. Output: target/desktop/<os>/libmornye_desktop.{dylib,so}.
+# UniFFI bindings. Output: target/desktop/<os>/libmuses_desktop.{dylib,so}.
 # The macOS app embeds it from an Xcode build phase
 # (scripts/embed_rust_backend_macos.sh); linux/CMakeLists.txt installs it.
 #
 # Windows is built by the PowerShell companion script
-# scripts/build_rust_backend_windows.ps1 (cargo build of mornye-desktop for
+# scripts/build_rust_backend_windows.ps1 (cargo build of muses-desktop for
 # x86_64-pc-windows-msvc, or aarch64-pc-windows-msvc with -Target, staged as
-# target\desktop\windows\mornye_desktop.dll for windows/CMakeLists.txt).
+# target\desktop\windows\muses_desktop.dll for windows/CMakeLists.txt).
 if [[ "$PLATFORM" == "desktop" ]]; then
   case "$(uname -s)" in
     Darwin)
@@ -54,13 +54,13 @@ if [[ "$PLATFORM" == "desktop" ]]; then
       # its own; naming it here also keeps Xcode and command line builds on
       # one Cargo cache.
       export SDKROOT="${SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
-      MACOS_ARCH="${MORNYE_MACOS_ARCH:-universal}"
+      MACOS_ARCH="${MUSES_MACOS_ARCH:-universal}"
       case "$MACOS_ARCH" in
         arm64) MACOS_TARGETS=(aarch64-apple-darwin) ;;
         x86_64|x64) MACOS_TARGETS=(x86_64-apple-darwin) ;;
         universal) MACOS_TARGETS=(aarch64-apple-darwin x86_64-apple-darwin) ;;
         *)
-          echo "Error: MORNYE_MACOS_ARCH must be arm64, x86_64, x64, or universal." >&2
+          echo "Error: MUSES_MACOS_ARCH must be arm64, x86_64, x64, or universal." >&2
           exit 1
           ;;
       esac
@@ -69,37 +69,37 @@ if [[ "$PLATFORM" == "desktop" ]]; then
       export CFLAGS_x86_64_apple_darwin="${CFLAGS_x86_64_apple_darwin:-} -fvisibility=hidden"
       rustup target add "${MACOS_TARGETS[@]}"
       for target in "${MACOS_TARGETS[@]}"; do
-        cargo rustc --locked --release -p mornye-desktop --lib --target "$target" -- \
+        cargo rustc --locked --release -p muses-desktop --lib --target "$target" -- \
           -C link-arg=-Wl,-dead_strip
       done
       mkdir -p "$DESKTOP_DIR"
       if [[ "${#MACOS_TARGETS[@]}" -eq 1 ]]; then
-        cp "$CARGO_TARGET_DIR/${MACOS_TARGETS[0]}/release/libmornye_desktop.dylib" \
-          "$DESKTOP_DIR/libmornye_desktop.dylib"
+        cp "$CARGO_TARGET_DIR/${MACOS_TARGETS[0]}/release/libmuses_desktop.dylib" \
+          "$DESKTOP_DIR/libmuses_desktop.dylib"
       else
         xcrun lipo -create \
-          "$CARGO_TARGET_DIR/aarch64-apple-darwin/release/libmornye_desktop.dylib" \
-          "$CARGO_TARGET_DIR/x86_64-apple-darwin/release/libmornye_desktop.dylib" \
-          -output "$DESKTOP_DIR/libmornye_desktop.dylib"
+          "$CARGO_TARGET_DIR/aarch64-apple-darwin/release/libmuses_desktop.dylib" \
+          "$CARGO_TARGET_DIR/x86_64-apple-darwin/release/libmuses_desktop.dylib" \
+          -output "$DESKTOP_DIR/libmuses_desktop.dylib"
       fi
       # Load by rpath from the app bundle's Frameworks directory.
-      install_name_tool -id "@rpath/libmornye_desktop.dylib" \
-        "$DESKTOP_DIR/libmornye_desktop.dylib"
+      install_name_tool -id "@rpath/libmuses_desktop.dylib" \
+        "$DESKTOP_DIR/libmuses_desktop.dylib"
       # Strip local symbols from the shipped dylib before ad hoc signing.
-      xcrun strip -x "$DESKTOP_DIR/libmornye_desktop.dylib"
+      xcrun strip -x "$DESKTOP_DIR/libmuses_desktop.dylib"
       # install_name_tool and strip drop the linker's ad hoc signature, and
       # arm64 refuses unsigned code. The app build re-signs with its identity.
-      codesign --force --sign - "$DESKTOP_DIR/libmornye_desktop.dylib"
+      codesign --force --sign - "$DESKTOP_DIR/libmuses_desktop.dylib"
       ;;
     Linux)
       DESKTOP_DIR="$CARGO_TARGET_DIR/desktop/linux"
       export CFLAGS="${CFLAGS:-} -fvisibility=hidden"
-      cargo rustc --locked --release -p mornye-desktop --lib -- \
+      cargo rustc --locked --release -p muses-desktop --lib -- \
         -C link-arg=-Wl,--gc-sections \
         -C link-arg=-Wl,-O2
       mkdir -p "$DESKTOP_DIR"
-      cp "$CARGO_TARGET_DIR/release/libmornye_desktop.so" "$DESKTOP_DIR/"
-      strip --strip-unneeded "$DESKTOP_DIR/libmornye_desktop.so"
+      cp "$CARGO_TARGET_DIR/release/libmuses_desktop.so" "$DESKTOP_DIR/"
+      strip --strip-unneeded "$DESKTOP_DIR/libmuses_desktop.so"
       ;;
     *) echo "Error: use macOS or Linux for desktop builds (Windows: scripts/build_rust_backend_windows.ps1)." >&2; exit 1 ;;
   esac
@@ -109,20 +109,20 @@ fi
 
 case "$(uname -s)" in
   Darwin)
-    HOST_LIBRARY="$CARGO_TARGET_DIR/release/libmornye_mobile.dylib"
+    HOST_LIBRARY="$CARGO_TARGET_DIR/release/libmuses_mobile.dylib"
     # Keep cc-rs (QuickJS) and Rust compatible with the Swift host executable.
     export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-11.0}"
     ;;
-  Linux) HOST_LIBRARY="$CARGO_TARGET_DIR/release/libmornye_mobile.so" ;;
+  Linux) HOST_LIBRARY="$CARGO_TARGET_DIR/release/libmuses_mobile.so" ;;
   *) echo "Error: use macOS or Linux for this build script." >&2; exit 1 ;;
 esac
 
 # Build separately from bindgen so CLI and cargo-metadata features are not
 # enabled in the shipped library through Cargo's workspace feature unification.
-cargo build --locked --release -p mornye-mobile
+cargo build --locked --release -p muses-mobile
 # Bindgen discovers each crate's uniffi.toml through Cargo metadata.
 for language in kotlin swift; do
-  cargo run --locked -p mornye-bindgen -- generate \
+  cargo run --locked -p muses-bindgen -- generate \
     --library "$HOST_LIBRARY" \
     --language "$language" \
     --out-dir "$CARGO_TARGET_DIR/bindings/$language" \
@@ -182,7 +182,7 @@ if [[ "$PLATFORM" == "android" ]]; then
   # and fold identical functions whose addresses are not significant.
   # Keep APS2 rather than RELR, which requires API 28; our minimum is API 24.
   for target in "${ANDROID_TARGETS[@]}"; do
-    cargo rustc --locked --release -p mornye-mobile --lib --target "$target" -- \
+    cargo rustc --locked --release -p muses-mobile --lib --target "$target" -- \
       -C link-arg=-Wl,-z,max-page-size=16384 \
       -C link-arg=-Wl,--pack-dyn-relocs=android \
       -C link-arg=-Wl,--icf=safe
@@ -191,7 +191,7 @@ if [[ "$PLATFORM" == "android" ]]; then
       armv7-linux-androideabi) ABI="armeabi-v7a" ;;
     esac
     mkdir -p "$CARGO_TARGET_DIR/android/jniLibs/$ABI"
-    cp "$CARGO_TARGET_DIR/$target/release/libmornye_mobile.so" \
+    cp "$CARGO_TARGET_DIR/$target/release/libmuses_mobile.so" \
       "$CARGO_TARGET_DIR/android/jniLibs/$ABI/"
   done
 elif [[ "$PLATFORM" == "ios" ]]; then
@@ -212,32 +212,32 @@ elif [[ "$PLATFORM" == "ios" ]]; then
   export BINDGEN_EXTRA_CLANG_ARGS_aarch64_apple_ios_sim="-isysroot \"$SIMULATOR_SDK\" --target=arm64-apple-ios${IPHONEOS_DEPLOYMENT_TARGET}-simulator"
   export BINDGEN_EXTRA_CLANG_ARGS_x86_64_apple_ios="-isysroot \"$SIMULATOR_SDK\" --target=x86_64-apple-ios${IPHONEOS_DEPLOYMENT_TARGET}-simulator"
   for target in aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios; do
-    cargo build --locked --release -p mornye-mobile --target "$target" --target-dir "$IOS_TARGET_DIR"
+    cargo build --locked --release -p muses-mobile --target "$target" --target-dir "$IOS_TARGET_DIR"
   done
   HEADERS_DIR="$CARGO_TARGET_DIR/ios/headers"
-  FRAMEWORK_DIR="$CARGO_TARGET_DIR/ios/MornyeBackendFFI.xcframework"
-  SIMULATOR_LIBRARY="$CARGO_TARGET_DIR/ios/simulator/libmornye_mobile.a"
+  FRAMEWORK_DIR="$CARGO_TARGET_DIR/ios/MusesBackendFFI.xcframework"
+  SIMULATOR_LIBRARY="$CARGO_TARGET_DIR/ios/simulator/libmuses_mobile.a"
   mkdir -p "$HEADERS_DIR" "$(dirname "$SIMULATOR_LIBRARY")"
-  cp "$CARGO_TARGET_DIR/bindings/swift/MornyeBackendFFI.h" "$HEADERS_DIR/"
-  cp "$CARGO_TARGET_DIR/bindings/swift/MornyeBackendFFI.modulemap" "$HEADERS_DIR/module.modulemap"
+  cp "$CARGO_TARGET_DIR/bindings/swift/MusesBackendFFI.h" "$HEADERS_DIR/"
+  cp "$CARGO_TARGET_DIR/bindings/swift/MusesBackendFFI.modulemap" "$HEADERS_DIR/module.modulemap"
   # Flutter/CocoaPods may request both simulator architectures, even on an
   # ARM64 Mac. Supply one universal simulator slice.
   xcrun lipo -create \
-    "$IOS_TARGET_DIR/aarch64-apple-ios-sim/release/libmornye_mobile.a" \
-    "$IOS_TARGET_DIR/x86_64-apple-ios/release/libmornye_mobile.a" \
+    "$IOS_TARGET_DIR/aarch64-apple-ios-sim/release/libmuses_mobile.a" \
+    "$IOS_TARGET_DIR/x86_64-apple-ios/release/libmuses_mobile.a" \
     -output "$SIMULATOR_LIBRARY"
   # xcodebuild refuses to overwrite an existing generated XCFramework.
   if [[ -d "$FRAMEWORK_DIR" ]]; then
     rm -rf "$FRAMEWORK_DIR"
   fi
   xcodebuild -create-xcframework \
-    -library "$IOS_TARGET_DIR/aarch64-apple-ios/release/libmornye_mobile.a" -headers "$HEADERS_DIR" \
+    -library "$IOS_TARGET_DIR/aarch64-apple-ios/release/libmuses_mobile.a" -headers "$HEADERS_DIR" \
     -library "$SIMULATOR_LIBRARY" -headers "$HEADERS_DIR" \
     -output "$FRAMEWORK_DIR"
   # CocoaPods does not traverse nested symlinks, including a relocated target/.
   # Stage one pod root that Podfile can resolve before scanning its files.
-  cp "$CARGO_TARGET_DIR/bindings/swift/MornyeBackend.swift" "$CARGO_TARGET_DIR/ios/"
-  cp "$RUST_BACKEND_DIR/MornyeBackend.podspec" "$CARGO_TARGET_DIR/ios/"
+  cp "$CARGO_TARGET_DIR/bindings/swift/MusesBackend.swift" "$CARGO_TARGET_DIR/ios/"
+  cp "$RUST_BACKEND_DIR/MusesBackend.podspec" "$CARGO_TARGET_DIR/ios/"
   cp "$PROJECT_DIR/LICENSE" "$CARGO_TARGET_DIR/ios/"
 fi
 

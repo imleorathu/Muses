@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/services/link/link_host_router.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/link/sync/link_sound_sync_protocol.dart';
-import 'package:mornye/services/link/sync/link_sound_sync_runner.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/link/link_host_router.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/link/sync/link_sound_sync_protocol.dart';
+import 'package:muses/services/link/sync/link_sound_sync_runner.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('LinkSoundSyncHandlers');
 

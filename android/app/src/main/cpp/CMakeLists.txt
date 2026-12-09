@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(mornye_audio LANGUAGES C CXX)
+project(muses_audio LANGUAGES C CXX)
 
 include(FetchContent)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -35,14 +35,14 @@ set(ENABLE_MULTITHREADING OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(flac
     URL https://github.com/xiph/flac/archive/refs/tags/1.5.0.tar.gz
     URL_HASH SHA256=aea54ed186ad07a34750399cb27fc216a2b62d0ffcd6dc2e3064a3518c3146f8)
-function(mornye_add_flac)
+function(muses_add_flac)
     if(ANDROID)
         # The NDK's legacy toolchain reports CMAKE_SYSTEM_VERSION=1. libFLAC
         # uses it to gate 64-bit file seeks, which Android supports from API 24.
         set(CMAKE_SYSTEM_VERSION ${ANDROID_NATIVE_API_LEVEL})
         include(CheckSymbolExists)
-        check_symbol_exists(fseeko "stdio.h" MORNYE_HAVE_FSEEKO)
-        set(HAVE_FSEEKO ${MORNYE_HAVE_FSEEKO} CACHE INTERNAL "fseeko is declared" FORCE)
+        check_symbol_exists(fseeko "stdio.h" MUSES_HAVE_FSEEKO)
+        set(HAVE_FSEEKO ${MUSES_HAVE_FSEEKO} CACHE INTERNAL "fseeko is declared" FORCE)
     endif()
     FetchContent_MakeAvailable(flac)
 endfunction()
@@ -50,38 +50,38 @@ endfunction()
 # Vendored copies under cpp/_deps/ are used when present so builds are
 # deterministic and work without network access; otherwise FetchContent
 # downloads them from the URLs above.
-set(_MORNYE_CMAKE_DEPS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/_deps")
+set(_MUSES_CMAKE_DEPS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/_deps")
 
-if(EXISTS "${_MORNYE_CMAKE_DEPS_DIR}/oboe-1.11.2/CMakeLists.txt")
-    set(FETCHCONTENT_SOURCE_DIR_OBOE "${_MORNYE_CMAKE_DEPS_DIR}/oboe-1.11.2" CACHE PATH "" FORCE)
+if(EXISTS "${_MUSES_CMAKE_DEPS_DIR}/oboe-1.11.2/CMakeLists.txt")
+    set(FETCHCONTENT_SOURCE_DIR_OBOE "${_MUSES_CMAKE_DEPS_DIR}/oboe-1.11.2" CACHE PATH "" FORCE)
 endif()
-if(EXISTS "${_MORNYE_CMAKE_DEPS_DIR}/flac-1.5.0/CMakeLists.txt")
-    set(FETCHCONTENT_SOURCE_DIR_FLAC "${_MORNYE_CMAKE_DEPS_DIR}/flac-1.5.0" CACHE PATH "" FORCE)
+if(EXISTS "${_MUSES_CMAKE_DEPS_DIR}/flac-1.5.0/CMakeLists.txt")
+    set(FETCHCONTENT_SOURCE_DIR_FLAC "${_MUSES_CMAKE_DEPS_DIR}/flac-1.5.0" CACHE PATH "" FORCE)
 endif()
-if(EXISTS "${_MORNYE_CMAKE_DEPS_DIR}/WavPack-5.9.0/CMakeLists.txt")
-    set(FETCHCONTENT_SOURCE_DIR_WAVPACK "${_MORNYE_CMAKE_DEPS_DIR}/WavPack-5.9.0" CACHE PATH "" FORCE)
+if(EXISTS "${_MUSES_CMAKE_DEPS_DIR}/WavPack-5.9.0/CMakeLists.txt")
+    set(FETCHCONTENT_SOURCE_DIR_WAVPACK "${_MUSES_CMAKE_DEPS_DIR}/WavPack-5.9.0" CACHE PATH "" FORCE)
 endif()
 
-mornye_add_flac()
+muses_add_flac()
 if(ANDROID)
     # FLAC decoding and our sample loops keep the speed level: at -Os the
     # decoder is 4 percent slower and the conversion loops are not vectorized.
-    set(MORNYE_AUDIO_SPEED -O2)
-    target_compile_options(FLAC PRIVATE ${MORNYE_AUDIO_SPEED})
+    set(MUSES_AUDIO_SPEED -O2)
+    target_compile_options(FLAC PRIVATE ${MUSES_AUDIO_SPEED})
 endif()
-add_library(mornye_flac STATIC flac_pcm_source.cpp)
-target_compile_features(mornye_flac PRIVATE cxx_std_17)
-target_compile_options(mornye_flac PRIVATE
-    -Wall -Wextra -Werror -fvisibility=hidden ${MORNYE_AUDIO_SPEED})
-target_link_libraries(mornye_flac PUBLIC FLAC::FLAC)
+add_library(muses_flac STATIC flac_pcm_source.cpp)
+target_compile_features(muses_flac PRIVATE cxx_std_17)
+target_compile_options(muses_flac PRIVATE
+    -Wall -Wextra -Werror -fvisibility=hidden ${MUSES_AUDIO_SPEED})
+target_link_libraries(muses_flac PUBLIC FLAC::FLAC)
 
-option(MORNYE_AUDIO_HOST_TESTS "Test the lossless decoder without Android" OFF)
-if(MORNYE_AUDIO_HOST_TESTS)
+option(MUSES_AUDIO_HOST_TESTS "Test the lossless decoder without Android" OFF)
+if(MUSES_AUDIO_HOST_TESTS)
     enable_testing()
     add_executable(flac_pcm_source_test tests/flac_pcm_source_test.cpp)
     target_compile_features(flac_pcm_source_test PRIVATE cxx_std_17)
     target_compile_options(flac_pcm_source_test PRIVATE -Wall -Wextra -Werror)
-    target_link_libraries(flac_pcm_source_test PRIVATE mornye_flac)
+    target_link_libraries(flac_pcm_source_test PRIVATE muses_flac)
     add_test(NAME flac_pcm_source COMMAND flac_pcm_source_test)
     return()
 endif()
@@ -100,19 +100,19 @@ FetchContent_Declare(wavpack
     URL_HASH SHA256=2a53e50aefd8c9f04a0828a0e1ef77b6f4c17b0ef6964ad234ab295f313b7d6d)
 FetchContent_MakeAvailable(oboe wavpack)
 
-add_library(mornye_audio SHARED native_audio.cpp)
-target_compile_features(mornye_audio PRIVATE cxx_std_17)
-target_compile_options(mornye_audio PRIVATE
-    -Wall -Wextra -Werror -fvisibility=hidden ${MORNYE_AUDIO_SPEED})
-target_link_libraries(mornye_audio PRIVATE oboe WavPack::WavPack mornye_flac log)
+add_library(muses_audio SHARED native_audio.cpp)
+target_compile_features(muses_audio PRIVATE cxx_std_17)
+target_compile_options(muses_audio PRIVATE
+    -Wall -Wextra -Werror -fvisibility=hidden ${MUSES_AUDIO_SPEED})
+target_link_libraries(muses_audio PRIVATE oboe WavPack::WavPack muses_flac log)
 # Only JNI is public; static Oboe/WavPack/C++ implementation symbols must not
 # keep otherwise unused code alive. APS2 is supported by our minimum API 24.
-target_link_options(mornye_audio PRIVATE
+target_link_options(muses_audio PRIVATE
     "-Wl,--gc-sections"
     "-Wl,-z,max-page-size=16384"
     "-Wl,--version-script,${CMAKE_CURRENT_SOURCE_DIR}/native_audio.map"
     "-Wl,--icf=safe"
     "-Wl,--pack-dyn-relocs=android"
     $<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>>:-flto=thin>)
-set_property(TARGET mornye_audio APPEND PROPERTY LINK_DEPENDS
+set_property(TARGET muses_audio APPEND PROPERTY LINK_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/native_audio.map")

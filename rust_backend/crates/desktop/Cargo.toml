@@ -1,5 +1,5 @@
 [package]
-name = "mornye-desktop"
+name = "muses-desktop"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -7,14 +7,14 @@ license.workspace = true
 publish.workspace = true
 
 [lib]
-name = "mornye_desktop"
+name = "muses_desktop"
 # cdylib for dart:ffi; rlib so integration tests can call the C ABI in-process.
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-mornye-mobile = { path = "../mobile", default-features = false }
-mornye-link.workspace = true
-mornye-cast.workspace = true
+muses-mobile = { path = "../mobile", default-features = false }
+muses-link.workspace = true
+muses-cast.workspace = true
 chrono.workspace = true
 getrandom.workspace = true
 notify.workspace = true

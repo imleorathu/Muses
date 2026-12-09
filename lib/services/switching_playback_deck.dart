@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('SwitchingPlaybackDeck');
 

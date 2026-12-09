@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:mornye/models/track.dart';
+import 'package:muses/models/track.dart';
 
 /// A Library album that misses songs, as its tags tell.
 class AlbumGap {

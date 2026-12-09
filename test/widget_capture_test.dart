@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/utils/widget_capture.dart';
+import 'package:muses/utils/widget_capture.dart';
 
 /// A solid picture whose colors change from pixel to pixel.
 Uint8List _solid(int width, int height) {

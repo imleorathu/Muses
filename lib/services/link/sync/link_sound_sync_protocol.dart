@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:mornye/models/automix_options.dart';
-import 'package:mornye/models/equalizer_settings.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
+import 'package:muses/models/automix_options.dart';
+import 'package:muses/models/equalizer_settings.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
 
-/// Mornye Link sound settings sync: the sound a user saved travels between
+/// Muses Link sound settings sync: the sound a user saved travels between
 /// the phone and the paired computer when the phone's "Sync sound settings"
 /// switch is on. The desktop answers any phone that asks.
 ///
@@ -32,7 +32,7 @@ import 'package:mornye/models/theme_settings.dart';
 /// delay, such as Bluetooth), output devices, direct USB, spatial audio and
 /// skip silence.
 ///
-/// `POST /mornye/v1/preferences`, body `{"device": sync id, "items": [Item]}`
+/// `POST /muses/v1/preferences`, body `{"device": sync id, "items": [Item]}`
 /// with every item the phone holds, tombstones included. The desktop merges
 /// them and replies `{"device": its sync id, "items": [Item]}` with every
 /// item it holds after the merge; the phone merges the reply. One exchange
@@ -53,9 +53,9 @@ import 'package:mornye/models/theme_settings.dart';
 /// Two more groups sync the same way, each with its own phone switch, its
 /// own operation and its own state, so one group's switch never touches
 /// another's values:
-///   `POST /mornye/v1/preferences/profile`: the profile's `name` and
+///   `POST /muses/v1/preferences/profile`: the profile's `name` and
 ///   `photo` (link_profile_sync.dart, which also moves the picture).
-///   `POST /mornye/v1/preferences/app`: the app settings in
+///   `POST /muses/v1/preferences/app`: the app settings in
 ///   [LinkAppSettingKeys] (link_app_settings_sync.dart).
 /// Their `preferences.changed` message carries `"scope"`: `"profile"` or
 /// `"app"`. Without a scope it means the sound settings.

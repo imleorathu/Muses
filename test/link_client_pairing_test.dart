@@ -4,9 +4,9 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/link/client/link_client_http.dart';
-import 'package:mornye/services/link/client/link_client_pairing.dart';
-import 'package:mornye/services/link/link_protocol.dart';
+import 'package:muses/services/link/client/link_client_http.dart';
+import 'package:muses/services/link/client/link_client_pairing.dart';
+import 'package:muses/services/link/link_protocol.dart';
 
 const _device = LinkDeviceIdentity(
   deviceId: 'phone-1',
@@ -49,7 +49,7 @@ Future<HttpServer> _desktop({
   server.listen((request) async {
     final response = request.response;
     response.headers.contentType = ContentType.json;
-    if (request.uri.path == '/mornye/v1/info') {
+    if (request.uri.path == '/muses/v1/info') {
       response.write(
         jsonEncode({
           'serverId': 'server-1',
@@ -61,19 +61,19 @@ Future<HttpServer> _desktop({
           'features': ?features,
         }),
       );
-    } else if (request.uri.path == '/mornye/v1/pair' &&
+    } else if (request.uri.path == '/muses/v1/pair' &&
         request.method == 'POST') {
       final body =
           jsonDecode(await utf8.decoder.bind(request).join())
               as Map<String, dynamic>;
       await onPair?.call(request, body);
-    } else if (request.uri.path == '/mornye/v1/pair/request' &&
+    } else if (request.uri.path == '/muses/v1/pair/request' &&
         request.method == 'POST') {
       final body =
           jsonDecode(await utf8.decoder.bind(request).join())
               as Map<String, dynamic>;
       await onPairRequest?.call(request, body);
-    } else if (request.uri.path == '/mornye/v1/pair/wait' &&
+    } else if (request.uri.path == '/muses/v1/pair/wait' &&
         request.method == 'POST') {
       final body =
           jsonDecode(await utf8.decoder.bind(request).join())
@@ -100,7 +100,7 @@ void main() {
     });
     tearDown(() => server.close(force: true));
 
-    Uri info() => Uri.parse('https://127.0.0.1:${server.port}/mornye/v1/info');
+    Uri info() => Uri.parse('https://127.0.0.1:${server.port}/muses/v1/info');
 
     test('accepts exactly the pinned certificate', () async {
       final client = linkPinnedHttpClient(fingerprint.toUpperCase());
@@ -436,9 +436,9 @@ void main() {
       );
 
       expect(paths, [
-        '/mornye/v1/pair/request',
-        '/mornye/v1/pair/wait',
-        '/mornye/v1/pair/wait',
+        '/muses/v1/pair/request',
+        '/muses/v1/pair/wait',
+        '/muses/v1/pair/wait',
       ]);
       expect(
         waitBodies,

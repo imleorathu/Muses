@@ -3,21 +3,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/screens/lyrics_share_screen.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart'
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/screens/lyrics_share_screen.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
     show DesktopSegmentedControl;
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   Set<int> selection = const {},
   bool canShare = true,
   int lines = 30,
@@ -35,7 +35,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : null,
+        theme: muses ? MusesTheme.build(Brightness.dark) : null,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: LyricsShareScreen(
@@ -62,10 +62,10 @@ DesktopPushButton _button(WidgetTester tester, String label) =>
     );
 
 void main() {
-  testWidgets('a Mornye computer sets the card beside the lines and style', (
+  testWidgets('a Muses computer sets the card beside the lines and style', (
     tester,
   ) async {
-    await _pump(tester, mornye: true, selection: const {1});
+    await _pump(tester, muses: true, selection: const {1});
     debugDefaultTargetPlatformOverride = null;
 
     // No phone chrome: no app bar, no pane switch, no large buttons.
@@ -98,7 +98,7 @@ void main() {
   testWidgets('lines toggle, the limit holds and the style applies', (
     tester,
   ) async {
-    await _pump(tester, mornye: true, lines: 8);
+    await _pump(tester, muses: true, lines: 8);
     debugDefaultTargetPlatformOverride = null;
 
     expect(_button(tester, 'Share').onPressed, isNull);
@@ -136,7 +136,7 @@ void main() {
   testWidgets('Save is the main action where an image cannot be shared', (
     tester,
   ) async {
-    await _pump(tester, mornye: true, selection: const {0}, canShare: false);
+    await _pump(tester, muses: true, selection: const {0}, canShare: false);
     debugDefaultTargetPlatformOverride = null;
 
     expect(find.text('Share'), findsNothing);
@@ -149,7 +149,7 @@ void main() {
   ) async {
     await _pump(
       tester,
-      mornye: true,
+      muses: true,
       selection: const {0},
       size: const Size(820, 620),
     );
@@ -162,7 +162,7 @@ void main() {
   });
 
   testWidgets('Material on a computer keeps the stacked page', (tester) async {
-    await _pump(tester, mornye: false, selection: const {0});
+    await _pump(tester, muses: false, selection: const {0});
     debugDefaultTargetPlatformOverride = null;
 
     expect(find.byType(AppBar), findsOneWidget);

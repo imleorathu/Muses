@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/screens/mornye_library_screen.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/screens/muses_library_screen.dart'
     show LibraryBrowseArtwork;
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/utils/library_artist_name.dart';
-import 'package:mornye/widgets/desktop/track_table.dart'
+import 'package:muses/services/library_database.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/utils/library_artist_name.dart';
+import 'package:muses/widgets/desktop/track_table.dart'
     show TrackTableLayout, albumCompactSeparatorSide;
 
 /// One album on a desktop artist page: the artist's songs on it in disc and

@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/decorative_phase.dart';
+import 'package:muses/widgets/decorative_phase.dart';
 
 /// Three equalizer bars that mark the current track in a list.
 ///

@@ -1,19 +1,19 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/providers/library_counts_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/connectivity_monitor.dart';
-import 'package:mornye/services/link/client/link_client_controller.dart'
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/providers/library_counts_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/connectivity_monitor.dart';
+import 'package:muses/services/link/client/link_client_controller.dart'
     show linkClientSupportedProvider;
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/services/link/features/link_phone_client.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/music_playback_deck.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/services/link/features/link_phone_client.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/music_playback_deck.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/utils/desktop_platform.dart';
 
 /// The Library's own Hi-Res quality filter: 24-bit and up.
 const homeHiResQuality = 'hires';
@@ -152,7 +152,7 @@ HomeLinkDevice? homeLinkDevice({
   if (!hostRunning || hostClients.isEmpty) return null;
   final name = hostClients.first.name.trim();
   return (
-    name: name.isEmpty ? 'Mornye' : name,
+    name: name.isEmpty ? 'Muses' : name,
     count: hostClients.length,
     phone: true,
     hosting: true,

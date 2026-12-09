@@ -183,7 +183,7 @@ extension _HomeTabExploreUI on _HomeTabState {
           width: cardSize,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: MornyeZoomSource(
+            child: MusesZoomSource(
               radius: 10,
               child: Column(
                 crossAxisAlignment: isArtist
@@ -402,28 +402,28 @@ extension _HomeTabExploreUI on _HomeTabState {
       );
       return;
     }
-    if (context.isMornye) {
+    if (context.isMuses) {
       final box = itemContext.findRenderObject();
       final anchor = box is RenderBox && box.hasSize
           ? box.localToGlobal(Offset.zero) & box.size
           : null;
-      showMornyeContextMenu<void>(
+      showMusesContextMenu<void>(
         context: itemContext,
         // Featured cards can exceed the menu helper's page-size heuristic.
         anchor: anchor,
-        builder: (menuContext) => MornyeContextMenu(
+        builder: (menuContext) => MusesContextMenu(
           groups: [
             [
-              MornyeMenuAction(
-                icon: mornyeIconFor(Icons.download),
+              MusesMenuAction(
+                icon: musesIconFor(Icons.download),
                 label: menuContext.l10n.downloadTitle,
                 onPressed: () {
                   Navigator.pop(menuContext);
                   _handleExploreTrackPrimaryAction(item);
                 },
               ),
-              MornyeMenuAction(
-                icon: mornyeIconFor(Icons.album),
+              MusesMenuAction(
+                icon: musesIconFor(Icons.album),
                 label: menuContext.l10n.homeGoToAlbum,
                 onPressed: () {
                   Navigator.pop(menuContext);
@@ -502,7 +502,7 @@ extension _HomeTabExploreUI on _HomeTabState {
               ),
             ),
             // Material sheets separate the header by space alone.
-            if (context.isMornye) const Divider(height: 1),
+            if (context.isMuses) const Divider(height: 1),
             AppSheetOptions(
               children: [
                 ListTile(
@@ -605,7 +605,7 @@ extension _HomeTabExploreUI on _HomeTabState {
           if (!failed) {
             return const SliverToBoxAdapter(child: SizedBox.shrink());
           }
-          if (searchMornyeDesktop(context)) {
+          if (searchMusesDesktop(context)) {
             return SliverPadding(
               padding: const EdgeInsets.only(top: 48, bottom: 12),
               sliver: SliverToBoxAdapter(

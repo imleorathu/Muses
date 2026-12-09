@@ -1,22 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/album_screen.dart';
-import 'package:mornye/screens/playlist_screen.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/track_list_tile.dart';
-import 'package:mornye/widgets/track_detail_actions.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/download_item.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/album_screen.dart';
+import 'package:muses/screens/playlist_screen.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/track_list_tile.dart';
+import 'package:muses/widgets/track_detail_actions.dart';
 
 import 'support/fixed_settings.dart';
 import 'support/tooltip_finder.dart';
@@ -68,11 +68,11 @@ class _Recent extends RecentAccessNotifier {
   }) {}
 }
 
-Widget _app(ProviderContainer container, Widget child, {bool mornye = false}) =>
+Widget _app(ProviderContainer container, Widget child, {bool muses = false}) =>
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: child),
@@ -151,9 +151,9 @@ void main() {
     },
   );
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'Love All action keeps its add/remove feedback in Mornye=$mornye',
+      'Love All action keeps its add/remove feedback in Muses=$muses',
       (tester) async {
         final collections = _Collections();
         final container = ProviderContainer(
@@ -171,7 +171,7 @@ void main() {
                 child: const Text('Apply'),
               ),
             ),
-            mornye: mornye,
+            muses: muses,
           ),
         );
         await tester.tap(find.text('Apply'));
@@ -181,13 +181,13 @@ void main() {
           find.text(context.l10n.snackbarAddedTracksToLoved(1)),
           findsOneWidget,
         );
-        // The Mornye style shows its glass message, not a plain bar.
+        // The Muses style shows its glass message, not a plain bar.
         expect(
           find.ancestor(
             of: find.text(context.l10n.snackbarAddedTracksToLoved(1)),
-            matching: find.byType(MornyeGlassPanel),
+            matching: find.byType(MusesGlassPanel),
           ),
-          mornye ? findsOneWidget : findsNothing,
+          muses ? findsOneWidget : findsNothing,
         );
         ScaffoldMessenger.of(context).removeCurrentSnackBar();
         await tester.pumpAndSettle();
@@ -203,7 +203,7 @@ void main() {
     );
 
     for (final album in [false, true]) {
-      testWidgets('Love All isolates the $album page in Mornye=$mornye', (
+      testWidgets('Love All isolates the $album page in Muses=$muses', (
         tester,
       ) async {
         tester.view.physicalSize = const Size(430, 1000);
@@ -240,7 +240,7 @@ void main() {
                     playlistName: 'Example playlist',
                     tracks: [_track],
                   ),
-            mornye: mornye,
+            muses: muses,
           ),
         );
         await tester.pumpAndSettle();

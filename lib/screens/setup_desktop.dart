@@ -1,9 +1,9 @@
 part of 'setup_screen.dart';
 
-/// Height of the Mornye computer setup's fields, level with its buttons.
+/// Height of the Muses computer setup's fields, level with its buttons.
 const double _desktopControlHeight = DesktopPushButton.height;
 
-/// Setup on a Mornye computer: one centered panel of small type, a glyph,
+/// Setup on a Muses computer: one centered panel of small type, a glyph,
 /// a bold title, a gray note and push buttons at the bottom right.
 extension _SetupScreenDesktop on _SetupScreenState {
   Widget _buildDesktopPanel(ColorScheme colorScheme) {
@@ -196,15 +196,15 @@ class _DesktopPopUpButtonState extends State<_DesktopPopUpButton> {
                 ),
               ) &
               Size.zero;
-    final chosen = await showMornyeContextMenu<int>(
+    final chosen = await showMusesContextMenu<int>(
       context: button,
       anchor: anchor,
-      builder: (menuContext) => MornyeContextMenu(
+      builder: (menuContext) => MusesContextMenu(
         dense: true,
         groups: [
           [
             for (final (index, label) in widget.labels.indexed)
-              MornyeMenuAction(
+              MusesMenuAction(
                 icon: null,
                 label: label,
                 selected: index == widget.selectedIndex,

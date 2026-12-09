@@ -4,31 +4,31 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/artist_concert.dart';
-import 'package:mornye/screens/playlist_screen.dart';
-import 'package:mornye/services/concert_calendar_service.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_shape.dart';
-import 'package:mornye/widgets/desktop/artist_album_sections.dart';
-import 'package:mornye/widgets/desktop/detail_header.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/mornye_squircle_border.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/shelf_tile_ink.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/artist_concert.dart';
+import 'package:muses/screens/playlist_screen.dart';
+import 'package:muses/services/concert_calendar_service.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_shape.dart';
+import 'package:muses/widgets/desktop/artist_album_sections.dart';
+import 'package:muses/widgets/desktop/detail_header.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/muses_squircle_border.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/shelf_tile_ink.dart';
 
 class ConcertDetailScreen extends StatefulWidget {
   const ConcertDetailScreen({
@@ -96,7 +96,7 @@ class _ConcertDetailScreenState extends State<ConcertDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final source = _detail.coverUrl ?? widget.coverUrl;
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       final theme = Theme.of(context);
       final route = ModalRoute.of(context);
       if (route != null) {
@@ -109,12 +109,12 @@ class _ConcertDetailScreenState extends State<ConcertDetailScreen> {
       }
       return _desktopPage(context, source);
     }
-    if (!context.isMornye) {
+    if (!context.isMuses) {
       // Material keeps the page on the app scheme; only the header takes the
       // cover-derived palette.
       return _materialPage(context, source);
     }
-    final base = MornyeTheme.fromContext(context, brightness: Brightness.dark);
+    final base = MusesTheme.fromContext(context, brightness: Brightness.dark);
     return Theme(
       data: base,
       child: CoverSourceColorBuilder(
@@ -460,7 +460,7 @@ class _ConcertDetailScreenState extends State<ConcertDetailScreen> {
     );
   }
 
-  /// A Mornye computer sets the concert as an artist page: the photo beside
+  /// A Muses computer sets the concert as an artist page: the photo beside
   /// the name, place and date, its actions under them, then the set list.
   Widget _desktopPage(BuildContext context, String? source) {
     final theme = Theme.of(context);
@@ -639,7 +639,7 @@ class _ConcertDetailScreenState extends State<ConcertDetailScreen> {
                           children: [
                             ClipPath(
                               clipper: const ShapeBorderClipper(
-                                shape: MornyeSquircleBorder(4),
+                                shape: MusesSquircleBorder(4),
                               ),
                               child: SizedBox.square(
                                 dimension: 34,

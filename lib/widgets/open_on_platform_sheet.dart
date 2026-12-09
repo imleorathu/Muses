@@ -1,16 +1,16 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoColors, CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/expressive_button.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/expressive_button.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/platform_bridge.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/platform_bridge.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Bottom sheet listing every streaming platform song.link resolves for a
@@ -122,7 +122,7 @@ class _OpenOnPlatformSheetState extends State<OpenOnPlatformSheet> {
     if (mounted && !opened) setState(() => _openFailed = true);
   }
 
-  /// Mornye on a computer: 13 pt rows with hairlines and an arrow, quiet
+  /// Muses on a computer: 13 pt rows with hairlines and an arrow, quiet
   /// gray notes, and push buttons at the bottom end.
   Widget _buildDesktop(
     BuildContext context,
@@ -215,7 +215,7 @@ class _OpenOnPlatformSheetState extends State<OpenOnPlatformSheet> {
     return FutureBuilder<Map<String, String>>(
       future: _links,
       builder: (context, snapshot) {
-        if (context.isMornye && isDesktopPlatform) {
+        if (context.isMuses && isDesktopPlatform) {
           return _buildDesktop(context, snapshot);
         }
         if (snapshot.connectionState != ConnectionState.done) {

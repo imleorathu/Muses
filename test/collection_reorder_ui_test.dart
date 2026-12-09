@@ -3,21 +3,21 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/library_tracks_folder_screen.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/collection_reorder_sliver.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/library_tracks_folder_screen.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/collection_reorder_sliver.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/track_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -116,7 +116,7 @@ void main() {
   Future<_Collections> open(
     WidgetTester tester, {
     bool desktop = false,
-    bool mornye = false,
+    bool muses = false,
     LibraryTracksFolderMode mode = LibraryTracksFolderMode.loved,
     bool editOrder = true,
   }) async {
@@ -144,7 +144,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: LibraryTracksFolderScreen(
@@ -201,19 +201,19 @@ void main() {
   }
 
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       for (final mode in LibraryTracksFolderMode.values) {
         testWidgets(
-          'reorder ${mode.name} in place (desktop=$desktop, mornye=$mornye)',
+          'reorder ${mode.name} in place (desktop=$desktop, muses=$muses)',
           (tester) async {
-            final semantics = desktop && !mornye
+            final semantics = desktop && !muses
                 ? tester.ensureSemantics()
                 : null;
             try {
               final collections = await open(
                 tester,
                 desktop: desktop,
-                mornye: mornye,
+                muses: muses,
                 mode: mode,
               );
               await moveFirstToLast(
@@ -225,15 +225,15 @@ void main() {
               // A computer has no touch to hold.
               expect(
                 find.text('Drag a track by its handle to move it.'),
-                desktop && mornye ? findsOneWidget : findsNothing,
+                desktop && muses ? findsOneWidget : findsNothing,
               );
-              // A Mornye computer saves from a capsule push button.
+              // A Muses computer saves from a capsule push button.
               expect(
                 find.descendant(
                   of: find.byKey(const ValueKey('collection-order-save')),
                   matching: find.byType(DesktopPushButton),
                 ),
-                desktop && mornye ? findsOneWidget : findsNothing,
+                desktop && muses ? findsOneWidget : findsNothing,
               );
               await tester.tap(
                 find.byKey(const ValueKey('collection-order-save')),
@@ -252,18 +252,18 @@ void main() {
     }
   }
 
-  for (final (desktop, mornye) in [
+  for (final (desktop, muses) in [
     (false, false),
     (false, true),
     (true, false),
     (true, true),
   ]) {
     testWidgets('playlist actions open from one More button '
-        '(desktop: $desktop, Mornye: $mornye)', (tester) async {
+        '(desktop: $desktop, Muses: $muses)', (tester) async {
       await open(
         tester,
         desktop: desktop,
-        mornye: mornye,
+        muses: muses,
         mode: LibraryTracksFolderMode.playlist,
         editOrder: false,
       );
@@ -297,18 +297,18 @@ void main() {
     });
   }
 
-  for (final (desktop, mornye) in [
+  for (final (desktop, muses) in [
     (true, true),
     (true, false),
     (false, true),
   ]) {
-    testWidgets('order rows (desktop: $desktop, Mornye: $mornye)', (
+    testWidgets('order rows (desktop: $desktop, Muses: $muses)', (
       tester,
     ) async {
       await open(
         tester,
         desktop: desktop,
-        mornye: mornye,
+        muses: muses,
         mode: LibraryTracksFolderMode.playlist,
       );
       final sliver = find.byType(CollectionReorderSliver);
@@ -317,12 +317,12 @@ void main() {
         matching: find.byType(TrackCard),
       );
       final handle = find.byKey(const ValueKey('collection-order-handle-a'));
-      if (!(desktop && mornye)) {
+      if (!(desktop && muses)) {
         // Phones and the Material style keep the track cards.
         expect(cards, findsNWidgets(3));
         return;
       }
-      // Mornye on a computer: 44 pt rows numbered in the table's column, a
+      // Muses on a computer: 44 pt rows numbered in the table's column, a
       // 13 pt title, a 28 pt handle and a 12 pt note above.
       expect(cards, findsNothing);
       expect(tester.getSize(find.byKey(const ValueKey('a')).first).height, 44);

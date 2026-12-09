@@ -2,34 +2,34 @@ import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/home_layout.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/audiobook_provider.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/home_recommendations_provider.dart';
-import 'package:mornye/providers/home_top_picks_provider.dart';
-import 'package:mornye/providers/home_unfinished_provider.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/library_mixes_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/weekly_releases_provider.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/screens/podcasts/podcasts_screen.dart';
-import 'package:mornye/screens/radio/radio_screen.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/services/weekly_releases.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/home_layout.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/audiobook_provider.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/home_recommendations_provider.dart';
+import 'package:muses/providers/home_top_picks_provider.dart';
+import 'package:muses/providers/home_unfinished_provider.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/library_mixes_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/weekly_releases_provider.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/screens/podcasts/podcasts_screen.dart';
+import 'package:muses/screens/radio/radio_screen.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/services/weekly_releases.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -159,7 +159,7 @@ class _Radio extends RadioNotifier {
 }
 
 Widget _home({
-  required bool mornye,
+  required bool muses,
   required _Played played,
   bool withData = true,
   bool player = true,
@@ -219,7 +219,7 @@ Widget _home({
     audiobookActionsProvider.overrideWith((ref) => _Books(played)),
   ],
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+    theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: const HomeTab(mode: HomeTabMode.browse),
@@ -244,12 +244,12 @@ Future<void> _tap(WidgetTester tester, String text) async {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('the three shelves show their items ($style)', (tester) async {
       final played = _Played();
-      await _open(tester, _home(mornye: mornye, played: played));
+      await _open(tester, _home(muses: muses, played: played));
       expect(tester.takeException(), isNull);
 
       expect(find.text('Pick up where you left off'), findsOneWidget);
@@ -281,7 +281,7 @@ void main() {
       tester,
     ) async {
       final played = _Played();
-      await _open(tester, _home(mornye: mornye, played: played));
+      await _open(tester, _home(muses: muses, played: played));
       await _tap(tester, 'New episodes');
       await tester.pumpAndSettle();
       expect(find.byType(PodcastsScreen), findsOneWidget);
@@ -298,7 +298,7 @@ void main() {
     ) async {
       await _open(
         tester,
-        _home(mornye: mornye, played: _Played(), withData: false),
+        _home(muses: muses, played: _Played(), withData: false),
       );
       expect(tester.takeException(), isNull);
       expect(find.text('Pick up where you left off'), findsNothing);
@@ -310,7 +310,7 @@ void main() {
     testWidgets('they do not make a Home without songs look full ($style)', (
       tester,
     ) async {
-      await _open(tester, _home(mornye: mornye, played: _Played()));
+      await _open(tester, _home(muses: muses, played: _Played()));
       expect(find.text('Your stations'), findsOneWidget);
       expect(find.text(_nothingYet), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -321,7 +321,7 @@ void main() {
     ) async {
       await _open(
         tester,
-        _home(mornye: mornye, played: _Played(), player: false),
+        _home(muses: muses, played: _Played(), player: false),
       );
       expect(find.text('Pick up where you left off'), findsNothing);
       expect(find.text('New episodes'), findsNothing);
@@ -334,7 +334,7 @@ void main() {
     ) async {
       await _open(
         tester,
-        _home(mornye: mornye, played: _Played(), radio: false),
+        _home(muses: muses, played: _Played(), radio: false),
       );
       expect(find.text('Pick up where you left off'), findsNothing);
       expect(find.text('New episodes'), findsNothing);
@@ -346,7 +346,7 @@ void main() {
       await _open(
         tester,
         _home(
-          mornye: mornye,
+          muses: muses,
           played: _Played(),
           layout: const HomeLayout().withVisible(HomeSection.stations, false),
         ),
@@ -368,10 +368,10 @@ void main() {
       HomeSection.stations,
     ]) {
       expect(const HomeLayout().shows(section), isTrue);
-      for (final mornye in [false, true]) {
-        expect(section.availableIn(mornye: mornye), isTrue);
-        expect(section.availableIn(mornye: mornye, player: false), isFalse);
-        expect(section.availableIn(mornye: mornye, radio: false), isFalse);
+      for (final muses in [false, true]) {
+        expect(section.availableIn(muses: muses), isTrue);
+        expect(section.availableIn(muses: muses, player: false), isFalse);
+        expect(section.availableIn(muses: muses, radio: false), isFalse);
       }
     }
   });

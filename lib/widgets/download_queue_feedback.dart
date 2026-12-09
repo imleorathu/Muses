@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/download_queue_provider.dart';
 
 /// Presents live queue effects while the application shell is mounted.
 class DownloadQueueFeedback extends ConsumerWidget {

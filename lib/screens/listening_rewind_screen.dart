@@ -12,38 +12,38 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_3_expressive/material_3_expressive.dart'
     show M3EShapeKind;
 import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus, XFile;
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/listening_rewind_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/listening_rewind.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/page_transitions.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/widget_capture.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_shape.dart';
-import 'package:mornye/widgets/decorative_phase.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/listening_rewind_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/listening_rewind.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/page_transitions.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/widget_capture.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_shape.dart';
+import 'package:muses/widgets/decorative_phase.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart'
     show
         DesktopWindowDragArea,
         desktopTitleBarHeightFor,
         desktopTitleBarInContentFor,
         desktopWindowControlsWidthFor,
         desktopWindowFullScreen;
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/settled_blur.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/settled_blur.dart';
 
-export 'package:mornye/providers/listening_rewind_provider.dart';
+export 'package:muses/providers/listening_rewind_provider.dart';
 
 part 'listening_rewind_share_card.dart';
 part 'listening_rewind_story.dart';
@@ -79,7 +79,7 @@ Future<void> showListeningRewind(BuildContext context) async {
     builder: (sheetContext) => Padding(
       padding: EdgeInsets.only(bottom: sheetContext.tokens.gapLg),
       // A computer's panel lists the windows as its small option rows.
-      child: sheetContext.isMornye && isDesktopPlatform
+      child: sheetContext.isMuses && isDesktopPlatform
           ? AppSheetOptions(
               children: [
                 for (final period in ListeningRewindPeriod.values)
@@ -97,7 +97,7 @@ Future<void> showListeningRewind(BuildContext context) async {
                 for (final period in ListeningRewindPeriod.values)
                   SettingsItem(
                     icon: icons[period],
-                    showIconInMornye: true,
+                    showIconInMuses: true,
                     title: listeningRewindPeriodLabel(sheetContext, period),
                     showDivider: period != ListeningRewindPeriod.values.last,
                     onTap: () => Navigator.pop(sheetContext, period),
@@ -131,7 +131,7 @@ class ListeningRewindEntry extends StatelessWidget {
     children: [
       SettingsItem(
         icon: Icons.auto_awesome,
-        showIconInMornye: true,
+        showIconInMuses: true,
         title: context.l10n.listeningRewind,
         subtitle: context.l10n.listeningRewindDescription,
         showDivider: false,
@@ -163,7 +163,7 @@ class ListeningRewindBanner extends ConsumerWidget {
     final grow = AppMotion.spatial(
       context,
       const AppMotionSpec(Duration.zero, Curves.linear),
-      mornye: MornyeMotion.standard,
+      muses: MusesMotion.standard,
     );
     final banner = child ?? const SizedBox(width: double.infinity);
     if (grow.duration == Duration.zero) return banner;
@@ -187,12 +187,12 @@ class _MonthlyRewindBanner extends StatelessWidget {
     final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final mornye = context.isMornye;
-    // Mornye keeps its neutral control fill and accent tint. Material keeps
+    final muses = context.isMuses;
+    // Muses keeps its neutral control fill and accent tint. Material keeps
     // the card neutral too: the statistics hero is the strong container.
     final foreground = colors.onSurface;
-    final accent = mornye ? colors.primary : colors.tertiary;
-    final onAccent = mornye ? colors.onPrimary : colors.onTertiary;
+    final accent = muses ? colors.primary : colors.tertiary;
+    final onAccent = muses ? colors.onPrimary : colors.onTertiary;
     return AppContentCard(
       margin: margin,
       color: colors.surfaceContainerHigh,
@@ -254,7 +254,7 @@ class _YearlyRewindBanner extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final year = '${DateTime.now().year}';
     final foreground = colors.onPrimary;
-    final radius = context.isMornye
+    final radius = context.isMuses
         ? BorderRadius.circular(28)
         : context.tokens.borderRadiusCard;
     return Padding(
@@ -382,10 +382,10 @@ class ListeningRewindScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rewind = ref.watch(listeningRewindProvider(period));
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final colors = Theme.of(context).colorScheme;
-    final background = mornye ? Colors.black : colors.surface;
-    final foreground = mornye ? Colors.white : colors.onSurface;
+    final background = muses ? Colors.black : colors.surface;
+    final foreground = muses ? Colors.white : colors.onSurface;
     Widget message(String text) =>
         _RewindMessage(text: text, foreground: foreground);
     return Scaffold(

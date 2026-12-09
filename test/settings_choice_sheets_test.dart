@@ -2,18 +2,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/library_settings_page.dart';
-import 'package:mornye/screens/settings/lyrics_settings_page.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/library_settings_page.dart';
+import 'package:muses/screens/settings/lyrics_settings_page.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -108,14 +108,14 @@ final _Sheet _lyrics = (
 );
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final (page, sheet) in [
       for (final sheet in _library) (const LibrarySettingsPage(), sheet),
       (const LyricsSettingsPage(), _lyrics),
     ]) {
       final (row, values, icons, setting) = sheet;
       final current = setting(_settings);
-      testWidgets('${page.runtimeType} $current sheet (Mornye: $mornye)', (
+      testWidgets('${page.runtimeType} $current sheet (Muses: $muses)', (
         tester,
       ) async {
         SharedPreferences.setMockInitialValues({});
@@ -132,8 +132,8 @@ void main() {
               extensionProvider.overrideWith(_Extensions.new),
             ],
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.dark)
+              theme: muses
+                  ? MusesTheme.build(Brightness.dark)
                   : AppTheme.light(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,

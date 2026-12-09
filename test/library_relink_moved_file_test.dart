@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart'
     show databaseFactoryFfi, sqfliteFfiInit;
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_row_mapper.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_row_mapper.dart';
 
 Map<String, dynamic> _scanned(String id, String path, String title) =>
     LocalLibraryItem(

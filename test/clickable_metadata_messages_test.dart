@@ -2,18 +2,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/mornye_chrome.dart' show MornyeGlassPanel;
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/muses_chrome.dart' show MusesGlassPanel;
 
 Widget _app(
   Locale locale,
   void Function(BuildContext) onPressed, {
-  bool mornye = false,
+  bool muses = false,
 }) => ProviderScope(
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.light) : null,
+    theme: muses ? MusesTheme.build(Brightness.light) : null,
     locale: locale,
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -61,14 +61,14 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('the message uses the Mornye glass in the Mornye style', (
+  testWidgets('the message uses the Muses glass in the Muses style', (
     tester,
   ) async {
     await tester.pumpWidget(
       _app(
         const Locale('en'),
         (context) => navigateToArtistCredits(context, artistNames: ' '),
-        mornye: true,
+        muses: true,
       ),
     );
     await tester.tap(find.text('Open'));
@@ -76,7 +76,7 @@ void main() {
     final message = find.text('Artist information not available');
     expect(message, findsOneWidget);
     expect(
-      find.ancestor(of: message, matching: find.byType(MornyeGlassPanel)),
+      find.ancestor(of: message, matching: find.byType(MusesGlassPanel)),
       findsOneWidget,
     );
     await tester.pumpWidget(const SizedBox());

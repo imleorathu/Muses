@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/music_playback_deck.dart';
-import 'package:mornye/services/playback_deck.dart';
+import 'package:muses/services/music_playback_deck.dart';
+import 'package:muses/services/playback_deck.dart';
 
 /// The audioplayers deck applies the speed setting through the playback
 /// rate and sends the pitch to both forks (`setPitch`).

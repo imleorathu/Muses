@@ -3,26 +3,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/preview_button.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/widgets/preview_button.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/tooltip_finder.dart';
 
 Future<ProviderContainer> _pumpPage(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   AppSettings settings = const AppSettings(autoMix: true),
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -37,8 +37,8 @@ Future<ProviderContainer> _pumpPage(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: mornye
-            ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+        theme: muses
+            ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
             : AppTheme.light(),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -74,12 +74,12 @@ void main() {
     playbackExclusiveStatus.value = ExclusiveOutputStatus.pending;
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'Windows offers WASAPI exclusive mode ($mornye)',
+      'Windows offers WASAPI exclusive mode ($muses)',
       variant: TargetPlatformVariant.only(TargetPlatform.windows),
       (tester) async {
-        final container = await _pumpPage(tester, mornye: mornye);
+        final container = await _pumpPage(tester, muses: muses);
         expect(_switch(tester, 'AutoMix').enabled, isTrue);
         const title = 'WASAPI exclusive mode';
         await _scrollTo(tester, find.text(title), 300);
@@ -131,7 +131,7 @@ void main() {
     (tester) async {
       await _pumpPage(
         tester,
-        mornye: true,
+        muses: true,
         settings: const AppSettings(exclusiveOutput: true),
       );
       const title = 'Exclusive access (hog mode)';
@@ -153,7 +153,7 @@ void main() {
     'Linux offers direct ALSA output with a device choice',
     variant: TargetPlatformVariant.only(TargetPlatform.linux),
     (tester) async {
-      final container = await _pumpPage(tester, mornye: false);
+      final container = await _pumpPage(tester, muses: false);
       const title = 'Direct ALSA output';
       await _scrollTo(tester, find.text(title), 300);
       expect(find.text('Output device'), findsNothing);
@@ -169,7 +169,7 @@ void main() {
     'Windows offers Dolby Atmos through Windows',
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
     (tester) async {
-      final container = await _pumpPage(tester, mornye: false);
+      final container = await _pumpPage(tester, muses: false);
       const title = 'Dolby Atmos through Windows';
       await _scrollTo(tester, find.text(title), 300);
       expect(_switch(tester, title).value, isTrue);
@@ -185,7 +185,7 @@ void main() {
       'Dolby Atmos through Windows is searchable on Windows only ($platform)',
       variant: TargetPlatformVariant.only(platform),
       (tester) async {
-        await _pumpPage(tester, mornye: false);
+        await _pumpPage(tester, muses: false);
         final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)));
         expect(
           SettingsSearchCatalog(
@@ -199,7 +199,7 @@ void main() {
 
   testWidgets('the option is desktop only', (tester) async {
     debugDesktopPlatformOverride = false;
-    await _pumpPage(tester, mornye: false);
+    await _pumpPage(tester, muses: false);
     for (var i = 0; i < 10; i++) {
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
       await tester.pumpAndSettle();

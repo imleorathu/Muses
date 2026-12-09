@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/stream_gateway.dart';
-import 'package:mornye/services/streaming/stream_relay.dart';
-import 'package:mornye/services/streaming/stream_resolver.dart';
+import 'package:muses/services/stream_gateway.dart';
+import 'package:muses/services/streaming/stream_relay.dart';
+import 'package:muses/services/streaming/stream_resolver.dart';
 
 /// A raw upstream: [onConnection] gets the socket, the request head, the
 /// connection count and a future that completes when the peer goes away.

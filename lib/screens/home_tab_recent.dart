@@ -1,9 +1,9 @@
 part of 'home_tab.dart';
 
 extension _HomeTabRecentUI on _HomeTabState {
-  /// The Mornye desktop Search page lays recents out as a horizontal card shelf.
+  /// The Muses desktop Search page lays recents out as a horizontal card shelf.
   bool get _recentAccessAsCards =>
-      context.isMornye &&
+      context.isMuses &&
       isDesktopPlatform &&
       widget.mode == HomeTabMode.search;
 
@@ -268,7 +268,7 @@ extension _HomeTabRecentUI on _HomeTabState {
     );
   }
 
-  /// A recent on the Mornye desktop Search page: a filled tile whose right
+  /// A recent on the Muses desktop Search page: a filled tile whose right
   /// click, and a song's More dots, offer Remove.
   Widget _buildRecentAccessDesktopTile(
     RecentAccessItem item,
@@ -304,14 +304,14 @@ extension _HomeTabRecentUI on _HomeTabState {
         item,
         filePath: downloadFilePathByRecentKey[_recentKey(item)],
       ),
-      onMenu: (anchor) => showMornyeContextMenu<void>(
+      onMenu: (anchor) => showMusesContextMenu<void>(
         context: context,
         anchor: anchor,
-        builder: (menuContext) => MornyeContextMenu(
+        builder: (menuContext) => MusesContextMenu(
           dense: true,
           groups: [
             [
-              MornyeMenuAction(
+              MusesMenuAction(
                 icon: null,
                 label: menuContext.l10n.dialogRemove,
                 destructive: true,

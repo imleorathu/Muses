@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:mornye/utils/lyrics_draft.dart' show formatLyricsTime;
-import 'package:mornye/utils/lyrics_parser.dart' show LyricWord;
+import 'package:muses/utils/lyrics_draft.dart' show formatLyricsTime;
+import 'package:muses/utils/lyrics_parser.dart' show LyricWord;
 
 /// The translation and pronunciation tags an LRC line carries, written as
 /// readable text in ID tag form, so other players skip them:

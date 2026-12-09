@@ -1,25 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_refresh_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/desktop/desktop_media_row.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/podcasts/podcast_common.dart';
-import 'package:mornye/widgets/podcasts/podcast_episode_row.dart';
-import 'package:mornye/widgets/podcasts/podcast_shelves.dart';
-import 'package:mornye/widgets/podcasts/podcast_show_tiles.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_refresh_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/desktop/desktop_media_row.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/podcasts/podcast_common.dart';
+import 'package:muses/widgets/podcasts/podcast_episode_row.dart';
+import 'package:muses/widgets/podcasts/podcast_shelves.dart';
+import 'package:muses/widgets/podcasts/podcast_show_tiles.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// The newest episodes across followed shows.
 class PodcastLatestScreen extends ConsumerWidget {
@@ -91,10 +91,10 @@ class PodcastEpisodeSliver extends StatelessWidget {
   );
 }
 
-/// A list's side padding: the wide column, and on a Mornye computer the
+/// A list's side padding: the wide column, and on a Muses computer the
 /// Downloads page's gutter as well.
 EdgeInsetsGeometry _podcastListPadding(BuildContext context) =>
-    context.isMornye && isDesktopPlatform
+    context.isMuses && isDesktopPlatform
     ? EdgeInsetsDirectional.only(
         start: desktopMediaListInset(context, detail: false),
         end: desktopMediaListInset(context, detail: false) - 8,
@@ -102,7 +102,7 @@ EdgeInsetsGeometry _podcastListPadding(BuildContext context) =>
     : EdgeInsets.symmetric(horizontal: wideListInset(context));
 
 /// A lazy connected run of shows found by a search or the chart. A
-/// [ranked] chart numbers its rows on a Mornye computer.
+/// [ranked] chart numbers its rows on a Muses computer.
 class PodcastShowSliver extends StatelessWidget {
   const PodcastShowSliver({
     super.key,
@@ -143,7 +143,7 @@ class PodcastDirectoryErrorState extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => context.isMornye && isDesktopPlatform
+  Widget build(BuildContext context) => context.isMuses && isDesktopPlatform
       ? NetworkDesktopNote(
           message: podcastDirectoryErrorText(context, error),
           action: NetworkDesktopCapsule(
@@ -163,7 +163,7 @@ class PodcastDirectoryErrorState extends StatelessWidget {
         );
 }
 
-/// An empty list: the phone's [EmptyState], or on a Mornye computer a
+/// An empty list: the phone's [EmptyState], or on a Muses computer a
 /// short centered gray line with the message under it.
 class PodcastEmptyNote extends StatelessWidget {
   const PodcastEmptyNote({
@@ -178,7 +178,7 @@ class PodcastEmptyNote extends StatelessWidget {
   final String? message;
 
   @override
-  Widget build(BuildContext context) => context.isMornye && isDesktopPlatform
+  Widget build(BuildContext context) => context.isMuses && isDesktopPlatform
       ? NetworkDesktopNote(message: title, detail: message)
       : EmptyState(icon: icon, title: title, message: message);
 }

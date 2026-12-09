@@ -2,17 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/link_desktop_settings_page.dart';
-import 'package:mornye/services/link/desktop/link_desktop_backend.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/beta_badge.dart';
-import 'package:mornye/widgets/link/link_transfers_view.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/link_desktop_settings_page.dart';
+import 'package:muses/services/link/desktop/link_desktop_backend.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/beta_badge.dart';
+import 'package:muses/widgets/link/link_transfers_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/link_desktop_fakes.dart';
@@ -42,7 +42,7 @@ void main() {
 
   Future<void> pumpPage(
     WidgetTester tester, {
-    bool mornye = false,
+    bool muses = false,
     bool enabled = true,
     bool pushed = false,
   }) async {
@@ -60,8 +60,8 @@ void main() {
           ...linkHostOverrides(backend: backend, player: FakeLinkPlayer()),
         ],
         child: MaterialApp(
-          theme: mornye
-              ? MornyeTheme.build(Brightness.light)
+          theme: muses
+              ? MusesTheme.build(Brightness.light)
               : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -80,14 +80,14 @@ void main() {
 
   Finder pin() => find.byKey(const ValueKey('link-pairing-pin'));
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style: the switch starts the server and shows its status', (
       tester,
     ) async {
-      await pumpPage(tester, mornye: mornye, enabled: false);
-      expect(find.text('Share with Mornye on your phone'), findsOneWidget);
+      await pumpPage(tester, muses: muses, enabled: false);
+      expect(find.text('Share with Muses on your phone'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('link-enable')),
@@ -122,7 +122,7 @@ void main() {
     testWidgets('$style: the pairing dialog closes when a phone pairs', (
       tester,
     ) async {
-      await pumpPage(tester, mornye: mornye);
+      await pumpPage(tester, muses: muses);
       await tester.tap(find.byKey(const ValueKey('link-pair')));
       await settle(tester);
 
@@ -310,12 +310,12 @@ void main() {
     expect(container.read(settingsProvider).linkHideDisconnectedSongs, isFalse);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      '${mornye ? 'Mornye' : 'Material'}: a Transfers row follows paired phones',
+      '${muses ? 'Muses' : 'Material'}: a Transfers row follows paired phones',
       (tester) async {
         final row = find.byKey(const ValueKey('link-transfers-row'));
-        await pumpPage(tester, mornye: mornye);
+        await pumpPage(tester, muses: muses);
         expect(row, findsNothing);
         // A fresh scope loads the paired phones again.
         await tester.pumpWidget(const SizedBox());
@@ -327,7 +327,7 @@ void main() {
             platform: 'ios',
           ),
         ];
-        await pumpPage(tester, mornye: mornye);
+        await pumpPage(tester, muses: muses);
         expect(row, findsOneWidget);
         expect(
           find.descendant(of: row, matching: find.text('No transfers yet')),
@@ -377,7 +377,7 @@ void main() {
     expect(backend.calls, contains('createKey:Desk player'));
     expect(find.text('Connect Desk player'), findsOneWidget);
     expect(find.text('secret-key-1'), findsOneWidget);
-    expect(find.text('mornye'), findsOneWidget);
+    expect(find.text('muses'), findsOneWidget);
 
     await tester.tap(findByTooltip('Copy Password or API key'));
     await settle(tester);

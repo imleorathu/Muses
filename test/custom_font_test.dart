@@ -9,17 +9,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/services/custom_font_service.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/theme_provider.dart';
+import 'package:muses/services/custom_font_service.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('native font validation', () {
-    const channel = MethodChannel('com.zarz.mornye/backend');
+    const channel = MethodChannel('com.musesapp.muses/backend');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     late Directory directory;
@@ -227,9 +227,9 @@ void main() {
   });
 
   testWidgets(
-    'custom typography survives Mornye local surface reconstruction',
+    'custom typography survives Muses local surface reconstruction',
     (tester) async {
-      final theme = MornyeTheme.build(
+      final theme = MusesTheme.build(
         Brightness.dark,
         fontFamily: 'ImportedFont_test',
       );
@@ -238,7 +238,7 @@ void main() {
           theme: theme,
           home: Builder(
             builder: (context) {
-              final surface = MornyeTheme.fromContext(
+              final surface = MusesTheme.fromContext(
                 context,
                 chromeSurface: Colors.red,
               );
@@ -268,7 +268,7 @@ void main() {
         'ImportedFont_test',
       );
       expect(
-        MornyeTheme.build(Brightness.dark).textTheme.bodyLarge!.fontFamily,
+        MusesTheme.build(Brightness.dark).textTheme.bodyLarge!.fontFamily,
         isNot('ImportedFont_test'),
       );
     },

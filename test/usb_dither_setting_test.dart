@@ -2,21 +2,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/dither_type_choice.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/dither_type_choice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _title = 'Dither type';
-const _spatial = EventChannel('com.zarz.mornye/spatial_audio');
+const _spatial = EventChannel('com.musesapp.muses/spatial_audio');
 
 Future<ProviderContainer> _pumpPage(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required AppSettings settings,
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -39,7 +39,7 @@ Future<ProviderContainer> _pumpPage(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -54,14 +54,14 @@ Future<ProviderContainer> _pumpPage(
 void main() {
   tearDown(() => debugAndroidAudioSettingsOverride = null);
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('$style: the direct USB driver offers plain or high-pass '
         'dither', (tester) async {
       final container = await _pumpPage(
         tester,
-        mornye: mornye,
+        muses: muses,
         settings: const AppSettings(usbBitPerfect: true, usbDirect: true),
       );
       await tester.scrollUntilVisible(
@@ -98,7 +98,7 @@ void main() {
         'is off', (tester) async {
       await _pumpPage(
         tester,
-        mornye: mornye,
+        muses: muses,
         settings: const AppSettings(usbBitPerfect: true),
       );
       await tester.scrollUntilVisible(

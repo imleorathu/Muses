@@ -3,15 +3,15 @@ import 'package:audio_service/audio_service.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/services/lastfm/lastfm_service.dart';
-import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/lyrics_translation_alignment.dart';
-import 'package:mornye/services/lyrics_translation_sharing.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/romanization/text_romanizer.dart';
-import 'package:mornye/services/weekly_releases.dart';
-import 'package:mornye/widgets/mornye_squircle_border.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/services/lastfm/lastfm_service.dart';
+import 'package:muses/services/lyrics_translation.dart';
+import 'package:muses/services/lyrics_translation_alignment.dart';
+import 'package:muses/services/lyrics_translation_sharing.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/romanization/text_romanizer.dart';
+import 'package:muses/services/weekly_releases.dart';
+import 'package:muses/widgets/muses_squircle_border.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/lastfm_fakes.dart';
@@ -21,8 +21,8 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('MornyeSquircleBorder path cache returns independent mutable paths', () {
-    const border = MornyeSquircleBorder(18);
+  test('MusesSquircleBorder path cache returns independent mutable paths', () {
+    const border = MusesSquircleBorder(18);
     const originRect = Rect.fromLTWH(0, 0, 120, 48);
     final first = border.getOuterPath(originRect);
     expect(first.getBounds().width, closeTo(120, 0.5));
@@ -201,7 +201,7 @@ void main() {
   test(
     'PlatformBridge.runNativeDataJob forwards operation hint cleanly',
     () async {
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       Map<Object?, Object?>? seenArgs;

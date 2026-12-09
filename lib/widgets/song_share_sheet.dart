@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/cross_extension_share_sheet.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/cross_extension_share_sheet.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// The text a song is shared as: its title, then its artist when it has one.
@@ -77,7 +77,7 @@ Future<void> showSongShare(
     title: context.l10n.trackMetadataShare,
     subtitle: text,
     builder: (sheetContext) {
-      final desktop = sheetContext.isMornye && isDesktopPlatform;
+      final desktop = sheetContext.isMuses && isDesktopPlatform;
       void shareName(BuildContext rowContext) {
         final origin = shareOriginOf(rowContext);
         Navigator.pop(sheetContext);
@@ -105,7 +105,7 @@ Future<void> showSongShare(
         builder: (rowContext) => desktop
             ? DesktopPlainRow(
                 key: const ValueKey('song-share-name'),
-                icon: mornyeIconFor(Icons.short_text_rounded),
+                icon: musesIconFor(Icons.short_text_rounded),
                 title: rowContext.l10n.shareSongName,
                 onTap: () => shareName(rowContext),
               )
@@ -138,7 +138,7 @@ Future<void> showSongShare(
               opacity: canLookUp ? 1 : 0.45,
               child: DesktopPlainRow(
                 key: const ValueKey('song-share-link'),
-                icon: mornyeIconFor(Icons.link_rounded),
+                icon: musesIconFor(Icons.link_rounded),
                 title: rowContext.l10n.shareSongLink,
                 subtitle: subtitle,
                 rule: false,

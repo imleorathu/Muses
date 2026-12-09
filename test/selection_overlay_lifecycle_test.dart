@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/collection_scaffold.dart';
-import 'package:mornye/widgets/selection_bottom_bar.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/collection_scaffold.dart';
+import 'package:muses/widgets/selection_bottom_bar.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -28,10 +28,10 @@ Widget _app(ThemeData theme, GlobalKey<NavigatorState> navigator) {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    final name = mornye ? 'Mornye' : 'Material';
-    final theme = mornye
-        ? MornyeTheme.build(Brightness.light)
+  for (final muses in [false, true]) {
+    final name = muses ? 'Muses' : 'Material';
+    final theme = muses
+        ? MusesTheme.build(Brightness.light)
         : AppTheme.light();
 
     testWidgets('$name: leaving a collection removes its selection bar', (

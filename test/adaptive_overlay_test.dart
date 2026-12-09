@@ -3,23 +3,23 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/download_settings_page.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
-import 'package:mornye/services/update_checker.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/material_symbols.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_announcement_dialog.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_choice_chip.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/update_dialog.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/download_settings_page.dart';
+import 'package:muses/services/app_remote_config_service.dart';
+import 'package:muses/services/update_checker.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/material_symbols.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_announcement_dialog.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_choice_chip.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/update_dialog.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -38,12 +38,12 @@ class _ChoiceSettings extends SettingsNotifier {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final brightness in Brightness.values) {
-      final theme = mornye
-          ? MornyeTheme.build(brightness)
+      final theme = muses
+          ? MusesTheme.build(brightness)
           : ThemeData(brightness: brightness);
-      final variant = 'Mornye: $mornye, $brightness';
+      final variant = 'Muses: $muses, $brightness';
 
       testWidgets('choice rows preserve adaptive appearance ($variant)', (
         tester,
@@ -113,7 +113,7 @@ void main() {
               tester.getSemantics(find.text('Choice $selected')),
               isSemantics(isSelected: selected, hasTapAction: true),
             );
-            if (mornye) {
+            if (muses) {
               expect(
                 tester.getSemantics(find.text('Choice $selected')),
                 isSemantics(isInMutuallyExclusiveGroup: true),
@@ -146,7 +146,7 @@ void main() {
                 theme,
                 Theme(
                   data: pageTheme,
-                  child: const MornyeSettingsTheme(
+                  child: const MusesSettingsTheme(
                     child: DownloadSettingsPage(),
                   ),
                 ),
@@ -157,8 +157,8 @@ void main() {
           final container = ProviderScope.containerOf(
             tester.element(find.byType(DownloadSettingsPage)),
           );
-          final check = mornye
-              ? mornyeIconFor(Icons.check)
+          final check = muses
+              ? musesIconFor(Icons.check)
               : materialSymbolFor(Icons.check)!.icon;
           for (final (picker, initial, next) in [
             ('Output format', 'MP3', 'Opus'),
@@ -200,7 +200,7 @@ void main() {
             );
             expect(checkmark, findsOneWidget);
             expect(tester.widget<Icon>(checkmark).color, Colors.green);
-            expect(tester.getSize(checkmark), Size.square(mornye ? 20 : 24));
+            expect(tester.getSize(checkmark), Size.square(muses ? 20 : 24));
             await tester.tap(option(next));
             await tester.pumpAndSettle();
             expect(find.byType(AppBottomSheet), findsNothing);
@@ -498,10 +498,10 @@ void main() {
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
         expect(
-          find.byType(MornyeGlassPanel),
-          mornye ? findsOneWidget : findsNothing,
+          find.byType(MusesGlassPanel),
+          muses ? findsOneWidget : findsNothing,
         );
-        expect(find.byType(M3EChip), mornye ? findsNothing : findsOneWidget);
+        expect(find.byType(M3EChip), muses ? findsNothing : findsOneWidget);
         await tester.tap(find.text('Unavailable'));
         expect(disabledTaps, 0);
         await tester.tap(find.text('Downloaded tracks'));
@@ -558,8 +558,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(nestedNavigator.currentState!.canPop(), isTrue);
         expect(
-          find.byType(MornyeGlassPanel),
-          mornye ? findsOneWidget : findsNothing,
+          find.byType(MusesGlassPanel),
+          muses ? findsOneWidget : findsNothing,
         );
         expect(
           Theme.of(tester.element(find.text('Import playlist'))).brightness,
@@ -615,13 +615,13 @@ void main() {
       });
     }
 
-    testWidgets('announcement keeps explicit dismissal (Mornye: $mornye)', (
+    testWidgets('announcement keeps explicit dismissal (Muses: $muses)', (
       tester,
     ) async {
       var dismissals = 0;
       await tester.pumpWidget(
         _app(
-          mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+          muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
           Builder(
             builder: (context) => Scaffold(
               body: TextButton(

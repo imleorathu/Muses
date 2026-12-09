@@ -3,20 +3,20 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/collection_track_sort_provider.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/library_tracks_folder_screen.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/collection_reorder_sliver.dart';
-import 'package:mornye/widgets/desktop/track_list_table.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/collection_track_sort_provider.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/library_tracks_folder_screen.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/collection_reorder_sliver.dart';
+import 'package:muses/widgets/desktop/track_list_table.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -116,7 +116,7 @@ class _Host extends LinkDesktopHost {
 Future<void> _open(
   WidgetTester tester, {
   bool desktop = false,
-  bool mornye = false,
+  bool muses = false,
   LibraryTracksFolderMode mode = LibraryTracksFolderMode.playlist,
 }) async {
   debugDesktopPlatformOverride = desktop;
@@ -142,7 +142,7 @@ Future<void> _open(
         ),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: LibraryTracksFolderScreen(
@@ -256,10 +256,10 @@ void main() {
   });
 
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets('a playlist lists its songs by the chosen sort and keeps '
-          'the choice (desktop: $desktop, Mornye: $mornye)', (tester) async {
-        await _open(tester, desktop: desktop, mornye: mornye);
+          'the choice (desktop: $desktop, Muses: $muses)', (tester) async {
+        await _open(tester, desktop: desktop, muses: muses);
         expect(_shown(tester, desktop: desktop), [
           'Zebra',
           'apple 10',
@@ -338,11 +338,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('a playlist header on a computer, Mornye=$mornye', (
+  for (final muses in [false, true]) {
+    testWidgets('a playlist header on a computer, Muses=$muses', (
       tester,
     ) async {
-      await _open(tester, desktop: true, mornye: mornye);
+      await _open(tester, desktop: true, muses: muses);
       double x(Finder finder) => tester.getCenter(finder).dx;
       final shuffle = x(find.byKey(const ValueKey('collection-shuffle')));
       final play = x(find.text('Play'));
@@ -355,7 +355,7 @@ void main() {
             )
             .first,
       );
-      if (mornye) {
+      if (muses) {
         // As on an album page: Shuffle, Play, then Download All, from the
         // title's edge, and no second title in the toolbar.
         expect(shuffle, lessThan(play));

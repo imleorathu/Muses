@@ -4,10 +4,10 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show compute;
-import 'package:mornye/services/audio_analysis_jobs.dart';
-import 'package:mornye/services/custom_font_service.dart';
-import 'package:mornye/services/music_haptics.dart';
-import 'package:mornye/services/platform_bridge.dart';
+import 'package:muses/services/audio_analysis_jobs.dart';
+import 'package:muses/services/custom_font_service.dart';
+import 'package:muses/services/music_haptics.dart';
+import 'package:muses/services/platform_bridge.dart';
 
 Future<File> createHapticsFixture(Directory root, int seconds) {
   final samples = seconds * musicHapticsSampleRate;

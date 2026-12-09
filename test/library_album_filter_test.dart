@@ -7,13 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart'
     show databaseFactoryFfi, sqfliteFfiInit;
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_queue_store.dart';
-import 'package:mornye/providers/library_song_reads.dart';
-import 'package:mornye/services/library_schema.dart';
-import 'package:mornye/services/library_row_mapper.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_queue_store.dart';
+import 'package:muses/providers/library_song_reads.dart';
+import 'package:muses/services/library_schema.dart';
+import 'package:muses/services/library_row_mapper.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
 
 const _artists = ['Aurora Lane', 'Night Shift', 'Paper Moons'];
 const _formats = ['flac', 'm4a', 'mp3'];

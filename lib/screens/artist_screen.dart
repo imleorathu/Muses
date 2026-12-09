@@ -3,84 +3,84 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/widgets/mornye_artist_header.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/utils/album_track_metadata.dart';
-import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/widgets/muses_artist_header.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/utils/album_track_metadata.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/artist_concert.dart';
-import 'package:mornye/widgets/artist_concerts_button.dart';
-import 'package:mornye/widgets/artist_featured_album_card.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/routes/mornye_zoom_route.dart';
-import 'package:mornye/providers/track_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/utils/artist_album_sort.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/image_cache_utils.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/utils/provider_resource_ids.dart';
-import 'package:mornye/utils/ttl_cache.dart';
-import 'package:mornye/screens/album_screen.dart';
-import 'package:mornye/screens/downloaded_album_screen.dart';
-import 'package:mornye/screens/local_album_screen.dart';
-import 'package:mornye/services/artist_snapshot_store.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/screens/extension_collection_screens.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/artist_concert.dart';
+import 'package:muses/widgets/artist_concerts_button.dart';
+import 'package:muses/widgets/artist_featured_album_card.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/routes/muses_zoom_route.dart';
+import 'package:muses/providers/track_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/utils/artist_album_sort.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/image_cache_utils.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/utils/provider_resource_ids.dart';
+import 'package:muses/utils/ttl_cache.dart';
+import 'package:muses/screens/album_screen.dart';
+import 'package:muses/screens/downloaded_album_screen.dart';
+import 'package:muses/screens/local_album_screen.dart';
+import 'package:muses/services/artist_snapshot_store.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/screens/extension_collection_screens.dart'
     show ExtensionAlbumScreen;
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/controllers/local_playback.dart';
-import 'package:mornye/controllers/selection_mode_mixin.dart';
-import 'package:mornye/controllers/track_history_snapshot.dart';
-import 'package:mornye/widgets/download_service_picker.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/selection_bottom_bar.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/track_card.dart';
-import 'package:mornye/widgets/in_library_badge.dart';
-import 'package:mornye/widgets/track_collection_quick_actions.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
-import 'package:mornye/widgets/motion_header_banner.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
-import 'package:mornye/widgets/cross_extension_share_sheet.dart';
-import 'package:mornye/widgets/view_queue_snackbar_action.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/downloadable_cover.dart';
-import 'package:mornye/widgets/expressive_button_group.dart';
-import 'package:mornye/widgets/expressive_icon_button.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_scroll_arrows.dart';
-import 'package:mornye/widgets/desktop/desktop_selection.dart';
-import 'package:mornye/widgets/desktop/detail_header.dart';
-import 'package:mornye/widgets/desktop/hover_play_button.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/material_expressive.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/controllers/local_playback.dart';
+import 'package:muses/controllers/selection_mode_mixin.dart';
+import 'package:muses/controllers/track_history_snapshot.dart';
+import 'package:muses/widgets/download_service_picker.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/selection_bottom_bar.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/track_card.dart';
+import 'package:muses/widgets/in_library_badge.dart';
+import 'package:muses/widgets/track_collection_quick_actions.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/widgets/motion_header_banner.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/widgets/cross_extension_share_sheet.dart';
+import 'package:muses/widgets/view_queue_snackbar_action.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/downloadable_cover.dart';
+import 'package:muses/widgets/expressive_button_group.dart';
+import 'package:muses/widgets/expressive_icon_button.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
+import 'package:muses/widgets/desktop/desktop_selection.dart';
+import 'package:muses/widgets/desktop/detail_header.dart';
+import 'package:muses/widgets/desktop/hover_play_button.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/material_expressive.dart';
 
 part 'artist_albums_page.dart';
 part 'artist_screen_widgets.dart';
@@ -769,8 +769,8 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (context.isMornye) {
-      return MornyeArtistSurface(
+    if (context.isMuses) {
+      return MusesArtistSurface(
         imageSource:
             _headerImageUrl ?? widget.headerImageUrl ?? widget.coverUrl,
         logoSource: _headerLogoUrl ?? widget.headerLogoUrl,
@@ -837,7 +837,7 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen>
                             child: ArtistScreenSkeleton(
                               showCoverHeader:
                                   !isDesktopPlatform &&
-                                  !context.isMornye &&
+                                  !context.isMuses &&
                                   (_headerImageUrl ??
                                           widget.headerImageUrl ??
                                           widget.coverUrl) ==
@@ -879,11 +879,11 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen>
                                 ),
                               ),
                             ),
-                          if (isDesktopPlatform && context.isMornye)
+                          if (isDesktopPlatform && context.isMuses)
                             if (albums.isNotEmpty ||
                                 (_topTracks?.isNotEmpty ?? false))
                               SliverToBoxAdapter(
-                                child: _buildMornyeDesktopHighlights(
+                                child: _buildMusesDesktopHighlights(
                                   context,
                                   colorScheme,
                                   isSelectionMode ? null : albums.firstOrNull,
@@ -892,7 +892,7 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen>
                             else
                               const SliverToBoxAdapter()
                           else ...[
-                            if (context.isMornye &&
+                            if (context.isMuses &&
                                 albums.isNotEmpty &&
                                 !isSelectionMode)
                               SliverToBoxAdapter(

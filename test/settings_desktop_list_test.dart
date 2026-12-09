@@ -1,22 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/reorderable_priority_item.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/reorderable_priority_item.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// A Settings page with one of each shared row.
 class _Page extends StatelessWidget {
   const _Page();
 
   @override
-  Widget build(BuildContext context) => MornyeSettingsTheme(
+  Widget build(BuildContext context) => MusesSettingsTheme(
     child: Scaffold(
       body: ListView(
         children: [
@@ -77,7 +77,7 @@ Future<void> _pump(WidgetTester tester, {required bool desktop}) async {
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
-        theme: MornyeTheme.build(Brightness.light),
+        theme: MusesTheme.build(Brightness.light),
         home: const _Page(),
       ),
     ),
@@ -86,14 +86,14 @@ Future<void> _pump(WidgetTester tester, {required bool desktop}) async {
 }
 
 void main() {
-  testWidgets('a Mornye computer sets Settings rows in a gray group box', (
+  testWidgets('a Muses computer sets Settings rows in a gray group box', (
     tester,
   ) async {
     await _pump(tester, desktop: true);
 
     final title = tester.widget<Text>(find.text('Example switch'));
     final context = tester.element(find.text('Example switch'));
-    expect(MornyeSettingsTheme.desktopList(context), isTrue);
+    expect(MusesSettingsTheme.desktopList(context), isTrue);
     expect(
       (title.style ?? DefaultTextStyle.of(context).style).fontSize ??
           Theme.of(context).textTheme.bodyLarge!.fontSize,
@@ -108,7 +108,7 @@ void main() {
       matching: find.byWidgetPredicate(
         (widget) =>
             widget is Material &&
-            widget.color == MornyeSettingsTheme.desktopGroupColor(context),
+            widget.color == MusesSettingsTheme.desktopGroupColor(context),
       ),
     );
     expect(box, findsOneWidget);
@@ -122,8 +122,8 @@ void main() {
     );
     final boxRect = tester.getRect(box);
     final page = tester.getRect(find.byType(ListView));
-    expect(boxRect.left - page.left, MornyeSettingsTheme.desktopColumnEdge);
-    expect(page.right - boxRect.right, MornyeSettingsTheme.desktopColumnEdge);
+    expect(boxRect.left - page.left, MusesSettingsTheme.desktopColumnEdge);
+    expect(page.right - boxRect.right, MusesSettingsTheme.desktopColumnEdge);
 
     // The switch is the desktop one.
     expect(
@@ -170,7 +170,7 @@ void main() {
     await _pump(tester, desktop: false);
 
     final context = tester.element(find.text('Example switch'));
-    expect(MornyeSettingsTheme.desktopList(context), isFalse);
+    expect(MusesSettingsTheme.desktopList(context), isFalse);
     expect(
       tester.getSize(find.byType(AppSwitch)).height,
       greaterThan(AppSwitch.desktopHeight),
@@ -195,8 +195,8 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: MornyeTheme.build(Brightness.light),
-              home: MornyeSettingsTheme(
+              theme: MusesTheme.build(Brightness.light),
+              home: MusesSettingsTheme(
                 child: Scaffold(
                   body: Builder(
                     builder: (context) => CustomScrollView(
@@ -258,7 +258,7 @@ void main() {
   ) async {
     Future<void> pump(Widget button) => tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.light),
+        theme: MusesTheme.build(Brightness.light),
         home: Scaffold(body: Center(child: button)),
       ),
     );
@@ -271,7 +271,7 @@ void main() {
     );
 
     await pump(
-      MornyeSettingsForm(
+      MusesSettingsForm(
         child: SettingsFormPushButton(title: 'Example', onPressed: () {}),
       ),
     );

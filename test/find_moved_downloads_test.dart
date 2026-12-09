@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/services/download_file_recovery.dart';
-import 'package:mornye/services/history_database.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/services/download_file_recovery.dart';
+import 'package:muses/services/history_database.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -180,7 +180,7 @@ void main() {
   });
 
   group('downloads in a picked folder', () {
-    const channel = MethodChannel('com.zarz.mornye/backend');
+    const channel = MethodChannel('com.musesapp.muses/backend');
     const oldTree = 'content://example.documents/tree/card%3AMusic';
     const newTree = 'content://example.documents/tree/phone%3AMusic';
     String oldUri(String name) => '$oldTree/document/card%3AMusic%2F$name';

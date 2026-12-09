@@ -230,12 +230,12 @@ extension _QueueTabFilterWidgets on _QueueTabState {
 
     final leadCount = activeDownloadIds.length + bridgeIds.length;
     // The tab-root Library keeps Songs to songs: collections live on the
-    // Playlists page. Section pages opened from Mornye keep them inline.
+    // Playlists page. Section pages opened from Muses keep them inline.
     final rootLibrary = widget.librarySection == null;
-    // A Mornye computer's Songs table is songs alone as well: its
+    // A Muses computer's Songs table is songs alone as well: its
     // collections lead All Playlists.
     final desktopSections =
-        context.isMornye && isDesktopPlatform && !rootLibrary;
+        context.isMuses && isDesktopPlatform && !rootLibrary;
     final collectionEntries =
         filterMode == 'all' && !rootLibrary && !desktopSections
         ? _getVisibleCollectionEntries(collectionState)
@@ -248,7 +248,7 @@ extension _QueueTabFilterWidgets on _QueueTabState {
               .toList(growable: false)
         : const <_CollectionEntry>[];
     // Material lists group rows under pinned sections.
-    final sectioned = rootLibrary && !context.isMornye;
+    final sectioned = rootLibrary && !context.isMuses;
     // The striped table keeps its tools in the toolbar.
     final songsTable = _songsTableLayout(context, filterMode);
     final stripedTable =
@@ -357,7 +357,7 @@ extension _QueueTabFilterWidgets on _QueueTabState {
     Widget leadListCell(int index) {
       // Sectioned lists and desktop tables keep the active downloads as
       // their own run.
-      final runLength = isDesktopPlatform || (rootLibrary && !context.isMornye)
+      final runLength = isDesktopPlatform || (rootLibrary && !context.isMuses)
           ? leadCount
           : leadCount + filteredUnifiedItems.length;
       if (index < activeDownloadIds.length) {
@@ -454,16 +454,16 @@ extension _QueueTabFilterWidgets on _QueueTabState {
         context,
         context.l10n.queueTrackCount(totalTrackCount),
         [
-          // Material keeps Shuffle with the page's tools; Mornye shows its
+          // Material keeps Shuffle with the page's tools; Muses shows its
           // capsule above this row.
           if (rootLibrary && !_isSelectionMode)
             ..._buildLibraryTools(
               context,
               viewMode: historyViewMode,
-              onShuffle: showShuffle && !context.isMornye ? shuffleSongs : null,
+              onShuffle: showShuffle && !context.isMuses ? shuffleSongs : null,
             )
           else if (!_isSelectionMode) ...[
-            if (showShuffle && !context.isMornye)
+            if (showShuffle && !context.isMuses)
               _buildLibraryShuffleButton(context, onPressed: shuffleSongs),
             _buildFilterButton(context),
           ],
@@ -491,7 +491,7 @@ extension _QueueTabFilterWidgets on _QueueTabState {
         if (rootLibrary &&
             filterMode == 'all' &&
             _searchQuery.isEmpty &&
-            !context.isMornye &&
+            !context.isMuses &&
             !_isSelectionMode &&
             listeningStatisticsEnabled)
           SliverToBoxAdapter(
@@ -502,7 +502,7 @@ extension _QueueTabFilterWidgets on _QueueTabState {
 
         if (totalTrackCount > 0 &&
             showShuffle &&
-            context.isMornye &&
+            context.isMuses &&
             !songsTable)
           SliverToBoxAdapter(
             child: _buildLibraryShuffleButton(context, onPressed: shuffleSongs),
@@ -1066,7 +1066,7 @@ extension _QueueTabFilterWidgets on _QueueTabState {
         icon = Icons.history;
     }
 
-    if (context.isMornye) {
+    if (context.isMuses) {
       return EmptyState(
         icon: icon,
         title: message,
@@ -1083,7 +1083,7 @@ extension _QueueTabFilterWidgets on _QueueTabState {
                 onPressed: () =>
                     ShellNavigationService.requestTab(ShellTab.search),
                 icon: const Icon(Icons.search),
-                child: Text(context.l10n.mornyeSearch),
+                child: Text(context.l10n.musesSearch),
               ),
       );
     }

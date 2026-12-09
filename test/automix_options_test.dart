@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/automix_options.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/automix_analysis.dart';
+import 'package:muses/models/automix_options.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/automix_analysis.dart';
 
 void main() {
   test(

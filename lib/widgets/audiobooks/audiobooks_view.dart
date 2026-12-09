@@ -3,39 +3,39 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/audiobook_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/screens/audiobooks/audiobook_folders_screen.dart';
-import 'package:mornye/screens/audiobooks/audiobook_screen.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_refresh_indicator.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/audiobooks/audiobook_add_folder.dart';
-import 'package:mornye/widgets/audiobooks/audiobook_view_data.dart';
-import 'package:mornye/widgets/audiobooks/audiobook_widgets.dart';
-import 'package:mornye/widgets/cover_caption.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_media_row.dart';
-import 'package:mornye/widgets/desktop/hover_play_button.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/radio/radio_common.dart' show radioPageInset;
-import 'package:mornye/widgets/radio/radio_tab_toolbar.dart';
-import 'package:mornye/widgets/header_toolbar_actions.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/audiobook_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/screens/audiobooks/audiobook_folders_screen.dart';
+import 'package:muses/screens/audiobooks/audiobook_screen.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_refresh_indicator.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/audiobooks/audiobook_add_folder.dart';
+import 'package:muses/widgets/audiobooks/audiobook_view_data.dart';
+import 'package:muses/widgets/audiobooks/audiobook_widgets.dart';
+import 'package:muses/widgets/cover_caption.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_media_row.dart';
+import 'package:muses/widgets/desktop/hover_play_button.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/radio/radio_common.dart' show radioPageInset;
+import 'package:muses/widgets/radio/radio_tab_toolbar.dart';
+import 'package:muses/widgets/header_toolbar_actions.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// Audiobooks: the books found in the listener's audiobook folders.
 ///
@@ -145,7 +145,7 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
 
   Widget _moreButton({required bool withAdd}) => Builder(
     builder: (button) => HeaderCircleButton(
-      icon: context.isMornye ? CupertinoIcons.ellipsis : Icons.more_horiz,
+      icon: context.isMuses ? CupertinoIcons.ellipsis : Icons.more_horiz,
       tooltip: MaterialLocalizations.of(context).showMenuTooltip,
       onPressed: () => showHeaderMenu(
         button,
@@ -163,8 +163,8 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
     final count = ref.watch(audiobooksProvider.select((s) => s.books.length));
     final scanning = ref.watch(audiobooksProvider.select((s) => s.isScanning));
     final inset = radioPageInset(context);
-    final gutter = (context.isMornye ? 20.0 : context.tokens.gapLg) + inset;
-    final desktop = context.isMornye && isDesktopPlatform;
+    final gutter = (context.isMuses ? 20.0 : context.tokens.gapLg) + inset;
+    final desktop = context.isMuses && isDesktopPlatform;
 
     final List<Widget> body;
     if (!loaded) {
@@ -191,7 +191,7 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
                   ),
                 )
               : EmptyState(
-                  icon: audiobookIcon(mornye: context.isMornye),
+                  icon: audiobookIcon(muses: context.isMuses),
                   title: context.l10n.audiobookEmptyTitle,
                   message: context.l10n.audiobookEmptyMessage,
                   action: ExpressiveButton(
@@ -220,7 +220,7 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
                     ),
                   )
                 : EmptyState(
-                    icon: audiobookIcon(mornye: context.isMornye),
+                    icon: audiobookIcon(muses: context.isMuses),
                     title: context.l10n.audiobookNoBooksTitle,
                     message: context.l10n.audiobookNoBooksMessage,
                     action: ExpressiveButton(
@@ -303,7 +303,7 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
     hintText: context.l10n.audiobookSearchHint,
     clearTooltip: context.l10n.dialogClear,
     samplesBackdrop: false,
-    compact: context.isMornye && isDesktopPlatform,
+    compact: context.isMuses && isDesktopPlatform,
     onChanged: (value) => setState(() => _query = value),
     onClear: () {
       _search.clear();
@@ -336,12 +336,12 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
               gutter,
               tokens.gapSm,
             ),
-            // A Mornye computer keeps the filter a short field at the start.
+            // A Muses computer keeps the filter a short field at the start.
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: context.isMornye && isDesktopPlatform
+                  maxWidth: context.isMuses && isDesktopPlatform
                       ? 320
                       : double.infinity,
                 ),
@@ -359,7 +359,7 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
         ),
         SliverPadding(
           // On a computer the covers line up with the grid's.
-          padding: context.isMornye && isDesktopPlatform
+          padding: context.isMuses && isDesktopPlatform
               ? EdgeInsetsDirectional.only(
                   start: gutter - DesktopMediaRowLayout.coverMark,
                   end: gutter - 8,
@@ -623,7 +623,7 @@ class _ContinueRow extends ConsumerWidget {
     Future<void> tap() => current
         ? ref.read(musicPlayerControllerProvider).togglePlayPause(playing)
         : playBook(ref, book);
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       final segment = context
           .dependOnInheritedWidgetOfExactType<TrackCardSegment>();
       return DesktopMediaRow(
@@ -689,7 +689,7 @@ class _BookTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(audiobookProgressProvider(book.id)).value;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final muted = theme.colorScheme.onSurfaceVariant;
@@ -715,7 +715,7 @@ class _BookTile extends ConsumerWidget {
                     AudiobookCover(
                       book: book,
                       size: size,
-                      radius: mornye ? 8 : context.tokens.radiusCover,
+                      radius: muses ? 8 : context.tokens.radiusCover,
                     ),
                     DesktopHoverPlayButton(
                       tooltip: started
@@ -734,7 +734,7 @@ class _BookTile extends ConsumerWidget {
                 // A computer sets 12 pt captions, as under the shelf covers.
                 style: coverCaptionStyle(
                   context,
-                  mornye
+                  muses
                       ? textTheme.bodyLarge?.copyWith(fontSize: 16)
                       : textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
@@ -748,7 +748,7 @@ class _BookTile extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   style: coverCaptionStyle(
                     context,
-                    (mornye ? textTheme.bodyMedium : textTheme.bodySmall)
+                    (muses ? textTheme.bodyMedium : textTheme.bodySmall)
                         ?.copyWith(color: muted),
                   ),
                 ),

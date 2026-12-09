@@ -2,21 +2,21 @@ import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:mornye/services/lyrics_sidecar.dart';
-import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/playback_metadata.dart';
-import 'package:mornye/services/player_lyrics_persistence.dart';
-import 'package:mornye/services/saf_siblings.dart';
-import 'package:mornye/services/source_metadata_events.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/utils/audio_quality_badge_policy.dart';
-import 'package:mornye/utils/int_utils.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/lyrics_draft.dart';
-import 'package:mornye/utils/lyrics_metadata_helper.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
+import 'package:muses/services/lyrics_sidecar.dart';
+import 'package:muses/services/lyrics_translation.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/playback_metadata.dart';
+import 'package:muses/services/player_lyrics_persistence.dart';
+import 'package:muses/services/saf_siblings.dart';
+import 'package:muses/services/source_metadata_events.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/utils/audio_quality_badge_policy.dart';
+import 'package:muses/utils/int_utils.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/lyrics_draft.dart';
+import 'package:muses/utils/lyrics_metadata_helper.dart';
+import 'package:muses/utils/lyrics_parser.dart';
 
 final _log = AppLogger('PlayerMetadata');
 

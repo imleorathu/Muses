@@ -4,33 +4,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/home_layout.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/home_recommendations_provider.dart';
-import 'package:mornye/providers/home_top_picks_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/library_mixes_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/weekly_releases_provider.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/screens/settings/home_layout_page.dart';
-import 'package:mornye/services/weekly_releases.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/audio_quality_badges.dart' show ExplicitCutMark;
-import 'package:mornye/widgets/settings_form.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/home_layout.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/home_recommendations_provider.dart';
+import 'package:muses/providers/home_top_picks_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/library_mixes_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/weekly_releases_provider.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/screens/settings/home_layout_page.dart';
+import 'package:muses/services/weekly_releases.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/audio_quality_badges.dart' show ExplicitCutMark;
+import 'package:muses/widgets/settings_form.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -79,7 +79,7 @@ List<Override> _overrides(
 Widget _app(
   Widget page, {
   required AppSettings settings,
-  bool mornye = false,
+  bool muses = false,
   List<Override> overrides = const [],
   List<UnifiedLibraryItem>? songs,
 }) => ProviderScope(
@@ -88,7 +88,7 @@ Widget _app(
     ...overrides,
   ],
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+    theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: page,
@@ -107,7 +107,7 @@ Future<void> _open(
   AppSettings settings = const AppSettings(
     homeFeedProvider: AppSettings.homeFeedProviderOff,
   ),
-  bool mornye = false,
+  bool muses = false,
   List<Override> overrides = const [],
   List<UnifiedLibraryItem>? songs,
 }) async {
@@ -119,7 +119,7 @@ Future<void> _open(
     _app(
       page,
       settings: settings,
-      mornye: mornye,
+      muses: muses,
       overrides: overrides,
       songs: songs,
     ),
@@ -231,14 +231,14 @@ void main() {
     });
 
     test('Hi-Res is offered only where a DAC or exclusive output plays', () {
-      for (final mornye in [false, true]) {
-        expect(HomeSection.hiRes.availableIn(mornye: mornye), isTrue);
+      for (final muses in [false, true]) {
+        expect(HomeSection.hiRes.availableIn(muses: muses), isTrue);
         expect(
-          HomeSection.hiRes.availableIn(mornye: mornye, player: false),
+          HomeSection.hiRes.availableIn(muses: muses, player: false),
           isFalse,
         );
         expect(
-          HomeSection.hiRes.availableIn(mornye: mornye, ios: true),
+          HomeSection.hiRes.availableIn(muses: muses, ios: true),
           isFalse,
         );
       }
@@ -297,11 +297,11 @@ void main() {
       expect(find.text('Edit Home'), findsOneWidget);
     });
 
-    testWidgets('Mornye follows it too', (tester) async {
+    testWidgets('Muses follows it too', (tester) async {
       await _open(
         tester,
         _home,
-        mornye: true,
+        muses: true,
         settings: AppSettings(
           homeFeedProvider: AppSettings.homeFeedProviderOff,
           homeLayout: const HomeLayout().withVisible(
@@ -345,7 +345,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.text('Mixes for you'), findsOneWidget);
-      // Mornye's banner shelf is not Material's to arrange.
+      // Muses's banner shelf is not Material's to arrange.
       expect(find.text('Top Picks for You'), findsNothing);
       expect(tester.widget<AppSwitch>(switchOf('Shortcuts')).value, isTrue);
       expect(
@@ -354,8 +354,8 @@ void main() {
       );
     });
 
-    testWidgets('Mornye lists its own sections', (tester) async {
-      await _open(tester, const HomeLayoutPage(), mornye: true);
+    testWidgets('Muses lists its own sections', (tester) async {
+      await _open(tester, const HomeLayoutPage(), muses: true);
       expect(tester.takeException(), isNull);
       expect(find.text('Top Picks for You'), findsOneWidget);
       expect(find.text('Recently Played'), findsOneWidget);
@@ -394,7 +394,7 @@ void main() {
         sections.indexOf(HomeSection.shortcuts),
         lessThan(sections.indexOf(HomeSection.continueListening)),
       );
-      // Mornye's sections keep their places around the move.
+      // Muses's sections keep their places around the move.
       expect(
         sections.indexOf(HomeSection.topPicks),
         lessThan(sections.indexOf(HomeSection.shortcuts)),
@@ -410,11 +410,11 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
-          const MornyeSettingsForm(child: HomeLayoutPage()),
+          const MusesSettingsForm(child: HomeLayoutPage()),
           settings: const AppSettings(
             homeFeedProvider: AppSettings.homeFeedProviderOff,
           ),
-          mornye: true,
+          muses: true,
         ),
       );
       await _settle(tester);
@@ -430,7 +430,7 @@ void main() {
         contains('recentlyAdded'),
       );
 
-      // Top Picks is Mornye's first section; drag it under Recently Played.
+      // Top Picks is Muses's first section; drag it under Recently Played.
       final gesture = await tester.startGesture(
         tester.getCenter(handles.first),
       );
@@ -486,8 +486,8 @@ void main() {
       expect(find.textContaining('what you pinned'), findsNothing);
     });
 
-    testWidgets('Mornye\'s Reset Home promises no shortcuts', (tester) async {
-      await _open(tester, const HomeLayoutPage(), mornye: true);
+    testWidgets('Muses\'s Reset Home promises no shortcuts', (tester) async {
+      await _open(tester, const HomeLayoutPage(), muses: true);
       await tester.scrollUntilVisible(find.text('Reset Home'), 200);
       await tester.ensureVisible(find.text('Reset Home'));
       await tester.pump();
@@ -514,15 +514,15 @@ void main() {
     );
 
     testWidgets('has no mark on a phone', (tester) async {
-      await _open(tester, _home, mornye: true, songs: [loud, _song]);
+      await _open(tester, _home, muses: true, songs: [loud, _song]);
       expect(find.text(title), findsOneWidget);
       expect(find.byType(ExplicitCutMark), findsNothing);
     });
 
-    testWidgets('keeps its mark on a Mornye computer', (tester) async {
+    testWidgets('keeps its mark on a Muses computer', (tester) async {
       debugDesktopPlatformOverride = true;
       addTearDown(() => debugDesktopPlatformOverride = null);
-      await _open(tester, _home, mornye: true, songs: [loud, _song]);
+      await _open(tester, _home, muses: true, songs: [loud, _song]);
       expect(find.byType(ExplicitCutMark), findsOneWidget);
       // The title is cut short before the mark, so the mark stays.
       final paragraph = tester.renderObject<RenderParagraph>(find.text(title));

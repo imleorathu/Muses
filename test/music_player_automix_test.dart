@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/automix_analysis.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/playback_notification.dart';
-import 'package:mornye/models/automix_options.dart';
-import 'package:mornye/services/automix_status.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/automix_analysis.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/playback_notification.dart';
+import 'package:muses/models/automix_options.dart';
+import 'package:muses/services/automix_status.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/utils/logger.dart';
 
 import 'support/music_player_automix_harness.dart';
 
@@ -515,7 +515,7 @@ void main() {
     );
     configurePlaybackNotification(
       presentation: const PlaybackNotification(
-        mornye: true,
+        muses: true,
         mediaId: 'one',
         source: '/one.flac',
         loved: true,
@@ -576,7 +576,7 @@ void main() {
       ),
     );
     configurePlaybackNotification(
-      presentation: const PlaybackNotification(mornye: true),
+      presentation: const PlaybackNotification(muses: true),
       toggleFavorite: (_) async => false,
     );
     expect(
@@ -927,7 +927,7 @@ void main() {
       final save = Completer<void>();
       final selected = <String>[];
       configurePlaybackNotification(
-        presentation: const PlaybackNotification(mornye: true),
+        presentation: const PlaybackNotification(muses: true),
         toggleFavorite: (item) async {
           selected.add(item.id);
           await save.future;
@@ -996,7 +996,7 @@ void main() {
 
   test('failed favorite save leaves the notification icon unchanged', () async {
     configurePlaybackNotification(
-      presentation: const PlaybackNotification(mornye: true),
+      presentation: const PlaybackNotification(muses: true),
       toggleFavorite: (_) async => throw StateError('Save failed'),
     );
     handler.mediaItem.add(_tracks.first.toMediaItem());

@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
+import 'package:muses/l10n/app_localizations.dart';
 
 void main() {
   test('batch messages for one song say "track"', () {

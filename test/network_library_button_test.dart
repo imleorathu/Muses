@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/network_storage_screen.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_action_button.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/network_storage_screen.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_action_button.dart';
 
 class _Storage extends NetworkStorageService {
   @override
@@ -62,10 +62,10 @@ class _Library extends LocalLibraryNotifier {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final protocol in [NetworkProtocol.smb, NetworkProtocol.webdav]) {
       testWidgets(
-        'adds selected folder and starts Library scan ($mornye, $protocol)',
+        'adds selected folder and starts Library scan ($muses, $protocol)',
         (tester) async {
           final events = <String>[];
           final connection = NetworkConnection(
@@ -83,8 +83,8 @@ void main() {
                 settingsProvider.overrideWith(_Settings.new),
               ],
               child: MaterialApp(
-                theme: mornye
-                    ? MornyeTheme.build(Brightness.dark)
+                theme: muses
+                    ? MusesTheme.build(Brightness.dark)
                     : ThemeData(),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,

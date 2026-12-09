@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/library_song_reads.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/sqlite_helpers.dart' show normalizeLookupText;
-import 'package:mornye/utils/genre_tags.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/library_song_reads.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/sqlite_helpers.dart' show normalizeLookupText;
+import 'package:muses/utils/genre_tags.dart';
 
 class _Genre {
   final spellings = <String, int>{};

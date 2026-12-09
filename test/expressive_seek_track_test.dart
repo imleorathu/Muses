@@ -4,21 +4,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/expressive_seek_track.dart';
-import 'package:mornye/widgets/playback_seek_slider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/expressive_seek_track.dart';
+import 'package:muses/widgets/playback_seek_slider.dart';
 
 Widget _host({
   bool playing = true,
   bool reduceMotion = false,
   bool visible = true,
-  bool mornye = false,
+  bool muses = false,
   TextDirection direction = TextDirection.ltr,
   Duration position = const Duration(seconds: 30),
   Duration duration = const Duration(seconds: 100),
   Future<void> Function(Duration)? onSeek,
 }) => MaterialApp(
-  theme: mornye ? MornyeTheme.build(Brightness.dark) : null,
+  theme: muses ? MusesTheme.build(Brightness.dark) : null,
   home: MediaQuery(
     data: MediaQueryData(disableAnimations: reduceMotion),
     child: Directionality(
@@ -205,10 +205,10 @@ void main() {
     }
   });
 
-  testWidgets('Mornye keeps its continuous track without a wave or handle', (
+  testWidgets('Muses keeps its continuous track without a wave or handle', (
     tester,
   ) async {
-    await tester.pumpWidget(_host(mornye: true));
+    await tester.pumpWidget(_host(muses: true));
     await tester.pumpAndSettle();
     expect(find.byType(ExpressiveSeekTrack), findsNothing);
     final theme = SliderTheme.of(tester.element(find.byType(Slider)));

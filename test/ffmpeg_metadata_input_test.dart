@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/ffmpeg_models.dart';
-import 'package:mornye/services/ffmpeg_support.dart';
+import 'package:muses/services/ffmpeg_models.dart';
+import 'package:muses/services/ffmpeg_support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

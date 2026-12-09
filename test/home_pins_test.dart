@@ -6,31 +6,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/home_layout.dart';
-import 'package:mornye/models/home_pin.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/home_pins_provider.dart';
-import 'package:mornye/providers/home_recommendations_provider.dart';
-import 'package:mornye/providers/home_top_picks_provider.dart';
-import 'package:mornye/providers/library_directory_provider.dart';
-import 'package:mornye/providers/library_mixes_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/weekly_releases_provider.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/screens/library_directory_screen.dart';
-import 'package:mornye/screens/settings/home_layout_page.dart';
-import 'package:mornye/services/library_directory_index.dart';
-import 'package:mornye/services/weekly_releases.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/home_layout.dart';
+import 'package:muses/models/home_pin.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/home_pins_provider.dart';
+import 'package:muses/providers/home_recommendations_provider.dart';
+import 'package:muses/providers/home_top_picks_provider.dart';
+import 'package:muses/providers/library_directory_provider.dart';
+import 'package:muses/providers/library_mixes_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/weekly_releases_provider.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/screens/library_directory_screen.dart';
+import 'package:muses/screens/settings/home_layout_page.dart';
+import 'package:muses/services/library_directory_index.dart';
+import 'package:muses/services/weekly_releases.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -80,7 +80,7 @@ List<Override> _libraryOverrides() => [
 
 /// Home with nothing but its pins: no extensions, feed, played song or
 /// Library shelves.
-Widget _home({required bool mornye, bool targetsExist = true}) => ProviderScope(
+Widget _home({required bool muses, bool targetsExist = true}) => ProviderScope(
   overrides: [
     ..._libraryOverrides(),
     homePinTargetExistsProvider.overrideWithValue((pin) async => targetsExist),
@@ -109,7 +109,7 @@ Widget _home({required bool mornye, bool targetsExist = true}) => ProviderScope(
     playbackResumeProvider.overrideWith((ref) async => null),
   ],
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+    theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: const HomeTab(mode: HomeTabMode.browse),
@@ -284,17 +284,17 @@ void main() {
     });
   });
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('the $style Home shows its pins', (tester) async {
       _savePins([_folderPin('First Album'), HomePin.loved]);
-      await _open(tester, _home(mornye: mornye));
+      await _open(tester, _home(muses: muses));
       expect(tester.takeException(), isNull);
 
       expect(find.text('First Album'), findsOneWidget);
       expect(find.text('Loved'), findsOneWidget);
-      if (mornye) {
+      if (muses) {
         expect(find.text('Pinned'), findsOneWidget);
         expect(find.text('Folder'), findsOneWidget);
         expect(find.text('Shortcuts'), findsNothing);
@@ -308,7 +308,7 @@ void main() {
 
     testWidgets('a pin on the $style Home opens its folder', (tester) async {
       _savePins([_folderPin('Second Album')]);
-      await _open(tester, _home(mornye: mornye));
+      await _open(tester, _home(muses: muses));
 
       await tester.tap(find.text('Second Album'));
       await _settle(tester);
@@ -324,7 +324,7 @@ void main() {
     testWidgets('a pin on the $style Home whose target is gone says so and '
         'offers to unpin', (tester) async {
       _savePins([_folderPin('First Album')]);
-      await _open(tester, _home(mornye: mornye, targetsExist: false));
+      await _open(tester, _home(muses: muses, targetsExist: false));
 
       await tester.tap(find.text('First Album'));
       await _settle(tester);
@@ -343,7 +343,7 @@ void main() {
     testWidgets('a long press on a $style pin moves it to the front or '
         'unpins it', (tester) async {
       _savePins([_folderPin('First Album'), _folderPin('Second Album')]);
-      await _open(tester, _home(mornye: mornye));
+      await _open(tester, _home(muses: muses));
 
       await tester.longPress(find.text('Second Album'));
       await _settle(tester);
@@ -379,8 +379,8 @@ void main() {
             settingsProvider.overrideWith(FixedSettingsNotifier.new),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -437,8 +437,8 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

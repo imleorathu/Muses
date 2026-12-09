@@ -2,20 +2,20 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/metadata_separators.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/extension.dart';
-import 'package:mornye/services/download_metadata_resolver.dart';
-import 'package:mornye/services/ffmpeg_metadata.dart';
-import 'package:mornye/services/ffmpeg_models.dart';
-import 'package:mornye/services/ffmpeg_replaygain.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/replaygain_service.dart';
-import 'package:mornye/utils/artist_utils.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/lyrics_metadata_helper.dart';
-import 'package:mornye/utils/string_utils.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/metadata_separators.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/extension.dart';
+import 'package:muses/services/download_metadata_resolver.dart';
+import 'package:muses/services/ffmpeg_metadata.dart';
+import 'package:muses/services/ffmpeg_models.dart';
+import 'package:muses/services/ffmpeg_replaygain.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/replaygain_service.dart';
+import 'package:muses/utils/artist_utils.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/lyrics_metadata_helper.dart';
+import 'package:muses/utils/string_utils.dart';
 
 class _DownloadCover {
   _DownloadCover(this.path);

@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 
-/// Widest a Mornye computer alert panel gets.
+/// Widest a Muses computer alert panel gets.
 const double desktopAlertPanelWidth = 440;
 
-/// An alert panel on a Mornye computer: [icon] at the top left, a bold
+/// An alert panel on a Muses computer: [icon] at the top left, a bold
 /// 13 pt [title], an 11 pt gray [message], [body] below, and push buttons
 /// along the bottom with [actions] at the right and [leadingActions] at the
 /// left. The last of [actions] is the default one.
@@ -163,7 +163,7 @@ class DesktopAlertPanel extends StatelessWidget {
       insetPadding: const EdgeInsets.all(24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: desktopAlertPanelWidth),
-        child: MornyeGlassPanel.desktopPanel(
+        child: MusesGlassPanel.desktopPanel(
           radius: 16,
           child: Padding(
             padding: const EdgeInsets.all(20),

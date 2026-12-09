@@ -658,8 +658,8 @@ extension _EditMetadataSheetAutoFill on _EditMetadataSheetState {
             runSpacing: 8,
             children: MetadataEditorController.fieldKeys.map((key) {
               final selected = _form.autoFillFields.contains(key);
-              if (context.isMornye) {
-                return MornyeFilterChip(
+              if (context.isMuses) {
+                return MusesFilterChip(
                   label: _fieldLabel(key),
                   selected: selected,
                   icon: selected
@@ -864,10 +864,10 @@ extension _EditMetadataSheetAutoFill on _EditMetadataSheetState {
 
     return Container(
       width: double.infinity,
-      padding: context.isMornye
+      padding: context.isMuses
           ? const EdgeInsets.symmetric(vertical: 12)
           : const EdgeInsets.all(12),
-      decoration: context.isMornye
+      decoration: context.isMuses
           ? null
           : BoxDecoration(
               color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
@@ -963,7 +963,7 @@ extension _EditMetadataSheetAutoFill on _EditMetadataSheetState {
           SizedBox(
             width: double.infinity,
             child: AppActionButton(
-              outlined: context.isMornye,
+              outlined: context.isMuses,
               glass: false,
               onPressed: (_fetching || _saving) ? null : _applyAutoFillPreview,
               icon: const Icon(Icons.check),

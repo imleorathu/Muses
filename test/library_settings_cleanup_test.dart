@@ -5,18 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/library_settings_page.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/library_settings_page.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/app_icon_finder.dart';
 import 'support/fixed_settings.dart';
@@ -90,7 +90,7 @@ Finder get _findMovedRow => find.byWidgetPredicate(
 
 Future<void> _mount(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required _Library library,
   required _History history,
 }) async {
@@ -110,7 +110,7 @@ Future<void> _mount(
         downloadHistoryProvider.overrideWith(() => history),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const LibrarySettingsPage(),
@@ -123,8 +123,8 @@ Future<void> _mount(
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('source shows the scan failure reason (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('source shows the scan failure reason (Muses: $muses)', (
       tester,
     ) async {
       const error =
@@ -146,7 +146,7 @@ void main() {
       );
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: library,
         history: _History(0, () async => 0),
       );
@@ -159,13 +159,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('failed load shows saved folder and offers retry ($mornye)', (
+    testWidgets('failed load shows saved folder and offers retry ($muses)', (
       tester,
     ) async {
       final library = _RetryLibrary();
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: library,
         history: _History(0, () async => 0),
       );
@@ -184,7 +184,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('cleanup works for download-only Library ($mornye)', (
+    testWidgets('cleanup works for download-only Library ($muses)', (
       tester,
     ) async {
       final localDone = Completer<int>();
@@ -193,7 +193,7 @@ void main() {
       var downloadCalls = 0;
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: _Library(LocalLibraryState(), () {
           localCalls++;
           return localDone.future;
@@ -228,13 +228,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a running cleanup keeps its row as tall ($mornye)', (
+    testWidgets('a running cleanup keeps its row as tall ($muses)', (
       tester,
     ) async {
       final done = Completer<int>();
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: _Library(LocalLibraryState(), () => done.future),
         history: _History(8, () async => 0),
       );
@@ -255,14 +255,14 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('cleanup reports errors and can retry ($mornye)', (
+    testWidgets('cleanup reports errors and can retry ($muses)', (
       tester,
     ) async {
       var calls = 0;
       var downloadCalls = 0;
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: _Library(LocalLibraryState(totalCount: 1), () async {
           calls++;
           if (calls == 1) throw StateError('cleanup failed');
@@ -277,13 +277,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.textContaining('Error:'), findsOneWidget);
-      // The Mornye style shows its own glass message, not a plain bar.
+      // The Muses style shows its own glass message, not a plain bar.
       expect(
         find.ancestor(
           of: find.textContaining('Error:'),
-          matching: find.byType(MornyeGlassPanel),
+          matching: find.byType(MusesGlassPanel),
         ),
-        mornye ? findsOneWidget : findsNothing,
+        muses ? findsOneWidget : findsNothing,
       );
       expect(downloadCalls, 0);
       expect(tester.widget<SettingsItem>(_cleanupRow).onTap, isNotNull);
@@ -297,12 +297,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Find Moved Downloads says why it is off ($mornye)', (
+    testWidgets('Find Moved Downloads says why it is off ($muses)', (
       tester,
     ) async {
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: _Library(LocalLibraryState(totalCount: 5), () async => 0),
         history: _History(0, () async => 0),
       );
@@ -314,7 +314,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Find Moved Downloads relinks without removing ($mornye)', (
+    testWidgets('Find Moved Downloads relinks without removing ($muses)', (
       tester,
     ) async {
       final done = Completer<({int relinked, int missing})>();
@@ -322,7 +322,7 @@ void main() {
       var cleanupCalls = 0;
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: _Library(LocalLibraryState(), () async {
           cleanupCalls++;
           return 0;
@@ -368,12 +368,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Find Moved Downloads reports errors ($mornye)', (
+    testWidgets('Find Moved Downloads reports errors ($muses)', (
       tester,
     ) async {
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: _Library(LocalLibraryState(), () async => 0),
         history: _History(
           1,
@@ -390,12 +390,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Find Moved Downloads needs downloads ($mornye)', (
+    testWidgets('Find Moved Downloads needs downloads ($muses)', (
       tester,
     ) async {
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: _Library(LocalLibraryState(totalCount: 4), () async => 0),
         history: _History(0, () async => 0),
       );
@@ -405,12 +405,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('cleanup stays available for hidden source rows ($mornye)', (
+    testWidgets('cleanup stays available for hidden source rows ($muses)', (
       tester,
     ) async {
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: _Library(
           LocalLibraryState(
             sources: const [
@@ -440,7 +440,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('cleanup cannot race an active scan ($mornye)', (tester) async {
+    testWidgets('cleanup cannot race an active scan ($muses)', (tester) async {
       var localCalls = 0;
       var downloadCalls = 0;
       final library = _Library(LocalLibraryState(totalCount: 1), () async {
@@ -449,7 +449,7 @@ void main() {
       });
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: library,
         history: _History(1, () async {
           downloadCalls++;
@@ -467,16 +467,16 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('rows that act at once show no page arrow ($mornye)', (
+    testWidgets('rows that act at once show no page arrow ($muses)', (
       tester,
     ) async {
       await _mount(
         tester,
-        mornye: mornye,
+        muses: muses,
         library: _Library(LocalLibraryState(totalCount: 1), () async => 0),
         history: _History(1, () async => 0),
       );
-      final arrow = mornye ? CupertinoIcons.forward : Icons.chevron_right;
+      final arrow = muses ? CupertinoIcons.forward : Icons.chevron_right;
       Finder arrowOf(String title) => find.descendant(
         of: find.byWidgetPredicate(
           (widget) => widget is SettingsItem && widget.title == title,

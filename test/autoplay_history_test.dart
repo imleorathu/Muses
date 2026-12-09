@@ -5,8 +5,8 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/autoplay_history.dart';
-import 'package:mornye/services/playable_media.dart';
+import 'package:muses/services/autoplay_history.dart';
+import 'package:muses/services/playable_media.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 PlayableMedia _song(int id, {String? source}) => PlayableMedia(

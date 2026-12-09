@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
-import 'package:mornye_symbols/symbols.dart';
+import 'package:muses_symbols/symbols.dart';
 
 /// Material Symbols Rounded counterpart of a legacy Material icon.
 ///
@@ -12,7 +12,7 @@ typedef MaterialSymbol = ({IconData icon, bool filled});
 /// Rounded Material Symbols for the legacy icons used by the Material theme,
 /// or null for icons without a counterpart (and for non-Material fonts).
 ///
-/// Call sites keep `Icons.*` so the Mornye Cupertino mapping stays keyed by the
+/// Call sites keep `Icons.*` so the Muses Cupertino mapping stays keyed by the
 /// same constants.
 MaterialSymbol? materialSymbolFor(IconData? icon) {
   if (icon == null || icon.fontFamily != Icons.add.fontFamily) return null;

@@ -74,7 +74,7 @@ Future<void> _toggleMiniPlayerLyrics() async {
 /// floats above other apps while it shows; dragging anywhere but a control
 /// moves it.
 ///
-/// Material takes the track's artwork scheme on `surfaceContainer`; Mornye
+/// Material takes the track's artwork scheme on `surfaceContainer`; Muses
 /// uses the dark Now Playing background.
 class DesktopMiniPlayer extends ConsumerStatefulWidget {
   const DesktopMiniPlayer({super.key, this.metadataControllerFactory});
@@ -120,7 +120,7 @@ class _DesktopMiniPlayerState extends ConsumerState<DesktopMiniPlayer> {
   @override
   Widget build(BuildContext context) {
     final mediaItem = ref.watch(currentMediaItemProvider).value;
-    if (context.isMornye) return _buildPanel(context, mediaItem);
+    if (context.isMuses) return _buildPanel(context, mediaItem);
     // Only the fill fades; moving the whole scheme rebuilt the panel on
     // every frame of a song change.
     return PlayerArtworkTheme(
@@ -132,9 +132,9 @@ class _DesktopMiniPlayerState extends ConsumerState<DesktopMiniPlayer> {
   }
 
   Widget _buildPanel(BuildContext context, MediaItem? mediaItem) {
-    final mornye = context.isMornye;
-    final theme = mornye
-        ? MornyeTheme.fromContext(context, brightness: Brightness.dark)
+    final muses = context.isMuses;
+    final theme = muses
+        ? MusesTheme.fromContext(context, brightness: Brightness.dark)
         : Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Theme(
@@ -144,8 +144,8 @@ class _DesktopMiniPlayerState extends ConsumerState<DesktopMiniPlayer> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (mornye)
-              MornyePlayerBackground(artUri: mediaItem?.artUri)
+            if (muses)
+              MusesPlayerBackground(artUri: mediaItem?.artUri)
             else
               PlayerArtworkSurface(surface: colorScheme.surfaceContainer),
             // Behind the content, so empty space and text drag the window
@@ -180,7 +180,7 @@ class _DesktopMiniPlayerState extends ConsumerState<DesktopMiniPlayer> {
     MediaItem? mediaItem, {
     required bool lyrics,
   }) {
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
     final song = mediaKindOf(mediaItem).isSong;
@@ -196,7 +196,7 @@ class _DesktopMiniPlayerState extends ConsumerState<DesktopMiniPlayer> {
           height: 88,
           child: Row(
             children: [
-              _Artwork(mediaItem: mediaItem, size: 72, radius: mornye ? 8 : 12),
+              _Artwork(mediaItem: mediaItem, size: 72, radius: muses ? 8 : 12),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -232,7 +232,7 @@ class _DesktopMiniPlayerState extends ConsumerState<DesktopMiniPlayer> {
                     style: buttonStyle,
                     color: colorScheme.onSurfaceVariant,
                     icon: AppIcon(
-                      mornye
+                      muses
                           ? CupertinoIcons.arrow_up_left_arrow_down_right
                           : Icons.open_in_full,
                     ),
@@ -249,7 +249,7 @@ class _DesktopMiniPlayerState extends ConsumerState<DesktopMiniPlayer> {
                           ? colorScheme.primary
                           : colorScheme.onSurfaceVariant,
                       icon: AppIcon(
-                        mornye
+                        muses
                             ? CupertinoIcons.quote_bubble
                             : Icons.lyrics_outlined,
                       ),
@@ -267,7 +267,7 @@ class _DesktopMiniPlayerState extends ConsumerState<DesktopMiniPlayer> {
           height: 16,
           child: OverflowBox(
             minHeight: 0,
-            maxHeight: mornye ? 10 : 48,
+            maxHeight: muses ? 10 : 48,
             child: _SeekRow(mediaItem: mediaItem, dense: true),
           ),
         ),
@@ -461,7 +461,7 @@ class _MiniPlayerLyricsState extends ConsumerState<_MiniPlayerLyrics>
           final lineFade = AppMotion.effects(
             context,
             const AppMotionSpec(Duration.zero, Curves.linear),
-            mornye: MornyeMotion.effects,
+            muses: MusesMotion.effects,
           );
           return Padding(
             padding: const EdgeInsets.only(top: 10),

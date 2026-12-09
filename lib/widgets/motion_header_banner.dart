@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/widgets/player_underlay.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/widgets/player_underlay.dart';
 import 'package:video_player/video_player.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/services/music_player_service.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/services/music_player_service.dart';
 
 final _log = AppLogger('MotionHeaderBanner');
 

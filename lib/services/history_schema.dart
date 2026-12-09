@@ -1,8 +1,8 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/history_row_mapper.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/history_row_mapper.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('HistoryDatabase');
 

@@ -4,10 +4,10 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/services/backend/ffi_backend_transport.dart';
-import 'package:mornye/services/backend/native_backend_transport.dart';
-import 'package:mornye/services/backend/rust_ffi_backend.dart';
+import 'package:muses/constants/app_info.dart';
+import 'package:muses/services/backend/ffi_backend_transport.dart';
+import 'package:muses/services/backend/native_backend_transport.dart';
+import 'package:muses/services/backend/rust_ffi_backend.dart';
 
 class _Call {
   _Call(this.id, this.method, this.args, this.bytes);
@@ -411,13 +411,13 @@ void main() {
     test('prefers the environment override', () {
       expect(
         desktopBackendLibraryCandidates(
-          environment: {'MORNYE_DESKTOP_LIB': '/dev/libmornye_desktop.dylib'},
+          environment: {'MUSES_DESKTOP_LIB': '/dev/libmuses_desktop.dylib'},
           operatingSystem: 'macos',
-          executable: '/Applications/Mornye.app/Contents/MacOS/Mornye',
+          executable: '/Applications/Muses.app/Contents/MacOS/Muses',
         ),
         [
-          '/dev/libmornye_desktop.dylib',
-          '/Applications/Mornye.app/Contents/Frameworks/libmornye_desktop.dylib',
+          '/dev/libmuses_desktop.dylib',
+          '/Applications/Muses.app/Contents/Frameworks/libmuses_desktop.dylib',
         ],
       );
     });
@@ -427,17 +427,17 @@ void main() {
         desktopBackendLibraryCandidates(
           environment: const {},
           operatingSystem: 'windows',
-          executable: r'C:\Program Files\Mornye\mornye.exe',
+          executable: r'C:\Program Files\Muses\muses.exe',
         ),
-        [r'C:\Program Files\Mornye\mornye_desktop.dll'],
+        [r'C:\Program Files\Muses\muses_desktop.dll'],
       );
       expect(
         desktopBackendLibraryCandidates(
           environment: const {},
           operatingSystem: 'linux',
-          executable: '/opt/mornye/mornye',
+          executable: '/opt/muses/muses',
         ),
-        ['/opt/mornye/lib/libmornye_desktop.so'],
+        ['/opt/muses/lib/libmuses_desktop.so'],
       );
     });
   });

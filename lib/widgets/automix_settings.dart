@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/automix_options.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/settings_choice_item.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/slider_value_header.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/automix_options.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/settings_choice_item.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/slider_value_header.dart';
 
 class AutoMixSettings extends ConsumerStatefulWidget {
   const AutoMixSettings({super.key});
@@ -138,7 +138,7 @@ class _AutoMixSettingsState extends ConsumerState<AutoMixSettings> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (context.isMornye)
+            if (context.isMuses)
               Text('$label: $valueLabel')
             else
               SliderValueHeader(
@@ -196,7 +196,7 @@ class _AutoMixSettingsState extends ConsumerState<AutoMixSettings> {
           onSelected: notifier.setAutoMixMatching,
         ),
         // The form picks the effect from a pop-up; phones keep their sheet.
-        if (MornyeSettingsForm.of(context))
+        if (MusesSettingsForm.of(context))
           SettingsChoiceItem<AutoMixEffect>(
             icon: Icons.tune,
             title: l10n.autoMixEffect,

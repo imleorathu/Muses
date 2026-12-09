@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/link/features/link_connect_devices.dart';
-import 'package:mornye/services/link/features/link_phone_client.dart';
-import 'package:mornye/services/link/link_protocol.dart';
+import 'package:muses/services/link/features/link_connect_devices.dart';
+import 'package:muses/services/link/features/link_phone_client.dart';
+import 'package:muses/services/link/link_protocol.dart';
 
 import 'support/link_fakes.dart';
 
@@ -68,13 +68,13 @@ void main() {
       client.push({
         'type': LinkMessageTypes.devices,
         ..._devices(
-          activeId: 'mornye-1',
+          activeId: 'muses-1',
           targetId: 'browser-1',
           devices: [
             {
-              'id': 'mornye-1',
-              'name': 'Mornye',
-              'kind': 'mornye',
+              'id': 'muses-1',
+              'name': 'Muses',
+              'kind': 'muses',
               'canPlay': true,
               'active': true,
               'self': true,
@@ -83,21 +83,21 @@ void main() {
         ),
       });
       state = container.read(linkConnectDevicesProvider);
-      expect(state.activeId, 'mornye-1');
+      expect(state.activeId, 'muses-1');
       expect(state.targetId, 'browser-1');
-      expect(state.selectedId, 'mornye-1');
+      expect(state.selectedId, 'muses-1');
       expect(state.devices.single.self, isTrue);
     });
 
     test('selects the active device when the host has no targetId', () {
       final state = LinkConnectDevicesState.fromJson(
         _devices(
-          activeId: 'mornye-1',
+          activeId: 'muses-1',
           devices: [
             {
-              'id': 'mornye-1',
-              'name': 'Mornye',
-              'kind': 'mornye',
+              'id': 'muses-1',
+              'name': 'Muses',
+              'kind': 'muses',
               'canPlay': true,
               'active': true,
               'self': true,
@@ -108,7 +108,7 @@ void main() {
       )!;
 
       expect(state.targetId, isNull);
-      expect(state.selectedId, 'mornye-1');
+      expect(state.selectedId, 'muses-1');
     });
 
     test('transfer posts the selected target and stores the reply', () async {

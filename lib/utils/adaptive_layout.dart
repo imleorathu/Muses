@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/widgets/scaled_drag_proxy.dart';
-import 'package:mornye/widgets/settings_form.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/widgets/scaled_drag_proxy.dart';
+import 'package:muses/widgets/settings_form.dart';
 
 /// Keeps touch-first tablets on the bottom navigation used by phones. A rail
 /// is reserved for genuinely desktop-width windows; the old 600dp threshold
@@ -11,7 +11,7 @@ import 'package:mornye/widgets/settings_form.dart';
 const double navigationRailBreakpoint = 1440;
 
 /// Material's expanded window class. Landscape tablets switch the Material
-/// theme to a navigation rail and Mornye to compact, centered chrome; portrait
+/// theme to a navigation rail and Muses to compact, centered chrome; portrait
 /// tablets stay below it.
 const double expandedLayoutBreakpoint = 840;
 const double defaultWideContentMaxWidth = 840;
@@ -209,15 +209,15 @@ double wideInsetForWidth(
 
 /// Horizontal inset that centers full-width list content on a very wide
 /// window; zero on phones and on most tablets, whose pages fill the screen.
-/// Mornye pages run across the whole content pane and center only past
+/// Muses pages run across the whole content pane and center only past
 /// [desktopContentMaxWidth]. Material pages center past
 /// [desktopMaterialContentMaxWidth], so long lists keep a reading width
-/// instead of stretching across a wide window. In the Mornye desktop
+/// instead of stretching across a wide window. In the Muses desktop
 /// Settings form, content starts at the form column's edge.
 double wideListInset(BuildContext context, {double? contentMaxWidth}) {
   // Width only, so a height change does not rebuild the caller.
   final width = MediaQuery.widthOf(context);
-  if (contentMaxWidth == null && MornyeSettingsForm.of(context)) {
+  if (contentMaxWidth == null && MusesSettingsForm.of(context)) {
     final inset = settingsFormColumn(width).left + SettingsFormMetrics.edge;
     return inset > 16 ? inset - 16 : 0;
   }
@@ -225,7 +225,7 @@ double wideListInset(BuildContext context, {double? contentMaxWidth}) {
     width,
     contentMaxWidth:
         contentMaxWidth ??
-        (context.isMornye
+        (context.isMuses
             ? desktopContentMaxWidth
             : desktopMaterialContentMaxWidth),
   );
@@ -234,15 +234,15 @@ double wideListInset(BuildContext context, {double? contentMaxWidth}) {
 /// The Home tab's extra side inset. Material desktop runs Home across the
 /// whole pane, as M3 panes do, with the 24dp margin of expanded and larger
 /// windows (the 16dp phone edge plus 8), so its cover shelves reach the
-/// edge; elsewhere Home centers with [wideListInset]. Mornye desktop adds 10
+/// edge; elsewhere Home centers with [wideListInset]. Muses desktop adds 10
 /// for the reference app's 34pt page margin.
 double homeContentInset(BuildContext context) => isDesktopPlatform
-    ? (context.isMornye ? wideListInset(context) + 10 : 8)
+    ? (context.isMuses ? wideListInset(context) + 10 : 8)
     : wideListInset(context);
 
-/// A Mornye page's side margin: the reference phone's 20 pt on a phone or
+/// A Muses page's side margin: the reference phone's 20 pt on a phone or
 /// tablet. A computer keeps its own 24.
-double mornyePageMargin() => isDesktopPlatform ? 24 : 20;
+double musesPageMargin() => isDesktopPlatform ? 24 : 20;
 
 const double desktopContentMaxWidth = 1600;
 
@@ -276,22 +276,22 @@ const double searchCoverShelfExtent = 176;
 /// The space between search result covers.
 const double searchCoverGap = 16;
 
-/// The height of a Mornye Top Results card.
+/// The height of a Muses Top Results card.
 const double searchTopResultHeight = 80;
 
-/// The height of a Recently Searched tile on a Mornye computer, as the
+/// The height of a Recently Searched tile on a Muses computer, as the
 /// reference app sets its sideways row.
 const double searchDesktopRecentHeight = 70;
 
-/// Mornye Top Results cards across a pane [width] wide.
+/// Muses Top Results cards across a pane [width] wide.
 int searchTopResultColumns(double width) => width >= 840 ? 3 : 2;
 
-/// Whether Search takes the Mornye computer layout: Home's shelf measures,
+/// Whether Search takes the Muses computer layout: Home's shelf measures,
 /// flat rows and 15 pt headings.
-bool searchMornyeDesktop(BuildContext context) =>
-    context.isMornye && isDesktopPlatform;
+bool searchMusesDesktop(BuildContext context) =>
+    context.isMuses && isDesktopPlatform;
 
-/// A flat result row on a Mornye computer, as an Up Next row measures.
+/// A flat result row on a Muses computer, as an Up Next row measures.
 const double searchDesktopRowHeight = 48;
 
 /// The space between columns of flat result rows, as desktop row grids set.
@@ -304,21 +304,21 @@ int searchDesktopRowColumns(double width) => width >= 840
     ? 2
     : 1;
 
-/// The space between covers of a search shelf: Home's 20 pt on a Mornye
+/// The space between covers of a search shelf: Home's 20 pt on a Muses
 /// computer.
 double searchShelfGap(BuildContext context) =>
-    searchMornyeDesktop(context) ? 20 : searchCoverGap;
+    searchMusesDesktop(context) ? 20 : searchCoverGap;
 
-/// The cover side of a search shelf in a pane [paneWidth] wide. Mornye sizes
+/// The cover side of a search shelf in a pane [paneWidth] wide. Muses sizes
 /// covers to the pane with the next one peeking: a little over
-/// four albums or five artists. A Mornye computer takes Home's 204 pt
+/// four albums or five artists. A Muses computer takes Home's 204 pt
 /// covers, with five artists in the room of four albums.
 double searchShelfExtentFor(
   BuildContext context,
   double paneWidth, {
   required bool round,
 }) {
-  if (!context.isMornye) return searchCoverShelfExtent;
+  if (!context.isMuses) return searchCoverShelfExtent;
   if (isDesktopPlatform) return round ? 160 : 204;
   final content = paneWidth - 2 * searchCoverEdge(context);
   final perPane = round ? 5.2 : 4.17;
@@ -348,7 +348,7 @@ double searchCoverTextHeight(BuildContext context) {
   double line(TextStyle? style, double fallback) =>
       scaler.scale(style?.fontSize ?? fallback) * (style?.height ?? 1.3);
   // Home's cover captions: two 12 pt lines on 15 pt, 7 pt under the cover.
-  if (searchMornyeDesktop(context)) return 7 + 2 * scaler.scale(15) + 4;
+  if (searchMusesDesktop(context)) return 7 + 2 * scaler.scale(15) + 4;
   // The cover gap, both lines with the gap between them, and slack for
   // fonts whose line box runs past their nominal height.
   return 8 +
@@ -361,9 +361,9 @@ double searchCoverTextHeight(BuildContext context) {
 /// The side margin of search result grids and shelves: the section titles'
 /// inset, so covers line up under them.
 double searchCoverEdge(BuildContext context) =>
-    (searchMornyeDesktop(context)
+    (searchMusesDesktop(context)
         ? 24
-        : context.isMornye
+        : context.isMuses
         ? 20
         : 16) +
     homeContentInset(context);

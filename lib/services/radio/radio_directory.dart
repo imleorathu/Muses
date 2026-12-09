@@ -5,9 +5,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/services/radio/radio_station.dart';
-import 'package:mornye/utils/ttl_cache.dart';
+import 'package:muses/constants/app_info.dart';
+import 'package:muses/services/radio/radio_station.dart';
+import 'package:muses/utils/ttl_cache.dart';
 
 /// Why a directory call failed, for the screen to word.
 enum RadioDirectoryFailure { offline, timeout, server, badAnswer }

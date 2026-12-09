@@ -101,8 +101,8 @@ extension NetworkStorageEdit on NetworkStorageService {
     final token = NetworkStorageService.newId();
     // No leading dot, which Samba would keep as a hidden attribute on the
     // song (see publishUpload).
-    final staging = '${parent}mornye-edit-$token.mornye-tmp';
-    final backup = '${parent}mornye-original-$token.mornye-tmp';
+    final staging = '${parent}muses-edit-$token.muses-tmp';
+    final backup = '${parent}muses-original-$token.muses-tmp';
     final stagingSource = NetworkStorageService.source(connection.id, staging);
     final backupSource = NetworkStorageService.source(connection.id, backup);
     final editedLength = await edited.length();

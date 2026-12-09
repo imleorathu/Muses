@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// A row of the Mornye Library overview, in the order the overview ships.
+/// A row of the Muses Library overview, in the order the overview ships.
 /// Settings store the names, so renaming a value drops it from saved layouts.
 enum LibrarySection {
   playlists,

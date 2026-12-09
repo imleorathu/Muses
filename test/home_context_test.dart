@@ -6,37 +6,37 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/explore_provider.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/home_context_provider.dart';
-import 'package:mornye/providers/home_recommendations_provider.dart';
-import 'package:mornye/providers/home_top_picks_provider.dart';
-import 'package:mornye/providers/library_browse_provider.dart';
-import 'package:mornye/providers/library_mixes_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/recent_access_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/weekly_releases_provider.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_row_mapper.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/library_mixes.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/music_playback_deck.dart';
-import 'package:mornye/services/music_player_runtime.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
-import 'package:mornye/services/suggestion_outcomes.dart';
-import 'package:mornye/services/weekly_releases.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/explore_provider.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/home_context_provider.dart';
+import 'package:muses/providers/home_recommendations_provider.dart';
+import 'package:muses/providers/home_top_picks_provider.dart';
+import 'package:muses/providers/library_browse_provider.dart';
+import 'package:muses/providers/library_mixes_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/recent_access_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/weekly_releases_provider.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_row_mapper.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/library_mixes.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/music_playback_deck.dart';
+import 'package:muses/services/music_player_runtime.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/services/suggestion_outcomes.dart';
+import 'package:muses/services/weekly_releases.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart'
     show databaseFactoryFfi, sqfliteFfiInit;
@@ -86,7 +86,7 @@ LinkServerRecord _record(String name, {String platform = 'macos'}) =>
 /// Home without extensions, a feed or a played song, in the situation the
 /// arguments describe.
 Widget _home({
-  required bool mornye,
+  required bool muses,
   bool hiResOutput = false,
   List<LibraryBrowseEntry> hiResAlbums = const [],
   void Function()? onHiResRead,
@@ -151,7 +151,7 @@ Widget _home({
     playbackResumeProvider.overrideWith((ref) async => null),
   ],
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+    theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: const HomeTab(mode: HomeTabMode.browse),
@@ -380,8 +380,8 @@ void main() {
     });
   });
 
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('the $style Home shows Hi-Res albums while a DAC plays', (
       tester,
@@ -389,7 +389,7 @@ void main() {
       await _open(
         tester,
         _home(
-          mornye: mornye,
+          muses: muses,
           hiResOutput: true,
           hiResAlbums: [_album(0), _album(1)],
         ),
@@ -407,7 +407,7 @@ void main() {
       await _open(
         tester,
         _home(
-          mornye: mornye,
+          muses: muses,
           hiResAlbums: [_album(0)],
           onHiResRead: () => reads++,
         ),
@@ -424,7 +424,7 @@ void main() {
       await _open(
         tester,
         _home(
-          mornye: mornye,
+          muses: muses,
           linkDevice: (
             name: 'Studio PC',
             count: 1,
@@ -447,7 +447,7 @@ void main() {
       await _open(
         tester,
         _home(
-          mornye: mornye,
+          muses: muses,
           linkDevice: (name: 'Pocket', count: 3, phone: true, hosting: true),
         ),
       );
@@ -459,7 +459,7 @@ void main() {
     testWidgets('the $style Home has no Link row without a device', (
       tester,
     ) async {
-      await _open(tester, _home(mornye: mornye));
+      await _open(tester, _home(muses: muses));
       expect(tester.takeException(), isNull);
 
       expect(find.byKey(const ValueKey('home-link-device')), findsNothing);
@@ -472,7 +472,7 @@ void main() {
         await _open(
           tester,
           _home(
-            mornye: mornye,
+            muses: muses,
             offline: offline,
             recommended: const [
               Track(
@@ -499,7 +499,7 @@ void main() {
         final matcher = offline ? findsNothing : findsOneWidget;
         expect(find.text('Recommended for you'), matcher);
         expect(find.text('Suggested song'), matcher);
-        // Mornye shows a new release among its Top Picks as well.
+        // Muses shows a new release among its Top Picks as well.
         expect(find.text('New album'), offline ? findsNothing : findsWidgets);
       });
     }
@@ -510,7 +510,7 @@ void main() {
       await _open(
         tester,
         _home(
-          mornye: mornye,
+          muses: muses,
           recommended: const [
             Track(
               id: 'first',
@@ -554,7 +554,7 @@ void main() {
       await _open(
         tester,
         _home(
-          mornye: mornye,
+          muses: muses,
           recommended: [song('Daily song')],
           genres: const ['Rock', 'Jazz', 'Folk'],
           genreSongs: {

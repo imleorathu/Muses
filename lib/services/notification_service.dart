@@ -4,12 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/verification_notification.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/string_utils.dart';
+import 'package:muses/constants/app_info.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/verification_notification.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/string_utils.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -167,7 +167,7 @@ class NotificationService {
 
   /// Windows toast identity. Keep both values stable: Windows ties the
   /// notification settings and activation callback to them.
-  static const String windowsAppUserModelId = 'com.zarz.mornye';
+  static const String windowsAppUserModelId = 'com.musesapp.muses';
   static const String windowsNotificationGuid =
       '1a458cb1-f396-4430-8ee3-23d66b56e12f';
 
@@ -186,7 +186,7 @@ class NotificationService {
   Future<void> _initialize() async {
     // Use the notification mark without the adaptive launcher's padding.
     const androidSettings = AndroidInitializationSettings(
-      '@drawable/ic_notification_mornye',
+      '@drawable/ic_notification_muses',
     );
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
@@ -384,7 +384,7 @@ class NotificationService {
         playSound: playSound,
         enableVibration: !inProgress,
         onlyAlertOnce: inProgress,
-        icon: '@drawable/ic_notification_mornye',
+        icon: '@drawable/ic_notification_muses',
       ),
       iOS: DarwinNotificationDetails(
         presentAlert: !inProgress,
@@ -771,7 +771,7 @@ class NotificationService {
           autoCancel: true,
           playSound: false,
           enableVibration: false,
-          icon: '@drawable/ic_notification_mornye',
+          icon: '@drawable/ic_notification_muses',
         ),
         iOS: DarwinNotificationDetails(presentAlert: true, presentBadge: true),
         macOS: DarwinNotificationDetails(

@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:archive/archive_io.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/providers/audiobook_provider.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/screens/settings/backup_restore_page.dart';
-import 'package:mornye/services/backup_service.dart';
+import 'package:muses/providers/audiobook_provider.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/screens/settings/backup_restore_page.dart';
+import 'package:muses/services/backup_service.dart';
 
 const _radio = {
   'version': 1,

@@ -1,9 +1,9 @@
 #[cfg(feature = "uniffi")]
 use crate::cancellation::RequestLease;
-use mornye_extensions::ExtensionError;
-use mornye_extensions::environment::{EnvironmentError, ExtensionEnvironment as CoreEnvironment};
+use muses_extensions::ExtensionError;
+use muses_extensions::environment::{EnvironmentError, ExtensionEnvironment as CoreEnvironment};
 #[cfg(feature = "uniffi")]
-use mornye_extensions::{ExtensionRuntime, RuntimeLimits};
+use muses_extensions::{ExtensionRuntime, RuntimeLimits};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 /// Explicit close and object destruction both release only these grants.
 #[cfg_attr(feature = "uniffi", derive(uniffi::Object))]
 pub struct DownloadDirectoryScope {
-    grants: Mutex<Option<Vec<mornye_extensions::files::TemporaryGrant>>>,
+    grants: Mutex<Option<Vec<muses_extensions::files::TemporaryGrant>>>,
 }
 
 #[cfg_attr(feature = "uniffi", uniffi::export)]

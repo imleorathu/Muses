@@ -2,12 +2,12 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_scroll_arrows.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -54,14 +54,14 @@ void main() {
 
   tearDown(() => debugDesktopPlatformOverride = null);
 
-  testWidgets('Mornye fades a tall glass paddle with the pointer', (
+  testWidgets('Muses fades a tall glass paddle with the pointer', (
     tester,
   ) async {
     debugDesktopPlatformOverride = true;
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Center(
@@ -96,11 +96,11 @@ void main() {
       inExclusiveRange(0.5, 1),
       reason: 'the effects spring is most of the way in by half its length',
     );
-    await tester.pump(MornyeMotion.effects.duration);
+    await tester.pump(MusesMotion.effects.duration);
     expect(tester.widget<Opacity>(fade).opacity, 1);
     expect(
       tester.getSize(
-        find.descendant(of: arrow, matching: find.byType(MornyeGlassPanel)),
+        find.descendant(of: arrow, matching: find.byType(MusesGlassPanel)),
       ),
       const Size(28, 52),
     );

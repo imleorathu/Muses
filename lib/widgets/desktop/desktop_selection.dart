@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/ordered_range_selection.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/ordered_range_selection.dart';
 
 /// How a desktop click changes a list selection.
 enum DesktopClick {

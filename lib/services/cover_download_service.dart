@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/string_utils.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/string_utils.dart';
 
 class SavedCoverResult {
   final String fileName;
@@ -85,7 +85,7 @@ class CoverDownloadService {
       }
       if (outputDirectory.isEmpty) {
         final documents = await getApplicationDocumentsDirectory();
-        outputDirectory = p.join(documents.path, 'Mornye');
+        outputDirectory = p.join(documents.path, 'Muses');
       }
 
       final directory = Directory(outputDirectory);

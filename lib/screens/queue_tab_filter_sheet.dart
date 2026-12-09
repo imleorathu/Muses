@@ -45,7 +45,7 @@ extension _QueueTabFilterSheet on _QueueTabState {
             }
           }
 
-          if (context.isMornye && isDesktopPlatform) {
+          if (context.isMuses && isDesktopPlatform) {
             return AppBottomSheet(
               title: context.l10n.libraryFilterTitle,
               child: _desktopFilterForm(

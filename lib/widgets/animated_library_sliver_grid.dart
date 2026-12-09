@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 class AnimatedLibrarySliverGrid extends StatefulWidget {
   final double maxCrossAxisExtent;
@@ -70,10 +70,10 @@ class _AnimatedLibrarySliverGridState extends State<AnimatedLibrarySliverGrid>
     } else {
       // The extent sets the column count, so it must not overshoot and
       // flip the columns twice: Material's standard spatial spring and
-      // Mornye's fast spring both stop at it. It goes on from the extent on
+      // Muses's fast spring both stop at it. It goes on from the extent on
       // screen.
-      final motion = context.isMornye
-          ? MornyeMotion.fast
+      final motion = context.isMuses
+          ? MusesMotion.fast
           : AppMotion.materialPage;
       _curve.curve = motion.curve;
       _controller

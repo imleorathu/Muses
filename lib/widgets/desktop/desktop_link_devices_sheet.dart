@@ -3,22 +3,22 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/services/link/link_library_jobs.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/link/link_transfers.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/desktop_link_library_jobs_view.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/link/link_play_together.dart';
-import 'package:mornye/widgets/link/link_transfers_view.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/services/link/link_library_jobs.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/link/link_transfers.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/desktop_link_library_jobs_view.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/link/link_play_together.dart';
+import 'package:muses/widgets/link/link_transfers_view.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 Future<void> showDesktopLinkDevicesSheet(BuildContext context) =>
     showAppScrollableBottomSheet<void>(
@@ -99,7 +99,7 @@ class DesktopLinkDevicesSheet extends ConsumerWidget {
             }
             return host.followPhone(client.deviceId);
           });
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _DesktopDevicesList(
         scrollController: scrollController,
         computerName: state.name,
@@ -181,7 +181,7 @@ class DesktopLinkDevicesSheet extends ConsumerWidget {
   }
 }
 
-/// The Devices sheet for Mornye on a computer: plain rows with hairlines
+/// The Devices sheet for Muses on a computer: plain rows with hairlines
 /// and an accent checkmark on the device that plays, no cards.
 class _DesktopDevicesList extends StatelessWidget {
   const _DesktopDevicesList({

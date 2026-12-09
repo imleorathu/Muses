@@ -4,21 +4,21 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/utils/playback_seek_preview.dart';
-import 'package:mornye/widgets/mornye_full_screen_cover_bar.dart';
-import 'package:mornye/widgets/mornye_playback_time.dart';
-import 'package:mornye/widgets/mornye_player_layout.dart';
-import 'package:mornye/widgets/playback_seek_slider.dart';
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/player_lyric_preview.dart';
-import 'package:mornye/widgets/player_lyrics_controls.dart';
-import 'package:mornye/widgets/player_playback_controls.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/utils/playback_seek_preview.dart';
+import 'package:muses/widgets/muses_full_screen_cover_bar.dart';
+import 'package:muses/widgets/muses_playback_time.dart';
+import 'package:muses/widgets/muses_player_layout.dart';
+import 'package:muses/widgets/playback_seek_slider.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/player_lyric_preview.dart';
+import 'package:muses/widgets/player_lyrics_controls.dart';
+import 'package:muses/widgets/player_playback_controls.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -54,7 +54,7 @@ void main() {
       )
       .any((fade) => fade.hidden);
 
-  /// The Mornye player page over an animated cover that may fill the screen.
+  /// The Muses player page over an animated cover that may fill the screen.
   Future<int Function()> pumpPlayer(
     WidgetTester tester, {
     required bool controlsHidden,
@@ -98,7 +98,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(useMaterial3: true),
           home: Scaffold(
-            body: MornyePlayerLayout(
+            body: MusesPlayerLayout(
               mediaItem: _item,
               metadata: metadata,
               seekPreview: seekPreview,
@@ -144,7 +144,7 @@ void main() {
       'cover that fills the screen', (tester) async {
     final toggles = await pumpPlayer(tester, controlsHidden: true);
 
-    final bar = find.byType(MornyeFullScreenCoverBar);
+    final bar = find.byType(MusesFullScreenCoverBar);
     Finder inBar(Finder finder) => find.descendant(of: bar, matching: finder);
     expect(bar, findsOneWidget);
     // The full controls stay mounted, unseen and out of reach.
@@ -158,7 +158,7 @@ void main() {
     expect(inBar(find.byType(PlaybackSeekSlider)), findsOneWidget);
 
     final times = tester
-        .widgetList<MornyePlaybackTime>(inBar(find.byType(MornyePlaybackTime)))
+        .widgetList<MusesPlaybackTime>(inBar(find.byType(MusesPlaybackTime)))
         .toList();
     expect(times, hasLength(2));
     expect(times.first.seconds, 7);
@@ -174,7 +174,7 @@ void main() {
   ) async {
     final toggles = await pumpPlayer(tester, controlsHidden: false);
 
-    expect(find.byType(MornyeFullScreenCoverBar), findsNothing);
+    expect(find.byType(MusesFullScreenCoverBar), findsNothing);
     expect(fullControlsHidden(tester), isFalse);
 
     await tester.tapAt(const Offset(200, 120));
@@ -189,7 +189,7 @@ void main() {
       mayFill: false,
     );
 
-    expect(find.byType(MornyeFullScreenCoverBar), findsNothing);
+    expect(find.byType(MusesFullScreenCoverBar), findsNothing);
     expect(fullControlsHidden(tester), isFalse);
 
     await tester.tapAt(const Offset(200, 120));

@@ -5,16 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/track_list_tile.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/track_table.dart';
+import 'package:muses/widgets/track_list_tile.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -54,7 +54,7 @@ class _FocusActionState extends State<_FocusAction> {
 
 Widget _app(
   List<TrackTableRow> rows, {
-  required bool mornye,
+  required bool muses,
   required double scale,
   required bool uniform,
   ScrollController? controller,
@@ -68,7 +68,7 @@ Widget _app(
     ),
   ],
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+    theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, child) => MediaQuery(
@@ -124,8 +124,8 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('large column jumps build only visible rows ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('large column jumps build only visible rows ($muses)', (
       tester,
     ) async {
       configure(tester);
@@ -148,7 +148,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           rows,
-          mornye: mornye,
+          muses: muses,
           scale: 1,
           uniform: true,
           controller: controller,
@@ -164,7 +164,7 @@ void main() {
     });
 
     for (final scale in [1.0, 2.0]) {
-      testWidgets('column extent preserves row pixels ($mornye, $scale)', (
+      testWidgets('column extent preserves row pixels ($muses, $scale)', (
         tester,
       ) async {
         configure(tester);
@@ -209,7 +209,7 @@ void main() {
         await tester.pumpWidget(
           _app(
             rows,
-            mornye: mornye,
+            muses: muses,
             scale: scale,
             uniform: false,
             capture: capture,
@@ -225,7 +225,7 @@ void main() {
         await tester.pumpWidget(
           _app(
             rows,
-            mornye: mornye,
+            muses: muses,
             scale: scale,
             uniform: true,
             capture: capture,
@@ -254,7 +254,7 @@ void main() {
               trailing: _FocusAction(nodes),
             ),
         ],
-        mornye: false,
+        muses: false,
         scale: 1,
         uniform: true,
       ),
@@ -282,7 +282,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           rows,
-          mornye: true,
+          muses: true,
           scale: scenario == 'large text' ? 3 : 1,
           uniform: scenario != 'custom',
           album: scenario == 'album',

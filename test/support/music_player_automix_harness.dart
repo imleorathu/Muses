@@ -6,15 +6,15 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/services/automix_analysis.dart';
-import 'package:mornye/services/autoplay_history.dart';
-import 'package:mornye/services/automix_analyzer.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/services/music_haptics.dart';
-import 'package:mornye/services/playback_notification.dart';
-import 'package:mornye/models/automix_options.dart';
-import 'package:mornye/services/automix_effect_renderer.dart';
-import 'package:mornye/services/automix_status.dart';
+import 'package:muses/services/automix_analysis.dart';
+import 'package:muses/services/autoplay_history.dart';
+import 'package:muses/services/automix_analyzer.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/services/music_haptics.dart';
+import 'package:muses/services/playback_notification.dart';
+import 'package:muses/models/automix_options.dart';
+import 'package:muses/services/automix_effect_renderer.dart';
+import 'package:muses/services/automix_status.dart';
 
 import 'virtual_time.dart';
 

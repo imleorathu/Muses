@@ -8,8 +8,8 @@ mod store;
 
 use crate::files::{ExtensionFiles, FilePath};
 use crate::transfer_policy::DownloadTransferPolicy;
-use mornye_core::app_version::AppVersion;
-use mornye_network::{HttpRequest, HttpResponse, NetworkSession, url::UrlParts};
+use muses_core::app_version::AppVersion;
+use muses_network::{HttpRequest, HttpResponse, NetworkSession, url::UrlParts};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;

@@ -7,19 +7,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/song_lyrics_offset_provider.dart';
-import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/utils/playback_seek_preview.dart';
-import 'package:mornye/widgets/lyric_line_scroller.dart';
-import 'package:mornye/widgets/player_lyric_preview.dart';
-import 'package:mornye/widgets/player_lyrics.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/song_lyrics_offset_provider.dart';
+import 'package:muses/providers/theme_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/utils/playback_seek_preview.dart';
+import 'package:muses/widgets/lyric_line_scroller.dart';
+import 'package:muses/widgets/player_lyric_preview.dart';
+import 'package:muses/widgets/player_lyrics.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -77,7 +77,7 @@ void main() {
     WidgetTester tester, {
     required PlayerMetadataController metadata,
     AppSettings settings = _enabled,
-    bool mornye = true,
+    bool muses = true,
     VoidCallback? onTap,
   }) async {
     final playback = StreamController<PlaybackState>.broadcast();
@@ -94,7 +94,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -127,18 +127,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [true, false]) {
-    testWidgets('follows the sung line and opens lyrics (mornye: $mornye)', (
+  for (final muses in [true, false]) {
+    testWidgets('follows the sung line and opens lyrics (muses: $muses)', (
       tester,
     ) async {
       var opened = 0;
       final view = await pumpPreview(
         tester,
         metadata: await _metadata(),
-        mornye: mornye,
+        muses: muses,
         onTap: () => opened++,
       );
-      final chevron = mornye ? CupertinoIcons.forward : Icons.chevron_right;
+      final chevron = muses ? CupertinoIcons.forward : Icons.chevron_right;
 
       view.playback.add(_at(const Duration(seconds: 1), playing: false));
       await tester.pumpAndSettle();
@@ -349,9 +349,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [true, false]) {
+  for (final muses in [true, false]) {
     testWidgets('slides a long right-to-left line towards its end on the '
-        'left (mornye: $mornye)', (tester) async {
+        'left (muses: $muses)', (tester) async {
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -368,7 +368,7 @@ void main() {
       final view = await pumpPreview(
         tester,
         metadata: await _metadata(lyrics),
-        mornye: mornye,
+        muses: muses,
       );
       double offset() => tester
           .widget<Transform>(
@@ -647,16 +647,16 @@ void main() {
       return seen;
     }
 
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets('between two songs with lyrics the row never moves '
-          '(mornye: $mornye)', (tester) async {
+          '(muses: $muses)', (tester) async {
         final metadata = controller();
         answer('network://example/a', lrcFor('a'));
         await metadata.load(song('a'));
         final view = await pumpPreview(
           tester,
           metadata: metadata,
-          mornye: mornye,
+          muses: muses,
         );
         view.playback.add(_at(const Duration(seconds: 6), playing: false));
         await tester.pumpAndSettle();
@@ -689,14 +689,14 @@ void main() {
       });
 
       testWidgets('the row closes and opens once, without a bounce '
-          '(mornye: $mornye)', (tester) async {
+          '(muses: $muses)', (tester) async {
         final metadata = controller();
         answer('network://example/a', lrcFor('a'));
         await metadata.load(song('a'));
         final view = await pumpPreview(
           tester,
           metadata: metadata,
-          mornye: mornye,
+          muses: muses,
         );
         view.playback.add(_at(const Duration(seconds: 6), playing: false));
         await tester.pumpAndSettle();

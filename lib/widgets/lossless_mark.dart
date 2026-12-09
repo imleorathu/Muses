@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The mark for lossless audio in the Mornye player's quality plate: three
+/// The mark for lossless audio in the Muses player's quality plate: three
 /// waves wound into one, a picture drawn in [color]. [size] is its height.
 class LosslessMark extends StatelessWidget {
   const LosslessMark({super.key, required this.size, required this.color});

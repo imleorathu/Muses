@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/desktop/desktop_inspector.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/desktop/desktop_inspector.dart';
 
 void main() {
   testWidgets('the pane beside the content never grows past its width', (
@@ -58,8 +58,8 @@ void main() {
     expect(contentWidths.where((width) => width > settled), isNotEmpty);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('${mornye ? 'Mornye' : 'Material'}: a pane reversed mid-move '
+  for (final muses in [false, true]) {
+    testWidgets('${muses ? 'Muses' : 'Material'}: a pane reversed mid-move '
         'goes on from where it is', (tester) async {
       tester.view.physicalSize = const Size(1000, 800);
       tester.view.devicePixelRatio = 1;
@@ -69,7 +69,7 @@ void main() {
       DesktopInspectorPanel? panel;
       await tester.pumpWidget(
         MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.light) : null,
+          theme: muses ? MusesTheme.build(Brightness.light) : null,
           home: StatefulBuilder(
             builder: (context, setState) {
               rebuild = setState;
@@ -124,7 +124,7 @@ void main() {
     });
   }
 
-  testWidgets('Mornye moves the pane in 250 ms, easing in and out both ways', (
+  testWidgets('Muses moves the pane in 250 ms, easing in and out both ways', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1000, 800);
@@ -134,7 +134,7 @@ void main() {
     DesktopInspectorPanel? panel;
     await tester.pumpWidget(
       MaterialApp(
-        theme: MornyeTheme.build(Brightness.dark),
+        theme: MusesTheme.build(Brightness.dark),
         home: StatefulBuilder(
           builder: (context, setState) {
             rebuild = setState;
@@ -145,7 +145,7 @@ void main() {
                 DesktopInspectorTransition(
                   panel: panel,
                   builder: (context, panel) =>
-                      const SizedBox(width: mornyeInspectorWidth),
+                      const SizedBox(width: musesInspectorWidth),
                 ),
               ],
             );
@@ -160,16 +160,16 @@ void main() {
     await tester.pump();
     // Slow to start, halfway at half time, slow to land.
     await tester.pump(const Duration(milliseconds: 25));
-    expect(width(), lessThan(mornyeInspectorWidth * 0.05));
+    expect(width(), lessThan(musesInspectorWidth * 0.05));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(width(), closeTo(mornyeInspectorWidth / 2, 1));
+    expect(width(), closeTo(musesInspectorWidth / 2, 1));
     await tester.pump(const Duration(milliseconds: 125));
-    expect(width(), mornyeInspectorWidth);
+    expect(width(), musesInspectorWidth);
 
     rebuild(() => panel = null);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 125));
-    expect(width(), closeTo(mornyeInspectorWidth / 2, 1));
+    expect(width(), closeTo(musesInspectorWidth / 2, 1));
     await tester.pump(const Duration(milliseconds: 125));
     await tester.pump();
     expect(width(), 0);

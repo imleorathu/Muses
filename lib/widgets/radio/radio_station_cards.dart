@@ -2,23 +2,23 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/cover_caption.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_row_grid.dart';
-import 'package:mornye/widgets/desktop/desktop_scroll_arrows.dart';
-import 'package:mornye/widgets/now_playing_indicator.dart';
-import 'package:mornye/widgets/radio/radio_common.dart';
-import 'package:mornye/widgets/radio/radio_services.dart';
-import 'package:mornye/widgets/radio/radio_station_tile.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/shelf_tile_ink.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/cover_caption.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_row_grid.dart';
+import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
+import 'package:muses/widgets/now_playing_indicator.dart';
+import 'package:muses/widgets/radio/radio_common.dart';
+import 'package:muses/widgets/radio/radio_services.dart';
+import 'package:muses/widgets/radio/radio_station_tile.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/shelf_tile_ink.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
 
 const _presetGap = 8.0;
 const _presetArt = 44.0;
@@ -28,10 +28,10 @@ double _presetHeight(BuildContext context) =>
     math.max(_presetArt, MediaQuery.textScalerOf(context).scale(40)) + 16;
 
 BorderRadius _presetRadius(BuildContext context) =>
-    BorderRadius.circular(context.isMornye ? 12 : 16);
+    BorderRadius.circular(context.isMuses ? 12 : 16);
 
-Color _presetFill(BuildContext context) => context.isMornye
-    ? MornyeTheme.controlFill(context)
+Color _presetFill(BuildContext context) => context.isMuses
+    ? MusesTheme.controlFill(context)
     : settingsGroupColor(context);
 
 SliverGridDelegate _presetDelegate(BuildContext context, double width) =>
@@ -90,17 +90,17 @@ class RadioPresetTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final playback = ref.watch(radioStationPlaybackProvider(station.id));
     final current = playback.isCurrent;
     final fill = !current
         ? _presetFill(context)
-        : mornye
+        : muses
         ? colors.primary.withValues(alpha: 0.14)
         : colors.secondaryContainer;
     final foreground = !current
         ? colors.onSurface
-        : mornye
+        : muses
         ? colors.primary
         : colors.onSecondaryContainer;
     void menu(Offset position) =>
@@ -198,20 +198,20 @@ class _PresetSkeleton extends StatelessWidget {
   }
 }
 
-/// The side of a station card in a shelf. A Mornye computer takes the
+/// The side of a station card in a shelf. A Muses computer takes the
 /// reference app's 204pt station tiles, 20 apart.
 double radioCardSize(BuildContext context) => isDesktopPlatform
-    ? (context.isMornye ? 204 : 168)
-    : (context.isMornye ? 160 : 128);
+    ? (context.isMuses ? 204 : 168)
+    : (context.isMuses ? 160 : 128);
 
-double _cardGap(BuildContext context) => !context.isMornye
+double _cardGap(BuildContext context) => !context.isMuses
     ? 12
     : isDesktopPlatform
     ? 20
     : 16;
 
 BorderRadius _cardRadius(BuildContext context) => BorderRadius.circular(
-  !context.isMornye
+  !context.isMuses
       ? context.tokens.radiusCover
       : isDesktopPlatform
       ? 6
@@ -373,11 +373,11 @@ class RadioStationCard extends ConsumerWidget {
                     context,
                     theme.textTheme.labelLarge?.copyWith(
                       color: current ? colors.primary : colors.onSurface,
-                      // Small regular type under a cover in Mornye, as on Home.
-                      fontSize: context.isMornye ? 13 : null,
+                      // Small regular type under a cover in Muses, as on Home.
+                      fontSize: context.isMuses ? 13 : null,
                       fontWeight: current
                           ? FontWeight.w600
-                          : context.isMornye
+                          : context.isMuses
                           ? FontWeight.w400
                           : null,
                     ),
@@ -493,7 +493,7 @@ class RadioStationGridCell extends ConsumerWidget {
 }
 
 /// Opens a station's menu on a right-click: on a computer through the shared
-/// region, so Mornye opens it on the press and the menu key works, elsewhere
+/// region, so Muses opens it on the press and the menu key works, elsewhere
 /// on the click's release.
 class _StationMenuRegion extends StatelessWidget {
   const _StationMenuRegion({required this.menu, required this.child});

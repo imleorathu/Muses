@@ -1,23 +1,23 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
 
-/// Under this, a Mornye phone or tablet draws the shared button as an accent
+/// Under this, a Muses phone or tablet draws the shared button as an accent
 /// text action, as the reference app's empty pages offer their next step.
-class MornyePlainActionScope extends InheritedWidget {
-  const MornyePlainActionScope({super.key, required super.child});
+class MusesPlainActionScope extends InheritedWidget {
+  const MusesPlainActionScope({super.key, required super.child});
 
   static bool of(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<MornyePlainActionScope>() != null;
+      context.getInheritedWidgetOfExactType<MusesPlainActionScope>() != null;
 
   @override
-  bool updateShouldNotify(MornyePlainActionScope oldWidget) => false;
+  bool updateShouldNotify(MusesPlainActionScope oldWidget) => false;
 }
 
 /// Expressive actions retain caller colors, disabled states and flexible labels.
@@ -63,7 +63,7 @@ class ExpressiveButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = this.icon == null ? null : symbolIconWidget(this.icon!);
     final style = _inThemeFont(context, this.style);
-    if (context.isMornye) {
+    if (context.isMuses) {
       // A desktop block that asks for it gets the capsule push button,
       // unless the caller chose the button's colors.
       if (isDesktopPlatform &&
@@ -77,12 +77,12 @@ class ExpressiveButton extends StatelessWidget {
         );
       }
       if (!isDesktopPlatform &&
-          MornyePlainActionScope.of(context) &&
+          MusesPlainActionScope.of(context) &&
           style?.backgroundColor == null &&
           style?.foregroundColor == null) {
-        return _buildMornyePlain(context);
+        return _buildMusesPlain(context);
       }
-      return _buildMornye(context, icon: icon, style: style);
+      return _buildMuses(context, icon: icon, style: style);
     }
     if (!materialExpressiveEnabled(context)) {
       if (icon != null) {
@@ -170,7 +170,7 @@ class ExpressiveButton extends StatelessWidget {
     );
   }
 
-  Widget _buildMornyePlain(BuildContext context) {
+  Widget _buildMusesPlain(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return CupertinoButton(
@@ -190,7 +190,7 @@ class ExpressiveButton extends StatelessWidget {
     );
   }
 
-  Widget _buildMornye(
+  Widget _buildMuses(
     BuildContext context, {
     required Widget? icon,
     required ButtonStyle? style,
@@ -219,7 +219,7 @@ class ExpressiveButton extends StatelessWidget {
     } else if (tonal) {
       background =
           customBg ??
-          MornyeTheme.controlFill(context, enabled: onPressed != null);
+          MusesTheme.controlFill(context, enabled: onPressed != null);
       foreground =
           customFg ??
           (onPressed == null
@@ -229,7 +229,7 @@ class ExpressiveButton extends StatelessWidget {
       background =
           customBg ??
           (onPressed == null
-              ? MornyeTheme.controlFill(context, enabled: false)
+              ? MusesTheme.controlFill(context, enabled: false)
               : scheme.primary);
       foreground =
           customFg ??
@@ -258,7 +258,7 @@ class ExpressiveButton extends StatelessWidget {
       color: background == Colors.transparent ? null : background,
       disabledColor: text || outlined
           ? Colors.transparent
-          : MornyeTheme.controlFill(context, enabled: false),
+          : MusesTheme.controlFill(context, enabled: false),
       padding: padding,
       borderRadius: BorderRadius.circular(radius),
       minimumSize: minSize == null || minSize == Size.zero

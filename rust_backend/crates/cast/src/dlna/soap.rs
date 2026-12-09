@@ -62,7 +62,7 @@ pub(crate) async fn call(
     let headers = [
         ("Content-Type", "text/xml; charset=\"utf-8\""),
         ("SOAPAction", soap_action.as_str()),
-        ("User-Agent", "UPnP/1.0 DLNADOC/1.50 Mornye/1.0"),
+        ("User-Agent", "UPnP/1.0 DLNADOC/1.50 Muses/1.0"),
     ];
     let reply = http::request(
         ::http::Method::POST,

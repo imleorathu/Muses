@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/screens/track_metadata_screen.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/screens/track_metadata_screen.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 void main() {
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final (width, twoColumns) in [(1400.0, true), (800.0, false)]) {
       testWidgets('metadata cards at ${width.toInt()} wide use '
-          '${twoColumns ? 'two columns' : 'one column'} (Mornye=$mornye)', (
+          '${twoColumns ? 'two columns' : 'one column'} (Muses=$muses)', (
         tester,
       ) async {
         tester.view.physicalSize = Size(width, 1000);
@@ -27,8 +27,8 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: mornye
-                  ? MornyeTheme.build(Brightness.dark)
+              theme: muses
+                  ? MusesTheme.build(Brightness.dark)
                   : ThemeData.dark(useMaterial3: true),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,

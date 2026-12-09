@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/utils/artist_utils.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/utils/artist_utils.dart';
 
 void main() {
   test('startup tab round-trips and falls back to Home for old settings', () {
@@ -289,7 +289,7 @@ void main() {
       expect(settings.lyricsProviders, [
         'apple_music',
         'lrcred',
-        'mornye_lyrics',
+        'muses_lyrics',
         'lyricsplus',
         'lrclib',
       ]);
@@ -318,12 +318,12 @@ void main() {
           'lrclib',
           'spotiflac_lyrics',
           'apple_music',
-          'mornye_lyrics',
+          'muses_lyrics',
         ],
       });
       expect(settings.lyricsProviders, [
         'lrclib',
-        'mornye_lyrics',
+        'muses_lyrics',
         'apple_music',
       ]);
     });
@@ -444,8 +444,8 @@ void main() {
         useDynamicColor: false,
         seedColorValue: 0xff123456,
         useAmoled: true,
-        style: AppThemeStyle.mornye,
-        mornyeAccent: MornyeAccent.blue,
+        style: AppThemeStyle.muses,
+        musesAccent: MusesAccent.blue,
         useSystemFont: true,
       );
 
@@ -457,20 +457,20 @@ void main() {
       expect(decoded.seedColor, const Color(0xff123456));
       expect(copied.themeMode, ThemeMode.light);
       expect(copied.useAmoled, isTrue);
-      expect(decoded.style, AppThemeStyle.mornye);
-      expect(decoded.mornyeAccent, MornyeAccent.blue);
-      expect(copied.mornyeAccent, MornyeAccent.blue);
+      expect(decoded.style, AppThemeStyle.muses);
+      expect(decoded.musesAccent, MusesAccent.blue);
+      expect(copied.musesAccent, MusesAccent.blue);
       expect(decoded.useSystemFont, isTrue);
       expect(copied.useSystemFont, isTrue);
       expect(ThemeSettings.fromJson({}).useSystemFont, isFalse);
-      expect(ThemeSettings.fromJson({}).mornyeAccent, MornyeAccent.blue);
+      expect(ThemeSettings.fromJson({}).musesAccent, MusesAccent.blue);
       expect(
-        ThemeSettings.fromJson({kMornyeAccentKey: 'unknown'}).mornyeAccent,
-        MornyeAccent.blue,
+        ThemeSettings.fromJson({kMusesAccentKey: 'unknown'}).musesAccent,
+        MusesAccent.blue,
       );
       expect(
-        ThemeSettings.fromJson({kMornyeAccentKey: 'red'}).mornyeAccent,
-        MornyeAccent.red,
+        ThemeSettings.fromJson({kMusesAccentKey: 'red'}).musesAccent,
+        MusesAccent.red,
         reason: 'a saved choice stays',
       );
       expect(

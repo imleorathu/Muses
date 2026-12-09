@@ -1,15 +1,15 @@
 import 'package:audio_service/audio_service.dart' show MediaItem;
-import 'package:mornye/models/download_history.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/music_player_runtime.dart';
-import 'package:mornye/services/playback_metadata.dart';
-import 'package:mornye/utils/file_access.dart' show isContentUri;
-import 'package:mornye/utils/int_utils.dart';
-import 'package:mornye/utils/ios_container_paths.dart';
-import 'package:mornye/utils/string_utils.dart';
+import 'package:muses/models/download_history.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/music_player_runtime.dart';
+import 'package:muses/services/playback_metadata.dart';
+import 'package:muses/utils/file_access.dart' show isContentUri;
+import 'package:muses/utils/int_utils.dart';
+import 'package:muses/utils/ios_container_paths.dart';
+import 'package:muses/utils/string_utils.dart';
 
 class PlayableMedia {
   final String id;

@@ -5,23 +5,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/screens/track_metadata_screen.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/cover_palette.dart' show HeaderPalette;
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/audio_quality_badges.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/mornye_metadata_row.dart';
-import 'package:mornye/widgets/network_offline_actions.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/screens/track_metadata_screen.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/cover_palette.dart' show HeaderPalette;
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/audio_quality_badges.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/muses_metadata_row.dart';
+import 'package:muses/widgets/network_offline_actions.dart';
 
 void main() {
   for (final useFileUri in [false, true]) {
-    testWidgets('Mornye metadata renders local artwork (URI=$useFileUri)', (
+    testWidgets('Muses metadata renders local artwork (URI=$useFileUri)', (
       tester,
     ) async {
       final cover = await tester.runAsync(() async {
@@ -53,7 +53,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: MornyeTheme.build(Brightness.dark),
+              theme: MusesTheme.build(Brightness.dark),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: TrackMetadataScreen(localItem: item),
@@ -85,7 +85,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     testWidgets(
-      'Mornye metadata has single-level sections and stacked values ($brightness)',
+      'Muses metadata has single-level sections and stacked values ($brightness)',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(320, 780));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -102,7 +102,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: MornyeTheme.build(brightness),
+              theme: MusesTheme.build(brightness),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(
@@ -126,9 +126,9 @@ void main() {
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        final row = find.widgetWithText(MornyeMetadataRow, 'Track name');
+        final row = find.widgetWithText(MusesMetadataRow, 'Track name');
         expect(
-          find.ancestor(of: row, matching: find.byType(MornyeGlass)),
+          find.ancestor(of: row, matching: find.byType(MusesGlass)),
           findsNothing,
         );
         expect(
@@ -137,7 +137,7 @@ void main() {
             matching: find.byWidgetPredicate(
               (widget) =>
                   widget is Material &&
-                  widget.color == MornyeTheme.controlFill(tester.element(row)),
+                  widget.color == MusesTheme.controlFill(tester.element(row)),
             ),
           ),
           findsOneWidget,
@@ -152,7 +152,7 @@ void main() {
         );
         expect(
           tester.widget<Text>(value).style?.color,
-          MornyeTheme.build(brightness).colorScheme.onSurface,
+          MusesTheme.build(brightness).colorScheme.onSurface,
         );
         await tester.tap(find.byIcon(CupertinoIcons.ellipsis));
         await tester.pumpAndSettle();
@@ -241,9 +241,9 @@ void main() {
     expect(row.textBaseline, TextBaseline.alphabetic);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('the cover keeps rounded corners while it flies between a '
-        'list row and the header (mornye=$mornye)', (tester) async {
+        'list row and the header (muses=$muses)', (tester) async {
       final item = LocalLibraryItem(
         id: 'flight-track',
         filePath: '/missing/flight-track.flac',
@@ -255,8 +255,8 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : ThemeData.dark(useMaterial3: true),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

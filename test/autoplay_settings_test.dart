@@ -5,29 +5,29 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/services/autoplay_personalization.dart';
-import 'package:mornye/services/autoplay_ranker.dart';
-import 'package:mornye/services/library_mixes.dart' show LibraryMixKind;
-import 'package:mornye/services/music_player_runtime.dart';
-import 'package:mornye/services/song_analysis.dart';
-import 'package:mornye/services/song_analysis_store.dart';
-import 'package:mornye/services/song_features.dart';
-import 'package:mornye/services/suggestion_outcomes.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/services/autoplay_personalization.dart';
+import 'package:muses/services/autoplay_ranker.dart';
+import 'package:muses/services/library_mixes.dart' show LibraryMixKind;
+import 'package:muses/services/music_player_runtime.dart';
+import 'package:muses/services/song_analysis.dart';
+import 'package:muses/services/song_analysis_store.dart';
+import 'package:muses/services/song_features.dart';
+import 'package:muses/services/suggestion_outcomes.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('personalization switch persists and is searchable ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('personalization switch persists and is searchable ($muses)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -44,8 +44,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
                 : AppTheme.light(),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -115,7 +115,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('reset learning tells how well ranking learned ($mornye)', (
+    testWidgets('reset learning tells how well ranking learned ($muses)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -152,8 +152,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
                 : AppTheme.light(),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -191,7 +191,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('mixes and recommendations show how they go ($mornye)', (
+    testWidgets('mixes and recommendations show how they go ($muses)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -230,8 +230,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
                 : AppTheme.light(),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -306,7 +306,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('song analysis shows its progress and clears ($mornye)', (
+    testWidgets('song analysis shows its progress and clears ($muses)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -349,8 +349,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark, accent: MornyeAccent.blue)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
                 : AppTheme.light(),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,

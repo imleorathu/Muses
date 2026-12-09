@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/services/playable_media.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/services/playable_media.dart';
 
 void main() {
   LocalLibraryItem song(String? cover) => LocalLibraryItem(

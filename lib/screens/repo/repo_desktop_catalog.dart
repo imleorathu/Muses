@@ -1,10 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/repo_provider.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/extension_row.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/repo_provider.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/extension_row.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
 
 /// The name of a store [category], as its filter and detail page say it.
 String repoCategoryLabel(BuildContext context, String category) {
@@ -28,7 +28,7 @@ const repoCategoryOrder = [
   RepoCategory.integration,
 ];
 
-/// The store as a Mornye computer lists it: one list of rows in up to three
+/// The store as a Muses computer lists it: one list of rows in up to three
 /// columns, in category order, hairlines between them, on the page itself.
 /// With [showCategory] (no category chosen) a row names its category.
 List<Widget> repoDesktopCatalogSlivers(

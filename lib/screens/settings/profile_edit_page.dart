@@ -4,23 +4,23 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/user_profile_provider.dart';
-import 'package:mornye/services/user_profile_store.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/discard_changes_dialog.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/profile_avatar.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/user_profile_provider.dart';
+import 'package:muses/services/user_profile_store.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/discard_changes_dialog.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/profile_avatar.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// The form behind Edit profile: the name and the photo.
 class ProfileEditPage extends ConsumerStatefulWidget {
@@ -185,7 +185,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     final inset = wideListInset(context);
     final hasPhoto =
         _photo != null || (!_removePhoto && widget.profile.photoPath != null);
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: PopScope(
         canPop: !_busy && !_hasChanges,
         onPopInvokedWithResult: (didPop, _) {
@@ -198,7 +198,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
                 title: context.l10n.profileEditAction,
                 onBack: _close,
               ),
-              if (MornyeSettingsForm.of(context))
+              if (MusesSettingsForm.of(context))
                 SliverToBoxAdapter(child: _form(context, hasPhoto))
               else
                 SliverPadding(
@@ -226,8 +226,8 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
                             onPressed: _busy ? null : _pickPhoto,
                             icon: const AppIcon(Icons.photo_library_outlined),
                             label: Text(context.l10n.profileChangePhoto),
-                            outlined: context.isMornye,
-                            tonal: !context.isMornye,
+                            outlined: context.isMuses,
+                            tonal: !context.isMuses,
                           ),
                         ),
                         if (hasPhoto)

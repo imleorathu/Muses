@@ -3,20 +3,20 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/services/audiobooks/audiobook_database.dart';
-import 'package:mornye/services/audiobooks/audiobook_models.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_collections_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_search.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_library_browser.dart';
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/services/podcasts/podcast_database.dart';
-import 'package:mornye/services/podcasts/podcast_models.dart';
-import 'package:mornye/services/radio/radio_database.dart';
-import 'package:mornye/services/radio/radio_station.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/services/audiobooks/audiobook_database.dart';
+import 'package:muses/services/audiobooks/audiobook_models.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_collections_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_search.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_library_browser.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/services/podcasts/podcast_database.dart';
+import 'package:muses/services/podcasts/podcast_models.dart';
+import 'package:muses/services/radio/radio_database.dart';
+import 'package:muses/services/radio/radio_station.dart';
 
 class _Library implements LibraryDatabase {
   @override

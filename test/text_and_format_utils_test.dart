@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/utils/artist_utils.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/utils/mime_utils.dart';
-import 'package:mornye/utils/path_match_keys.dart';
-import 'package:mornye/utils/string_utils.dart';
+import 'package:muses/utils/artist_utils.dart';
+import 'package:muses/utils/audio_conversion_utils.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/utils/mime_utils.dart';
+import 'package:muses/utils/path_match_keys.dart';
+import 'package:muses/utils/string_utils.dart';
 
 void main() {
   test('file bitrate uses the unit supplied by each reader', () {

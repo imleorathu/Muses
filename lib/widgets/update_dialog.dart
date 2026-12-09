@@ -2,24 +2,24 @@ import 'dart:io' show exit;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/services/update_checker.dart';
-import 'package:mornye/services/apk_downloader.dart';
-import 'package:mornye/services/desktop_diagnostics.dart';
-import 'package:mornye/services/desktop_updater.dart';
-import 'package:mornye/services/media_kit_playback_deck.dart';
-import 'package:mornye/services/notification_service.dart';
-import 'package:mornye/services/update_progress_notifications.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/desktop/desktop_alert_panel.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/constants/app_info.dart';
+import 'package:muses/services/update_checker.dart';
+import 'package:muses/services/apk_downloader.dart';
+import 'package:muses/services/desktop_diagnostics.dart';
+import 'package:muses/services/desktop_updater.dart';
+import 'package:muses/services/media_kit_playback_deck.dart';
+import 'package:muses/services/notification_service.dart';
+import 'package:muses/services/update_progress_notifications.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/desktop/desktop_alert_panel.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 class UpdateDialog extends StatefulWidget {
   final UpdateInfo updateInfo;
@@ -297,7 +297,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
     Navigator.pop(context);
   }
 
-  /// A Mornye computer shows the update as an alert panel: the app mark, a
+  /// A Muses computer shows the update as an alert panel: the app mark, a
   /// small title and note, the notes in a thin-bordered box and push buttons.
   Widget _buildDesktopPanel(BuildContext context) {
     final theme = Theme.of(context);
@@ -448,7 +448,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    if (isDesktopPlatform && context.isMornye) {
+    if (isDesktopPlatform && context.isMuses) {
       return _buildDesktopPanel(context);
     }
 
@@ -520,9 +520,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
                   ),
                   // Material's version chips carry their own containers, so
                   // the row is not boxed a second time.
-                  decoration: context.isMornye
+                  decoration: context.isMuses
                       ? BoxDecoration(
-                          color: MornyeTheme.controlFill(context),
+                          color: MusesTheme.controlFill(context),
                           borderRadius: BorderRadius.circular(16),
                         )
                       : null,
@@ -558,12 +558,12 @@ class _UpdateDialogState extends State<UpdateDialog> {
 
                 if (_isDownloading) ...[
                   Container(
-                    padding: context.isMornye
+                    padding: context.isMuses
                         ? const EdgeInsets.all(16)
                         : EdgeInsets.zero,
-                    decoration: context.isMornye
+                    decoration: context.isMuses
                         ? BoxDecoration(
-                            color: MornyeTheme.controlFill(context),
+                            color: MusesTheme.controlFill(context),
                             borderRadius: BorderRadius.circular(16),
                           )
                         : null,
@@ -638,8 +638,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
                     // The scroll well uses the next tonal step above the
                     // dialog surface.
                     decoration: BoxDecoration(
-                      color: context.isMornye
-                          ? MornyeTheme.controlFill(context)
+                      color: context.isMuses
+                          ? MusesTheme.controlFill(context)
                           : colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -866,7 +866,7 @@ class _VersionChip extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: context.isMornye
+            color: context.isMuses
                 ? Colors.transparent
                 : isNew
                 ? colorScheme.primaryContainer
@@ -877,7 +877,7 @@ class _VersionChip extends StatelessWidget {
             'v$version',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: context.isMornye && isNew
+              color: context.isMuses && isNew
                   ? colorScheme.primary
                   : isNew
                   ? colorScheme.onPrimaryContainer

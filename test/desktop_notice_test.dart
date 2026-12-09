@@ -2,19 +2,19 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
 
 Future<void> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required bool desktop,
   required WidgetBuilder builder,
 }) async {
@@ -23,7 +23,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: Builder(builder: builder)),
@@ -48,13 +48,13 @@ double? _size(WidgetTester tester, String text) =>
     tester.renderObject<RenderParagraph>(find.text(text)).text.style!.fontSize;
 
 void main() {
-  testWidgets('a Mornye computer says an empty page in a gray line', (
+  testWidgets('a Muses computer says an empty page in a gray line', (
     tester,
   ) async {
     var added = 0;
     await _pump(
       tester,
-      mornye: true,
+      muses: true,
       desktop: true,
       builder: (_) => _empty(() => added++),
     );
@@ -81,13 +81,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a Mornye computer says a failure without a card', (
+  testWidgets('a Muses computer says a failure without a card', (
     tester,
   ) async {
     var retried = 0;
     await _pump(
       tester,
-      mornye: true,
+      muses: true,
       desktop: true,
       builder: (context) => ErrorCard(
         error: 'Could not reach the server',
@@ -107,7 +107,7 @@ void main() {
   testWidgets('a failure that cannot be retried has no action', (tester) async {
     await _pump(
       tester,
-      mornye: true,
+      muses: true,
       desktop: true,
       builder: (context) => ErrorCard(
         error: 'HTTP 429',
@@ -120,13 +120,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final (mornye, desktop) in [(true, false), (false, true)]) {
+  for (final (muses, desktop) in [(true, false), (false, true)]) {
     testWidgets(
-      'the card and the picture stay for mornye $mornye, computer $desktop',
+      'the card and the picture stay for muses $muses, computer $desktop',
       (tester) async {
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           desktop: desktop,
           builder: (context) => Column(
             children: [
@@ -154,7 +154,7 @@ void main() {
   ) async {
     await _pump(
       tester,
-      mornye: true,
+      muses: true,
       desktop: true,
       builder: (_) => Center(
         child: ExpressiveButton(onPressed: () {}, child: const Text('Go')),

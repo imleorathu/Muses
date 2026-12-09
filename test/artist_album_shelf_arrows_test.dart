@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/track_provider.dart';
-import 'package:mornye/screens/artist_screen.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/track_provider.dart';
+import 'package:muses/screens/artist_screen.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/tooltip_finder.dart';
@@ -23,7 +23,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.binding.setSurfaceSize(const Size(1200, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    const channel = MethodChannel('com.zarz.mornye/backend');
+    const channel = MethodChannel('com.musesapp.muses/backend');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (_) async => null);
@@ -99,14 +99,14 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     required List<ArtistAlbum> albums,
-    required bool mornye,
+    required bool muses,
     Size size = const Size(430, 900),
   }) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    const channel = MethodChannel('com.zarz.mornye/backend');
+    const channel = MethodChannel('com.musesapp.muses/backend');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (_) async => null);
@@ -114,7 +114,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : null,
+          theme: muses ? MusesTheme.build(Brightness.dark) : null,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: ArtistScreen(
@@ -137,13 +137,13 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('a long shelf opens every album in a grid (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('a long shelf opens every album in a grid (Muses: $muses)', (
       tester,
     ) async {
       await open(
         tester,
-        mornye: mornye,
+        muses: muses,
         albums: [
           for (var i = 0; i < 9; i++) album(i, 'album'),
           album(0, 'single'),
@@ -155,7 +155,7 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      final showAll = mornye
+      final showAll = muses
           ? find.bySemanticsLabel('Show all Albums')
           : find.text('Show all');
       expect(showAll, findsWidgets);
@@ -187,7 +187,7 @@ void main() {
   testWidgets('a shelf that fits its pane offers no grid', (tester) async {
     await open(
       tester,
-      mornye: false,
+      muses: false,
       albums: [for (var i = 0; i < 2; i++) album(i, 'album')],
     );
     await tester.scrollUntilVisible(

@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The hairline of a Mornye desktop list.
+/// The hairline of a Muses desktop list.
 Color desktopPlainRule(ColorScheme scheme) =>
     scheme.onSurface.withValues(alpha: 0.15);
 
-/// A two-line row of a Mornye desktop list on its background, with no card:
+/// A two-line row of a Muses desktop list on its background, with no card:
 /// a 16 pt gray glyph, a 13 pt title over an 11 pt gray line, [trailing] at
 /// the end and a hairline under it. A press dims it.
 class DesktopPlainRow extends StatefulWidget {

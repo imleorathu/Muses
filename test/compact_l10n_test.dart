@@ -1,9 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/l10n/app_localizations_en.dart';
-import 'package:mornye/l10n/supported_locales.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/l10n/app_localizations_en.dart';
+import 'package:muses/l10n/supported_locales.dart';
 
 void main() {
   test('generated supportedLocales matches filteredSupportedLocales', () {

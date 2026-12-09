@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/artist_picture_finder.dart';
-import 'package:mornye/services/artist_picture_store.dart';
+import 'package:muses/services/artist_picture_finder.dart';
+import 'package:muses/services/artist_picture_store.dart';
 import 'package:path/path.dart' as p;
 
 void main() {

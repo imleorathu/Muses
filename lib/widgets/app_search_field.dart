@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart'
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart'
     show DesktopNoWindowDrag, desktopWindowActive;
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_form.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_form.dart';
 
 /// The standard search field used by top-level app surfaces.
 ///
@@ -33,14 +33,14 @@ class AppSearchField extends StatelessWidget {
     this.besideToolbar = false,
   });
 
-  /// The height of a [compact] Mornye desktop toolbar field.
+  /// The height of a [compact] Muses desktop toolbar field.
   static const compactHeight = 36.0;
 
   /// The height of a [compact] field in the desktop Settings form, where
   /// the other controls are 22 pt.
   static const formHeight = 22.0;
 
-  /// The height of a Mornye toolbar's glass buttons.
+  /// The height of a Muses toolbar's glass buttons.
   static const toolbarHeight = 44.0;
 
   final TextEditingController controller;
@@ -54,27 +54,27 @@ class AppSearchField extends StatelessWidget {
   final FocusNode? focusNode;
   final bool autofocus;
 
-  /// See [MornyeGlass.samplesBackdrop]: false where the field scrolls over
+  /// See [MusesGlass.samplesBackdrop]: false where the field scrolls over
   /// the plain page background.
   final bool samplesBackdrop;
 
   /// A pointer-sized field for a desktop toolbar.
   final bool compact;
 
-  /// The field shares its row with a toolbar's glass buttons: in Mornye it
+  /// The field shares its row with a toolbar's glass buttons: in Muses it
   /// is as tall as they are ([toolbarHeight]). Material keeps its height.
   final bool besideToolbar;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final mornye = context.isMornye;
-    final level = !compact && mornye && besideToolbar;
+    final muses = context.isMuses;
+    final level = !compact && muses && besideToolbar;
     final fixed = compact || level;
-    final form = compact && mornye && MornyeSettingsForm.of(context);
-    // A Mornye toolbar field's placeholder and glass, which render as the
+    final form = compact && muses && MusesSettingsForm.of(context);
+    // A Muses toolbar field's placeholder and glass, which render as the
     // reference's #afafaf and #b8b8b8 in a dark window.
-    final toolbar = compact && mornye && !form;
+    final toolbar = compact && muses && !form;
     final darkToolbar = toolbar && colorScheme.brightness == Brightness.dark;
     final hintColor = darkToolbar
         ? const Color(0xff9e9e9e)
@@ -87,7 +87,7 @@ class AppSearchField extends StatelessWidget {
     ).scale(form ? formHeight : (compact ? compactHeight : toolbarHeight));
     final glassRadius = fixed ? height / 2 : 28.0;
     final radius = BorderRadius.circular(
-      mornye ? glassRadius : context.tokens.radiusSheet,
+      muses ? glassRadius : context.tokens.radiusSheet,
     );
 
     final field = ValueListenableBuilder<TextEditingValue>(
@@ -100,15 +100,15 @@ class AppSearchField extends StatelessWidget {
         style: compact
             ? Theme.of(
                 context,
-              ).textTheme.bodyMedium?.copyWith(fontSize: mornye ? 13 : 14)
+              ).textTheme.bodyMedium?.copyWith(fontSize: muses ? 13 : 14)
             : null,
         decoration: InputDecoration(
           hintText: hintText,
-          // A Mornye toolbar sets its placeholder in semibold, as the
+          // A Muses toolbar sets its placeholder in semibold, as the
           // reference's toolbar fields.
           hintStyle: compact
               ? Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontSize: mornye ? 13 : 14,
+                  fontSize: muses ? 13 : 14,
                   fontWeight: toolbar ? FontWeight.w600 : null,
                   color: hintColor,
                 )
@@ -127,7 +127,7 @@ class AppSearchField extends StatelessWidget {
               : null,
           prefixIcon:
               prefixIcon ??
-              (compact && mornye
+              (compact && muses
                   ? Padding(
                       padding: EdgeInsetsDirectional.only(
                         start: form ? 7 : 10,
@@ -139,7 +139,7 @@ class AppSearchField extends StatelessWidget {
                         color: form ? null : glassColor,
                       ),
                     )
-                  : AppIcon(mornye ? CupertinoIcons.search : Icons.search)),
+                  : AppIcon(muses ? CupertinoIcons.search : Icons.search)),
           suffixIcon:
               suffixIcon ??
               (value.text.isEmpty
@@ -156,7 +156,7 @@ class AppSearchField extends StatelessWidget {
                             )
                           : null,
                       icon: AppIcon(
-                        mornye
+                        muses
                             ? CupertinoIcons.clear_circled_solid
                             : Icons.clear,
                       ),
@@ -177,12 +177,12 @@ class AppSearchField extends StatelessWidget {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: radius,
-            borderSide: mornye
+            borderSide: muses
                 ? BorderSide.none
                 : BorderSide(color: colorScheme.primary, width: 2),
           ),
           filled: true,
-          fillColor: mornye
+          fillColor: muses
               ? Colors.transparent
               : colorScheme.surfaceContainerHigh,
           contentPadding: compact
@@ -196,16 +196,16 @@ class AppSearchField extends StatelessWidget {
         onTapOutside: (_) => FocusScope.of(context).unfocus(),
       ),
     );
-    if (!mornye) return field;
+    if (!muses) return field;
     if (compact) {
       return _CompactFieldFrame(
         child: SizedBox(height: height, child: field),
       );
     }
     return Consumer(
-      builder: (context, ref, child) => MornyeGlass.navigation(
+      builder: (context, ref, child) => MusesGlass.navigation(
         radius: glassRadius,
-        blurEnabled: ref.watch(mornyeBlurEnabledProvider),
+        blurEnabled: ref.watch(musesBlurEnabledProvider),
         samplesBackdrop: samplesBackdrop,
         child: child!,
       ),
@@ -214,7 +214,7 @@ class AppSearchField extends StatelessWidget {
   }
 }
 
-/// A Mornye toolbar field: a filled capsule like the toolbar's discs, with
+/// A Muses toolbar field: a filled capsule like the toolbar's discs, with
 /// a focus ring that closes in on it from a wider, faint ring.
 class _CompactFieldFrame extends StatefulWidget {
   const _CompactFieldFrame({required this.child});

@@ -1,45 +1,45 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/network_upload_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/link/link_source_names.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/services/network_storage_error.dart';
-import 'package:mornye/services/network_certificate.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/page_transitions.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart';
-import 'package:mornye/widgets/discard_changes_dialog.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/expressive_icon_button.dart';
-import 'package:mornye/widgets/link/link_transfer_tile.dart';
-import 'package:mornye/widgets/network_upload_actions.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/network_upload_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/link/link_source_names.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/services/network_storage_error.dart';
+import 'package:muses/services/network_certificate.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/page_transitions.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart';
+import 'package:muses/widgets/discard_changes_dialog.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/expressive_icon_button.dart';
+import 'package:muses/widgets/link/link_transfer_tile.dart';
+import 'package:muses/widgets/network_upload_actions.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart'
     show SettingsFormPopUp;
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 class NetworkStorageScreen extends ConsumerStatefulWidget {
   const NetworkStorageScreen({
@@ -387,13 +387,13 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
         ? connection.name
         : widget.displayName ??
               widget.path.split('/').where((p) => p.isNotEmpty).last;
-    // Paired computers are served over Subsonic but are Mornye Link, which
+    // Paired computers are served over Subsonic but are Muses Link, which
     // manages them, so they show as that and are not edited here.
     final links = ref.watch(linkSourceNamesProvider);
     final visible = _entries
         .where((e) => e.directory || (e.audio && !widget.pickUploadFolder))
         .toList();
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _buildDesktop(
         context,
         connection: connection,
@@ -404,7 +404,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
         isDownloadDestination: isDownloadDestination,
       );
     }
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: Scaffold(
         body: CustomScrollView(
           slivers: [
@@ -432,7 +432,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
             // form's groups find their column themselves.
             SliverPadding(
               padding: EdgeInsets.symmetric(
-                horizontal: MornyeSettingsForm.of(context)
+                horizontal: MusesSettingsForm.of(context)
                     ? 0
                     : wideListInset(context),
               ),
@@ -441,7 +441,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
                   if (_subsonic && widget.path.isEmpty)
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: context.isMornye && isDesktopPlatform
+                        padding: context.isMuses && isDesktopPlatform
                             ? const EdgeInsets.fromLTRB(
                                 networkDesktopInset,
                                 4,
@@ -449,12 +449,12 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
                                 10,
                               )
                             : EdgeInsets.all(context.tokens.gapLg),
-                        // A Mornye computer keeps the search a short field.
+                        // A Muses computer keeps the search a short field.
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: ConstrainedBox(
                             constraints: BoxConstraints(
-                              maxWidth: context.isMornye && isDesktopPlatform
+                              maxWidth: context.isMuses && isDesktopPlatform
                                   ? 320
                                   : double.infinity,
                             ),
@@ -463,7 +463,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
                               hintText: context.l10n.subsonicSearch,
                               clearTooltip: context.l10n.dialogClear,
                               samplesBackdrop: false,
-                              compact: context.isMornye && isDesktopPlatform,
+                              compact: context.isMuses && isDesktopPlatform,
                               onClear: _load,
                               onSubmitted: (_) => _load(),
                             ),
@@ -585,7 +585,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
                   if (_failed)
                     SliverToBoxAdapter(
                       child: _NetworkMessage(
-                        icon: context.isMornye
+                        icon: context.isMuses
                             ? CupertinoIcons.wifi_exclamationmark
                             : Icons.wifi_off_rounded,
                         message: _networkErrorMessage(
@@ -604,7 +604,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
                   if (!_loading && !_failed && connection == null) ...[
                     SliverToBoxAdapter(
                       child: _NetworkMessage(
-                        icon: context.isMornye
+                        icon: context.isMuses
                             ? CupertinoIcons.cloud
                             : Icons.dns_outlined,
                         message: context.l10n.networkStorageDescription,
@@ -631,7 +631,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
                                 key: ValueKey('network-connection:${c.id}'),
                                 icon: switch ((
                                   links.containsKey(c.id),
-                                  context.isMornye,
+                                  context.isMuses,
                                 )) {
                                   (true, true) =>
                                     CupertinoIcons.desktopcomputer,
@@ -639,7 +639,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
                                   (false, true) => CupertinoIcons.cloud,
                                   (false, false) => Icons.dns_outlined,
                                 },
-                                showIconInMornye: true,
+                                showIconInMuses: true,
                                 title: c.name,
                                 subtitle:
                                     '${_kindLabel(c, links)} · ${c.root.host}',
@@ -678,7 +678,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
                     if (visible.isEmpty)
                       SliverToBoxAdapter(
                         child: _NetworkMessage(
-                          icon: switch ((_searched, context.isMornye)) {
+                          icon: switch ((_searched, context.isMuses)) {
                             (true, true) => CupertinoIcons.search,
                             (true, false) => Icons.search_off_rounded,
                             (false, true) => CupertinoIcons.folder,
@@ -702,14 +702,14 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
                             borderRadius: BorderRadius.vertical(
                               top: Radius.circular(
                                 index == 0
-                                    ? (context.isMornye
+                                    ? (context.isMuses
                                           ? 28
                                           : context.tokens.radiusCard)
                                     : 0,
                               ),
                               bottom: Radius.circular(
                                 index == visible.length - 1
-                                    ? (context.isMornye
+                                    ? (context.isMuses
                                           ? 28
                                           : context.tokens.radiusCard)
                                     : 0,
@@ -720,7 +720,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
                               icon: entry.directory
                                   ? Icons.folder_outlined
                                   : Icons.music_note,
-                              showIconInMornye: true,
+                              showIconInMuses: true,
                               title: _entryName(entry),
                               subtitle: entry.directory
                                   ? null
@@ -765,7 +765,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
     );
   }
 
-  /// Mornye on a computer: a file list on the window background, a large
+  /// Muses on a computer: a file list on the window background, a large
   /// title with small capsules, and the toolbar's discs.
   Widget _buildDesktop(
     BuildContext context, {
@@ -1237,7 +1237,7 @@ class _NetworkConnectionFormState extends State<_NetworkConnectionForm> {
         labelTop: 1,
       );
     }
-    if (context.isMornye) {
+    if (context.isMuses) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
         child: Column(
@@ -1336,7 +1336,7 @@ class _NetworkConnectionFormState extends State<_NetworkConnectionForm> {
       ? CupertinoColors.systemRed.darkColor
       : CupertinoColors.systemRed.highContrastColor;
 
-  /// A form row on a Mornye computer: the gray [label] right-aligned in the
+  /// A form row on a Muses computer: the gray [label] right-aligned in the
   /// label column, then [control]. An empty label leaves the column blank.
   /// [labelTop] centers the 12pt label on a 22pt pop-up; fields pass less.
   Widget _desktopRow(String label, Widget control, {double labelTop = 3.5}) =>
@@ -1382,7 +1382,7 @@ class _NetworkConnectionFormState extends State<_NetworkConnectionForm> {
     ),
   );
 
-  /// Mornye on a computer: a labeled form on the window background, as the
+  /// Muses on a computer: a labeled form on the window background, as the
   /// song info editor, with Cancel and Save at the bottom right.
   Widget _buildDesktopPage(BuildContext context) {
     final l10n = context.l10n;
@@ -1597,7 +1597,7 @@ class _NetworkConnectionFormState extends State<_NetworkConnectionForm> {
                         const SizedBox(height: 14),
                         Container(
                           height: 1,
-                          color: MornyeTheme.metadataDividerColor(context),
+                          color: MusesTheme.metadataDividerColor(context),
                         ),
                         const SizedBox(height: 16),
                         Row(
@@ -1809,7 +1809,7 @@ class _NetworkConnectionFormState extends State<_NetworkConnectionForm> {
                         ),
                         if (_failed)
                           _NetworkMessage(
-                            icon: context.isMornye
+                            icon: context.isMuses
                                 ? CupertinoIcons.exclamationmark_circle
                                 : Icons.error_outline,
                             message: switch (_pendingCertificate) {
@@ -1853,7 +1853,7 @@ class _NetworkConnectionFormState extends State<_NetworkConnectionForm> {
                         if (widget.connection != null)
                           Padding(
                             padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-                            child: context.isMornye
+                            child: context.isMuses
                                 ? CupertinoButton(
                                     onPressed: _busy ? null : _remove,
                                     child: Text(
@@ -1913,11 +1913,11 @@ String _protocolLabel(NetworkProtocol protocol) => switch (protocol) {
   NetworkProtocol.subsonic => 'Subsonic',
 };
 
-/// What [connection] is: Mornye Link for a paired computer ([links]), else
+/// What [connection] is: Muses Link for a paired computer ([links]), else
 /// its protocol.
 String _kindLabel(NetworkConnection connection, Map<String, String> links) =>
     links.containsKey(connection.id)
-    ? 'Mornye Link'
+    ? 'Muses Link'
     : _protocolLabel(connection.protocol);
 
 /// Why [error] happened. Only SMB has a domain, so only its sign-in error
@@ -1963,14 +1963,14 @@ class _NetworkIconAction extends StatelessWidget {
   final bool onBar;
 
   @override
-  Widget build(BuildContext context) => MornyeSettingsForm.of(context)
+  Widget build(BuildContext context) => MusesSettingsForm.of(context)
       // The form's 22 pt glyph button, sized by its button theme.
       ? AppIconButton(
           tooltip: tooltip,
           onPressed: onPressed,
           icon: AppIcon.adaptive(icon),
         )
-      : context.isMornye
+      : context.isMuses
       ? Tooltip(
           message: tooltip,
           child: CupertinoButton(
@@ -2008,7 +2008,7 @@ class _NetworkUploadStatus extends ConsumerWidget {
     final progress = status.progress;
     final result = status.result;
     final failed = !status.running && (result == null || result.failed > 0);
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _desktop(context, ref, status, failed: failed);
     }
     return SettingsGroup(
@@ -2021,7 +2021,7 @@ class _NetworkUploadStatus extends ConsumerWidget {
               ? Icons.error_outline
               : Icons.check_circle_outline,
           iconColor: failed ? Theme.of(context).colorScheme.error : null,
-          showIconInMornye: true,
+          showIconInMuses: true,
           title: status.running
               ? l10n.networkUploading
               : l10n.networkUploadLast,
@@ -2051,7 +2051,7 @@ class _NetworkUploadStatus extends ConsumerWidget {
     );
   }
 
-  /// A compact row under the page heading on a Mornye computer, with a
+  /// A compact row under the page heading on a Muses computer, with a
   /// hairline under it.
   Widget _desktop(
     BuildContext context,
@@ -2184,7 +2184,7 @@ class _NetworkMessage extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final action = this.action;
     // The form shows the message as a note with its button, no glyph tile.
-    if (MornyeSettingsForm.of(context)) {
+    if (MusesSettingsForm.of(context)) {
       return SettingsGroup(
         children: [
           Padding(
@@ -2211,11 +2211,11 @@ class _NetworkMessage extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: context.isMornye
-                        ? MornyeTheme.controlFill(context)
+                    color: context.isMuses
+                        ? MusesTheme.controlFill(context)
                         : scheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(
-                      context.isMornye ? 16 : 24,
+                      context.isMuses ? 16 : 24,
                     ),
                   ),
                   child: Padding(
@@ -2223,7 +2223,7 @@ class _NetworkMessage extends StatelessWidget {
                     child: Icon(
                       icon,
                       size: 32,
-                      color: context.isMornye
+                      color: context.isMuses
                           ? scheme.primary
                           : scheme.onSecondaryContainer,
                     ),

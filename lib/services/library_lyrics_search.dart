@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:sqflite/sqflite.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/services/library_search.dart';
-import 'package:mornye/services/library_shadow_sql.dart';
-import 'package:mornye/services/sqlite_helpers.dart' as sqlite;
-import 'package:mornye/utils/lyrics_metadata_helper.dart';
-import 'package:mornye/utils/path_match_keys.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/services/library_search.dart';
+import 'package:muses/services/library_shadow_sql.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
+import 'package:muses/utils/lyrics_metadata_helper.dart';
+import 'package:muses/utils/path_match_keys.dart';
 
 typedef LibraryLyricsReader = Future<String> Function(String path);
 

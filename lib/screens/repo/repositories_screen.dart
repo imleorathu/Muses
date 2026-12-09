@@ -2,22 +2,22 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoColors, CupertinoIcons, CupertinoTextField;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/repo_provider.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_text_field.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/repo_provider.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_text_field.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopGlyphButton;
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart'
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart'
     show networkDesktopInset;
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// Why a repository was not added: plain words for text that is not an
 /// address the store can open, the reported reason otherwise.
@@ -51,7 +51,7 @@ class RepositoriesScreen extends ConsumerWidget {
       return null;
     }
 
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       // A computer lists repositories as plain rows, with Add in the toolbar.
       final red = Theme.of(context).brightness == Brightness.dark
           ? CupertinoColors.systemRed.darkColor
@@ -130,7 +130,7 @@ class RepositoriesScreen extends ConsumerWidget {
       );
     }
 
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: Scaffold(
         body: CustomScrollView(
           slivers: [
@@ -167,7 +167,7 @@ class RepositoriesScreen extends ConsumerWidget {
                             trailing: AppIconButton(
                               tooltip: l10n.storeRemoveRepoTooltip,
                               icon: Icon(
-                                context.isMornye
+                                context.isMuses
                                     ? CupertinoIcons.minus_circle
                                     : Icons.remove_circle_outline,
                                 color: colorScheme.error,
@@ -187,7 +187,7 @@ class RepositoriesScreen extends ConsumerWidget {
                   SettingsItem(
                     key: const ValueKey('repository-add'),
                     icon: Icons.add,
-                    showIconInMornye: true,
+                    showIconInMuses: true,
                     iconColor: colorScheme.primary,
                     title: l10n.storeAddRepoButton,
                     trailing: const SizedBox.shrink(),
@@ -288,7 +288,7 @@ class _AddRepositoryDialogState extends ConsumerState<_AddRepositoryDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (context.isMornye) ...[
+          if (context.isMuses) ...[
             CupertinoTextField(
               key: const ValueKey('repository-url-field'),
               controller: _controller,

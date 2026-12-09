@@ -104,7 +104,7 @@ fn max_age(value: &str) -> Option<u64> {
 pub(crate) fn search_request(target: &str) -> String {
     format!(
         "M-SEARCH * HTTP/1.1\r\nHOST: {GROUP}\r\nMAN: \"ssdp:discover\"\r\nMX: {MX}\r\n\
-         ST: {target}\r\nUSER-AGENT: {}/1.0 UPnP/1.1 Mornye/1.0\r\n\r\n",
+         ST: {target}\r\nUSER-AGENT: {}/1.0 UPnP/1.1 Muses/1.0\r\n\r\n",
         std::env::consts::OS
     )
 }

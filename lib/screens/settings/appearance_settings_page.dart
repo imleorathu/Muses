@@ -1,32 +1,31 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/constants/language_choices.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/screens/settings/home_layout_page.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/settings_choice_item.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/settings_percent_slider.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/beta_badge.dart';
-import 'package:mornye/widgets/custom_font_setting.dart';
-import 'package:mornye/widgets/desktop/desktop_window_controls.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/constants/language_choices.dart';
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/runtime_profile_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/theme_provider.dart';
+import 'package:muses/screens/settings/home_layout_page.dart';
+import 'package:muses/models/theme_settings.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/settings_choice_item.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/settings_percent_slider.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/custom_font_setting.dart';
+import 'package:muses/widgets/desktop/desktop_window_controls.dart';
 
 part 'appearance_settings_page_widgets.dart';
 
@@ -52,8 +51,8 @@ class AppearanceSettingsPage extends ConsumerWidget {
 
             // The preview draws a phone's tab bar, which the desktop window
             // does not have, so a computer's Settings leaves it out.
-            if (!MornyeSettingsForm.of(context) &&
-                !MornyeSettingsTheme.desktopList(context))
+            if (!MusesSettingsForm.of(context) &&
+                !MusesSettingsTheme.desktopList(context))
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
@@ -67,20 +66,20 @@ class AppearanceSettingsPage extends ConsumerWidget {
             ...settingsSectionSlivers(
               title: context.l10n.sectionColor,
               children: [
-                _MornyeAccentPicker(
-                  selected: themeSettings.mornyeAccent,
-                  onChanged: ref.read(themeProvider.notifier).setMornyeAccent,
+                _MusesAccentPicker(
+                  selected: themeSettings.musesAccent,
+                  onChanged: ref.read(themeProvider.notifier).setMusesAccent,
                 ),
-                const _MornyeGlassClaritySlider(),
+                const _MusesGlassClaritySlider(),
                 SettingsSwitchItem(
-                  key: const ValueKey('mornye-glass-outlines'),
+                  key: const ValueKey('muses-glass-outlines'),
                   icon: Icons.rounded_corner,
                   title: context.l10n.appearanceGlassOutlines,
                   subtitle: context.l10n.appearanceGlassOutlinesSubtitle,
-                  value: themeSettings.mornyeGlassOutlines,
+                  value: themeSettings.musesGlassOutlines,
                   onChanged: ref
                       .read(themeProvider.notifier)
-                      .setMornyeGlassOutlines,
+                      .setMusesGlassOutlines,
                   showDivider: false,
                 ),
               ],
@@ -95,7 +94,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
                   onChanged: (mode) =>
                       ref.read(themeProvider.notifier).setThemeMode(mode),
                 ),
-                // Mornye phones are black in the dark already; a Mornye
+                // Muses phones are black in the dark already; a Muses
                 // computer is graphite unless this is on.
                 if ((themeSettings.style == AppThemeStyle.material ||
                         isDesktopPlatform) &&
@@ -185,8 +184,8 @@ class AppearanceSettingsPage extends ConsumerWidget {
                       .read(settingsProvider.notifier)
                       .setHistoryViewMode(mode),
                 ),
-                // Only Mornye on a computer has the striped Songs table.
-                if (isDesktopPlatform && context.isMornye)
+                // Only Muses on a computer has the striped Songs table.
+                if (isDesktopPlatform && context.isMuses)
                   SettingsSwitchItem(
                     key: const ValueKey('desktop-songs-table'),
                     icon: Icons.table_rows_outlined,

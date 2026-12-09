@@ -1,12 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/audiobooks/audiobook_listing.dart';
-import 'package:mornye/services/audiobooks/audiobook_models.dart';
-import 'package:mornye/services/audiobooks/audiobook_names.dart';
-import 'package:mornye/services/audiobooks/audiobook_probe.dart';
-import 'package:mornye/services/audiobooks/audiobook_scanner.dart';
-import 'package:mornye/services/media_chapters.dart';
+import 'package:muses/services/audiobooks/audiobook_listing.dart';
+import 'package:muses/services/audiobooks/audiobook_models.dart';
+import 'package:muses/services/audiobooks/audiobook_names.dart';
+import 'package:muses/services/audiobooks/audiobook_probe.dart';
+import 'package:muses/services/audiobooks/audiobook_scanner.dart';
+import 'package:muses/services/media_chapters.dart';
 
 const _root = '/books';
 const _big = 1024 * 1024;

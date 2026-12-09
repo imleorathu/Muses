@@ -5,23 +5,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/screens/album_screen.dart';
-import 'package:mornye/screens/home_tab.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/album_description.dart';
-import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/audio_quality_badges.dart';
-import 'package:mornye/widgets/disc_separator_chip.dart';
-import 'package:mornye/widgets/track_list_tile.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/screens/album_screen.dart';
+import 'package:muses/screens/home_tab.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/album_description.dart';
+import 'package:muses/widgets/album_detail_header.dart';
+import 'package:muses/widgets/audio_quality_badges.dart';
+import 'package:muses/widgets/disc_separator_chip.dart';
+import 'package:muses/widgets/track_list_tile.dart';
 
 import 'support/tooltip_finder.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const backendChannel = MethodChannel('com.zarz.mornye/backend');
+  const backendChannel = MethodChannel('com.musesapp.muses/backend');
   final backendMessenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   setUp(() async {
@@ -49,7 +49,7 @@ void main() {
           SharedPreferences.setMockInitialValues({});
           await tester.binding.setSurfaceSize(const Size(430, 1200));
           addTearDown(() => tester.binding.setSurfaceSize(null));
-          const channel = MethodChannel('com.zarz.mornye/backend');
+          const channel = MethodChannel('com.musesapp.muses/backend');
           final messenger = tester.binding.defaultBinaryMessenger;
           var requests = 0;
           messenger.setMockMethodCallHandler(channel, (call) async {
@@ -86,7 +86,7 @@ void main() {
           await tester.pumpWidget(
             ProviderScope(
               child: MaterialApp(
-                theme: MornyeTheme.build(Brightness.light),
+                theme: MusesTheme.build(Brightness.light),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 home: const ExtensionAlbumScreen(
@@ -126,7 +126,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.binding.setSurfaceSize(const Size(430, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    const channel = MethodChannel('com.zarz.mornye/backend');
+    const channel = MethodChannel('com.musesapp.muses/backend');
     final messenger = tester.binding.defaultBinaryMessenger;
     var requests = 0;
     messenger.setMockMethodCallHandler(channel, (call) async {
@@ -141,7 +141,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.light),
+          theme: MusesTheme.build(Brightness.light),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const ExtensionAlbumScreen(
@@ -163,9 +163,9 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final discs in [1, 2]) {
-      testWidgets('online album disc groups (Mornye: $mornye, discs: $discs)', (
+      testWidgets('online album disc groups (Muses: $muses, discs: $discs)', (
         tester,
       ) async {
         await tester.binding.setSurfaceSize(const Size(430, 1200));
@@ -190,12 +190,12 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: ExtensionAlbumScreen(
                 extensionId: 'example-metadata',
-                albumId: 'disc-album-$mornye-$discs',
+                albumId: 'disc-album-$muses-$discs',
                 albumName: 'Example Album',
               ),
             ),
@@ -392,7 +392,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.binding.setSurfaceSize(const Size(430, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    const channel = MethodChannel('com.zarz.mornye/backend');
+    const channel = MethodChannel('com.musesapp.muses/backend');
     const payload = <String, dynamic>{
       'id': 'song-1',
       'spotify_id': 'song-1',
@@ -445,7 +445,7 @@ void main() {
 
     final page = ProviderScope(
       child: MaterialApp(
-        theme: MornyeTheme.build(Brightness.light),
+        theme: MusesTheme.build(Brightness.light),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const AlbumScreen(

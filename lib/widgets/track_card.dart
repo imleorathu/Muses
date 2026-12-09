@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/player_artwork_theme.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/now_playing_indicator.dart';
-import 'package:mornye/widgets/queue_swipe.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/player_artwork_theme.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/now_playing_indicator.dart';
+import 'package:muses/widgets/queue_swipe.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// How a [TrackCard] paints its container.
 enum TrackCardStyle {
@@ -19,32 +19,32 @@ enum TrackCardStyle {
   /// Material every song list (see [collectionTrackCardStyle]).
   filled,
 
-  /// Transparent container: Mornye song lists, and rows inside a surface
+  /// Transparent container: Muses song lists, and rows inside a surface
   /// that is already filled.
   flat,
 }
 
 /// The style of a song row under a collection's header (album, playlist,
 /// mix): filled in Material, where a [TrackCardSegment] joins the rows as in
-/// the Library, and flat in Mornye.
+/// the Library, and flat in Muses.
 TrackCardStyle collectionTrackCardStyle(BuildContext context) =>
-    context.isMornye ? TrackCardStyle.flat : TrackCardStyle.filled;
+    context.isMuses ? TrackCardStyle.flat : TrackCardStyle.filled;
 
-/// Whether an album's song row leaves [artist] out: Mornye names the
+/// Whether an album's song row leaves [artist] out: Muses names the
 /// album's own artist once, in the header, and keeps such rows to one line.
 bool albumRowOmitsArtist(
   BuildContext context,
   String artist,
   String? albumArtist,
 ) =>
-    context.isMornye &&
+    context.isMuses &&
     albumArtist != null &&
     artist.trim().toLowerCase() == albumArtist.trim().toLowerCase();
 
 /// Space between a collection header and the Material run of rows under it,
 /// which would otherwise start at the header's edge. Flat rows need none.
 double collectionRunTopGap(BuildContext context) =>
-    context.isMornye ? 0 : context.tokens.gapMd;
+    context.isMuses ? 0 : context.tokens.gapMd;
 
 /// Start inset of a title set above a Material run of rows: a step inside
 /// the run's edge, where the Library's date and letter headers sit.
@@ -82,7 +82,7 @@ class TrackCardSegment extends InheritedWidget {
   final bool last;
 
   static TrackCardSegment? _of(BuildContext context) {
-    if (context.isMornye) return null;
+    if (context.isMuses) return null;
     return context.dependOnInheritedWidgetOfExactType<TrackCardSegment>();
   }
 
@@ -191,7 +191,7 @@ class TrackCard extends StatelessWidget {
   /// The row is the player's current track. The Material style fills it with
   /// `primaryContainer` of the track's artwork scheme ([PlayerArtworkTheme]),
   /// rounds its ends into a pill and shows a [NowPlayingIndicator] before
-  /// [trailing]. Mornye keeps the row plain and shows the title in its
+  /// [trailing]. Muses keeps the row plain and shows the title in its
   /// accent.
   final bool isCurrent;
 
@@ -203,7 +203,7 @@ class TrackCard extends StatelessWidget {
   final bool leadingArtwork;
 
   /// The width of a [leading] that is not a list cover, such as a track
-  /// number. The Mornye separator then starts under the title.
+  /// number. The Muses separator then starts under the title.
   final double? leadingWidth;
 
   /// A sideways swipe that plays the song next or adds it to the queue
@@ -213,7 +213,7 @@ class TrackCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.isMornye) return _buildCard(context);
+    if (context.isMuses) return _buildCard(context);
     // A selected current row keeps the app's selection fill, so a
     // selection reads as one colour.
     return _CurrentTrackArtworkTheme(
@@ -226,7 +226,7 @@ class TrackCard extends StatelessWidget {
     final tokens = context.tokens;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final material = !context.isMornye;
+    final material = !context.isMuses;
     final current = material && isCurrent;
     final filled = style == TrackCardStyle.filled;
     final borderRadius =
@@ -245,7 +245,7 @@ class TrackCard extends StatelessWidget {
                 horizontal: tokens.gapLg,
                 vertical: tokens.gapXs,
               ));
-    // A Mornye row of one line is as tall as its trailing control.
+    // A Muses row of one line is as tall as its trailing control.
     final singleLine = !material && subtitle == null;
     final flatInset = singleLine ? 0.0 : tokens.gapMd;
     final contentPadding = style == TrackCardStyle.flat
@@ -265,7 +265,7 @@ class TrackCard extends StatelessWidget {
     } else if (current) {
       cardColor = colorScheme.primaryContainer;
       contentColor = colorScheme.onPrimaryContainer;
-    } else if (context.isMornye) {
+    } else if (context.isMuses) {
       cardColor = Colors.transparent;
       contentColor = null;
     } else if (style == TrackCardStyle.flat) {
@@ -337,7 +337,7 @@ class TrackCard extends StatelessWidget {
 
     final card = AppContentCard(
       elevation: 0,
-      mornyeSurface: false,
+      musesSurface: false,
       expressiveSurface: false,
       margin: cardMargin,
       color: cardColor,
@@ -393,7 +393,7 @@ class TrackCard extends StatelessWidget {
                                 fontWeight: current
                                     ? FontWeight.w700
                                     : FontWeight.w500,
-                                // The accent as status: Mornye's only sign
+                                // The accent as status: Muses's only sign
                                 // of the current track.
                                 color: isCurrent && !material
                                     ? colorScheme.primary
@@ -435,7 +435,7 @@ class TrackCard extends StatelessWidget {
                 ],
                 if (trailing != null && !isSelectionMode) ...[
                   SizedBox(width: tokens.gapSm),
-                  // Mornye rows never fill with a content colour and keep
+                  // Muses rows never fill with a content colour and keep
                   // their ambient theme.
                   if (material)
                     Theme(data: trailingTheme, child: trailing!)
@@ -688,7 +688,7 @@ class TrackGridCard extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              // Mornye's small body text is the secondary colour.
+              // Muses's small body text is the secondary colour.
               style: theme.textTheme.bodySmall?.copyWith(
                 fontWeight: FontWeight.w500,
                 color: colorScheme.onSurface,

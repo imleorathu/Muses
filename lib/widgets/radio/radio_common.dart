@@ -1,36 +1,36 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/desktop/desktop_media_row.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/desktop/desktop_media_row.dart'
     show DesktopMediaRowLayout;
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart'
+import 'package:muses/widgets/desktop/desktop_plain_row.dart'
     show DesktopPlainRow, desktopPlainRule;
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// The start inset of a Live radio heading, in line with the row titles.
 double radioHeadingInset(BuildContext context) =>
     connectedRunTitleInset + radioPageInset(context);
 
-/// How far a Mornye computer moves the Radio tab's pages in, lining them up
+/// How far a Muses computer moves the Radio tab's pages in, lining them up
 /// with Home's columns as the reference app does.
 double radioDesktopShift(BuildContext context) =>
-    context.isMornye && isDesktopPlatform ? 14 : 0;
+    context.isMuses && isDesktopPlatform ? 14 : 0;
 
 /// The list inset of the Radio tab's pages.
 double radioPageInset(BuildContext context) =>
     wideListInset(context) + radioDesktopShift(context);
 
 /// A section title of the Radio tab's pages. A link to the whole list is the
-/// Show all button in Material and a chevron after the title in Mornye, as
+/// Show all button in Material and a chevron after the title in Muses, as
 /// on the album pages' shelves. [trailing] sits at the end of the row.
 class RadioSectionHeading extends StatelessWidget {
   const RadioSectionHeading({
@@ -56,14 +56,14 @@ class RadioSectionHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final inset = this.inset ?? radioHeadingInset(context);
     final heading = Text(
       title,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      // Mornye sets these as Home sets its section titles.
-      style: mornye
+      // Muses sets these as Home sets its section titles.
+      style: muses
           ? theme.textTheme.titleMedium?.copyWith(
               color: colors.onSurface,
               fontSize: isDesktopPlatform ? 15 : null,
@@ -77,7 +77,7 @@ class RadioSectionHeading extends StatelessWidget {
     final onShowAll = this.onShowAll;
     Widget lead = Semantics(header: true, child: heading);
     Widget? end = trailing;
-    if (onShowAll != null && mornye) {
+    if (onShowAll != null && muses) {
       lead = Semantics(
         button: true,
         header: true,
@@ -242,11 +242,11 @@ class RadioStationSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final mornye = context.isMornye;
-    final fill = mornye
+    final muses = context.isMuses;
+    final fill = muses
         ? Theme.of(context).scaffoldBackgroundColor
         : settingsGroupColor(context);
-    if (mornye && isDesktopPlatform) {
+    if (muses && isDesktopPlatform) {
       // The measures of a computer's station row, so the list does not
       // jump when it loads.
       final textStart = DesktopMediaRowLayout.textStart(cover: true);
@@ -357,7 +357,7 @@ class RadioStationSkeleton extends StatelessWidget {
         ],
       ),
     );
-    if (mornye) {
+    if (muses) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: tokens.gapSm, vertical: 2),
         child: Column(
@@ -418,7 +418,7 @@ Widget radioStationSkeletonSliver(BuildContext context, {int count = 6}) =>
       ),
     );
 
-/// A loading genre or country row of a Mornye computer, in the measures of
+/// A loading genre or country row of a Muses computer, in the measures of
 /// its plain row: 44 pt, a 16 pt glyph, two lines and a hairline.
 class RadioPlainRowSkeleton extends StatelessWidget {
   const RadioPlainRowSkeleton({

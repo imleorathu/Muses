@@ -1,13 +1,13 @@
 import 'dart:io';
 
-import 'package:mornye/models/download_result.dart';
-import 'package:mornye/services/download_saf_file_replacer.dart';
-import 'package:mornye/services/ffmpeg_models.dart';
-import 'package:mornye/services/ffmpeg_probe.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/utils/file_access.dart';
+import 'package:muses/models/download_result.dart';
+import 'package:muses/services/download_saf_file_replacer.dart';
+import 'package:muses/services/ffmpeg_models.dart';
+import 'package:muses/services/ffmpeg_probe.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/audio_conversion_utils.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/utils/file_access.dart';
 
 typedef DecryptDownloadFile =
     Future<String?> Function({

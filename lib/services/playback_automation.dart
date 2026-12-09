@@ -4,7 +4,7 @@
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart' show setEquals;
-import 'package:mornye/services/autoplay_personalization.dart'
+import 'package:muses/services/autoplay_personalization.dart'
     show AutoplayOutput;
 
 /// The kind of output music plays on. Another device playing comes first,

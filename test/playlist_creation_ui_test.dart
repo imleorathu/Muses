@@ -3,15 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/playlist_reorder_page.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/create_playlist_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/playlist_reorder_page.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/create_playlist_sheet.dart';
 
 class _Settings extends SettingsNotifier {
   @override
@@ -72,14 +72,14 @@ class _Collections extends LibraryCollectionsNotifier {
   }
 }
 
-Widget _app(Widget home, _Collections collections, {required bool mornye}) =>
+Widget _app(Widget home, _Collections collections, {required bool muses}) =>
     ProviderScope(
       overrides: [
         settingsProvider.overrideWith(_Settings.new),
         libraryCollectionsProvider.overrideWith(() => collections),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.light) : ThemeData(),
+        theme: muses ? MusesTheme.build(Brightness.light) : ThemeData(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home,
@@ -95,8 +95,8 @@ void main() {
         .load();
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('dragging a handle reorders and saves (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('dragging a handle reorders and saves (Muses: $muses)', (
       tester,
     ) async {
       final collections = _Collections();
@@ -116,7 +116,7 @@ void main() {
             ),
           ),
           collections,
-          mornye: mornye,
+          muses: muses,
         ),
       );
       await tester.tap(find.text('open'));
@@ -150,7 +150,7 @@ void main() {
       expect(find.byType(PlaylistReorderPage), findsNothing);
     });
 
-    testWidgets('create playlist offers three sources (Mornye: $mornye)', (
+    testWidgets('create playlist offers three sources (Muses: $muses)', (
       tester,
     ) async {
       final collections = _Collections();
@@ -165,7 +165,7 @@ void main() {
             ),
           ),
           collections,
-          mornye: mornye,
+          muses: muses,
         ),
       );
       await tester.tap(find.text('create'));
@@ -186,7 +186,7 @@ void main() {
       expect(collections.createdNames, ['Evening']);
     });
 
-    testWidgets('a playlist that cannot be saved says so (Mornye: $mornye)', (
+    testWidgets('a playlist that cannot be saved says so (Muses: $muses)', (
       tester,
     ) async {
       final collections = _Collections(failCreate: true);
@@ -201,7 +201,7 @@ void main() {
             ),
           ),
           collections,
-          mornye: mornye,
+          muses: muses,
         ),
       );
       await tester.tap(find.text('create'));

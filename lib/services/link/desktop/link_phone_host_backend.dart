@@ -2,16 +2,16 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/services/link/desktop/link_desktop_backend.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/constants/app_info.dart';
+import 'package:muses/services/link/desktop/link_desktop_backend.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/utils/logger.dart';
 import 'package:path_provider/path_provider.dart';
 
-final _log = AppLogger('MornyeLink');
+final _log = AppLogger('MusesLink');
 
 /// Announces a phone host on the local network as the desktop's server does
-/// itself (contract section 2: `_mornye._tcp`, TXT `v`, `id`, `fp`, and
+/// itself (contract section 2: `_muses._tcp`, TXT `v`, `id`, `fp`, and
 /// `pf` for the platform). [BonsoirLinkHostAdvertiser] uses the platform's
 /// service discovery; tests fake it.
 abstract interface class LinkHostAdvertiser {
@@ -19,7 +19,7 @@ abstract interface class LinkHostAdvertiser {
   Future<void> stop();
 }
 
-/// Disabled mDNS advertiser (Mornye Link removed).
+/// Disabled mDNS advertiser (Muses Link removed).
 class BonsoirLinkHostAdvertiser implements LinkHostAdvertiser {
   @override
   Future<void> start(LinkHostServer server, {required String platform}) async {}
@@ -37,12 +37,12 @@ Future<Map<String, String>> _devicePaths() async => {
 };
 
 /// [LinkDesktopBackend] on a phone ("Share with other phones"): the desktop's
-/// Rust server through `LinkHostPlugin` (`com.zarz.mornye/link`), announced
+/// Rust server through `LinkHostPlugin` (`com.musesapp.muses/link`), announced
 /// by a [LinkHostAdvertiser] instead of the server's own mDNS.
 class ChannelLinkHostBackend implements LinkDesktopBackend {
   ChannelLinkHostBackend({
-    MethodChannel channel = const MethodChannel('com.zarz.mornye/link'),
-    EventChannel events = const EventChannel('com.zarz.mornye/link/events'),
+    MethodChannel channel = const MethodChannel('com.musesapp.muses/link'),
+    EventChannel events = const EventChannel('com.musesapp.muses/link/events'),
     Future<Map<String, String>> Function()? paths,
     LinkHostAdvertiser? advertiser,
   }) : _channel = channel,

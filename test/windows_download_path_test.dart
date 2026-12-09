@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/providers/download_queue_policy.dart';
-import 'package:mornye/utils/file_access.dart';
+import 'package:muses/providers/download_queue_policy.dart';
+import 'package:muses/utils/file_access.dart';
 
 void main() {
   group('isAbsoluteLocalPath', () {
     test('recognizes POSIX and Windows absolute paths', () {
       expect(isAbsoluteLocalPath(r'D:\Music'), isTrue);
-      expect(isAbsoluteLocalPath(r'C:\Users\Mohammed\Music\Mornye'), isTrue);
+      expect(isAbsoluteLocalPath(r'C:\Users\Mohammed\Music\Muses'), isTrue);
       expect(isAbsoluteLocalPath(r'\\server\share\Music'), isTrue);
       expect(isAbsoluteLocalPath('/storage/emulated/0/Music'), isTrue);
       expect(isAbsoluteLocalPath(r'\Music'), isFalse);

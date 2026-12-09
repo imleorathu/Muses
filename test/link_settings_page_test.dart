@@ -4,30 +4,30 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/screens/settings/link_desktop_settings_page.dart';
-import 'package:mornye/screens/settings/link_pairing_dialogs.dart';
-import 'package:mornye/screens/settings/link_phone_host_section.dart';
-import 'package:mornye/screens/settings/link_settings_page.dart';
-import 'package:mornye/services/link/client/link_client_controller.dart';
-import 'package:mornye/services/link/client/link_client_pairing.dart';
-import 'package:mornye/services/link/client/link_client_store.dart';
-import 'package:mornye/services/link/desktop/link_desktop_backend.dart';
-import 'package:mornye/services/link/features/link_metadata_update.dart';
-import 'package:mornye/services/link/features/link_phone_features.dart';
-import 'package:mornye/services/link/features/link_phone_options.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/link/link_transfers.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/link/link_metadata_update_page.dart';
-import 'package:mornye/widgets/link/link_row_action.dart';
-import 'package:mornye/widgets/link/link_transfer_tile.dart';
-import 'package:mornye/widgets/link/link_transfers_view.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/screens/settings/link_desktop_settings_page.dart';
+import 'package:muses/screens/settings/link_pairing_dialogs.dart';
+import 'package:muses/screens/settings/link_phone_host_section.dart';
+import 'package:muses/screens/settings/link_settings_page.dart';
+import 'package:muses/services/link/client/link_client_controller.dart';
+import 'package:muses/services/link/client/link_client_pairing.dart';
+import 'package:muses/services/link/client/link_client_store.dart';
+import 'package:muses/services/link/desktop/link_desktop_backend.dart';
+import 'package:muses/services/link/features/link_metadata_update.dart';
+import 'package:muses/services/link/features/link_phone_features.dart';
+import 'package:muses/services/link/features/link_phone_options.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/link/link_transfers.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/link/link_metadata_update_page.dart';
+import 'package:muses/widgets/link/link_row_action.dart';
+import 'package:muses/widgets/link/link_transfer_tile.dart';
+import 'package:muses/widgets/link/link_transfers_view.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/link_client_fakes.dart';
@@ -35,22 +35,22 @@ import 'support/link_desktop_fakes.dart';
 
 final _l10n = lookupAppLocalizations(const Locale('en'));
 
-Widget _app(Widget home, {bool mornye = false}) => MaterialApp(
+Widget _app(Widget home, {bool muses = false}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
-  theme: mornye ? MornyeTheme.build(Brightness.light) : null,
+  theme: muses ? MusesTheme.build(Brightness.light) : null,
   home: home,
 );
 
 /// Opens [dialog] from a button and keeps what it popped in [results]. The
-/// Mornye dialog chrome reads providers, hence the scope.
+/// Muses dialog chrome reads providers, hence the scope.
 Widget _dialogHost(
   Widget dialog,
   List<Object?> results, {
-  bool mornye = false,
+  bool muses = false,
 }) => ProviderScope(
   child: _app(
-    mornye: mornye,
+    muses: muses,
     Builder(
       builder: (context) => Scaffold(
         body: Center(
@@ -77,8 +77,8 @@ Future<void> _settle(WidgetTester tester) async {
 
 void main() {
   group('PIN dialog', () {
-    for (final mornye in [false, true]) {
-      final style = mornye ? 'Mornye' : 'Material';
+    for (final muses in [false, true]) {
+      final style = muses ? 'Muses' : 'Material';
 
       testWidgets('$style: enables Pair at six digits and shows errors', (
         tester,
@@ -98,7 +98,7 @@ void main() {
               },
             ),
             results,
-            mornye: mornye,
+            muses: muses,
           ),
         );
         await tester.tap(find.text('open'));
@@ -202,7 +202,7 @@ void main() {
         host: 'studio.local',
         port: 5000,
       ));
-      expect(linkParseManualAddress('https://10.0.0.2:47711/mornye', '1'), (
+      expect(linkParseManualAddress('https://10.0.0.2:47711/muses', '1'), (
         host: '10.0.0.2',
         port: 47711,
       ));
@@ -230,13 +230,13 @@ void main() {
       }
     });
 
-    for (final mornye in [false, true]) {
-      testWidgets('${mornye ? 'Mornye' : 'Material'}: dialog checks input', (
+    for (final muses in [false, true]) {
+      testWidgets('${muses ? 'Muses' : 'Material'}: dialog checks input', (
         tester,
       ) async {
         final results = <Object?>[];
         await tester.pumpWidget(
-          _dialogHost(const LinkManualAddDialog(), results, mornye: mornye),
+          _dialogHost(const LinkManualAddDialog(), results, muses: muses),
         );
         await tester.tap(find.text('open'));
         await _settle(tester);
@@ -263,8 +263,8 @@ void main() {
     String fieldText(WidgetTester tester) =>
         tester.widget<EditableText>(find.byType(EditableText)).controller.text;
 
-    for (final mornye in [false, true]) {
-      final style = mornye ? 'Mornye' : 'Material';
+    for (final muses in [false, true]) {
+      final style = muses ? 'Muses' : 'Material';
 
       testWidgets('$style: pre-fills the suggestion once, checks on Save', (
         tester,
@@ -277,7 +277,7 @@ void main() {
               suggestedAddress: 'https://music.example.net',
             ),
             results,
-            mornye: mornye,
+            muses: muses,
           ),
         );
         await tester.tap(find.text('open'));
@@ -321,7 +321,7 @@ void main() {
               suggestedAddress: 'https://music.example.net',
             ),
             results,
-            mornye: mornye,
+            muses: muses,
           ),
         );
         await tester.tap(find.text('open'));
@@ -344,7 +344,7 @@ void main() {
 
     Future<LinkClientHarness> pumpPage(
       WidgetTester tester, {
-      bool mornye = false,
+      bool muses = false,
       bool localNetworkAllowed = true,
       bool onWifi = true,
     }) async {
@@ -354,18 +354,18 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: harness.overrides,
-          child: _app(const LinkSettingsPage(), mornye: mornye),
+          child: _app(const LinkSettingsPage(), muses: muses),
         ),
       );
       await _settle(tester);
       return harness;
     }
 
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: a known new IP skips the PIN dialog',
+        '${muses ? 'Muses' : 'Material'}: a known new IP skips the PIN dialog',
         (tester) async {
-          final harness = await pumpPage(tester, mornye: mornye);
+          final harness = await pumpPage(tester, muses: muses);
           final controller = ProviderScope.containerOf(
             tester.element(find.byType(LinkSettingsPage)),
           ).read(linkClientControllerProvider.notifier);
@@ -409,9 +409,9 @@ void main() {
       );
 
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: pairs a nearby computer',
+        '${muses ? 'Muses' : 'Material'}: pairs a nearby computer',
         (tester) async {
-          final harness = await pumpPage(tester, mornye: mornye);
+          final harness = await pumpPage(tester, muses: muses);
           expect(find.text(_l10n.linkSearching), findsOneWidget);
           expect(harness.browser.started, 1);
           harness.pairing.targets['10.0.0.3'] = linkTestTarget(
@@ -439,9 +439,9 @@ void main() {
           expect(
             find.ancestor(
               of: find.text(_l10n.linkPaired('Desktop b')),
-              matching: find.byType(MornyeGlassPanel),
+              matching: find.byType(MusesGlassPanel),
             ),
-            mornye ? findsOneWidget : findsNothing,
+            muses ? findsOneWidget : findsNothing,
           );
           expect(find.text(_l10n.linkPairedSection), findsOneWidget);
           expect(harness.sessions.single.server.serverId, 'b');
@@ -495,9 +495,9 @@ void main() {
       }
 
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: asks the host at once when it takes requests',
+        '${muses ? 'Muses' : 'Material'}: asks the host at once when it takes requests',
         (tester) async {
-          final harness = await pumpPage(tester, mornye: mornye);
+          final harness = await pumpPage(tester, muses: muses);
           final hold = harness.pairing.requestHold = Completer<void>();
           harness.pairing.targets['10.0.0.3'] = linkTestTarget(
             'b',
@@ -530,9 +530,9 @@ void main() {
       );
 
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: a declined request offers Retry, not the waiting line',
+        '${muses ? 'Muses' : 'Material'}: a declined request offers Retry, not the waiting line',
         (tester) async {
-          final harness = await pumpPage(tester, mornye: mornye);
+          final harness = await pumpPage(tester, muses: muses);
           harness.pairing
             ..requestError = LinkPairingError.requestDenied
             ..targets['10.0.0.3'] = linkTestTarget(
@@ -564,9 +564,9 @@ void main() {
       );
 
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: Use PIN instead stops the request and asks for the PIN',
+        '${muses ? 'Muses' : 'Material'}: Use PIN instead stops the request and asks for the PIN',
         (tester) async {
-          final harness = await pumpPage(tester, mornye: mornye);
+          final harness = await pumpPage(tester, muses: muses);
           final hold = harness.pairing.requestHold = Completer<void>();
           harness.pairing.targets['10.0.0.3'] = linkTestTarget(
             'b',
@@ -594,9 +594,9 @@ void main() {
       );
 
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: Back while waiting cancels the pairing request',
+        '${muses ? 'Muses' : 'Material'}: Back while waiting cancels the pairing request',
         (tester) async {
-          final harness = await pumpPage(tester, mornye: mornye);
+          final harness = await pumpPage(tester, muses: muses);
           final hold = harness.pairing.requestHold = Completer<void>();
           harness.pairing.targets['10.0.0.3'] = linkTestTarget(
             'b',
@@ -665,9 +665,9 @@ void main() {
       await tester.pump();
     });
 
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: shares this phone with other phones',
+        '${muses ? 'Muses' : 'Material'}: shares this phone with other phones',
         (tester) async {
           tester.view.physicalSize = const Size(800, 2400);
           tester.view.devicePixelRatio = 1;
@@ -692,7 +692,7 @@ void main() {
                 ),
                 playbackPlayingProvider.overrideWithValue(false),
               ],
-              child: _app(const LinkSettingsPage(), mornye: mornye),
+              child: _app(const LinkSettingsPage(), muses: muses),
             ),
           );
           await _settle(tester);
@@ -804,11 +804,11 @@ void main() {
       await tester.pump();
     });
 
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: a tap beside Add by address keeps it',
+        '${muses ? 'Muses' : 'Material'}: a tap beside Add by address keeps it',
         (tester) async {
-          await pumpPage(tester, mornye: mornye);
+          await pumpPage(tester, muses: muses);
           final add = find.text(_l10n.linkAddManually);
           await tester.scrollUntilVisible(add, 300);
           await tester.ensureVisible(add);
@@ -858,9 +858,9 @@ void main() {
       await tester.pump();
     });
 
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: a host row shows its public address',
+        '${muses ? 'Muses' : 'Material'}: a host row shows its public address',
         (tester) async {
           SharedPreferences.setMockInitialValues({
             LinkClientStore.serversKey: jsonEncode([
@@ -897,7 +897,7 @@ void main() {
           await tester.pumpWidget(
             ProviderScope(
               overrides: LinkClientHarness().overrides,
-              child: _app(const LinkSettingsPage(), mornye: mornye),
+              child: _app(const LinkSettingsPage(), muses: muses),
             ),
           );
           await _settle(tester);
@@ -971,9 +971,9 @@ void main() {
       await tester.pump();
     });
 
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: the Transfers row follows transfers',
+        '${muses ? 'Muses' : 'Material'}: the Transfers row follows transfers',
         (tester) async {
           SharedPreferences.setMockInitialValues({
             LinkClientStore.serversKey: jsonEncode([
@@ -993,7 +993,7 @@ void main() {
           await tester.pumpWidget(
             ProviderScope(
               overrides: LinkClientHarness().overrides,
-              child: _app(const LinkSettingsPage(), mornye: mornye),
+              child: _app(const LinkSettingsPage(), muses: muses),
             ),
           );
           await _settle(tester);
@@ -1073,7 +1073,7 @@ void main() {
       );
 
       testWidgets(
-        '${mornye ? 'Mornye' : 'Material'}: Update metadata shows while the host is connected',
+        '${muses ? 'Muses' : 'Material'}: Update metadata shows while the host is connected',
         (tester) async {
           const server = LinkServerRecord(
             serverId: 'a',
@@ -1104,7 +1104,7 @@ void main() {
                 ...harness.overrides,
                 linkMetadataUpdaterProvider.overrideWithValue(updater),
               ],
-              child: _app(const LinkSettingsPage(), mornye: mornye),
+              child: _app(const LinkSettingsPage(), muses: muses),
             ),
           );
           await _settle(tester);

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/screens/settings/provider_priority_list_page.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/screens/settings/provider_priority_list_page.dart';
 
 class MetadataProviderPriorityPage extends StatelessWidget {
   const MetadataProviderPriorityPage({super.key});

@@ -4,19 +4,19 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/screens/extension_collection_screens.dart'
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/screens/extension_collection_screens.dart'
     show ExtensionAlbumScreen;
-import 'package:mornye/services/background_favorites.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_collections_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_media_identity.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/utils/playback_artwork.dart';
-import 'package:mornye/widgets/cached_cover_image.dart';
+import 'package:muses/services/background_favorites.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_collections_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_media_identity.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/utils/playback_artwork.dart';
+import 'package:muses/widgets/cached_cover_image.dart';
 
 const _source = 'network://nas/Album/song.flac';
 const _ref = 'network://nas/Album/cover.jpg';

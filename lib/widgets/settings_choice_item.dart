@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// A setting picked from a short list: a row with the chosen value that
 /// opens a choice sheet, or a pop-up button in the desktop Settings form.
@@ -39,7 +39,7 @@ class SettingsChoiceItem<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final index = choices.indexWhere((choice) => choice.value == selected);
-    if (MornyeSettingsForm.of(context)) {
+    if (MusesSettingsForm.of(context)) {
       return SettingsSearchTarget(
         label: title,
         child: SettingsFormChoiceRow(

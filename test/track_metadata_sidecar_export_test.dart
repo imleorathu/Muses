@@ -10,15 +10,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart'
     show FlutterSecureStorage;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/screens/track_metadata_screen.dart';
-import 'package:mornye/services/backend/native_backend_transport.dart';
-import 'package:mornye/services/backend/rust_ffi_backend.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/screens/track_metadata_screen.dart';
+import 'package:muses/services/backend/native_backend_transport.dart';
+import 'package:muses/services/backend/rust_ffi_backend.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/app_icon_finder.dart';
@@ -88,11 +88,11 @@ void main() {
 
   for (final scenario in [
     for (final desktop in [false, true])
-      for (final mornye in [false, true])
-        (desktop: desktop, mornye: mornye, saf: false, cached: false),
-    for (final mornye in [false, true])
-      (desktop: false, mornye: mornye, saf: true, cached: false),
-    (desktop: true, mornye: false, saf: false, cached: true),
+      for (final muses in [false, true])
+        (desktop: desktop, muses: muses, saf: false, cached: false),
+    for (final muses in [false, true])
+      (desktop: false, muses: muses, saf: true, cached: false),
+    (desktop: true, muses: false, saf: false, cached: true),
   ]) {
     testWidgets('imported file exports JPG and LRC: $scenario', (tester) async {
       final (directory, source) = (await tester.runAsync(() async {
@@ -158,7 +158,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       FlutterSecureStorage.setMockInitialValues({});
       debugDesktopPlatformOverride = scenario.desktop;
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       const paths = MethodChannel('plugins.flutter.io/path_provider');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -191,8 +191,8 @@ void main() {
         ProviderScope(
           overrides: [extensionProvider.overrideWith(_Extensions.new)],
           child: MaterialApp(
-            theme: scenario.mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: scenario.muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -219,7 +219,7 @@ void main() {
         ('Save Lyrics (.lrc)', 'lrc'),
       ]) {
         await tester.tap(
-          scenario.mornye
+          scenario.muses
               ? findByTooltip('Show menu')
               : findAppIcon(Icons.more_vert),
         );
@@ -325,7 +325,7 @@ void main() {
       FilePickerPlatform.instance = _FolderPicker(
         scenario.picks ? chosen.path : null,
       );
-      const channel = MethodChannel('com.zarz.mornye/backend');
+      const channel = MethodChannel('com.musesapp.muses/backend');
       const paths = MethodChannel('plugins.flutter.io/path_provider');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

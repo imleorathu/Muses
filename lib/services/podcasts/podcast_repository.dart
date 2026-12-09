@@ -4,12 +4,12 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/services/podcasts/podcast_database.dart';
-import 'package:mornye/services/podcasts/podcast_downloads.dart';
-import 'package:mornye/services/podcasts/podcast_feed_parser.dart';
-import 'package:mornye/services/podcasts/podcast_models.dart';
-import 'package:mornye/utils/ttl_cache.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/services/podcasts/podcast_database.dart';
+import 'package:muses/services/podcasts/podcast_downloads.dart';
+import 'package:muses/services/podcasts/podcast_feed_parser.dart';
+import 'package:muses/services/podcasts/podcast_models.dart';
+import 'package:muses/utils/ttl_cache.dart';
 
 /// One fetched answer.
 class PodcastResponse {

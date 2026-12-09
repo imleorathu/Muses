@@ -95,7 +95,7 @@ class _ArtistAlbumsPage extends StatelessWidget {
   }
 }
 
-/// Mornye's shelf title: the title itself opens the grid, marked by a chevron.
+/// Muses's shelf title: the title itself opens the grid, marked by a chevron.
 class _AlbumShelfChevronHeading extends StatelessWidget {
   const _AlbumShelfChevronHeading({
     required this.label,
@@ -126,7 +126,7 @@ class _AlbumShelfChevronHeading extends StatelessWidget {
             children: [
               Flexible(child: child),
               Icon(
-                mornyeArrowForward,
+                musesArrowForward,
                 size: 15,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -153,7 +153,7 @@ class _ArtistAlbumCell extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => MornyeZoomSource(
+  Widget build(BuildContext context) => MusesZoomSource(
     radius: 8,
     child: Semantics(
       button: true,

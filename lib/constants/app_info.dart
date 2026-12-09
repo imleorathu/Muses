@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 class AppInfo {
-  static const String version = '5.5.1';
-  static const String buildNumber = '182';
+  static const String version = '1.0.0';
+  static const String buildNumber = '1';
 
   static const String gitCommit = String.fromEnvironment('GIT_COMMIT');
   static String get shortGitCommit =>
@@ -15,21 +15,21 @@ class AppInfo {
   static String versionLabel({bool debug = kDebugMode}) =>
       debug ? 'Internal' : version;
 
-  static const String appName = 'Mornye';
+  static const String appName = 'Muses';
   static const String license = 'LGPL-3.0-only';
-  static const String copyright = '© 2026 Zarz Eleutherius';
+  static const String copyright =
+      '© 2026 Muses Contributors (derived from Mornye, LGPL-3.0-only)';
 
-  static const String mobileAuthor = 'zarzet';
+  static const String mobileAuthor = 'Muses';
 
-  static const String githubRepo = 'mornyeapp/Mornye';
-  static const String githubUrl = 'https://github.com/$githubRepo';
+  /// Configure these placeholders to enable standalone update/remote-config
+  /// infrastructure for Muses. Left empty so Muses never contacts upstream
+  /// Mornye servers.
+  static const String githubRepo = '';
+  static const String githubUrl = '';
+  static const String desktopGithubRepo = '';
+  static const String remoteConfigApiUrl = '';
 
-  /// Desktop packages are published here; the source stays in [githubRepo].
-  static const String desktopGithubRepo = 'mornyeapp/Mornye-Desktop';
-  // The server keeps the endpoint name from before the rename.
-  static const String remoteConfigApiUrl =
-      'https://api.zarz.moe/v1/spotiflac-mobile/config';
-
-  static const String kofiUrl = 'https://ko-fi.com/zarzet';
-  static const String githubSponsorsUrl = 'https://github.com/sponsors/zarzet/';
+  static const String kofiUrl = '';
+  static const String githubSponsorsUrl = '';
 }

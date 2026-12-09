@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/services/preference_blob_store.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/constants/app_info.dart';
+import 'package:muses/services/preference_blob_store.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('UpdateChecker');
 
@@ -259,9 +259,10 @@ class UpdateChecker {
   });
 
   Future<({String body, bool verified})?> _fetchReleasesBody() async {
+    final repo = _releaseRepo;
+    if (repo.isEmpty) return null;
     final prefs = await SharedPreferences.getInstance();
     final cached = (await _cache.read(prefs)).values;
-    final repo = _releaseRepo;
     // A list saved before the desktop repository split (no repo recorded) is
     // the main repository's.
     final cachedRepo = cached[_cachedRepoKey] as String? ?? AppInfo.githubRepo;

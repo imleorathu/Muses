@@ -2,21 +2,21 @@ import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/player_track_navigation.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart';
-import 'package:mornye/widgets/mornye_player_actions_sheet.dart';
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_actions.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_state.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
-import 'package:mornye/widgets/song_share_sheet.dart';
+import 'package:muses/controllers/player_track_navigation.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/muses_context_menu.dart';
+import 'package:muses/widgets/muses_player_actions_sheet.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/player_kinds/player_kind_actions.dart';
+import 'package:muses/widgets/player_kinds/player_kind_state.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/widgets/song_share_sheet.dart';
 
-/// The menu a held Mornye mini player opens: what is playing, over the
+/// The menu a held Muses mini player opens: what is playing, over the
 /// actions that need no player screen. [bounds] is the bar on screen,
 /// [onLift] hides the bar while its card is up, and [onOpenPlayer] opens
 /// the full player, as a tap on the preview does.
@@ -31,12 +31,12 @@ Future<void> showMiniPlayerHoldMenu(
   final kind = mediaKindOf(mediaItem);
   final colorScheme = Theme.of(context).colorScheme;
   final subtitle = playerSubtitle(context, ref, mediaItem, listen: false);
-  final action = await showMornyeContextMenu<String>(
+  final action = await showMusesContextMenu<String>(
     context: context,
     anchor: bounds,
     onLift: bounds == null ? null : onLift,
     preview: Builder(
-      builder: (previewContext) => MornyeMenuPreview(
+      builder: (previewContext) => MusesMenuPreview(
         // The bar's own picture is there from the first frame; the sharper
         // one draws over it once decoded.
         cover: Stack(
@@ -138,13 +138,13 @@ class _MiniPlayerHoldMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final kind = mediaKindOf(mediaItem);
-    MornyeMenuAction action(
+    MusesMenuAction action(
       String value,
       String label,
       IconData icon, {
       String? subtitle,
       bool selected = false,
-    }) => MornyeMenuAction(
+    }) => MusesMenuAction(
       icon: icon,
       label: label,
       subtitle: subtitle,
@@ -152,8 +152,8 @@ class _MiniPlayerHoldMenu extends ConsumerWidget {
       onPressed: () => Navigator.of(context).pop(value),
     );
     if (!kind.isSong) {
-      return MornyeContextMenu(
-        groups: [mornyePlayerKindActions(context, ref, mediaItem, kind)],
+      return MusesContextMenu(
+        groups: [musesPlayerKindActions(context, ref, mediaItem, kind)],
       );
     }
     final track = ref.watch(playerCollectionTrackProvider(mediaItem)).value;
@@ -164,11 +164,11 @@ class _MiniPlayerHoldMenu extends ConsumerWidget {
     );
     final album = (mediaItem.album ?? '').trim();
     final artist = (mediaItem.artist ?? '').trim();
-    return MornyeContextMenu(
+    return MusesContextMenu(
       quickActions: [
         action(
           'favorite',
-          loved ? l10n.mornyeFavorited : l10n.mornyeFavorite,
+          loved ? l10n.musesFavorited : l10n.musesFavorite,
           CupertinoIcons.star_fill,
           selected: loved,
         ),
@@ -193,7 +193,7 @@ class _MiniPlayerHoldMenu extends ConsumerWidget {
           if (artist.isNotEmpty)
             action(
               'artist',
-              l10n.mornyeGoToArtist,
+              l10n.musesGoToArtist,
               CupertinoIcons.mic,
               subtitle: artist,
             ),

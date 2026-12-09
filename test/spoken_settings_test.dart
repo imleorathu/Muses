@@ -4,24 +4,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/audiobooks/audiobooks_screen.dart';
-import 'package:mornye/screens/podcasts/podcasts_screen.dart';
-import 'package:mornye/screens/settings/playback_settings_page.dart';
-import 'package:mornye/screens/radio_tab.dart';
-import 'package:mornye/screens/settings/podcasts_settings_page.dart';
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/audiobooks/audiobooks_screen.dart';
+import 'package:muses/screens/podcasts/podcasts_screen.dart';
+import 'package:muses/screens/settings/playback_settings_page.dart';
+import 'package:muses/screens/radio_tab.dart';
+import 'package:muses/screens/settings/podcasts_settings_page.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/settings_search_catalog.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 class _Library extends LocalLibraryNotifier {
   @override
@@ -36,7 +36,7 @@ class _Extensions extends ExtensionNotifier {
 Future<ProviderContainer> _pump(
   WidgetTester tester,
   Widget page, {
-  bool mornye = false,
+  bool muses = false,
   AppSettings settings = const AppSettings(),
   bool permission = true,
   int downloadsSize = 0,
@@ -67,7 +67,7 @@ Future<ProviderContainer> _pump(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: page,
@@ -102,8 +102,8 @@ Future<AppLocalizations> _l10n(WidgetTester tester) async {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    final style = mornye ? 'Mornye' : 'Material';
+  for (final muses in [false, true]) {
+    final style = muses ? 'Muses' : 'Material';
 
     testWidgets('the podcast switches write their settings ($style)', (
       tester,
@@ -111,7 +111,7 @@ void main() {
       final container = await _pump(
         tester,
         const PodcastsSettingsPage(),
-        mornye: mornye,
+        muses: muses,
       );
       AppSettings settings() => container.read(settingsProvider);
       expect(settings().podcastAutoRefresh, isTrue);
@@ -136,7 +136,7 @@ void main() {
       final container = await _pump(
         tester,
         const PodcastsSettingsPage(),
-        mornye: mornye,
+        muses: muses,
         settings: const AppSettings(localLibraryPath: '/music'),
         folders: [
           (folder: '/music/shows', label: '/music/shows'),
@@ -145,7 +145,7 @@ void main() {
       );
       AppSettings settings() => container.read(settingsProvider);
       expect(
-        find.text('Inside the app, where only Mornye plays them'),
+        find.text('Inside the app, where only Muses plays them'),
         findsOne,
       );
 
@@ -173,14 +173,14 @@ void main() {
       final container = await _pump(
         tester,
         const PodcastsSettingsPage(),
-        mornye: mornye,
+        muses: muses,
       );
       AppSettings settings() => container.read(settingsProvider);
       expect(settings().showsRadioTab, isFalse);
       // Only a Material phone gives the tab Settings' place in the bar.
       expect(
         find.textContaining('profile button'),
-        mornye ? findsNothing : findsOneWidget,
+        muses ? findsNothing : findsOneWidget,
       );
 
       await _tap(tester, 'Radio tab');
@@ -200,7 +200,7 @@ void main() {
       final container = await _pump(
         tester,
         const PodcastsSettingsPage(),
-        mornye: mornye,
+        muses: muses,
         permission: false,
         asked: asked,
       );
@@ -264,8 +264,8 @@ void main() {
       });
       await _pump(
         tester,
-        const Scaffold(body: MornyeSettingsForm(child: PodcastsSettingsPage())),
-        mornye: true,
+        const Scaffold(body: MusesSettingsForm(child: PodcastsSettingsPage())),
+        muses: true,
         settings: const AppSettings(showRadioTab: true),
       );
       await _tap(tester, row);
@@ -277,13 +277,13 @@ void main() {
     });
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('Playback sets the skips and the resume rewind '
-        '(${mornye ? 'Mornye' : 'Material'})', (tester) async {
+        '(${muses ? 'Muses' : 'Material'})', (tester) async {
       final container = await _pump(
         tester,
         const PlaybackSettingsPage(),
-        mornye: mornye,
+        muses: muses,
       );
       AppSettings settings() => container.read(settingsProvider);
       expect(settings().skipBackSeconds, 15);

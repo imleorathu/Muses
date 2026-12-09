@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
 
 class AppSettingsPage extends ConsumerWidget {
   const AppSettingsPage({super.key});
@@ -24,7 +24,7 @@ class AppSettingsPage extends ConsumerWidget {
     );
     final colorScheme = Theme.of(context).colorScheme;
 
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: PopScope(
         canPop: true,
         child: Scaffold(
@@ -42,7 +42,7 @@ class AppSettingsPage extends ConsumerWidget {
                     description: context.l10n.optionsStartupTabSubtitle,
                     labels: {
                       StartupTab.home.name: context.l10n.navHome,
-                      StartupTab.search.name: context.l10n.mornyeSearch,
+                      StartupTab.search.name: context.l10n.musesSearch,
                       StartupTab.library.name: context.l10n.navLibrary,
                       if (settings.showsRadioTab)
                         StartupTab.radio.name: context.l10n.navRadio,

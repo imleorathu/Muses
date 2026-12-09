@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/services/native_file_hash.dart';
-import 'package:mornye/services/update_checker.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/services/native_file_hash.dart';
+import 'package:muses/services/update_checker.dart';
+import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('DesktopUpdater');
 
@@ -104,7 +104,7 @@ class DesktopUpdater {
       final directory =
           _downloadDirectory ??
           Directory(
-            p.join((await getTemporaryDirectory()).path, 'mornye-update'),
+            p.join((await getTemporaryDirectory()).path, 'muses-update'),
           );
       await directory.create(recursive: true);
       final target = File(p.join(directory.path, assetName));

@@ -1,14 +1,14 @@
 import 'package:audio_service/audio_service.dart' show PlaybackState;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/cover_store.dart';
-import 'package:mornye/services/link/desktop/link_phone_playback.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/playback_seek_preview.dart';
-import 'package:mornye/widgets/mornye_player_slider.dart';
-import 'package:mornye/widgets/playback_seek_slider.dart';
+import 'package:muses/services/cover_store.dart';
+import 'package:muses/services/link/desktop/link_phone_playback.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/playback_seek_preview.dart';
+import 'package:muses/widgets/muses_player_slider.dart';
+import 'package:muses/widgets/playback_seek_slider.dart';
 
 void main() {
   const song = TrackRef(
@@ -27,9 +27,9 @@ void main() {
     index: 0,
   );
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'phone seek never returns to the old desktop slider position ($mornye)',
+      'phone seek never returns to the old desktop slider position ($muses)',
       (tester) async {
         var nowMs = 0;
         final playback = LinkPhonePlayback(
@@ -52,8 +52,8 @@ void main() {
         playback.show(at(34));
         await tester.pumpWidget(
           MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.light)
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
                 : AppTheme.light(),
             home: Scaffold(
               body: StreamBuilder<PlaybackState>(
@@ -77,9 +77,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        if (mornye) {
-          final slider = tester.widget<MornyePlayerSlider>(
-            find.byType(MornyePlayerSlider),
+        if (muses) {
+          final slider = tester.widget<MusesPlayerSlider>(
+            find.byType(MusesPlayerSlider),
           );
           slider.onChangeStart!(38000);
           slider.onChanged(38000);
@@ -103,9 +103,9 @@ void main() {
           '38',
         );
         expect(
-          mornye
+          muses
               ? tester
-                    .widget<MornyePlayerSlider>(find.byType(MornyePlayerSlider))
+                    .widget<MusesPlayerSlider>(find.byType(MusesPlayerSlider))
                     .value
               : tester.widget<Slider>(find.byType(Slider)).value,
           38000,

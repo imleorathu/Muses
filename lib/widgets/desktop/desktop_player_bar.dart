@@ -8,60 +8,60 @@ import 'package:flutter/gestures.dart'
     show PointerDeviceKind, kPrimaryMouseButton;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/song_lyrics_offset_provider.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/player_artwork_theme.dart';
-import 'package:mornye/services/cast_output.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
-import 'package:mornye/services/playback_deck.dart' show playbackOutputVolume;
-import 'package:mornye/utils/audio_quality_badge_policy.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/utils/lyrics_timeline.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/utils/text_direction.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/audio_quality_badges.dart';
-import 'package:mornye/widgets/cast_device_picker.dart';
-import 'package:mornye/widgets/desktop/desktop_commands.dart';
-import 'package:mornye/widgets/desktop/desktop_cast_button.dart';
-import 'package:mornye/widgets/desktop/desktop_downloads_button.dart';
-import 'package:mornye/widgets/desktop/desktop_inspector.dart';
-import 'package:mornye/widgets/desktop/desktop_now_playing.dart'
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/song_lyrics_offset_provider.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/player_artwork_theme.dart';
+import 'package:muses/services/cast_output.dart';
+import 'package:muses/services/link/desktop/link_desktop_host.dart';
+import 'package:muses/services/playback_deck.dart' show playbackOutputVolume;
+import 'package:muses/utils/audio_quality_badge_policy.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/utils/lyrics_timeline.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/utils/text_direction.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/audio_quality_badges.dart';
+import 'package:muses/widgets/cast_device_picker.dart';
+import 'package:muses/widgets/desktop/desktop_commands.dart';
+import 'package:muses/widgets/desktop/desktop_cast_button.dart';
+import 'package:muses/widgets/desktop/desktop_downloads_button.dart';
+import 'package:muses/widgets/desktop/desktop_inspector.dart';
+import 'package:muses/widgets/desktop/desktop_now_playing.dart'
     show DesktopPlayerMenuExtra, showDesktopPlayerMoreMenu;
-import 'package:mornye/widgets/desktop/desktop_link_devices_button.dart';
-import 'package:mornye/widgets/desktop/desktop_row_ink.dart';
-import 'package:mornye/widgets/desktop/track_table.dart'
+import 'package:muses/widgets/desktop/desktop_link_devices_button.dart';
+import 'package:muses/widgets/desktop/desktop_row_ink.dart';
+import 'package:muses/widgets/desktop/track_table.dart'
     show LibraryExplicitBadge;
-import 'package:mornye/widgets/desktop/desktop_window.dart';
-import 'package:mornye/widgets/desktop/desktop_volume_scroll.dart';
-import 'package:mornye/widgets/connected_icon_buttons.dart';
-import 'package:mornye/widgets/expressive_playback_transport.dart';
-import 'package:mornye/widgets/link/link_devices_sheet.dart';
-import 'package:mornye/widgets/lossless_mark.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart' show mornyeMenuAnchor;
-import 'package:mornye/widgets/mornye_playback_button.dart';
-import 'package:mornye/widgets/mornye_player_background.dart';
-import 'package:mornye/widgets/mornye_player_favorite_button.dart'
+import 'package:muses/widgets/desktop/desktop_window.dart';
+import 'package:muses/widgets/desktop/desktop_volume_scroll.dart';
+import 'package:muses/widgets/connected_icon_buttons.dart';
+import 'package:muses/widgets/expressive_playback_transport.dart';
+import 'package:muses/widgets/link/link_devices_sheet.dart';
+import 'package:muses/widgets/lossless_mark.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/muses_context_menu.dart' show musesMenuAnchor;
+import 'package:muses/widgets/muses_playback_button.dart';
+import 'package:muses/widgets/muses_player_background.dart';
+import 'package:muses/widgets/muses_player_favorite_button.dart'
     show togglePlayerItemLoved, watchPlayerItemLoved;
-import 'package:mornye/widgets/overflow_marquee.dart';
-import 'package:mornye/widgets/player_artwork.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_state.dart';
-import 'package:mornye/widgets/player_kinds/player_kind_widgets.dart';
-import 'package:mornye/widgets/player_lyrics.dart';
-import 'package:mornye/widgets/player_playback_controls.dart';
-import 'package:mornye/widgets/player_track_crossfade.dart';
-import 'package:mornye/widgets/player_volume_control.dart';
-import 'package:mornye/widgets/playback_seek_slider.dart';
+import 'package:muses/widgets/overflow_marquee.dart';
+import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/widgets/player_kinds/player_kind_state.dart';
+import 'package:muses/widgets/player_kinds/player_kind_widgets.dart';
+import 'package:muses/widgets/player_lyrics.dart';
+import 'package:muses/widgets/player_playback_controls.dart';
+import 'package:muses/widgets/player_track_crossfade.dart';
+import 'package:muses/widgets/player_volume_control.dart';
+import 'package:muses/widgets/playback_seek_slider.dart';
 
 part 'desktop_mini_player.dart';
 
@@ -77,7 +77,7 @@ final desktopPlayerDismissed = ValueNotifier<bool>(false);
 ///
 /// Material docks an 80dp bar along the bottom of the window, on the
 /// `surfaceContainer` fill of the current artwork's scheme
-/// ([PlayerArtworkTheme]). Mornye draws a glass capsule that the shell
+/// ([PlayerArtworkTheme]). Muses draws a glass capsule that the shell
 /// floats over the bottom of the content pane: shuffle and transport, a
 /// center display with the track and its progress, then lyrics, Up Next,
 /// downloads and volume.
@@ -86,17 +86,17 @@ class DesktopPlayerBar extends ConsumerWidget {
 
   static const double materialHeight = 80;
 
-  /// Height of the Mornye capsule.
-  static const double mornyeHeight = 54;
+  /// Height of the Muses capsule.
+  static const double musesHeight = 54;
 
-  /// Space between the Mornye capsule and the bottom of the window.
+  /// Space between the Muses capsule and the bottom of the window.
   static const double floatingMargin = 19;
 
   /// Bottom padding the content pane gives its pages, so their last rows
   /// scroll clear of the floating capsule with a margin above it.
-  static const double floatingInset = mornyeHeight + floatingMargin + 12;
+  static const double floatingInset = musesHeight + floatingMargin + 12;
 
-  /// Width of the Mornye capsule in a content pane [paneWidth] wide: a fixed
+  /// Width of the Muses capsule in a content pane [paneWidth] wide: a fixed
   /// 700, as the reference app's edge to edge, never closer than 12 to the
   /// pane's sides.
   static double floatingWidth(double paneWidth) =>
@@ -106,8 +106,8 @@ class DesktopPlayerBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(playerUiEnabledProvider)) return const SizedBox.shrink();
     final mediaItem = ref.watch(currentMediaItemProvider).value;
-    return context.isMornye
-        ? _OpaqueLabels(child: _MornyePlayerBar(mediaItem: mediaItem))
+    return context.isMuses
+        ? _OpaqueLabels(child: _MusesPlayerBar(mediaItem: mediaItem))
         // The bar takes the track's artwork scheme; the downloads popover
         // it hosts keeps the app scheme. Only the fill fades: moving the
         // whole scheme rebuilt the bar on every frame of a song change.
@@ -285,12 +285,12 @@ class _MaterialTransportRow extends StatelessWidget {
   }
 }
 
-/// The Mornye capsule: shuffle, transport and repeat, the center display,
+/// The Muses capsule: shuffle, transport and repeat, the center display,
 /// then downloads, lyrics, Up Next and a volume button whose slider opens in
 /// a popover. Its buttons take macOS
 /// toolbar sizes rather than touch sizes.
-class _MornyePlayerBar extends StatelessWidget {
-  const _MornyePlayerBar({required this.mediaItem});
+class _MusesPlayerBar extends StatelessWidget {
+  const _MusesPlayerBar({required this.mediaItem});
 
   final MediaItem? mediaItem;
 
@@ -298,9 +298,9 @@ class _MornyePlayerBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final loaded = mediaItem != null;
     return SizedBox(
-      height: DesktopPlayerBar.mornyeHeight,
-      child: MornyeGlassPanel(
-        radius: DesktopPlayerBar.mornyeHeight / 2,
+      height: DesktopPlayerBar.musesHeight,
+      child: MusesGlassPanel(
+        radius: DesktopPlayerBar.musesHeight / 2,
         highlightBorder: true,
         highlightIntensity: 0.5,
         child: IconButtonTheme(
@@ -322,8 +322,8 @@ class _MornyePlayerBar extends StatelessWidget {
                 _KindStepButton(
                   next: false,
                   enabled: loaded,
-                  song: _MornyeModeButton(
-                    mode: _MornyeMode.shuffle,
+                  song: _MusesModeButton(
+                    mode: _MusesMode.shuffle,
                     enabled: loaded,
                   ),
                 ),
@@ -331,14 +331,14 @@ class _MornyePlayerBar extends StatelessWidget {
                 _KindStepButton(
                   next: true,
                   enabled: loaded,
-                  song: _MornyeModeButton(
-                    mode: _MornyeMode.repeat,
+                  song: _MusesModeButton(
+                    mode: _MusesMode.repeat,
                     enabled: loaded,
                   ),
                 ),
                 // The artwork starts 17.5 pt after repeat.
                 const SizedBox(width: 11),
-                Expanded(child: _MornyeLcd(mediaItem: mediaItem)),
+                Expanded(child: _MusesLcd(mediaItem: mediaItem)),
                 const SizedBox(width: 8),
                 _TrailingControls(enabled: loaded),
               ],
@@ -350,14 +350,14 @@ class _MornyePlayerBar extends StatelessWidget {
   }
 }
 
-enum _MornyeMode { shuffle, repeat }
+enum _MusesMode { shuffle, repeat }
 
 /// Shuffle or repeat in the capsule: small secondary glyphs, accent while
 /// on, and dimmed while nothing is loaded.
-class _MornyeModeButton extends ConsumerWidget {
-  const _MornyeModeButton({required this.mode, required this.enabled});
+class _MusesModeButton extends ConsumerWidget {
+  const _MusesModeButton({required this.mode, required this.enabled});
 
-  final _MornyeMode mode;
+  final _MusesMode mode;
   final bool enabled;
 
   @override
@@ -370,7 +370,7 @@ class _MornyeModeButton extends ConsumerWidget {
     late final String tooltip;
     late final VoidCallback onPressed;
     switch (mode) {
-      case _MornyeMode.shuffle:
+      case _MusesMode.shuffle:
         selected = ref.watch(
           playbackStateProvider.select(
             (state) => state.value?.shuffleMode == AudioServiceShuffleMode.all,
@@ -381,7 +381,7 @@ class _MornyeModeButton extends ConsumerWidget {
             ? l10n.nowPlayingShuffleOn
             : l10n.nowPlayingPlayInOrder;
         onPressed = () => controller.setShuffle(!selected);
-      case _MornyeMode.repeat:
+      case _MusesMode.repeat:
         final repeatMode = ref.watch(
           playbackStateProvider.select(
             (state) => state.value?.repeatMode ?? AudioServiceRepeatMode.none,
@@ -428,7 +428,7 @@ class _MornyeModeButton extends ConsumerWidget {
                   ),
                   child: const SizedBox.square(dimension: 24),
                 ),
-              MornyePlaybackButton(
+              MusesPlaybackButton(
                 key: ValueKey('desktop-player-${mode.name}'),
                 icon: icon,
                 tooltip: tooltip,
@@ -626,7 +626,7 @@ class _Transport extends ConsumerWidget {
         ? controller.skipForward
         : controller.next;
 
-    if (context.isMornye) {
+    if (context.isMuses) {
       // The transport sizes its own buttons, not the capsule's 37pt ones.
       return IconButtonTheme(
         data: IconButtonThemeData(
@@ -639,7 +639,7 @@ class _Transport extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            MornyePlaybackButton(
+            MusesPlaybackButton(
               icon: skip != null
                   ? SkipSecondsIcon.cupertinoGlyph(skip.back, forward: false)
                   : CupertinoIcons.backward_fill,
@@ -656,7 +656,7 @@ class _Transport extends ConsumerWidget {
               pressDiameter: 31,
               onPressed: onPrevious,
             ),
-            MornyePlaybackButton(
+            MusesPlaybackButton(
               icon: isPlaying
                   ? CupertinoIcons.pause_fill
                   : CupertinoIcons.play_fill,
@@ -677,7 +677,7 @@ class _Transport extends ConsumerWidget {
               glyphOffset: const Offset(1.25, 0),
               onPressed: onPlayPause,
             ),
-            MornyePlaybackButton(
+            MusesPlaybackButton(
               icon: skip != null
                   ? SkipSecondsIcon.cupertinoGlyph(skip.forward, forward: true)
                   : CupertinoIcons.forward_fill,
@@ -787,7 +787,7 @@ class _KindStepButton extends ConsumerWidget {
     final controller = ref.read(musicPlayerControllerProvider);
     final l10n = context.l10n;
     final chapters = ref.watch(playerChaptersProvider).isNotEmpty;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final tooltip = desktopTooltip(
       context,
       next
@@ -800,10 +800,10 @@ class _KindStepButton extends ConsumerWidget {
         next ? 'desktop-player-step-next' : 'desktop-player-step-previous',
       ),
       tooltip: tooltip,
-      iconSize: mornye ? 15 : 20,
+      iconSize: muses ? 15 : 20,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
       icon: AppIcon(
-        mornye
+        muses
             ? (next
                   ? CupertinoIcons.forward_end_fill
                   : CupertinoIcons.backward_end_fill)
@@ -829,7 +829,7 @@ class _SeekRow extends ConsumerWidget {
 
   final MediaItem? mediaItem;
 
-  /// The Mornye LCD's thin bar with a small thumb.
+  /// The Muses LCD's thin bar with a small thumb.
   final bool dense;
 
   // Time runs left to right in right-to-left layouts too.
@@ -844,7 +844,7 @@ class _SeekRow extends ConsumerWidget {
   Widget _buildRow(BuildContext context, WidgetRef ref) {
     final item = mediaItem;
     final colorScheme = Theme.of(context).colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final kind = mediaKindOf(item);
     // A station has no length to seek in.
     // The LCD keeps its on-air line alone.
@@ -875,10 +875,10 @@ class _SeekRow extends ConsumerWidget {
     final slider = SliderTheme(
       data: SliderTheme.of(context).copyWith(
         trackHeight: dense ? 3 : 4,
-        activeTrackColor: mornye
+        activeTrackColor: muses
             ? colorScheme.onSurface.withValues(alpha: 0.85)
             : colorScheme.primary,
-        inactiveTrackColor: mornye
+        inactiveTrackColor: muses
             ? colorScheme.onSurface.withValues(alpha: 0.16)
             : colorScheme.secondaryContainer,
         thumbColor: dense ? colorScheme.onSurface : colorScheme.primary,
@@ -903,7 +903,7 @@ class _SeekRow extends ConsumerWidget {
         Expanded(child: slider),
         const SizedBox(width: 8),
         Text(
-          mornye
+          muses
               ? '-${clock(duration.inSeconds - elapsed)}'
               : clock(duration.inSeconds),
           style: timeStyle,
@@ -913,21 +913,21 @@ class _SeekRow extends ConsumerWidget {
   }
 }
 
-/// The Mornye center display: artwork, then the title and artist aligned
+/// The Muses center display: artwork, then the title and artist aligned
 /// over a thin progress bar. Clicking the artwork or text opens Now
 /// Playing. With nothing loaded it shows a music glyph.
-class _MornyeLcd extends StatefulWidget {
-  const _MornyeLcd({required this.mediaItem});
+class _MusesLcd extends StatefulWidget {
+  const _MusesLcd({required this.mediaItem});
 
   static const double _artworkSize = 34;
 
   final MediaItem? mediaItem;
 
   @override
-  State<_MornyeLcd> createState() => _MornyeLcdState();
+  State<_MusesLcd> createState() => _MusesLcdState();
 }
 
-class _MornyeLcdState extends State<_MornyeLcd> {
+class _MusesLcdState extends State<_MusesLcd> {
   /// The pointer over the LCD shows the title's favorite star.
   final _hovered = ValueNotifier(false);
 
@@ -955,7 +955,7 @@ class _MornyeLcdState extends State<_MornyeLcd> {
       );
     }
     // Made outside the LayoutBuilder, so a resize frame only lays them out.
-    final lines = _MornyeLcdLines(mediaItem: item, hovered: _hovered);
+    final lines = _MusesLcdLines(mediaItem: item, hovered: _hovered);
     // Artwork and left-aligned lines centered on the capsule, as the
     // reference app's, with a hairline progress track under them from the
     // artwork's edge.
@@ -972,10 +972,10 @@ class _MornyeLcdState extends State<_MornyeLcd> {
             // nothing in the reference.
             child: Row(
               children: [
-                _MornyeLcdArtwork(
+                _MusesLcdArtwork(
                   child: _Artwork(
                     mediaItem: item,
-                    size: _MornyeLcd._artworkSize,
+                    size: _MusesLcd._artworkSize,
                     radius: 5,
                   ),
                 ),
@@ -994,7 +994,7 @@ class _MornyeLcdState extends State<_MornyeLcd> {
                     ),
                   ),
                 ),
-                _MornyeLcdTrailing(mediaItem: item),
+                _MusesLcdTrailing(mediaItem: item),
               ],
             ),
           ),
@@ -1020,16 +1020,16 @@ class _MornyeLcdState extends State<_MornyeLcd> {
 /// whose dots end 10pt before the progress track. More holds the song's
 /// actions and the bar's own: downloads, the mini player and, while paused,
 /// dismiss.
-class _MornyeLcdTrailing extends ConsumerStatefulWidget {
-  const _MornyeLcdTrailing({required this.mediaItem});
+class _MusesLcdTrailing extends ConsumerStatefulWidget {
+  const _MusesLcdTrailing({required this.mediaItem});
 
   final MediaItem mediaItem;
 
   @override
-  ConsumerState<_MornyeLcdTrailing> createState() => _MornyeLcdTrailingState();
+  ConsumerState<_MusesLcdTrailing> createState() => _MusesLcdTrailingState();
 }
 
-class _MornyeLcdTrailingState extends ConsumerState<_MornyeLcdTrailing> {
+class _MusesLcdTrailingState extends ConsumerState<_MusesLcdTrailing> {
   final _metadata = PlayerMetadataController();
 
   @override
@@ -1039,7 +1039,7 @@ class _MornyeLcdTrailingState extends ConsumerState<_MornyeLcdTrailing> {
   }
 
   @override
-  void didUpdateWidget(_MornyeLcdTrailing oldWidget) {
+  void didUpdateWidget(_MusesLcdTrailing oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.mediaItem.id != widget.mediaItem.id) _load();
   }
@@ -1063,7 +1063,7 @@ class _MornyeLcdTrailingState extends ConsumerState<_MornyeLcdTrailing> {
 
   void _openMore(BuildContext button, {required bool canDismiss}) {
     final l10n = context.l10n;
-    final box = mornyeMenuAnchor(button);
+    final box = musesMenuAnchor(button);
     final cast = CastOutput.instance;
     unawaited(
       showDesktopPlayerMoreMenu(
@@ -1152,16 +1152,16 @@ class _MornyeLcdTrailingState extends ConsumerState<_MornyeLcdTrailing> {
 
 /// The LCD's artwork, which grows by a tenth under the pointer and shows
 /// that a click opens Now Playing.
-class _MornyeLcdArtwork extends StatefulWidget {
-  const _MornyeLcdArtwork({required this.child});
+class _MusesLcdArtwork extends StatefulWidget {
+  const _MusesLcdArtwork({required this.child});
 
   final Widget child;
 
   @override
-  State<_MornyeLcdArtwork> createState() => _MornyeLcdArtworkState();
+  State<_MusesLcdArtwork> createState() => _MusesLcdArtworkState();
 }
 
-class _MornyeLcdArtworkState extends State<_MornyeLcdArtwork> {
+class _MusesLcdArtworkState extends State<_MusesLcdArtwork> {
   bool _hovered = false;
 
   @override
@@ -1169,7 +1169,7 @@ class _MornyeLcdArtworkState extends State<_MornyeLcdArtwork> {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     // A hover: the fast spring for the lift. Measured on the reference, the
     // overlay comes in over 300ms and leaves over 250.
-    final lift = MornyeMotion.fast;
+    final lift = MusesMotion.fast;
     final fade = reduceMotion
         ? const AppMotionSpec(Duration.zero, Curves.linear)
         : _hovered
@@ -1241,8 +1241,8 @@ class _MornyeLcdArtworkState extends State<_MornyeLcdArtwork> {
 
 /// The display's title and "artist · album" line, both left-aligned.
 /// A line too long for the capsule scrolls twice, then rests at its start.
-class _MornyeLcdLines extends ConsumerWidget {
-  const _MornyeLcdLines({required this.mediaItem, required this.hovered});
+class _MusesLcdLines extends ConsumerWidget {
+  const _MusesLcdLines({required this.mediaItem, required this.hovered});
 
   final MediaItem mediaItem;
   final ValueListenable<bool> hovered;
@@ -1295,7 +1295,7 @@ class _MornyeLcdLines extends ConsumerWidget {
                 ),
               ),
               if (mediaKindOf(mediaItem).isSong)
-                _MornyeLcdFavorite(mediaItem: mediaItem, hovered: hovered),
+                _MusesLcdFavorite(mediaItem: mediaItem, hovered: hovered),
             ],
           ),
           // The capsule has two lines: while the desktop follows a phone,
@@ -1330,8 +1330,8 @@ class _MornyeLcdLines extends ConsumerWidget {
 /// The title's favorite star, as the reference app's LCD: a dim outline
 /// that shows at once while the pointer is over the LCD. A loved song keeps
 /// a filled star.
-class _MornyeLcdFavorite extends ConsumerWidget {
-  const _MornyeLcdFavorite({required this.mediaItem, required this.hovered});
+class _MusesLcdFavorite extends ConsumerWidget {
+  const _MusesLcdFavorite({required this.mediaItem, required this.hovered});
 
   final MediaItem mediaItem;
   final ValueListenable<bool> hovered;
@@ -1377,11 +1377,11 @@ class _MornyeLcdFavorite extends ConsumerWidget {
 /// Lyrics and Up Next, which toggle the trailing inspector, downloads, and
 /// volume. Material fills its third of the bar, with phones and downloads
 /// after Up Next and then the volume slider, and paused local playback adds
-/// a dismiss button. The Mornye capsule, as the reference app's, has only
+/// a dismiss button. The Muses capsule, as the reference app's, has only
 /// phones, lyrics, Up Next and a volume button whose slider grows in a pill
 /// over lyrics and Up Next; downloads, the mini player, dismiss and Cast are
 /// in the LCD's More.
-/// The phones button shows only while a phone is connected over Mornye Link.
+/// The phones button shows only while a phone is connected over Muses Link.
 class _TrailingControls extends ConsumerWidget {
   const _TrailingControls({required this.enabled, this.appTheme});
 
@@ -1398,7 +1398,7 @@ class _TrailingControls extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!context.isMornye) {
+    if (!context.isMuses) {
       return _buildMaterial(
         context,
         ref,
@@ -1409,7 +1409,7 @@ class _TrailingControls extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const DesktopLinkDevicesButton(),
-        _MornyeVolume(
+        _MusesVolume(
           covered: ValueListenableBuilder<DesktopInspectorPanel?>(
             valueListenable: desktopInspectorPanel,
             builder: (context, panel, _) => Row(
@@ -1499,7 +1499,7 @@ class _TrailingControls extends ConsumerWidget {
     DesktopInspectorPanel? panel, {
     required bool lyrics,
   }) {
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final l10n = context.l10n;
     return [
       // A station or talk has no lyrics.
@@ -1514,7 +1514,7 @@ class _TrailingControls extends ConsumerWidget {
             l10n.nowPlayingTabLyrics,
             DesktopCommand.lyrics,
           ),
-          icon: mornye ? CupertinoIcons.quote_bubble : Icons.lyrics_outlined,
+          icon: muses ? CupertinoIcons.quote_bubble : Icons.lyrics_outlined,
         ),
       _InspectorToggle(
         key: const ValueKey('desktop-player-up-next'),
@@ -1526,7 +1526,7 @@ class _TrailingControls extends ConsumerWidget {
           l10n.nowPlayingUpNext,
           DesktopCommand.upNext,
         ),
-        icon: mornye ? CupertinoIcons.list_bullet : Icons.queue_music,
+        icon: muses ? CupertinoIcons.list_bullet : Icons.queue_music,
       ),
     ];
   }
@@ -1577,21 +1577,21 @@ class _ExpoOut extends Curve {
       (1 - math.exp(-6 * t)) / (1 - math.exp(-6));
 }
 
-/// The Mornye capsule's volume, as the reference app's: pressing the
+/// The Muses capsule's volume, as the reference app's: pressing the
 /// speaker grows a glass pill with the slider leftward over [covered],
 /// which fades out under it, and the pill folds once the pointer leaves.
 /// A click on the speaker while the pill is open mutes or unmutes.
-class _MornyeVolume extends ConsumerStatefulWidget {
-  const _MornyeVolume({required this.covered});
+class _MusesVolume extends ConsumerStatefulWidget {
+  const _MusesVolume({required this.covered});
 
   /// The buttons the open pill covers.
   final Widget covered;
 
   @override
-  ConsumerState<_MornyeVolume> createState() => _MornyeVolumeState();
+  ConsumerState<_MusesVolume> createState() => _MusesVolumeState();
 }
 
-class _MornyeVolumeState extends ConsumerState<_MornyeVolume>
+class _MusesVolumeState extends ConsumerState<_MusesVolume>
     with TickerProviderStateMixin {
   // Measured on the reference app: a 40pt pill, 113pt wide when open, grows
   // from a disc around the speaker, 1pt past the row's end. Its 54pt track
@@ -1739,7 +1739,7 @@ class _MornyeVolumeState extends ConsumerState<_MornyeVolume>
         child: t == 0
             ? const SizedBox.shrink()
             : IgnorePointer(
-                child: MornyeGlassPanel(
+                child: MusesGlassPanel(
                   radius: _pillHeight / 2,
                   highlightBorder: true,
                   // About 40 levels lighter than the capsule, as measured,
@@ -1840,7 +1840,7 @@ class _MornyeVolumeState extends ConsumerState<_MornyeVolume>
           key: const ValueKey('desktop-player-volume'),
           label: context.l10n.nowPlayingVolume,
           color: cast.connected ? colorScheme.primary : colorScheme.onSurface,
-          icon: cast.connected ? mornyeIconFor(Icons.cast_connected) : icon,
+          icon: cast.connected ? musesIconFor(Icons.cast_connected) : icon,
           // The level's glyph changes as the volume moves, with no bounce.
           animateSwap: false,
           // Unlike the other buttons, the speaker greys while held, and a
@@ -1869,7 +1869,7 @@ class _MornyeVolumeState extends ConsumerState<_MornyeVolume>
   }
 }
 
-/// A trailing button of the Mornye capsule, as the reference app's: nothing
+/// A trailing button of the Muses capsule, as the reference app's: nothing
 /// under the pointer, no tooltip, and a 40pt dark disc while pressed.
 class _CapsuleButton extends StatelessWidget {
   const _CapsuleButton({
@@ -1898,7 +1898,7 @@ class _CapsuleButton extends StatelessWidget {
   final Duration? pressRelease;
 
   @override
-  Widget build(BuildContext context) => MornyePlaybackButton(
+  Widget build(BuildContext context) => MusesPlaybackButton(
     icon: icon,
     tooltip: label,
     color: color,
@@ -1915,7 +1915,7 @@ class _CapsuleButton extends StatelessWidget {
   );
 }
 
-/// A toggle for one inspector panel. Mornye marks the open panel with the
+/// A toggle for one inspector panel. Muses marks the open panel with the
 /// accent alone, as the reference app's capsule; Material uses the selected
 /// standard icon button.
 class _InspectorToggle extends StatelessWidget {
@@ -1936,13 +1936,13 @@ class _InspectorToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final colorScheme = Theme.of(context).colorScheme;
     // An open panel can always close, even after playback stops.
     final onPressed = enabled || selected
         ? () => toggleDesktopInspector(panel)
         : null;
-    if (mornye) {
+    if (muses) {
       return MergeSemantics(
         child: Semantics(
           selected: selected,

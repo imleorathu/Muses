@@ -2,15 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/models/home_pin.dart';
-import 'package:mornye/providers/library_artist_songs_provider.dart';
-import 'package:mornye/providers/library_song_reads.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/library_directory_provider.dart';
-import 'package:mornye/providers/library_genres_provider.dart';
-import 'package:mornye/services/history_database.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/home_pin.dart';
+import 'package:muses/providers/library_artist_songs_provider.dart';
+import 'package:muses/providers/library_song_reads.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/library_directory_provider.dart';
+import 'package:muses/providers/library_genres_provider.dart';
+import 'package:muses/services/history_database.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/utils/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final _log = AppLogger('HomePins');

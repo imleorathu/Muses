@@ -3,19 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/mornye_level_slider.dart';
-import 'package:mornye/widgets/playback_seek_slider.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
-import 'package:mornye/widgets/tv_shell.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/widgets/app_content_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/muses_level_slider.dart';
+import 'package:muses/widgets/playback_seek_slider.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/tv_navigation.dart';
+import 'package:muses/widgets/tv_shell.dart';
 
 class _Controller implements MusicPlayerController {
   final calls = <String>[];
@@ -56,7 +56,7 @@ void main() {
   Future<void> pumpTv(
     WidgetTester tester,
     Widget child, {
-    bool mornye = false,
+    bool muses = false,
     bool productionMetrics = false,
   }) async {
     tester.view.physicalSize = const Size(960, 540);
@@ -74,7 +74,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
@@ -283,8 +283,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('TV shell keeps destinations reachable, Mornye: $mornye', (
+  for (final muses in [false, true]) {
+    testWidgets('TV shell keeps destinations reachable, Muses: $muses', (
       tester,
     ) async {
       int? selected;
@@ -307,7 +307,7 @@ void main() {
           onSelected: (value) => selected = value,
           child: const Center(child: Text('Content')),
         ),
-        mornye: mornye,
+        muses: muses,
         productionMetrics: true,
       );
       await key(tester, LogicalKeyboardKey.arrowDown);
@@ -319,7 +319,7 @@ void main() {
     });
 
     testWidgets(
-      'shared cards, settings and actions accept OK, Mornye: $mornye',
+      'shared cards, settings and actions accept OK, Muses: $muses',
       (tester) async {
         final calls = <String>[];
         await pumpTv(
@@ -341,7 +341,7 @@ void main() {
               ),
             ],
           ),
-          mornye: mornye,
+          muses: muses,
         );
         for (var i = 0; i < 3; i++) {
           if (i != 0) await key(tester, LogicalKeyboardKey.arrowDown);
@@ -353,7 +353,7 @@ void main() {
       },
     );
 
-    testWidgets('seek can be adjusted and left with Down, Mornye: $mornye', (
+    testWidgets('seek can be adjusted and left with Down, Muses: $muses', (
       tester,
     ) async {
       Duration? seek;
@@ -370,7 +370,7 @@ void main() {
             TextButton(onPressed: () => below++, child: const Text('Next')),
           ],
         ),
-        mornye: mornye,
+        muses: muses,
       );
       await key(tester, LogicalKeyboardKey.arrowRight);
       expect(seek, greaterThan(const Duration(seconds: 10)));
@@ -381,7 +381,7 @@ void main() {
     });
   }
 
-  testWidgets('Mornye level slider adjusts by remote and releases focus', (
+  testWidgets('Muses level slider adjusts by remote and releases focus', (
     tester,
   ) async {
     var value = 0.5;
@@ -390,11 +390,11 @@ void main() {
       tester,
       Column(
         children: [
-          MornyeLevelSlider(value: value, onChanged: (next) => value = next),
+          MusesLevelSlider(value: value, onChanged: (next) => value = next),
           TextButton(onPressed: () => below++, child: const Text('Next')),
         ],
       ),
-      mornye: true,
+      muses: true,
     );
     await key(tester, LogicalKeyboardKey.arrowRight);
     expect(value, 0.51);

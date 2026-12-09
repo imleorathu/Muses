@@ -6,7 +6,7 @@ class _ThemePreviewCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    if (context.isMornye) {
+    if (context.isMuses) {
       return ExcludeSemantics(
         child: IgnorePointer(
           child: Container(
@@ -42,7 +42,7 @@ class _ThemePreviewCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 20),
-                MornyeTabBar(
+                MusesTabBar(
                   destinations: [
                     NavigationDestination(
                       icon: const AppIcon(Icons.home_outlined),
@@ -52,10 +52,10 @@ class _ThemePreviewCard extends StatelessWidget {
                       icon: const AppIcon(Icons.library_music_outlined),
                       label: context.l10n.navLibrary,
                     ),
-                    // The Mornye bar ends in Search; Settings is not a tab.
+                    // The Muses bar ends in Search; Settings is not a tab.
                     NavigationDestination(
                       icon: const AppIcon(Icons.search),
-                      label: context.l10n.mornyeSearch,
+                      label: context.l10n.musesSearch,
                     ),
                   ],
                   selectedIndex: 1,
@@ -236,22 +236,22 @@ class _ThemePreviewCard extends StatelessWidget {
   }
 }
 
-class _MornyeGlassClaritySlider extends ConsumerWidget {
-  const _MornyeGlassClaritySlider();
+class _MusesGlassClaritySlider extends ConsumerWidget {
+  const _MusesGlassClaritySlider();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final clarity = ref.watch(
-      themeProvider.select((settings) => settings.mornyeGlassClarity),
+      themeProvider.select((settings) => settings.musesGlassClarity),
     );
     final notifier = ref.read(themeProvider.notifier);
     final theme = Theme.of(context);
     final l10n = context.l10n;
     // Match the renderer's policy without changing the stored clarity value.
     final contrastBlocked = ref.watch(
-      mornyeGlassContrastBlockedProvider(MediaQuery.highContrastOf(context)),
+      musesGlassContrastBlockedProvider(MediaQuery.highContrastOf(context)),
     );
-    final adjustable = !contrastBlocked && ref.watch(mornyeBlurEnabledProvider);
+    final adjustable = !contrastBlocked && ref.watch(musesBlurEnabledProvider);
     return Padding(
       padding: settingsRowPadding(
         context,
@@ -276,7 +276,7 @@ class _MornyeGlassClaritySlider extends ConsumerWidget {
                   : l10n.appearanceGlassClarityBlurOff(
                       l10n.appearanceForceBlur,
                     ),
-              key: const ValueKey('mornye-glass-clarity-unavailable'),
+              key: const ValueKey('muses-glass-clarity-unavailable'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -305,7 +305,7 @@ class _MornyeGlassClaritySlider extends ConsumerWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(18),
-                  child: MornyeGlassPanel(
+                  child: MusesGlassPanel(
                     radius: 22,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -318,7 +318,7 @@ class _MornyeGlassClaritySlider extends ConsumerWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'Mornye',
+                              'Muses',
                               style: theme.textTheme.titleMedium,
                             ),
                           ),
@@ -332,16 +332,16 @@ class _MornyeGlassClaritySlider extends ConsumerWidget {
             ),
           ),
           AppSlider(
-            key: const ValueKey('mornye-glass-clarity'),
+            key: const ValueKey('muses-glass-clarity'),
             value: clarity,
             divisions: 20,
             label: '${(clarity * 100).round()}%',
             semanticLabel: l10n.appearanceGlassClarity,
             onChanged: adjustable
                 ? (value) =>
-                      notifier.setMornyeGlassClarity(value, persist: false)
+                      notifier.setMusesGlassClarity(value, persist: false)
                 : null,
-            onChangeEnd: adjustable ? notifier.setMornyeGlassClarity : null,
+            onChangeEnd: adjustable ? notifier.setMusesGlassClarity : null,
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -357,7 +357,7 @@ class _MornyeGlassClaritySlider extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(
               l10n.appearanceGlassClearPerformance,
-              key: const ValueKey('mornye-glass-clear-performance'),
+              key: const ValueKey('muses-glass-clear-performance'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -369,33 +369,33 @@ class _MornyeGlassClaritySlider extends ConsumerWidget {
   }
 }
 
-class _MornyeAccentPicker extends StatelessWidget {
-  const _MornyeAccentPicker({required this.selected, required this.onChanged});
+class _MusesAccentPicker extends StatelessWidget {
+  const _MusesAccentPicker({required this.selected, required this.onChanged});
 
-  final MornyeAccent selected;
-  final ValueChanged<MornyeAccent> onChanged;
+  final MusesAccent selected;
+  final ValueChanged<MusesAccent> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final labels = {
-      MornyeAccent.red: l10n.appearanceAccentRed,
-      MornyeAccent.orange: l10n.appearanceAccentOrange,
-      MornyeAccent.green: l10n.appearanceAccentGreen,
-      MornyeAccent.teal: l10n.appearanceAccentTeal,
-      MornyeAccent.blue: l10n.appearanceAccentBlue,
-      MornyeAccent.purple: l10n.appearanceAccentPurple,
-      MornyeAccent.pink: l10n.appearanceAccentPink,
+      MusesAccent.red: l10n.appearanceAccentRed,
+      MusesAccent.orange: l10n.appearanceAccentOrange,
+      MusesAccent.green: l10n.appearanceAccentGreen,
+      MusesAccent.teal: l10n.appearanceAccentTeal,
+      MusesAccent.blue: l10n.appearanceAccentBlue,
+      MusesAccent.purple: l10n.appearanceAccentPurple,
+      MusesAccent.pink: l10n.appearanceAccentPink,
     };
     // A desktop form's accent row: small swatches, a dot on the chosen one.
-    if (MornyeSettingsForm.of(context)) {
+    if (MusesSettingsForm.of(context)) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final accent in MornyeAccent.values)
+            for (final accent in MusesAccent.values)
               _formSwatch(context, accent, labels[accent]!),
           ],
         ),
@@ -406,9 +406,9 @@ class _MornyeAccentPicker extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           const count = 7;
-          assert(MornyeAccent.values.length == count);
+          assert(MusesAccent.values.length == count);
           final width = constraints.maxWidth;
-          if (MornyeSettingsTheme.desktopList(context)) {
+          if (MusesSettingsTheme.desktopList(context)) {
             // A computer sets small swatches from the row's leading edge.
             return Align(
               alignment: AlignmentDirectional.centerStart,
@@ -416,7 +416,7 @@ class _MornyeAccentPicker extends StatelessWidget {
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  for (final accent in MornyeAccent.values)
+                  for (final accent in MusesAccent.values)
                     _swatch(context, accent, labels[accent]!, _desktop),
                 ],
               ),
@@ -429,7 +429,7 @@ class _MornyeAccentPicker extends StatelessWidget {
               ? _full
               : ((width - (count - 1) * 6) / count).clamp(_smallest, _full);
           final swatches = [
-            for (final accent in MornyeAccent.values)
+            for (final accent in MusesAccent.values)
               _swatch(context, accent, labels[accent]!, size),
           ];
           if (roomy || size * count > width) {
@@ -448,8 +448,8 @@ class _MornyeAccentPicker extends StatelessWidget {
   static const double _smallest = 36;
   static const double _desktop = 24;
 
-  Widget _formSwatch(BuildContext context, MornyeAccent accent, String label) {
-    final color = MornyeTheme.accentColor(accent, Theme.of(context).brightness);
+  Widget _formSwatch(BuildContext context, MusesAccent accent, String label) {
+    final color = MusesTheme.accentColor(accent, Theme.of(context).brightness);
     final chosen = selected == accent;
     return Semantics(
       button: true,
@@ -492,11 +492,11 @@ class _MornyeAccentPicker extends StatelessWidget {
 
   Widget _swatch(
     BuildContext context,
-    MornyeAccent accent,
+    MusesAccent accent,
     String label,
     double size,
   ) {
-    final color = MornyeTheme.accentColor(accent, Theme.of(context).brightness);
+    final color = MusesTheme.accentColor(accent, Theme.of(context).brightness);
     final foreground =
         ThemeData.estimateBrightnessForColor(color) == Brightness.dark
         ? Colors.white
@@ -643,7 +643,7 @@ class _ThemeModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.isMornye) {
+    if (context.isMuses) {
       final labels = {
         ThemeMode.system: context.l10n.appearanceThemeSystem,
         ThemeMode.light: context.l10n.appearanceThemeLight,
@@ -651,7 +651,7 @@ class _ThemeModeSelector extends StatelessWidget {
       };
       return Padding(
         padding: settingsRowPadding(context, const EdgeInsets.all(12)),
-        child: MornyeSegmentedControl(
+        child: MusesSegmentedControl(
           labels: labels.values.toList(),
           selectedIndex: labels.keys.toList().indexOf(currentMode),
           onChanged: (index) => onChanged(labels.keys.elementAt(index)),
@@ -747,13 +747,13 @@ class _HistoryViewSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    if (context.isMornye) {
+    if (context.isMuses) {
       // A row title over the segmented control, as the page's other choices.
       final labels = {
         'list': context.l10n.appearanceHistoryViewList,
         'grid': context.l10n.appearanceHistoryViewGrid,
       };
-      if (MornyeSettingsForm.of(context)) {
+      if (MusesSettingsForm.of(context)) {
         return SettingsSearchTarget(
           label: context.l10n.appearanceHistoryView,
           child: SettingsFormChoiceRow(
@@ -779,7 +779,7 @@ class _HistoryViewSelector extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 12),
-              MornyeSegmentedControl(
+              MusesSegmentedControl(
                 labels: labels.values.toList(),
                 selectedIndex: currentMode == 'list' ? 0 : 1,
                 onChanged: (index) => onChanged(labels.keys.elementAt(index)),
@@ -849,7 +849,7 @@ class _LanguageSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The desktop Settings form lists the languages in a pop-up.
-    if (MornyeSettingsForm.of(context)) {
+    if (MusesSettingsForm.of(context)) {
       return SettingsChoiceItem<String>(
         icon: Icons.language,
         title: context.l10n.appearanceLanguage,

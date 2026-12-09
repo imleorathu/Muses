@@ -3,33 +3,33 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/providers/song_lyrics_offset_provider.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
-import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/lyrics_translation_languages.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_menu_button.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/lyrics_editor_sheet.dart';
-import 'package:mornye/widgets/lyrics_translation_editor_sheet.dart';
-import 'package:mornye/widgets/lyrics_options_activity.dart';
-import 'package:mornye/widgets/lyrics_size_setting.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart';
-import 'package:mornye/widgets/player_lyrics_controls.dart';
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/lyrics_translation_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/providers/song_lyrics_offset_provider.dart';
+import 'package:muses/services/lyrics_ai_client.dart';
+import 'package:muses/services/lyrics_translation.dart';
+import 'package:muses/services/lyrics_translation_languages.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_menu_button.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/lyrics_editor_sheet.dart';
+import 'package:muses/widgets/lyrics_translation_editor_sheet.dart';
+import 'package:muses/widgets/lyrics_options_activity.dart';
+import 'package:muses/widgets/lyrics_size_setting.dart';
+import 'package:muses/widgets/muses_context_menu.dart';
+import 'package:muses/widgets/player_lyrics_controls.dart';
 
 final _log = AppLogger('LyricsOptions');
 
@@ -451,7 +451,7 @@ class _LyricsOptionsButtonState extends ConsumerState<LyricsOptionsButton> {
     _setOpen(true);
     String? action;
     try {
-      final anchor = mornyeMenuAnchor(buttonContext);
+      final anchor = musesMenuAnchor(buttonContext);
       var menuWidth = 240.0;
       for (final (_, label, _) in actions) {
         final painter = TextPainter(
@@ -467,18 +467,18 @@ class _LyricsOptionsButtonState extends ConsumerState<LyricsOptionsButton> {
         if (painter.width + 80 > menuWidth) menuWidth = painter.width + 80;
         painter.dispose();
       }
-      if (context.isMornye) {
-        action = await showMornyeContextMenu<String>(
+      if (context.isMuses) {
+        action = await showMusesContextMenu<String>(
           context: buttonContext,
           anchor: anchor,
           preferAbove: true,
           maxWidth: menuWidth,
-          builder: (menuContext) => MornyeContextMenu(
+          builder: (menuContext) => MusesContextMenu(
             dense: true,
             groups: [
               [
                 for (final (value, label, icon) in actions)
-                  MornyeMenuAction(
+                  MusesMenuAction(
                     icon: icon,
                     label: label,
                     onPressed: () => Navigator.of(menuContext).pop(value),

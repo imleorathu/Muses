@@ -1,6 +1,6 @@
 part of 'home_tab.dart';
 
-/// Opens the download queue: Mornye's desktop sidebar page, otherwise the
+/// Opens the download queue: Muses's desktop sidebar page, otherwise the
 /// Library's Downloads page.
 void _openHomeDownloads(BuildContext context) {
   if (ShellNavigationService.requestLibraryLink('downloads')) return;
@@ -38,7 +38,7 @@ class _HomeStatusLine extends ConsumerWidget {
         ),
     ];
     final inset =
-        (context.isMornye ? mornyePageMargin() : 24) +
+        (context.isMuses ? musesPageMargin() : 24) +
         homeContentInset(context);
     return _HomeTabState._resizeSection(
       AppMotion.surface(context),
@@ -69,7 +69,7 @@ class _HomeStatusParts extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     // Secondary text on a computer is 13 pt, as under the matched shelves.
-    final desktop = _homeMornyeDesktop(context);
+    final desktop = _homeMusesDesktop(context);
     final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
       color: colorScheme.onSurfaceVariant,
       fontSize: desktop ? 13 : null,
@@ -138,7 +138,7 @@ class _HomeStatusPart extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: style,
     );
-    if (context.isMornye) {
+    if (context.isMuses) {
       return CupertinoButton(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         minimumSize: const Size(0, 32),
@@ -192,7 +192,7 @@ class _HomeDownloadsSection extends ConsumerWidget {
     ];
     void open() => _openHomeDownloads(context);
 
-    if (_homeMornyeDesktop(context)) {
+    if (_homeMusesDesktop(context)) {
       final waits =
           downloading == null && queue.active > 0 && counts.isNotEmpty;
       final rest = waits ? counts.skip(1) : counts;
@@ -301,7 +301,7 @@ class _HomeDownloadingRow extends ConsumerWidget {
         ? '${item.percent}%'
         : l10n.queueDownloadStarting;
     final subtitle = item.artist.isEmpty ? state : '${item.artist} · $state';
-    if (_homeMornyeDesktop(context)) {
+    if (_homeMusesDesktop(context)) {
       return RepaintBoundary(
         child: _HomeDesktopRow(
           icon: Icons.downloading_rounded,

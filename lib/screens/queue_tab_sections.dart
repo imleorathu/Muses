@@ -258,7 +258,7 @@ extension _QueueTabSections on _QueueTabState {
   /// Sort, filter and, given a [viewMode], the list/grid switch of a Library
   /// page, led by Shuffle where [onShuffle] is given. Material 3 Expressive
   /// joins them in one connected button group with the labels and tooltips
-  /// of the separate buttons, which Mornye and reduced motion keep.
+  /// of the separate buttons, which Muses and reduced motion keep.
   List<Widget> _buildLibraryTools(
     BuildContext context, {
     String? viewMode,
@@ -319,7 +319,7 @@ extension _QueueTabSections on _QueueTabState {
 
   /// Shuffle on the Songs page. Material shows it as one of the page's
   /// tools: the first segment of their group ([_buildLibraryTools]), or
-  /// this plain icon button where the tools are separate buttons. Mornye
+  /// this plain icon button where the tools are separate buttons. Muses
   /// uses the gray Shuffle capsule of its collection headers, across the
   /// page on phones.
   Widget _buildLibraryShuffleButton(
@@ -327,7 +327,7 @@ extension _QueueTabSections on _QueueTabState {
     required VoidCallback onPressed,
   }) {
     final l10n = context.l10n;
-    if (context.isMornye) {
+    if (context.isMuses) {
       final button = HeaderFilledButton(
         icon: Icons.shuffle,
         label: l10n.actionShuffle,
@@ -387,7 +387,7 @@ extension _QueueTabSections on _QueueTabState {
           child: SettingsGroup(
             children: [
               for (final mode in _availableLibrarySortModes)
-                if (sheetContext.isMornye)
+                if (sheetContext.isMuses)
                   SettingsItem(
                     title: _sortLabel(sheetContext, mode),
                     selected: mode == _sortMode,

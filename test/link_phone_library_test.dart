@@ -5,9 +5,9 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/link/features/link_phone_files.dart';
-import 'package:mornye/services/link/features/link_phone_library.dart';
-import 'package:mornye/services/link/link_protocol.dart';
+import 'package:muses/services/link/features/link_phone_files.dart';
+import 'package:muses/services/link/features/link_phone_library.dart';
+import 'package:muses/services/link/link_protocol.dart';
 
 import 'support/link_fakes.dart';
 

@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/desktop/compact_menu.dart' show CompactMenuPress;
-import 'package:mornye/widgets/mornye_context_menu.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/desktop/compact_menu.dart' show CompactMenuPress;
+import 'package:muses/widgets/muses_context_menu.dart';
 
 /// One row of an [AppMenuButton].
 class AppMenuItem<T extends Object> {
@@ -30,7 +30,7 @@ class AppMenuItem<T extends Object> {
 }
 
 /// Overflow and picker menus. Expressive builds open the M3E menu from an
-/// icon button; Mornye and reduced motion keep the popup menu.
+/// icon button; Muses and reduced motion keep the popup menu.
 class AppMenuButton<T extends Object> extends StatelessWidget {
   const AppMenuButton({
     super.key,
@@ -56,7 +56,7 @@ class AppMenuButton<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.isMornye) {
+    if (context.isMuses) {
       return Builder(
         builder: (buttonContext) => CompactMenuPress(
           builder: (context, onPressed) =>
@@ -64,14 +64,14 @@ class AppMenuButton<T extends Object> extends StatelessWidget {
           onOpen: items.isEmpty
               ? null
               : () async {
-                  final picked = await showMornyeContextMenu<T>(
+                  final picked = await showMusesContextMenu<T>(
                     context: buttonContext,
-                    builder: (menuContext) => MornyeContextMenu(
+                    builder: (menuContext) => MusesContextMenu(
                       dense: true,
                       groups: [
                         [
                           for (final item in items)
-                            MornyeMenuAction(
+                            MusesMenuAction(
                               icon: switch (item.leading) {
                                 Icon(:final icon?) => icon,
                                 AppIcon(:final icon?) => icon,

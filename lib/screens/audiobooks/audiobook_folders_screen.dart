@@ -4,24 +4,24 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoColors, CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/audiobook_provider.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/utils/saf_display_path.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/audiobooks/audiobook_add_folder.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/audiobook_provider.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/adaptive_layout.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/utils/saf_display_path.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/audiobooks/audiobook_add_folder.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 /// The audiobook folders with their book counts: add another, rescan or
 /// pick again one that cannot be read, and remove one (the files stay).
@@ -33,10 +33,10 @@ class AudiobookFoldersScreen extends ConsumerWidget {
     final folders = ref.watch(audiobooksProvider.select((s) => s.folders));
     final loaded = ref.watch(audiobooksProvider.select((s) => s.isLoaded));
     void add() => unawaited(addAudiobookFolder(context, ref));
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return _buildDesktop(context, folders, loaded, add);
     }
-    return MornyeSettingsTheme(
+    return MusesSettingsTheme(
       child: Scaffold(
         body: CustomScrollView(
           slivers: [
@@ -77,7 +77,7 @@ class AudiobookFoldersScreen extends ConsumerWidget {
                       children: [
                         SettingsItem(
                           icon: Icons.add,
-                          showIconInMornye: true,
+                          showIconInMuses: true,
                           iconColor: Theme.of(context).colorScheme.primary,
                           title: context.l10n.audiobookFolderAddAnother,
                           titleColor: Theme.of(context).colorScheme.primary,
@@ -97,7 +97,7 @@ class AudiobookFoldersScreen extends ConsumerWidget {
   }
 }
 
-/// Mornye on a computer: the folders as a plain list on the window, with
+/// Muses on a computer: the folders as a plain list on the window, with
 /// Add in the toolbar and a gray line while there are none.
 Widget _buildDesktop(
   BuildContext context,
@@ -203,7 +203,7 @@ class _FolderRow extends ConsumerWidget {
               ? l10n.audiobookScanReading(scan.read, scan.total)
               : l10n.audiobookScanLooking)
         : l10n.audiobookBookCount(count);
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return ConstrainedBox(
         // The Downloads page's row height.
         constraints: const BoxConstraints(minHeight: 48),
@@ -232,7 +232,7 @@ class _FolderRow extends ConsumerWidget {
     }
     return SettingsItem(
       icon: network ? Icons.cloud_outlined : Icons.folder_outlined,
-      showIconInMornye: true,
+      showIconInMuses: true,
       iconColor: failure == null ? null : colorScheme.error,
       title: folder.name,
       subtitle: [
@@ -278,7 +278,7 @@ class _FolderProblem extends ConsumerWidget {
       ref.read(audiobooksProvider.notifier).rescan(folderId: folder.id),
     );
     void chooseAgain() => unawaited(addAudiobookDeviceFolder(context, ref));
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       // An 11 pt red line and small neutral capsules.
       return Padding(
         padding: const EdgeInsets.only(top: 2),

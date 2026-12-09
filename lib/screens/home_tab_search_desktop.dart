@@ -1,7 +1,7 @@
 // ignore_for_file: invalid_use_of_protected_member
 part of 'home_tab.dart';
 
-/// Search on a Mornye computer: flat rows, a song table and 15 pt headings,
+/// Search on a Muses computer: flat rows, a song table and 15 pt headings,
 /// as the matched Home shelves and Library pages set them.
 extension _HomeTabSearchDesktopUI on _HomeTabState {
   /// [count] flat rows from [row], filled across as many columns as fit.
@@ -103,14 +103,14 @@ extension _HomeTabSearchDesktopUI on _HomeTabState {
           ? kindLabel
           : '$kindLabel · ${item.artistName}',
       onTap: onOpen,
-      onMenu: (anchor) => showMornyeContextMenu<void>(
+      onMenu: (anchor) => showMusesContextMenu<void>(
         context: context,
         anchor: anchor,
-        builder: (menuContext) => MornyeContextMenu(
+        builder: (menuContext) => MusesContextMenu(
           dense: true,
           groups: [
             [
-              MornyeMenuAction(
+              MusesMenuAction(
                 icon: null,
                 label: l10n.desktopMenuOpen,
                 onPressed: () {
@@ -119,7 +119,7 @@ extension _HomeTabSearchDesktopUI on _HomeTabState {
                 },
               ),
               if (hasCover)
-                MornyeMenuAction(
+                MusesMenuAction(
                   icon: null,
                   label: l10n.trackSaveCoverArt,
                   onPressed: () {
@@ -206,14 +206,14 @@ extension _HomeTabSearchDesktopUI on _HomeTabState {
   /// The sort orders as a compact menu under [anchorContext], in place of
   /// the phone's sheet.
   Future<void> _showSearchSortMenu(BuildContext anchorContext) async {
-    final selected = await showMornyeContextMenu<HomeSearchSortOption>(
+    final selected = await showMusesContextMenu<HomeSearchSortOption>(
       context: anchorContext,
-      builder: (menuContext) => MornyeContextMenu(
+      builder: (menuContext) => MusesContextMenu(
         dense: true,
         groups: [
           [
             for (final option in HomeSearchSortOption.values)
-              MornyeMenuAction(
+              MusesMenuAction(
                 icon: null,
                 label: _sortOptionLabel(option),
                 selected: _searchSortOption == option,
@@ -229,7 +229,7 @@ extension _HomeTabSearchDesktopUI on _HomeTabState {
   }
 }
 
-/// A result section's 15 pt heading on a Mornye computer; with [onShowAll]
+/// A result section's 15 pt heading on a Muses computer; with [onShowAll]
 /// the title and a 16 pt chevron open the section's complete results.
 class _SearchDesktopHeading extends StatelessWidget {
   const _SearchDesktopHeading({
@@ -457,7 +457,7 @@ class _SearchDesktopRowState extends State<_SearchDesktopRow> {
     final cover = widget.round
         ? ClipOval(child: widget.artwork)
         : ClipPath(
-            clipper: const ShapeBorderClipper(shape: MornyeSquircleBorder(4)),
+            clipper: const ShapeBorderClipper(shape: MusesSquircleBorder(4)),
             child: widget.artwork,
           );
     return Semantics(
@@ -606,7 +606,7 @@ class _SearchDesktopTileState extends State<_SearchDesktopTile> {
     final cover = widget.round
         ? ClipOval(child: widget.artwork)
         : ClipPath(
-            clipper: const ShapeBorderClipper(shape: MornyeSquircleBorder(4)),
+            clipper: const ShapeBorderClipper(shape: MusesSquircleBorder(4)),
             child: widget.artwork,
           );
     // The chevron ends 10 pt from the edge, as the reference app sets it.
@@ -679,7 +679,7 @@ class _SearchDesktopTileState extends State<_SearchDesktopTile> {
                 decoration: ShapeDecoration(
                   // A few steps lighter than the page, as the tablet cards.
                   color: scheme.onSurface.withValues(alpha: 0.08),
-                  shape: const MornyeSquircleBorder(_SearchDesktopTile._radius),
+                  shape: const MusesSquircleBorder(_SearchDesktopTile._radius),
                 ),
                 child: Opacity(
                   opacity: _pressed ? 0.5 : 1,
@@ -774,7 +774,7 @@ class _SearchDesktopMore extends StatelessWidget {
   }
 }
 
-/// A short centered gray notice on a Mornye computer: a 15 pt title, an
+/// A short centered gray notice on a Muses computer: a 15 pt title, an
 /// optional 13 pt line and the way on as a small capsule.
 class _SearchDesktopNotice extends StatelessWidget {
   const _SearchDesktopNotice({
@@ -840,7 +840,7 @@ class _SearchDesktopNotice extends StatelessWidget {
   }
 }
 
-/// A small accent text action, as a Mornye computer sets Clear All: no
+/// A small accent text action, as a Muses computer sets Clear All: no
 /// fill, and a press dims it.
 class _SearchDesktopTextAction extends StatelessWidget {
   const _SearchDesktopTextAction({

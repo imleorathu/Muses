@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/autoplay_personalization.dart';
-import 'package:mornye/services/library_mixes.dart';
-import 'package:mornye/services/suggestion_outcomes.dart';
+import 'package:muses/services/autoplay_personalization.dart';
+import 'package:muses/services/library_mixes.dart';
+import 'package:muses/services/suggestion_outcomes.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 final _start = DateTime(2026, 11, 1, 9);

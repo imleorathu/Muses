@@ -2,25 +2,25 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/equalizer_settings.dart';
-import 'package:mornye/providers/equalizer_provider.dart';
-import 'package:mornye/screens/equalizer_screen.dart';
-import 'package:mornye/services/playback_equalizer.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/equalizer_settings.dart';
+import 'package:muses/providers/equalizer_provider.dart';
+import 'package:muses/screens/equalizer_screen.dart';
+import 'package:muses/services/playback_equalizer.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
     show DesktopSlider, DesktopValueLabel;
-import 'package:mornye/widgets/mornye_level_slider.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/widgets/muses_level_slider.dart';
+import 'package:muses/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required bool desktop,
 }) async {
   debugDesktopPlatformOverride = desktop;
@@ -34,7 +34,7 @@ Future<ProviderContainer> _pump(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const EqualizerScreen(),
@@ -52,10 +52,10 @@ void main() {
     playbackEqualizerError.value = null;
   });
 
-  testWidgets('Mornye on a computer uses checkboxes and no grouped cards', (
+  testWidgets('Muses on a computer uses checkboxes and no grouped cards', (
     tester,
   ) async {
-    final container = await _pump(tester, mornye: true, desktop: true);
+    final container = await _pump(tester, muses: true, desktop: true);
     expect(find.byType(SettingsGroup), findsNothing);
     expect(find.byType(AppSwitch), findsNothing);
     // On, headroom, limiter and compressor.
@@ -63,7 +63,7 @@ void main() {
     final heading = tester.widget<Text>(find.text('Bands'));
     expect(heading.style?.fontSize, 15);
     final faders = tester
-        .widgetList<MornyeLevelSlider>(find.byType(MornyeLevelSlider))
+        .widgetList<MusesLevelSlider>(find.byType(MusesLevelSlider))
         .where((slider) => slider.vertical);
     expect(faders, hasLength(10));
     expect(faders.every((slider) => slider.knobRadius == 7.25), isTrue);
@@ -76,10 +76,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Mornye on a computer picks a preset from the pop-up', (
+  testWidgets('Muses on a computer picks a preset from the pop-up', (
     tester,
   ) async {
-    final container = await _pump(tester, mornye: true, desktop: true);
+    final container = await _pump(tester, muses: true, desktop: true);
     // Untouched settings match the Flat preset.
     await tester.tap(find.text('Flat').first);
     await tester.pumpAndSettle();
@@ -95,10 +95,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Mornye on a computer lists filters with checkboxes', (
+  testWidgets('Muses on a computer lists filters with checkboxes', (
     tester,
   ) async {
-    final container = await _pump(tester, mornye: true, desktop: true);
+    final container = await _pump(tester, muses: true, desktop: true);
     container
         .read(equalizerProvider.notifier)
         .update(
@@ -120,10 +120,10 @@ void main() {
     );
   });
 
-  testWidgets('Mornye on a computer edits a filter in a compact panel', (
+  testWidgets('Muses on a computer edits a filter in a compact panel', (
     tester,
   ) async {
-    final container = await _pump(tester, mornye: true, desktop: true);
+    final container = await _pump(tester, muses: true, desktop: true);
     container
         .read(equalizerProvider.notifier)
         .update(
@@ -154,10 +154,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final (mornye, desktop) in [(true, false), (false, true)]) {
-    testWidgets('mornye $mornye on desktop $desktop edits a filter with '
+  for (final (muses, desktop) in [(true, false), (false, true)]) {
+    testWidgets('muses $muses on desktop $desktop edits a filter with '
         'its own sliders', (tester) async {
-      final container = await _pump(tester, mornye: mornye, desktop: desktop);
+      final container = await _pump(tester, muses: muses, desktop: desktop);
       container
           .read(equalizerProvider.notifier)
           .update(
@@ -174,10 +174,10 @@ void main() {
       expect(find.text('Remove filter'), findsOneWidget);
     });
 
-    testWidgets('mornye $mornye on desktop $desktop keeps its layout', (
+    testWidgets('muses $muses on desktop $desktop keeps its layout', (
       tester,
     ) async {
-      await _pump(tester, mornye: mornye, desktop: desktop);
+      await _pump(tester, muses: muses, desktop: desktop);
       expect(find.byType(SettingsGroup), findsWidgets);
       expect(find.byType(AppSwitch), findsWidgets);
       expect(find.byType(DesktopCheckRow), findsNothing);

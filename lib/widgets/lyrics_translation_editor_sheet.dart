@@ -2,32 +2,32 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/controllers/player_metadata_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/lyrics_translation_languages.dart';
-import 'package:mornye/services/network_storage_service.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/utils/text_direction.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/desktop_plain_row.dart'
+import 'package:muses/controllers/player_metadata_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/lyrics_translation_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/lyrics_translation.dart';
+import 'package:muses/services/lyrics_translation_languages.dart';
+import 'package:muses/services/network_storage_service.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/utils/text_direction.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/desktop_plain_row.dart'
     show desktopPlainRule;
-import 'package:mornye/widgets/desktop/desktop_push_button.dart'
+import 'package:muses/widgets/desktop/desktop_push_button.dart'
     show DesktopPushButton;
-import 'package:mornye/widgets/discard_changes_dialog.dart';
-import 'package:mornye/widgets/expressive_button.dart';
+import 'package:muses/widgets/discard_changes_dialog.dart';
+import 'package:muses/widgets/expressive_button.dart';
 
 final _log = AppLogger('LyricsTranslationEditor');
 
@@ -491,7 +491,7 @@ class _LyricsTranslationEditorSheetState
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     if (_desktop(context)) {
       // Cancel and an accent Save as small capsules at the bottom right.
       return Padding(
@@ -538,7 +538,7 @@ class _LyricsTranslationEditorSheetState
     final buttons = Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        mornye
+        muses
             ? AppActionButton(
                 outlined: true,
                 glass: false,
@@ -592,7 +592,7 @@ class _LyricsTranslationEditorSheetState
   }
 
   static bool _desktop(BuildContext context) =>
-      context.isMornye && isDesktopPlatform;
+      context.isMuses && isDesktopPlatform;
 }
 
 /// One line: the original above its translation field. Rows stack as one
@@ -631,11 +631,11 @@ class _TranslationRow extends StatelessWidget {
           );
     final fill = focused
         ? scheme.secondaryContainer
-        : context.isMornye
-        ? MornyeTheme.controlFill(context)
+        : context.isMuses
+        ? MusesTheme.controlFill(context)
         : scheme.surfaceContainerHighest;
     final onFill = focused ? scheme.onSecondaryContainer : scheme.onSurface;
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       // A computer's row: the original in gray over a 13 pt field, with a
       // hairline; the row being typed in takes the table's selection fill.
       final family = theme.textTheme.bodyMedium?.fontFamily;

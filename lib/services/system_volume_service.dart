@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/playback_output_volume.dart';
-import 'package:mornye/utils/desktop_platform.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/services/playback_output_volume.dart';
+import 'package:muses/utils/desktop_platform.dart';
 import 'package:volume_controller/volume_controller.dart';
 
 /// The volume plugin owns one listener. Share it between background playback

@@ -1,29 +1,29 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/link/link_transfers.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/desktop/desktop_download_row.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart'
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/link/link_transfers.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/desktop/desktop_download_row.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart'
     show desktopInfoHeadingStyle;
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/network_desktop_list.dart'
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/network_desktop_list.dart'
     show NetworkDesktopNote;
-import 'package:mornye/widgets/error_card.dart' show EmptyState;
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/link/link_transfer_tile.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
+import 'package:muses/widgets/error_card.dart' show EmptyState;
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/link/link_transfer_tile.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/sliver_layout_info_builder.dart';
 
 /// Opens the Transfers list: a page on phones, a dialog of the list size
 /// class on desktop.
@@ -38,7 +38,7 @@ Future<void> showLinkTransfers(BuildContext context) {
   }
   return Navigator.of(context).push(
     slidePageRoute<void>(
-      page: const MornyeSettingsTheme(child: LinkTransfersPage()),
+      page: const MusesSettingsTheme(child: LinkTransfersPage()),
     ),
   );
 }
@@ -103,7 +103,7 @@ class LinkTransfersSettingsItem extends ConsumerWidget {
     return SettingsItem(
       key: const ValueKey('link-transfers-row'),
       icon: Icons.swap_horiz_rounded,
-      showIconInMornye: true,
+      showIconInMuses: true,
       title: context.l10n.linkTransfersTitle,
       subtitle: linkTransfersSummary(context.l10n, transfers),
       footer: progress == null
@@ -177,9 +177,9 @@ class _TransfersListState extends ConsumerState<_TransfersList> {
       message: l10n.linkTransfersEmptyMessage,
     );
 
-    // Mornye on a computer: plain rows under 15 pt headings, and a gray
+    // Muses on a computer: plain rows under 15 pt headings, and a gray
     // line while there are none.
-    final desk = isDesktopPlatform && context.isMornye;
+    final desk = isDesktopPlatform && context.isMuses;
     final sections = [
       if (transfers.isEmpty)
         dialog
@@ -291,7 +291,7 @@ class _TransfersListState extends ConsumerState<_TransfersList> {
 
 /// A group of transfers drawn like a [SettingsGroup], in its fill as the
 /// Devices sheet is: connected surfaces on Material, one inset grouped
-/// surface with separators on Mornye.
+/// surface with separators on Muses.
 class _TransferGroup extends StatelessWidget {
   const _TransferGroup({
     required this.transfers,
@@ -299,8 +299,8 @@ class _TransferGroup extends StatelessWidget {
     required this.onToggle,
   });
 
-  /// The corner of a Mornye group, as [SettingsGroup] draws it.
-  static const _mornyeRadius = Radius.circular(28);
+  /// The corner of a Muses group, as [SettingsGroup] draws it.
+  static const _musesRadius = Radius.circular(28);
 
   final List<LinkTransfer> transfers;
   final Set<String> expanded;
@@ -308,11 +308,11 @@ class _TransferGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final tokens = context.tokens;
     final color = settingsGroupColor(context);
     final last = transfers.length - 1;
-    if (mornye && isDesktopPlatform) {
+    if (muses && isDesktopPlatform) {
       // Rows on the window, a hairline under each but the last.
       return SliverMainAxisGroup(
         slivers: [
@@ -331,7 +331,7 @@ class _TransferGroup extends StatelessWidget {
       for (final (index, transfer) in transfers.indexed) ...[
         if (index > 0)
           SliverToBoxAdapter(
-            child: mornye
+            child: muses
                 ? Divider(
                     height: 1,
                     indent:
@@ -348,11 +348,11 @@ class _TransferGroup extends StatelessWidget {
           transfer: transfer,
           expanded: expanded.contains(transfer.id),
           onToggle: () => onToggle(transfer.id),
-          color: mornye ? null : color,
-          borderRadius: mornye
+          color: muses ? null : color,
+          borderRadius: muses
               ? BorderRadius.vertical(
-                  top: index == 0 ? _mornyeRadius : Radius.zero,
-                  bottom: index == last ? _mornyeRadius : Radius.zero,
+                  top: index == 0 ? _musesRadius : Radius.zero,
+                  bottom: index == last ? _musesRadius : Radius.zero,
                 )
               : connectedRowRadius(
                   context,
@@ -363,11 +363,11 @@ class _TransferGroup extends StatelessWidget {
       ],
     ];
     Widget group = SliverMainAxisGroup(slivers: slivers);
-    if (mornye) {
+    if (muses) {
       group = DecoratedSliver(
         decoration: BoxDecoration(
           color: color,
-          borderRadius: const BorderRadius.all(_mornyeRadius),
+          borderRadius: const BorderRadius.all(_musesRadius),
         ),
         sliver: group,
       );
@@ -387,7 +387,7 @@ class _TransferGroup extends StatelessWidget {
 }
 
 /// Clear finished: an icon in the Material page header, a text button in
-/// the desktop dialog's footer ([text]) and in Mornye.
+/// the desktop dialog's footer ([text]) and in Muses.
 class _ClearFinishedButton extends StatelessWidget {
   const _ClearFinishedButton({required this.onPressed, this.text = false});
 
@@ -398,10 +398,10 @@ class _ClearFinishedButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = context.l10n.linkTransfersClearFinished;
     const key = ValueKey('link-transfers-clear');
-    if (context.isMornye && isDesktopPlatform) {
+    if (context.isMuses && isDesktopPlatform) {
       return DesktopPushButton(key: key, label: label, onPressed: onPressed);
     }
-    if (context.isMornye) {
+    if (context.isMuses) {
       return CupertinoButton(
         key: key,
         padding: const EdgeInsets.symmetric(horizontal: 12),

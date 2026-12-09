@@ -4,26 +4,26 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/radio/radio_screen.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_search_field.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/browse_widgets.dart';
-import 'package:mornye/widgets/error_card.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/now_playing_indicator.dart';
-import 'package:mornye/widgets/radio/radio_common.dart';
-import 'package:mornye/widgets/radio/radio_services.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/radio/radio_station_cards.dart';
-import 'package:mornye/widgets/radio/radio_tab_toolbar.dart';
-import 'package:mornye/widgets/radio/radio_view.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/radio/radio_screen.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_search_field.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/browse_widgets.dart';
+import 'package:muses/widgets/error_card.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/now_playing_indicator.dart';
+import 'package:muses/widgets/radio/radio_common.dart';
+import 'package:muses/widgets/radio/radio_services.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/radio/radio_station_cards.dart';
+import 'package:muses/widgets/radio/radio_tab_toolbar.dart';
+import 'package:muses/widgets/radio/radio_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -171,7 +171,7 @@ class _Files extends RadioStationFiles {
 
 Future<void> _pump(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required _Radio radio,
   _Directory? directory,
   StreamProbe? probe,
@@ -210,7 +210,7 @@ Future<void> _pump(
         playbackLoadingProvider.overrideWith((ref) => false),
       ],
       child: MaterialApp(
-        theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
+        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         // Still skeletons and indicators, so the tree settles.
@@ -257,10 +257,10 @@ Future<void> _openMore(WidgetTester tester) async {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    group(mornye ? 'Mornye' : 'Material', () {
+  for (final muses in [false, true]) {
+    group(muses ? 'Muses' : 'Material', () {
       testWidgets('explains an empty Your stations', (tester) async {
-        await _pump(tester, mornye: mornye, radio: _Radio());
+        await _pump(tester, muses: muses, radio: _Radio());
         expect(find.text('Live radio'), findsWidgets);
         expect(find.text('Your stations'), findsOneWidget);
         // One line of help, not a page of it: the stations come next.
@@ -270,14 +270,14 @@ void main() {
         expect(find.text('Popular near you'), findsOneWidget);
         // A row of the country's list and a card of the world's.
         expect(find.text('Station A'), findsNWidgets(2));
-        // Mornye captions a card's cover in small regular type.
+        // Muses captions a card's cover in small regular type.
         final caption = tester.widget<Text>(
           find.descendant(
             of: find.byType(RadioStationShelf),
             matching: find.text('Station A'),
           ),
         );
-        expect(caption.style?.fontSize, mornye ? 13 : isNot(13));
+        expect(caption.style?.fontSize, muses ? 13 : isNot(13));
         expect(find.text('Popular worldwide'), findsOneWidget);
         // Country, two genres, then codec and bitrate.
         expect(
@@ -298,23 +298,23 @@ void main() {
           ),
           findsOneWidget,
         );
-        // Mornye lists them as plain rows over hairlines, Material as tiles.
+        // Muses lists them as plain rows over hairlines, Material as tiles.
         expect(
           find.descendant(
             of: find.byType(BrowseTileGrid),
             matching: find.byType(Divider),
           ),
-          mornye ? findsWidgets : findsNothing,
+          muses ? findsWidgets : findsNothing,
         );
       });
 
-      testWidgets('the country button ends the heading in Mornye and leads '
+      testWidgets('the country button ends the heading in Muses and leads '
           'the chips in Material', (tester) async {
-        await _pump(tester, mornye: mornye, radio: _Radio());
+        await _pump(tester, muses: muses, radio: _Radio());
         final button = find.byType(ExpressiveButton);
         expect(
           find.descendant(of: find.byType(ChoiceChipRow), matching: button),
-          mornye ? findsNothing : findsOneWidget,
+          muses ? findsNothing : findsOneWidget,
         );
         final heading = find.ancestor(
           of: find.text('Popular near you'),
@@ -325,15 +325,15 @@ void main() {
             of: heading,
             matching: find.byIcon(CupertinoIcons.chevron_up_chevron_down),
           ),
-          mornye ? findsOneWidget : findsNothing,
+          muses ? findsOneWidget : findsNothing,
         );
-        // A heading that opens a list is marked with a chevron in Mornye.
+        // A heading that opens a list is marked with a chevron in Muses.
         expect(
           find.descendant(
             of: heading,
             matching: find.byIcon(CupertinoIcons.forward),
           ),
-          mornye ? findsOneWidget : findsNothing,
+          muses ? findsOneWidget : findsNothing,
         );
       });
 
@@ -343,7 +343,7 @@ void main() {
         final directory = _Directory(stations: [_a, _b]);
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: _Radio(),
           directory: directory,
         );
@@ -372,7 +372,7 @@ void main() {
       testWidgets('lists the saved stations in their order', (tester) async {
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: _Radio(favorites: [_c, _a, _b]),
           directory: _Directory(),
         );
@@ -391,7 +391,7 @@ void main() {
         final radio = _Radio(favorites: [_a, _b, _c]);
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: radio,
           directory: _Directory(),
         );
@@ -409,7 +409,7 @@ void main() {
         final radio = _Radio(recents: [_b, _a]);
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: radio,
           directory: _Directory(),
         );
@@ -423,7 +423,7 @@ void main() {
         final radio = _Radio();
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: radio,
           directory: _Directory(stations: [_a]),
         );
@@ -447,7 +447,7 @@ void main() {
         final directory = _Directory(stations: [_a, _station('Jazz One')]);
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: _Radio(),
           directory: directory,
         );
@@ -471,7 +471,7 @@ void main() {
         );
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: _Radio(),
           directory: directory,
         );
@@ -492,7 +492,7 @@ void main() {
       testWidgets('a failed search words the failure', (tester) async {
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: _Radio(),
           directory: _Directory(failure: RadioDirectoryFailure.timeout),
         );
@@ -512,7 +512,7 @@ void main() {
         final link = 'https://stream.example.com/live';
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: radio,
           directory: _Directory(),
           probed: probed,
@@ -542,7 +542,7 @@ void main() {
         final link = 'https://example.com/station';
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: _Radio(),
           directory: _Directory(),
           probe: FailedStreamProbe(
@@ -574,7 +574,7 @@ void main() {
         final link = 'https://down.example.com/live';
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: radio,
           directory: _Directory(),
           probe: FailedStreamProbe(
@@ -608,7 +608,7 @@ void main() {
         final probed = <Uri>[];
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: _Radio(),
           directory: _Directory(),
           probed: probed,
@@ -635,7 +635,7 @@ void main() {
         final radio = _Radio();
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: radio,
           directory: _Directory(),
           files: _Files(
@@ -658,7 +658,7 @@ void main() {
         final files = _Files('');
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: _Radio(favorites: [_a]),
           directory: _Directory(),
           files: files,
@@ -672,7 +672,7 @@ void main() {
       testWidgets('marks the playing station', (tester) async {
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: _Radio(favorites: [_a, _b]),
           directory: _Directory(),
           current: MediaItem(
@@ -683,8 +683,8 @@ void main() {
         );
         final context = tester.element(find.text('Station A'));
         final colors = Theme.of(context).colorScheme;
-        if (mornye) {
-          // Mornye marks the current row by the accent title alone.
+        if (muses) {
+          // Muses marks the current row by the accent title alone.
           final style = tester.widget<Text>(find.text('Station A')).style;
           final other = tester.widget<Text>(find.text('Station B')).style;
           expect(style?.color, colors.primary);
@@ -710,7 +710,7 @@ void main() {
         final radio = _Radio(favorites: [_a]);
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: radio,
           directory: _Directory(),
         );
@@ -726,7 +726,7 @@ void main() {
       ) async {
         await _pump(
           tester,
-          mornye: mornye,
+          muses: muses,
           radio: _Radio(),
           directory: _Directory(),
           showHeader: false,
@@ -739,7 +739,7 @@ void main() {
     });
   }
 
-  group('Mornye computer', () {
+  group('Muses computer', () {
     setUp(() => debugDesktopPlatformOverride = true);
     tearDown(() => debugDesktopPlatformOverride = null);
 
@@ -748,7 +748,7 @@ void main() {
       final directory = _Directory(stations: [_a, _b, _c]);
       await _pump(
         tester,
-        mornye: true,
+        muses: true,
         radio: _Radio(),
         directory: directory,
         width: 1200,
@@ -793,13 +793,13 @@ void main() {
         'toolbar', (tester) async {
       await _pump(
         tester,
-        mornye: true,
+        muses: true,
         radio: _Radio(),
         width: 1200,
         inTab: true,
       );
       for (final part in [
-        find.byType(MornyeSegmentedControl),
+        find.byType(MusesSegmentedControl),
         find.byType(AppSearchField),
         findByTooltip('Add a station'),
         findByTooltip('More'),
@@ -820,7 +820,7 @@ void main() {
 
     testWidgets('a station\'s More button opens its menu', (tester) async {
       final radio = _Radio();
-      await _pump(tester, mornye: true, radio: radio, width: 1200);
+      await _pump(tester, muses: true, radio: radio, width: 1200);
       final more = find.descendant(
         of: find.byType(RadioStationGridCell).first,
         matching: findByTooltip('Show menu'),
@@ -847,7 +847,7 @@ void main() {
     });
 
     testWidgets('the genres to browse are filled buttons', (tester) async {
-      await _pump(tester, mornye: true, radio: _Radio(), width: 1200);
+      await _pump(tester, muses: true, radio: _Radio(), width: 1200);
       await tester.scrollUntilVisible(
         find.text('By country'),
         300,

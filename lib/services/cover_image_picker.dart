@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
-import 'package:mornye/services/metadata_cover_resources.dart';
+import 'package:muses/services/metadata_cover_resources.dart';
 
 /// An image picked on the device, copied into [MetadataCoverResources], with
 /// the picked file's name.

@@ -3,14 +3,14 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:audio_service/audio_service.dart' show MediaItem;
-import 'package:mornye/models/library_database_models.dart';
-import 'package:mornye/services/link/features/link_phone_library.dart';
-import 'package:mornye/services/link/features/link_phone_player.dart';
-import 'package:mornye/services/link/features/link_track_refs.dart';
-import 'package:mornye/services/link/features/link_track_resolver.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/playable_media.dart';
+import 'package:muses/models/library_database_models.dart';
+import 'package:muses/services/link/features/link_phone_library.dart';
+import 'package:muses/services/link/features/link_phone_player.dart';
+import 'package:muses/services/link/features/link_track_refs.dart';
+import 'package:muses/services/link/features/link_track_resolver.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/playable_media.dart';
 
 const linkTestServer = LinkServerRecord(
   serverId: 'server-1',

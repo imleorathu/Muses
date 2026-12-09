@@ -9,10 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart'
     show ClipRectLayer, PictureLayer, RenderRepaintBoundary, ShaderMaskLayer;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/routes/now_playing_route.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/widgets/material_player_backdrop.dart';
-import 'package:mornye/widgets/player_artwork.dart';
+import 'package:muses/routes/now_playing_route.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/widgets/material_player_backdrop.dart';
+import 'package:muses/widgets/player_artwork.dart';
 
 const _key = ValueKey('backdrop');
 final _cached = find.byWidgetPredicate(

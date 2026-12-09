@@ -3,27 +3,27 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/link/features/link_connect_devices.dart';
-import 'package:mornye/services/link/features/link_handoff.dart';
-import 'package:mornye/services/link/features/link_phone_features.dart';
-import 'package:mornye/services/link/features/link_phone_player.dart';
-import 'package:mornye/services/link/features/link_remote_playback.dart';
-import 'package:mornye/services/link/features/link_track_resolver.dart';
-import 'package:mornye/services/link/link_client_api.dart';
-import 'package:mornye/services/link/link_protocol.dart';
-import 'package:mornye/services/link/together/link_together_controller.dart';
-import 'package:mornye/services/remote_playback.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/beta_badge.dart';
-import 'package:mornye/widgets/link/link_devices_sheet.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/link/features/link_connect_devices.dart';
+import 'package:muses/services/link/features/link_handoff.dart';
+import 'package:muses/services/link/features/link_phone_features.dart';
+import 'package:muses/services/link/features/link_phone_player.dart';
+import 'package:muses/services/link/features/link_remote_playback.dart';
+import 'package:muses/services/link/features/link_track_resolver.dart';
+import 'package:muses/services/link/link_client_api.dart';
+import 'package:muses/services/link/link_protocol.dart';
+import 'package:muses/services/link/together/link_together_controller.dart';
+import 'package:muses/services/remote_playback.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_slider.dart';
+import 'package:muses/widgets/beta_badge.dart';
+import 'package:muses/widgets/link/link_devices_sheet.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/link_fakes.dart';
 import 'support/tooltip_finder.dart';
@@ -273,9 +273,9 @@ void main() {
     tester.element(find.byType(Scaffold).first),
   ).read(linkPlaysOnDesktopProvider);
 
-  for (final style in ['material', 'mornye']) {
-    final theme = style == 'mornye'
-        ? MornyeTheme.build(Brightness.light)
+  for (final style in ['material', 'muses']) {
+    final theme = style == 'muses'
+        ? MusesTheme.build(Brightness.light)
         : AppTheme.light();
 
     group('$style Devices sheet', () {
@@ -929,7 +929,7 @@ void main() {
       testWidgets('the Devices button shows the device that plays', (
         tester,
       ) async {
-        final mornye = style == 'mornye';
+        final muses = style == 'muses';
         Finder glyph(IconData icon) => find.descendant(
           of: find.byKey(const ValueKey('link-devices-button')),
           matching: find.byWidgetPredicate(
@@ -945,7 +945,7 @@ void main() {
         );
         expect(
           glyph(
-            mornye ? CupertinoIcons.device_phone_portrait : Icons.phone_android,
+            muses ? CupertinoIcons.device_phone_portrait : Icons.phone_android,
           ),
           findsOneWidget,
         );
@@ -960,7 +960,7 @@ void main() {
           ),
         );
         expect(
-          glyph(mornye ? CupertinoIcons.desktopcomputer : Icons.computer),
+          glyph(muses ? CupertinoIcons.desktopcomputer : Icons.computer),
           findsOneWidget,
         );
       });
@@ -1169,13 +1169,13 @@ void main() {
 
         expect(find.byType(LinkDevicesSheet), findsNothing);
         final message = find.text(
-          'Update Mornye on Studio PC to play together',
+          'Update Muses on Studio PC to play together',
         );
         expect(message, findsOneWidget);
         // The message wears the style's own chrome.
         expect(
-          find.ancestor(of: message, matching: find.byType(MornyeGlassPanel)),
-          style == 'mornye' ? findsOneWidget : findsNothing,
+          find.ancestor(of: message, matching: find.byType(MusesGlassPanel)),
+          style == 'muses' ? findsOneWidget : findsNothing,
         );
       });
 
@@ -1221,13 +1221,13 @@ void main() {
           ),
         );
         expect(find.text('Playing on Studio PC'), findsOneWidget);
-        // Mornye names the device in Music's small footnote type.
+        // Muses names the device in Music's small footnote type.
         expect(
           tester
               .widget<Text>(find.text('Playing on Studio PC'))
               .style
               ?.fontSize,
-          style == 'mornye' ? 13 : 14,
+          style == 'muses' ? 13 : 14,
         );
         await tester.tap(find.text('Playing on Studio PC'));
         await tester.pump();

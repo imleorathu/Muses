@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/app_crash_report.dart';
-import 'package:mornye/services/desktop_diagnostics.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/models/app_crash_report.dart';
+import 'package:muses/services/desktop_diagnostics.dart';
+import 'package:muses/utils/logger.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
@@ -176,10 +176,10 @@ void main() {
         directory
             .listSync()
             .map((file) => p.basename(file.path))
-            .where((name) => name.startsWith('mornye'))
+            .where((name) => name.startsWith('muses'))
             .toList()
           ..sort();
-    expect(names, ['mornye.1.log', 'mornye.2.log', 'mornye.log']);
+    expect(names, ['muses.1.log', 'muses.2.log', 'muses.log']);
     expect(diagnostics.logFile.readAsStringSync(), contains('line 11'));
     expect(diagnostics.logFile.lengthSync(), lessThanOrEqualTo(200));
   });

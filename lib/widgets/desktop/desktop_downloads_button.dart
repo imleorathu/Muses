@@ -1,18 +1,18 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/services/shell_navigation_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/connected_icon_buttons.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/player_artwork.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/download_item.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/services/shell_navigation_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/connected_icon_buttons.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/player_artwork.dart';
 
 /// How many of [items] are active and their overall progress: waiting items
 /// count as not started. One pass, so a progress sample allocates nothing.
@@ -65,7 +65,7 @@ import 'package:mornye/widgets/player_artwork.dart';
 
 /// Opens the full download queue.
 void showDesktopDownloads() {
-  // Mornye lists downloads on their own sidebar page; Library would reopen
+  // Muses lists downloads on their own sidebar page; Library would reopen
   // whichever page it showed last, such as Songs.
   if (!ShellNavigationService.requestLibraryLink('downloads')) {
     ShellNavigationService.requestTab(ShellTab.library);
@@ -102,7 +102,7 @@ class _DesktopDownloadsButtonState
 
   @override
   Widget build(BuildContext context) {
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final colorScheme = Theme.of(context).colorScheme;
     final label = context.l10n.libraryDownloads;
     return MenuAnchor(
@@ -111,21 +111,21 @@ class _DesktopDownloadsButtonState
       style: MenuStyle(
         padding: const WidgetStatePropertyAll(EdgeInsets.zero),
         backgroundColor: WidgetStatePropertyAll(
-          mornye ? Colors.transparent : colorScheme.surfaceContainer,
+          muses ? Colors.transparent : colorScheme.surfaceContainer,
         ),
-        elevation: mornye ? const WidgetStatePropertyAll(0) : null,
-        shadowColor: mornye
+        elevation: muses ? const WidgetStatePropertyAll(0) : null,
+        shadowColor: muses
             ? const WidgetStatePropertyAll(Colors.transparent)
             : null,
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(mornye ? 14 : 16),
+            borderRadius: BorderRadius.circular(muses ? 14 : 16),
           ),
         ),
       ),
       menuChildren: [
-        if (mornye)
-          MornyeGlassPanel.overlay(radius: 14, child: _popover)
+        if (muses)
+          MusesGlassPanel.overlay(radius: 14, child: _popover)
         else
           _popover,
       ],
@@ -142,11 +142,11 @@ class _DesktopDownloadsButtonState
             child: AppIconButton(
               key: const ValueKey('desktop-downloads-button'),
               tooltip: label,
-              color: mornye ? colorScheme.onSurface : null,
+              color: muses ? colorScheme.onSurface : null,
               onPressed: _toggle,
-              // Mornye sizes it with the other glyphs in the player capsule.
+              // Muses sizes it with the other glyphs in the player capsule.
               icon: SizedBox.square(
-                dimension: mornye ? 20 : 24,
+                dimension: muses ? 20 : 24,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -156,17 +156,17 @@ class _DesktopDownloadsButtonState
                           key: const ValueKey('desktop-downloads-progress'),
                           wavy: false,
                           value: progressPercent / 100.0,
-                          strokeWidth: mornye ? 2 : 2.5,
+                          strokeWidth: muses ? 2 : 2.5,
                           strokeCap: StrokeCap.round,
                         ),
                       ),
                     AppIcon(
-                      mornye
+                      muses
                           ? (idle
                                 ? CupertinoIcons.arrow_down_circle
                                 : CupertinoIcons.arrow_down)
                           : Icons.download_rounded,
-                      size: switch ((mornye, idle)) {
+                      size: switch ((muses, idle)) {
                         (true, true) => 18,
                         (true, false) => 11,
                         (false, true) => 24,
@@ -297,7 +297,7 @@ class _DownloadRow extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final mornye = context.isMornye;
+    final muses = context.isMuses;
     final progress = item.progress.clamp(0.0, 1.0);
     final status = switch (item.status) {
       DownloadStatus.queued => l10n.desktopDownloadsQueued,
@@ -316,7 +316,7 @@ class _DownloadRow extends ConsumerWidget {
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(mornye ? 6 : 8),
+            borderRadius: BorderRadius.circular(muses ? 6 : 8),
             child: SizedBox.square(
               dimension: 40,
               child: PlayerArtwork(
@@ -369,7 +369,7 @@ class _DownloadRow extends ConsumerWidget {
             tooltip: l10n.desktopDownloadsCancel,
             color: colorScheme.onSurfaceVariant,
             icon: AppIcon(
-              mornye ? CupertinoIcons.xmark_circle_fill : Icons.close,
+              muses ? CupertinoIcons.xmark_circle_fill : Icons.close,
               size: 20,
             ),
             onPressed: () =>

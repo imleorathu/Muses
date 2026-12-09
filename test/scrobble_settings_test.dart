@@ -1,32 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/lastfm/lastfm_service.dart';
-import 'package:mornye/services/listenbrainz/listenbrainz_api.dart';
-import 'package:mornye/services/listenbrainz/listenbrainz_service.dart';
-import 'package:mornye/services/scrobbling/scrobbler.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/lastfm_settings.dart';
-import 'package:mornye/widgets/scrobble_settings.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/services/lastfm/lastfm_service.dart';
+import 'package:muses/services/listenbrainz/listenbrainz_api.dart';
+import 'package:muses/services/listenbrainz/listenbrainz_service.dart';
+import 'package:muses/services/scrobbling/scrobbler.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/lastfm_settings.dart';
+import 'package:muses/widgets/scrobble_settings.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/lastfm_fakes.dart';
 import 'support/scrobble_fakes.dart';
 
-Future<void> _pump(WidgetTester tester, Widget child, {required bool mornye}) =>
+Future<void> _pump(WidgetTester tester, Widget child, {required bool muses}) =>
     tester.pumpWidget(
-      // Mornye sheets read the appearance settings.
+      // Muses sheets read the appearance settings.
       ProviderScope(
         child: MaterialApp(
-          theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
+          theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
-              child: MornyeSettingsTheme(child: child),
+              child: MusesSettingsTheme(child: child),
             ),
           ),
         ),
@@ -41,8 +41,8 @@ Future<void> _close(WidgetTester tester, Scrobbler service) async {
 }
 
 void main() {
-  for (final mornye in [false, true]) {
-    testWidgets('ListenBrainz signs in with a pasted token ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('ListenBrainz signs in with a pasted token ($muses)', (
       tester,
     ) async {
       final server = FakeListenBrainzServer();
@@ -59,7 +59,7 @@ void main() {
               return true;
             },
           ),
-          mornye: mornye,
+          muses: muses,
         );
         await tester.pumpAndSettle();
         expect(
@@ -129,7 +129,7 @@ void main() {
     });
 
     testWidgets('a settings link that cannot open says so in the sheet '
-        '($mornye)', (tester) async {
+        '($muses)', (tester) async {
       final service = ListenBrainzService(
         api: FakeListenBrainzServer().api(),
         store: MemoryScrobbleStore<ListenBrainzAccount>(),
@@ -141,7 +141,7 @@ void main() {
             service: service,
             openBrowser: (_) async => false,
           ),
-          mornye: mornye,
+          muses: muses,
         );
         await tester.pumpAndSettle();
         await tester.tap(find.text('Connect ListenBrainz'));
@@ -163,7 +163,7 @@ void main() {
       }
     });
 
-    testWidgets('a refused token is reported ($mornye)', (tester) async {
+    testWidgets('a refused token is reported ($muses)', (tester) async {
       final server = FakeListenBrainzServer()..tokenValid = false;
       final service = ListenBrainzService(
         api: server.api(),
@@ -173,7 +173,7 @@ void main() {
         await _pump(
           tester,
           ListenBrainzSettings(service: service),
-          mornye: mornye,
+          muses: muses,
         );
         await tester.pumpAndSettle();
         await tester.tap(find.text('Connect ListenBrainz'));
@@ -195,7 +195,7 @@ void main() {
     });
 
     testWidgets('a rejected server address loses its error when edited '
-        '($mornye)', (tester) async {
+        '($muses)', (tester) async {
       final service = ListenBrainzService(
         api: FakeListenBrainzServer().api(),
         store: MemoryScrobbleStore<ListenBrainzAccount>(),
@@ -204,7 +204,7 @@ void main() {
         await _pump(
           tester,
           ListenBrainzSettings(service: service),
-          mornye: mornye,
+          muses: muses,
         );
         await tester.pumpAndSettle();
         await tester.tap(find.text('Connect ListenBrainz'));
@@ -233,7 +233,7 @@ void main() {
     });
 
     testWidgets('Libre.fm uses the browser approval with its own name '
-        '($mornye)', (tester) async {
+        '($muses)', (tester) async {
       final opened = <Uri>[];
       final service = LastfmService(
         api: FakeLastfmApi(),
@@ -247,7 +247,7 @@ void main() {
         await _pump(
           tester,
           LastfmSettings(service: service, serviceName: 'Libre.fm'),
-          mornye: mornye,
+          muses: muses,
         );
         await tester.pumpAndSettle();
         expect(find.textContaining('Last.fm'), findsNothing);

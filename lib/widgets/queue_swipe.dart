@@ -8,19 +8,19 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/swipe_progress_haptic.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/swipe_progress_haptic.dart';
 
 /// What a sideways swipe on a song row queues.
 ///
@@ -177,7 +177,7 @@ class QueueSwipe extends StatefulWidget {
 class _QueueSwipeState extends State<QueueSwipe>
     with SingleTickerProviderStateMixin {
   /// Critically damped, so the row never passes its rest position and
-  /// flashes the other action. Mornye returns on its standard spring, which
+  /// flashes the other action. Muses returns on its standard spring, which
   /// has no bounce either.
   static final _returnSpring = SpringDescription.withDampingRatio(
     mass: 1,
@@ -322,8 +322,8 @@ class _QueueSwipeState extends State<QueueSwipe>
       _offset.value = 0;
       return;
     }
-    final spring = context.isMornye
-        ? MornyeMotion.standardSpring
+    final spring = context.isMuses
+        ? MusesMotion.standardSpring
         : MotionPace.spring(_returnSpring);
     final offset = _offset.value;
     final limit = math.sqrt(spring.stiffness / spring.mass) * offset.abs();
@@ -428,8 +428,8 @@ class _QueueSwipeState extends State<QueueSwipe>
     final icon = playNext ? Icons.playlist_play : Icons.queue_music;
     final align = fromLeft ? Alignment.centerLeft : Alignment.centerRight;
 
-    if (context.isMornye) {
-      // Mornye follows the iOS row actions: a full-height system colour
+    if (context.isMuses) {
+      // Muses follows the iOS row actions: a full-height system colour
       // with a white symbol over its title.
       final color = CupertinoDynamicColor.resolve(
         playNext ? CupertinoColors.systemIndigo : CupertinoColors.systemOrange,

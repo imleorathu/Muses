@@ -1,5 +1,5 @@
 [package]
-name = "mornye-core"
+name = "muses-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

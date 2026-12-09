@@ -7,18 +7,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/extensions_page.dart';
-import 'package:mornye/screens/setup_screen.dart';
-import 'package:mornye/services/extension_storage_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/desktop_folders.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/extension_storage_setting.dart';
-import 'package:mornye/widgets/settings_group.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/settings/extensions_page.dart';
+import 'package:muses/screens/setup_screen.dart';
+import 'package:muses/services/extension_storage_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/widgets/app_switch.dart';
+import 'package:muses/widgets/extension_storage_setting.dart';
+import 'package:muses/widgets/settings_group.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -91,10 +91,10 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  Widget app(Widget child, bool mornye) => UncontrolledProviderScope(
+  Widget app(Widget child, bool muses) => UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
-      theme: mornye ? MornyeTheme.build(Brightness.light) : ThemeData(),
+      theme: muses ? MusesTheme.build(Brightness.light) : ThemeData(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: child,
@@ -106,7 +106,7 @@ void main() {
       of: find.byType(ExtensionStorageSetting),
       matching: find.byType(SettingsSwitchItem),
     );
-    // The Mornye computer setup panel draws a checkbox row instead.
+    // The Muses computer setup panel draws a checkbox row instead.
     final panelRow = find.descendant(
       of: find.byWidgetPredicate(
         (widget) => widget is ExtensionStorageSetting && widget.panel,
@@ -140,11 +140,11 @@ void main() {
     );
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('Linux extension settings recover without keyring ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('Linux extension settings recover without keyring ($muses)', (
       tester,
     ) async {
-      await tester.pumpWidget(app(const ExtensionsPage(), mornye));
+      await tester.pumpWidget(app(const ExtensionsPage(), muses));
       await settleStorage(tester);
       final setting = find.byType(ExtensionStorageSetting);
       expect(find.text('Use unsecured extension storage'), findsOneWidget);
@@ -198,7 +198,7 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     }, variant: TargetPlatformVariant({TargetPlatform.linux}));
 
-    testWidgets('Linux can start over when the keyring is gone ($mornye)', (
+    testWidgets('Linux can start over when the keyring is gone ($muses)', (
       tester,
     ) async {
       final data = File(
@@ -208,7 +208,7 @@ void main() {
         await data.parent.create(recursive: true);
         await data.writeAsBytes([1, 2, 3]);
       });
-      await tester.pumpWidget(app(const ExtensionsPage(), mornye));
+      await tester.pumpWidget(app(const ExtensionsPage(), muses));
       await settleStorage(tester);
       expect(find.text('Extension sign-ins were reset'), findsNothing);
       final toggle = find.descendant(
@@ -265,10 +265,10 @@ void main() {
       expect(notice, isFalse);
     }, variant: TargetPlatformVariant({TargetPlatform.linux}));
 
-    testWidgets('Linux folder setup offers unsecured storage ($mornye)', (
+    testWidgets('Linux folder setup offers unsecured storage ($muses)', (
       tester,
     ) async {
-      await tester.pumpWidget(app(const SetupScreen(), mornye));
+      await tester.pumpWidget(app(const SetupScreen(), muses));
       await settleStorage(tester);
       expect(find.byType(ExtensionStorageSetting), findsOneWidget);
       expect(find.text('Use unsecured extension storage'), findsOneWidget);

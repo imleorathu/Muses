@@ -2,10 +2,10 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -16,7 +16,7 @@ void main() {
           await tester.pumpWidget(
             ProviderScope(
               child: MaterialApp(
-                theme: MornyeTheme.build(brightness),
+                theme: MusesTheme.build(brightness),
                 builder: (context, child) => MediaQuery(
                   data: MediaQuery.of(
                     context,
@@ -73,7 +73,7 @@ void main() {
           }
           // Let the fast spring settle, so the dialog closes from fully open.
           await tester.pump(const Duration(milliseconds: 150));
-          final panel = find.byType(MornyeGlassPanel);
+          final panel = find.byType(MusesGlassPanel);
           final openWidth = tester.getRect(panel).width;
           await tester.tap(find.text('Cancel'));
           await tester.pump();
@@ -92,15 +92,15 @@ void main() {
     }
   }
 
-  for (final mornye in [true, false]) {
+  for (final muses in [true, false]) {
     testWidgets(
-      'confirmation preserves cancel and confirm results (Mornye: $mornye)',
+      'confirmation preserves cancel and confirm results (Muses: $muses)',
       (tester) async {
         bool? result;
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
               home: Builder(
                 builder: (context) => Scaffold(
                   body: TextButton(
@@ -137,14 +137,14 @@ void main() {
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
         expect(
-          find.byType(MornyeGlassPanel),
-          mornye ? findsOneWidget : findsNothing,
+          find.byType(MusesGlassPanel),
+          muses ? findsOneWidget : findsNothing,
         );
         expect(
           find.byType(AlertDialog),
-          mornye ? findsNothing : findsOneWidget,
+          muses ? findsNothing : findsOneWidget,
         );
-        if (mornye) {
+        if (muses) {
           final remove = find.widgetWithText(CupertinoButton, 'Remove');
           final cancel = find.widgetWithText(CupertinoButton, 'Cancel');
           expect(
@@ -213,12 +213,12 @@ void main() {
       )
       .fold(1.0, (scale, transition) => scale * transition.scale.value);
 
-  testWidgets('Mornye sheet dialogs keep their glass frosted while entering', (
+  testWidgets('Muses sheet dialogs keep their glass frosted while entering', (
     tester,
   ) async {
     await pumpOpener(
       tester,
-      theme: MornyeTheme.build(Brightness.light),
+      theme: MusesTheme.build(Brightness.light),
       open: (context) => showAppSheetDialog<void>(
         context: context,
         builder: (context) => const SizedBox(height: 200, child: Text('Sheet')),
@@ -327,7 +327,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.light),
+          theme: MusesTheme.build(Brightness.light),
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
             child: AppAlertDialog(

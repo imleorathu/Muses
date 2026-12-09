@@ -1,14 +1,14 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/podcast_provider.dart';
-import 'package:mornye/providers/radio_provider.dart';
-import 'package:mornye/services/audiobooks/audiobook_chapters.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/podcasts/podcast_chapters.dart';
-import 'package:mornye/services/podcasts/podcast_repository.dart'
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/services/audiobooks/audiobook_chapters.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/podcasts/podcast_chapters.dart';
+import 'package:muses/services/podcasts/podcast_repository.dart'
     show PodcastRepository;
-import 'package:mornye/services/streaming/relay_stream_gateway.dart';
+import 'package:muses/services/streaming/relay_stream_gateway.dart';
 
 /// Lets a saved station, episode or audiobook file play before any of
 /// their screens opened: the stream relay and both chapter readers. Called

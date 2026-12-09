@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/download_item.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/download_state_switcher.dart';
+import 'package:muses/models/download_item.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/download_state_switcher.dart';
 
 void main() {
   Widget control(DownloadStatus status) => switch (status) {
@@ -40,11 +40,11 @@ void main() {
     matching: find.byType(type),
   );
 
-  for (final mornye in [false, true]) {
-    testWidgets('switches state with a short transition (Mornye: $mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('switches state with a short transition (Muses: $muses)', (
       tester,
     ) async {
-      final theme = mornye ? MornyeTheme.build(Brightness.light) : null;
+      final theme = muses ? MusesTheme.build(Brightness.light) : null;
       await pump(tester, DownloadStatus.downloading, theme: theme);
       expect(switcherSize(tester).width, 40);
 
@@ -77,7 +77,7 @@ void main() {
           of: find.byKey(const ValueKey('done')),
           matching: inSwitcher(ScaleTransition),
         ),
-        mornye ? findsNothing : findsOneWidget,
+        muses ? findsNothing : findsOneWidget,
       );
       expect(switcherSize(tester).width, inExclusiveRange(40, 88));
 

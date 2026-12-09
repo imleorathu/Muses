@@ -5,15 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/lyrics_share_screen.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/lyrics_parser.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/lyrics_share_screen.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/lyrics_parser.dart';
+import 'package:muses/widgets/expressive_button.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -328,7 +328,7 @@ void main() {
         final card = tester.getRect(find.byType(LyricsShareCard));
         for (final inside in [
           find.textContaining('Line 4'),
-          find.text('Mornye'),
+          find.text('Muses'),
         ]) {
           final rect = tester.getRect(inside);
           expect(card.contains(rect.topLeft), isTrue, reason: '$align');
@@ -418,9 +418,9 @@ void main() {
     expect(large.textAlign, TextAlign.center);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets('the style is chosen, kept and the card saved '
-        '(Mornye: $mornye)', (tester) async {
+        '(Muses: $muses)', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -441,8 +441,8 @@ void main() {
             initialSettingsProvider.overrideWithValue(const AppSettings()),
           ],
           child: MaterialApp(
-            theme: mornye
-                ? MornyeTheme.build(Brightness.dark)
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -500,13 +500,13 @@ void main() {
       expect(saved.single.$1, 'Track_ one_two lyrics.png');
       expect(saved.single.$2, greaterThan(1000));
       expect(find.text('Lyrics card saved'), findsOneWidget);
-      // Mornye shows its glass message, not a Material snack bar.
+      // Muses shows its glass message, not a Material snack bar.
       expect(
         find.ancestor(
           of: find.text('Lyrics card saved'),
-          matching: find.byType(MornyeGlassPanel),
+          matching: find.byType(MusesGlassPanel),
         ),
-        mornye ? findsOneWidget : findsNothing,
+        muses ? findsOneWidget : findsNothing,
       );
       expect(tester.takeException(), isNull);
     });

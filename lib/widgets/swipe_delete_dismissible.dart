@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/swipe_commit_haptic.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/swipe_commit_haptic.dart';
+import 'package:muses/widgets/track_card.dart';
 
 /// End-to-start swipe that removes a track row over a delete background.
 ///
 /// The background takes the row's [TrackCardSegment] corners. With expressive
 /// motion the icon grows with the swipe and the fill deepens to the error
-/// color once letting go would dismiss. Mornye and reduced motion keep the
+/// color once letting go would dismiss. Muses and reduced motion keep the
 /// static background.
 class SwipeDeleteDismissible extends StatefulWidget {
   const SwipeDeleteDismissible({

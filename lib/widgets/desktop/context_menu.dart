@@ -7,18 +7,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_menu_button.dart';
-import 'package:mornye/widgets/desktop/compact_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_selection.dart';
-import 'package:mornye/widgets/mornye_context_menu.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/app_menu_button.dart';
+import 'package:muses/widgets/desktop/compact_menu.dart';
+import 'package:muses/widgets/desktop/desktop_selection.dart';
+import 'package:muses/widgets/muses_context_menu.dart';
 
-/// One row of a desktop context menu. Use `Icons.*`; Mornye swaps in the
+/// One row of a desktop context menu. Use `Icons.*`; Muses swaps in the
 /// Cupertino glyph.
 class ContextMenuAction {
   const ContextMenuAction({
@@ -43,23 +43,23 @@ class ContextMenuAction {
   final bool checked;
 }
 
-/// Mornye menus are as wide as the iOS popover, minus its touch padding.
-const double _mornyeMenuWidth = 280;
+/// Muses menus are as wide as the iOS popover, minus its touch padding.
+const double _musesMenuWidth = 280;
 
 /// Shows [groups] as a context menu at [position], in global coordinates.
 ///
 /// Material opens the M3E menu popup of More buttons, or under reduced
-/// motion a [MenuAnchor] with the M3 Expressive menu container; Mornye
-/// opens the dense [MornyeContextMenu]. Empty groups are dropped and a
+/// motion a [MenuAnchor] with the M3 Expressive menu container; Muses
+/// opens the dense [MusesContextMenu]. Empty groups are dropped and a
 /// divider sets the remaining ones apart, inside the one menu surface. The
 /// chosen action runs once the menu has been dismissed, so it can open its
 /// own dialog or sheet. The future completes after that action has started,
 /// with whether a row was chosen.
 ///
-/// The Mornye menu opens out of [origin], the control that asked for it,
+/// The Muses menu opens out of [origin], the control that asked for it,
 /// or else out of [position]. It shows [quickActions] as a row of
 /// shortcuts above the groups; Material lists them as its first group.
-/// [roundControl] is as in [showMornyeContextMenu]. On desktop Mornye opens
+/// [roundControl] is as in [showMusesContextMenu]. On desktop Muses opens
 /// the compact [CompactMenu] at [position] instead, with [quickActions] as
 /// its first group.
 Future<bool> showContextMenu(
@@ -70,19 +70,19 @@ Future<bool> showContextMenu(
   Offset? origin,
   bool roundControl = false,
 }) async {
-  final mornye = context.isMornye;
+  final muses = context.isMuses;
   final visible = [
-    if (!mornye && quickActions.isNotEmpty) quickActions,
+    if (!muses && quickActions.isNotEmpty) quickActions,
     for (final group in groups)
       if (group.isNotEmpty) group,
   ];
   if (visible.isEmpty && quickActions.isEmpty) return false;
   final navigator = Navigator.of(context, rootNavigator: true);
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  if (mornye) {
-    MornyeMenuAction row(BuildContext menuContext, ContextMenuAction action) =>
-        MornyeMenuAction(
-          icon: mornyeIconFor(action.icon),
+  if (muses) {
+    MusesMenuAction row(BuildContext menuContext, ContextMenuAction action) =>
+        MusesMenuAction(
+          icon: musesIconFor(action.icon),
           label: action.label,
           selected: action.checked,
           destructive: action.destructive,
@@ -90,7 +90,7 @@ Future<bool> showContextMenu(
               ? null
               : () => Navigator.pop(menuContext, action),
         );
-    Widget menu(BuildContext menuContext) => MornyeContextMenu(
+    Widget menu(BuildContext menuContext) => MusesContextMenu(
       dense: true,
       quickActions: [
         for (final action in quickActions) row(menuContext, action),
@@ -107,21 +107,21 @@ Future<bool> showContextMenu(
             anchor: position & Size.zero,
             builder: menu,
           )
-        : await showMornyeContextMenu<ContextMenuAction>(
+        : await showMusesContextMenu<ContextMenuAction>(
             context: context,
             // The layout aligns the menu's trailing edge with the anchor's,
             // so a menu-wide anchor puts its leading edge at the pointer.
             anchor: Rect.fromLTWH(
               position.dx,
               position.dy - 8,
-              _mornyeMenuWidth,
+              _musesMenuWidth,
               0,
             ),
             // That anchor is as wide as the menu, so its center is not the
             // control.
             origin: origin ?? position,
             roundControl: roundControl,
-            maxWidth: _mornyeMenuWidth,
+            maxWidth: _musesMenuWidth,
             builder: menu,
           );
     chosen?.onSelected?.call();
@@ -313,9 +313,9 @@ class _DesktopContextMenuRegionState extends State<DesktopContextMenuRegion>
         event.buttons == kPrimaryButton &&
         HardwareKeyboard.instance.isControlPressed;
     if (controlClick) widget.onContextMenu?.call(event.position);
-    // As in the reference app, a Mornye menu opens on the right press
+    // As in the reference app, a Muses menu opens on the right press
     // itself, from the innermost region under it.
-    if (context.isMornye &&
+    if (context.isMuses &&
         event.kind == PointerDeviceKind.mouse &&
         event.buttons == kSecondaryButton &&
         _openedFor != event.pointer) {
@@ -348,7 +348,7 @@ class _DesktopContextMenuRegionState extends State<DesktopContextMenuRegion>
       child: Listener(
         onPointerDown: _handlePointerDown,
         child: GestureDetector(
-          onSecondaryTapUp: context.isMornye
+          onSecondaryTapUp: context.isMuses
               ? null
               : (details) => onContextMenu(details.globalPosition),
           child: widget.child,

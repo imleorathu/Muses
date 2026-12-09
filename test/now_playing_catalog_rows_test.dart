@@ -4,25 +4,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/library_search_provider.dart';
-import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/library_tracks_folder_screen.dart';
-import 'package:mornye/services/library_search.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/track_list_table.dart';
-import 'package:mornye/widgets/library_search_results.dart';
-import 'package:mornye/widgets/now_playing_indicator.dart';
-import 'package:mornye/widgets/song_row_tap.dart';
-import 'package:mornye/widgets/track_card.dart';
-import 'package:mornye/widgets/track_list_tile.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/download_queue_provider.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/library_search_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/library_tracks_folder_screen.dart';
+import 'package:muses/services/library_search.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/track_list_table.dart';
+import 'package:muses/widgets/library_search_results.dart';
+import 'package:muses/widgets/now_playing_indicator.dart';
+import 'package:muses/widgets/song_row_tap.dart';
+import 'package:muses/widgets/track_card.dart';
+import 'package:muses/widgets/track_list_tile.dart';
 
 import 'support/fixed_settings.dart';
 import 'support/tooltip_finder.dart';
@@ -122,7 +122,7 @@ List<Override> _overrides({MediaItem? current, required bool identified}) => [
 
 Widget _app(
   Widget home, {
-  bool mornye = false,
+  bool muses = false,
   MediaItem? current,
   bool identified = true,
   List<Override> overrides = const [],
@@ -132,7 +132,7 @@ Widget _app(
     ...overrides,
   ],
   child: MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.light) : AppTheme.light(),
+    theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: home,
@@ -164,7 +164,7 @@ TrackCard _card(WidgetTester tester, String title) => tester.widget<TrackCard>(
   find.ancestor(of: find.text(title), matching: find.byType(TrackCard)),
 );
 
-/// Mornye marks the current row with its title's colour alone.
+/// Muses marks the current row with its title's colour alone.
 void _expectOnlyCurrentAccented(WidgetTester tester) {
   Color? titleColor(String title) =>
       tester.widget<Text>(find.text(title)).style?.color;
@@ -218,10 +218,10 @@ void main() {
       expect(find.byType(NowPlayingIndicator), findsNothing);
     });
 
-    testWidgets('Mornye rows show only the current title in the accent', (
+    testWidgets('Muses rows show only the current title in the accent', (
       tester,
     ) async {
-      await tester.pumpWidget(_app(list(), mornye: true));
+      await tester.pumpWidget(_app(list(), muses: true));
       await _pumpFor(tester);
       _expectOnlyCurrentAccented(tester);
     });
@@ -272,12 +272,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Mornye rows show no current-track state', (tester) async {
+    testWidgets('Muses rows show no current-track state', (tester) async {
       debugDesktopPlatformOverride = true;
       tester.view.physicalSize = const Size(1200, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(_app(table(), mornye: true));
+      await tester.pumpWidget(_app(table(), muses: true));
       await _pumpFor(tester);
       expect(find.byType(NowPlayingIndicator), findsNothing);
     });
@@ -384,13 +384,13 @@ void main() {
       });
     }
 
-    testWidgets('Mornye rows show only the current title in the accent', (
+    testWidgets('Muses rows show only the current title in the accent', (
       tester,
     ) async {
       await tester.pumpWidget(
         _app(
           results(),
-          mornye: true,
+          muses: true,
           current: current,
           overrides: searchOverrides,
         ),

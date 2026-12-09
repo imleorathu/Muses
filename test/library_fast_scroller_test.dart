@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/library_fast_scroller.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/library_fast_scroller.dart';
 
 void main() {
   Widget host({
     required ScrollController controller,
     int itemCount = 400,
-    bool mornye = false,
+    bool muses = false,
   }) => MaterialApp(
-    theme: mornye ? MornyeTheme.build(Brightness.light) : null,
+    theme: muses ? MusesTheme.build(Brightness.light) : null,
     home: Scaffold(
       body: LibraryFastScroller(
         labelAt: (fraction) =>
@@ -36,8 +36,8 @@ void main() {
     TargetPlatform.macOS,
     TargetPlatform.linux,
   ]) {
-    for (final mornye in [false, true]) {
-      testWidgets('one desktop scrollbar on $platform (mornye: $mornye)', (
+    for (final muses in [false, true]) {
+      testWidgets('one desktop scrollbar on $platform (muses: $muses)', (
         tester,
       ) async {
         final controller = ScrollController();
@@ -45,7 +45,7 @@ void main() {
         final nativeScrollbar = find.byWidgetPredicate(
           (widget) => widget is RawScrollbar,
         );
-        await tester.pumpWidget(host(controller: controller, mornye: mornye));
+        await tester.pumpWidget(host(controller: controller, muses: muses));
         await tester.pumpAndSettle();
         controller.jumpTo(10);
         await tester.pump();
@@ -54,7 +54,7 @@ void main() {
 
         await tester.pumpWidget(const SizedBox());
         await tester.pumpWidget(
-          host(controller: controller, itemCount: 20, mornye: mornye),
+          host(controller: controller, itemCount: 20, muses: muses),
         );
         await tester.pumpAndSettle();
         expect(controller.position.maxScrollExtent, lessThan(1000));

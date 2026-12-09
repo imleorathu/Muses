@@ -4,10 +4,10 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_refresh_indicator.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_refresh_indicator.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
 
 void main() {
   final macOS = TargetPlatformVariant.only(TargetPlatform.macOS);
@@ -125,19 +125,19 @@ void main() {
     expect(refreshes, 1);
   }, variant: macOS);
 
-  group('Mornye', () {
-    Future<void> pumpMornye(
+  group('Muses', () {
+    Future<void> pumpMuses(
       WidgetTester tester, {
       required bool bounces,
-      bool mornye = true,
+      bool muses = true,
     }) async {
       refreshes = 0;
       await tester.pumpWidget(
-        // A Mornye phone page puts its back button on glass, which reads
+        // A Muses phone page puts its back button on glass, which reads
         // the glass settings.
         ProviderScope(
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.light) : null,
+            theme: muses ? MusesTheme.build(Brightness.light) : null,
             // Phones bounce unless the low-end profile turns overscroll off.
             scrollBehavior: const MaterialScrollBehavior().copyWith(
               physics: bounces
@@ -186,7 +186,7 @@ void main() {
     }
 
     testWidgets('pulls with the iOS refresh control', (tester) async {
-      await pumpMornye(tester, bounces: true);
+      await pumpMuses(tester, bounces: true);
       expect(find.byType(RefreshIndicator), findsNothing);
       await pull(tester);
       await tester.pump();
@@ -197,13 +197,13 @@ void main() {
     });
 
     testWidgets('keeps the indicator when lists do not bounce', (tester) async {
-      await pumpMornye(tester, bounces: false);
+      await pumpMuses(tester, bounces: false);
       expect(find.byType(RefreshIndicator), findsOneWidget);
       expect(find.byType(CupertinoSliverRefreshControl), findsNothing);
     });
 
     testWidgets('Material leaves the sliver empty', (tester) async {
-      await pumpMornye(tester, bounces: true, mornye: false);
+      await pumpMuses(tester, bounces: true, muses: false);
       expect(find.byType(CupertinoSliverRefreshControl), findsNothing);
     });
   });

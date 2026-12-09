@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/theme/app_motion.dart';
+import 'package:muses/theme/app_motion.dart';
 
 /// Icon buttons joined into one Material 3 Expressive connected button
 /// group: filled segments split by a hairline gap, round outer ends and

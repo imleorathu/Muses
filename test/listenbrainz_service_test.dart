@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/lastfm/lastfm_service.dart';
-import 'package:mornye/services/listenbrainz/listenbrainz_api.dart';
-import 'package:mornye/services/listenbrainz/listenbrainz_service.dart';
-import 'package:mornye/services/scrobbling/scrobbler.dart';
+import 'package:muses/services/lastfm/lastfm_service.dart';
+import 'package:muses/services/listenbrainz/listenbrainz_api.dart';
+import 'package:muses/services/listenbrainz/listenbrainz_service.dart';
+import 'package:muses/services/scrobbling/scrobbler.dart';
 
 import 'support/lastfm_fakes.dart';
 import 'support/scrobble_fakes.dart';

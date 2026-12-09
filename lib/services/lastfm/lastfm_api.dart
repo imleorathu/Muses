@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
-import 'package:mornye/services/scrobbling/scrobble_store.dart';
+import 'package:muses/services/scrobbling/scrobble_store.dart';
 
 class LastfmCredentials {
   const LastfmCredentials({
@@ -17,11 +17,11 @@ class LastfmCredentials {
   const LastfmCredentials.librefm()
     : apiKey = const String.fromEnvironment(
         'LIBREFM_API_KEY',
-        defaultValue: 'mornyemusicplayerlibrefmclient01',
+        defaultValue: 'musesmusicplayerlibrefmclient01',
       ),
       apiSecret = const String.fromEnvironment(
         'LIBREFM_API_SECRET',
-        defaultValue: 'mornye',
+        defaultValue: 'muses',
       );
 
   final String apiKey;

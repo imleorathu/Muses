@@ -3,13 +3,13 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/audio_file_open_service.dart';
-import 'package:mornye/services/playable_media.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
-import 'package:mornye/utils/desktop_folders.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/audio_file_open_service.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/utils/audio_format_utils.dart';
+import 'package:muses/utils/desktop_folders.dart';
 import 'package:path/path.dart' as p;
 
 /// What was picked holds no audio file the app can play.
@@ -110,7 +110,7 @@ class OpenAudioController extends Notifier<bool> {
       if (files.isEmpty) {
         throw const OpenAudioNoFilesException();
       }
-      // An explicit Open with Mornye request must not launch the OS handler
+      // An explicit Open with Muses request must not launch the OS handler
       // again when the user's ordinary Library player is external.
       if (ref.read(settingsProvider).playerMode != 'internal') {
         ref.read(settingsProvider.notifier).setPlayerMode('internal');

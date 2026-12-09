@@ -4,62 +4,62 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart'
+import 'package:muses/controllers/clickable_metadata.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart'
     show
         headphoneResumeModes,
         loudVolumeLevels,
         maxPlayerCoverSize,
         minPlayerCoverSize,
         skipIntervalChoices;
-import 'package:mornye/providers/home_recommendations_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/alsa_output_devices.dart';
-import 'package:mornye/services/autoplay_ranker.dart';
-import 'package:mornye/services/music_playback_deck.dart';
-import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/music_player_service.dart'
+import 'package:muses/providers/home_recommendations_provider.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/alsa_output_devices.dart';
+import 'package:muses/services/autoplay_ranker.dart';
+import 'package:muses/services/music_playback_deck.dart';
+import 'package:muses/services/playback_deck.dart';
+import 'package:muses/services/music_player_service.dart'
     show resetAutoplayLearning;
-import 'package:mornye/services/song_analysis.dart';
-import 'package:mornye/services/spatial_audio.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/services/track_artwork_folder.dart';
-import 'package:mornye/utils/desktop_folders.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/services/suggestion_outcomes.dart';
-import 'package:mornye/screens/listening_statistics_screen.dart';
-import 'package:mornye/screens/equalizer_screen.dart';
-import 'package:mornye/screens/settings/windows_dolby_setting_item.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/exclusive_output_labels.dart';
-import 'package:mornye/utils/nav_bar_inset.dart';
-import 'package:mornye/utils/usb_output_status_label.dart';
-import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/beta_badge.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/player_volume_control.dart';
-import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
-import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/settings_percent_slider.dart';
-import 'package:mornye/widgets/discord_presence_settings.dart';
-import 'package:mornye/widgets/dither_type_choice.dart';
-import 'package:mornye/widgets/lastfm_settings.dart';
-import 'package:mornye/widgets/scrobble_settings.dart';
-import 'package:mornye/widgets/automix_settings.dart';
-import 'package:mornye/widgets/autoplay_randomness_slider.dart';
-import 'package:mornye/widgets/music_haptics_settings.dart';
-import 'package:mornye/widgets/playback_normalization_settings.dart';
-import 'package:mornye/widgets/playback_tempo_sheet.dart';
+import 'package:muses/services/song_analysis.dart';
+import 'package:muses/services/spatial_audio.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/services/track_artwork_folder.dart';
+import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/services/suggestion_outcomes.dart';
+import 'package:muses/screens/listening_statistics_screen.dart';
+import 'package:muses/screens/equalizer_screen.dart';
+import 'package:muses/screens/settings/windows_dolby_setting_item.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/android_tv.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/exclusive_output_labels.dart';
+import 'package:muses/utils/nav_bar_inset.dart';
+import 'package:muses/utils/usb_output_status_label.dart';
+import 'package:muses/widgets/animation_utils.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_sliver_header.dart';
+import 'package:muses/widgets/beta_badge.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/player_volume_control.dart';
+import 'package:muses/widgets/settings_form.dart';
+import 'package:muses/widgets/settings_form_choice.dart';
+import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/settings_percent_slider.dart';
+import 'package:muses/widgets/discord_presence_settings.dart';
+import 'package:muses/widgets/dither_type_choice.dart';
+import 'package:muses/widgets/lastfm_settings.dart';
+import 'package:muses/widgets/scrobble_settings.dart';
+import 'package:muses/widgets/automix_settings.dart';
+import 'package:muses/widgets/autoplay_randomness_slider.dart';
+import 'package:muses/widgets/music_haptics_settings.dart';
+import 'package:muses/widgets/playback_normalization_settings.dart';
+import 'package:muses/widgets/playback_tempo_sheet.dart';
 
 /// Shows the Android audio output section on any host, for tests.
 @visibleForTesting
@@ -310,7 +310,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
         defaultTargetPlatform == TargetPlatform.linux;
     final macSpatialAudio = spatialAudioPlatform == SpatialAudioPlatform.macos;
     final colorScheme = Theme.of(context).colorScheme;
-    final coverStyle = settings.playerCoverStyleFor(mornye: context.isMornye);
+    final coverStyle = settings.playerCoverStyleFor(muses: context.isMuses);
     // The charging rule applies to Android's background sweep only.
     final chargingOption = settings.songAnalysis && Platform.isAndroid;
     final androidAudio =
@@ -775,10 +775,10 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                 ),
                 _CoverFadeChoice(
                   fade: settings.playerCoverFade,
-                  // Motion artwork is full screen in Mornye with either style.
+                  // Motion artwork is full screen in Muses with either style.
                   enabled:
                       coverStyle == 'fullscreen' ||
-                      (context.isMornye && settings.motionArtworkEnabled),
+                      (context.isMuses && settings.motionArtworkEnabled),
                   onChanged: (fade) => ref
                       .read(settingsProvider.notifier)
                       .setPlayerCoverFade(fade),
@@ -793,7 +793,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                       .read(settingsProvider.notifier)
                       .setPlayerCoverWhole(value),
                 ),
-                if (context.isMornye)
+                if (context.isMuses)
                   SettingsSwitchItem(
                     icon: Icons.blur_on,
                     title: context.l10n.playerMovingBackground,
@@ -808,11 +808,11 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                   title: context.l10n.landscapeLyricsArtwork,
                   subtitle: [
                     context.l10n.landscapeLyricsArtworkDescription,
-                    if (context.isMornye)
-                      context.l10n.playbackNotUsedByMornyeStyle,
+                    if (context.isMuses)
+                      context.l10n.playbackNotUsedByMusesStyle,
                   ].join('\n\n'),
                   value: settings.landscapeLyricsArtwork,
-                  enabled: !context.isMornye,
+                  enabled: !context.isMuses,
                   onChanged: (value) => ref
                       .read(settingsProvider.notifier)
                       .setLandscapeLyricsArtwork(value),
@@ -839,11 +839,11 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                   title: context.l10n.compactPlayer,
                   subtitle: [
                     context.l10n.compactPlayerDescription,
-                    if (context.isMornye)
-                      context.l10n.playbackNotUsedByMornyeStyle,
+                    if (context.isMuses)
+                      context.l10n.playbackNotUsedByMusesStyle,
                   ].join('\n\n'),
                   value: settings.compactPlayer,
-                  enabled: !context.isMornye,
+                  enabled: !context.isMuses,
                   onChanged: (value) => ref
                       .read(settingsProvider.notifier)
                       .setCompactPlayer(value),
@@ -884,11 +884,11 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                   onChanged: (value) => ref
                       .read(settingsProvider.notifier)
                       .setMotionArtworkEnabled(value),
-                  showDivider: context.isMornye && !isDesktopPlatform,
+                  showDivider: context.isMuses && !isDesktopPlatform,
                 ),
                 // The desktop player sits in a side panel, where artwork
                 // has no screen to fill.
-                if (context.isMornye && !isDesktopPlatform) ...[
+                if (context.isMuses && !isDesktopPlatform) ...[
                   SettingsSwitchItem(
                     icon: Icons.fullscreen,
                     title: context.l10n.motionArtworkFullScreen,
@@ -1223,7 +1223,7 @@ class _LoudVolumeLevelChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = context.l10n.confirmLoudVolumeLevel;
-    if (MornyeSettingsForm.of(context)) {
+    if (MusesSettingsForm.of(context)) {
       return SettingsFormChoiceRow(
         title: title,
         labels: [for (final level in loudVolumeLevels) '$level%'],
@@ -1241,8 +1241,8 @@ class _LoudVolumeLevelChoice extends StatelessWidget {
         children: [
           Text(title, style: Theme.of(context).textTheme.bodyLarge),
           const SizedBox(height: 12),
-          if (context.isMornye)
-            MornyeSegmentedControl(
+          if (context.isMuses)
+            MusesSegmentedControl(
               labels: [for (final level in loudVolumeLevels) '$level%'],
               selectedIndex: loudVolumeLevels.indexOf(level),
               onChanged: (index) => onChanged(loudVolumeLevels[index]),

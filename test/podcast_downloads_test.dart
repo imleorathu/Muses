@@ -4,12 +4,12 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/services/media_kind.dart';
-import 'package:mornye/services/media_progress.dart';
-import 'package:mornye/services/podcasts/podcast_database.dart';
-import 'package:mornye/services/podcasts/podcast_downloads.dart';
-import 'package:mornye/services/podcasts/podcast_folder.dart';
-import 'package:mornye/services/podcasts/podcast_models.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/media_progress.dart';
+import 'package:muses/services/podcasts/podcast_database.dart';
+import 'package:muses/services/podcasts/podcast_downloads.dart';
+import 'package:muses/services/podcasts/podcast_folder.dart';
+import 'package:muses/services/podcasts/podcast_models.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 final _audio = Uint8List.fromList(List.generate(4000, (i) => i % 251));

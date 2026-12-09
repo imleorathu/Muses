@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/models/equalizer_settings.dart';
-import 'package:mornye/services/media_kit_audio_filters.dart';
-import 'package:mornye/services/playback_deck.dart';
+import 'package:muses/models/equalizer_settings.dart';
+import 'package:muses/services/media_kit_audio_filters.dart';
+import 'package:muses/services/playback_deck.dart';
 
 void main() {
   test('a disabled equalizer clears the chain', () {
@@ -19,8 +19,8 @@ void main() {
     expect(
       chain.spec,
       startsWith(
-        '@mornye_format:format=format=floatp,'
-        '@mornye_dsp:lavfi=[volume@pre=precision=float:volume=0dB,'
+        '@muses_format:format=format=floatp,'
+        '@muses_dsp:lavfi=[volume@pre=precision=float:volume=0dB,'
         'equalizer@band0=f=31.25:t=q:w=1.4142:g=0,',
       ),
     );
@@ -234,8 +234,8 @@ void main() {
       // Without the equalizer the shift still has its graph.
       expect(
         MpvAudioFilterChain.empty.withTempo(tempo).spec,
-        '@mornye_format:format=format=floatp,'
-        '@mornye_dsp:lavfi=[rubberband@pitch=pitch=2:pitchq=quality]',
+        '@muses_format:format=format=floatp,'
+        '@muses_dsp:lavfi=[rubberband@pitch=pitch=2:pitchq=quality]',
       );
     });
 
@@ -260,10 +260,10 @@ void main() {
       final chain = MpvAudioFilterChain.fromEqualizer(
         const EqualizerSettings(enabled: true),
       ).withTempo(kept);
-      expect(chain.spec, endsWith('],@mornye_tempo:scaletempo=scale=0.75'));
+      expect(chain.spec, endsWith('],@muses_tempo:scaletempo=scale=0.75'));
       expect(
         MpvAudioFilterChain.empty.withTempo(kept).spec,
-        '@mornye_tempo:scaletempo=scale=0.75',
+        '@muses_tempo:scaletempo=scale=0.75',
       );
       expect(MpvAudioFilterChain.empty.withTempo(kept).isEmpty, isFalse);
     });

@@ -2,14 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/playlist_picker_sheet.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/track.dart';
+import 'package:muses/providers/library_collections_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/playlist_picker_sheet.dart';
 
 class _Settings extends SettingsNotifier {
   @override
@@ -48,12 +48,12 @@ const _track = Track(
 
 Future<void> _open(
   WidgetTester tester, {
-  required bool mornye,
+  required bool muses,
   required Future<List<PlaylistPickerSummary>> Function() load,
   LibraryCollectionsNotifier Function()? collections,
   String? prefill,
 }) async {
-  final theme = mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light();
+  final theme = muses ? MusesTheme.build(Brightness.dark) : AppTheme.light();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -89,13 +89,13 @@ Future<void> _open(
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final mornye in [false, true]) {
-    testWidgets('a failed load is not shown as no playlists ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('a failed load is not shown as no playlists ($muses)', (
       tester,
     ) async {
       await _open(
         tester,
-        mornye: mornye,
+        muses: muses,
         load: () async => throw StateError('unreadable'),
       );
       expect(find.text("Couldn't load your playlists"), findsOneWidget);
@@ -103,18 +103,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('no playlists says so ($mornye)', (tester) async {
-      await _open(tester, mornye: mornye, load: () async => const []);
+    testWidgets('no playlists says so ($muses)', (tester) async {
+      await _open(tester, muses: muses, load: () async => const []);
       expect(find.text('No playlists yet'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a failed new playlist says so in the sheet ($mornye)', (
+    testWidgets('a failed new playlist says so in the sheet ($muses)', (
       tester,
     ) async {
       await _open(
         tester,
-        mornye: mornye,
+        muses: muses,
         load: () async => const [],
         collections: _FailingCollections.new,
       );
@@ -133,11 +133,11 @@ void main() {
     });
 
     testWidgets('a new playlist starts with the given name, which can still '
-        'be changed ($mornye)', (tester) async {
+        'be changed ($muses)', (tester) async {
       _RecordingCollections.created.clear();
       await _open(
         tester,
-        mornye: mornye,
+        muses: muses,
         load: () async => const [],
         collections: _RecordingCollections.new,
         prefill: albumPlaylistName(album: 'Album', artist: 'Artist'),
@@ -157,10 +157,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('without a name to start from the field is empty ($mornye)', (
+    testWidgets('without a name to start from the field is empty ($muses)', (
       tester,
     ) async {
-      await _open(tester, mornye: mornye, load: () async => const []);
+      await _open(tester, muses: muses, load: () async => const []);
       await tester.tap(find.text('Create playlist').last);
       await tester.pumpAndSettle();
       expect(

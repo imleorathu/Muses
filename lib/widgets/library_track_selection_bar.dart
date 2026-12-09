@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/destructive_selection_button.dart';
-import 'package:mornye/widgets/selection_action_button.dart';
-import 'package:mornye/widgets/selection_bottom_bar.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/destructive_selection_button.dart';
+import 'package:muses/widgets/selection_action_button.dart';
+import 'package:muses/widgets/selection_bottom_bar.dart';
 
 /// Shared Library toolbar for playlist/queue actions and audio file operations.
 /// FLAC upgrade applies only to eligible local selections.
@@ -80,7 +80,7 @@ class LibraryTrackSelectionBar extends StatelessWidget {
             child: Text(
               context.l10n.trackEditMetadata,
               // A computer's group caption is a small gray line.
-              style: context.isMornye && isDesktopPlatform
+              style: context.isMuses && isDesktopPlatform
                   ? Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontSize: 11,
                       color: colorScheme.onSurfaceVariant,

@@ -2,8 +2,8 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart' show Ticker, TickerCallback;
 import 'package:flutter/widgets.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:mornye/theme/material_expressive.dart';
-import 'package:mornye/theme/mornye_theme.dart';
+import 'package:muses/theme/material_expressive.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 /// A duration and curve pair for implicit animations.
 @immutable
@@ -26,7 +26,7 @@ class AppMotionSpec {
 }
 
 /// How fast the app's own motion plays (Settings > Appearance > Animation
-/// speed). The presets of [AppMotion] and [MornyeMotion], page pushes, the
+/// speed). The presets of [AppMotion] and [MusesMotion], page pushes, the
 /// player's opening and the tab switch follow it. Motion that keeps time
 /// with a song (lyrics, the seek bar), a finger's own movement and the
 /// framework's built-in component motion do not.
@@ -202,14 +202,14 @@ mixin SteadyStartRoute<T> on TransitionRoute<T> {
   );
 }
 
-/// Apple-style springs for the Mornye theme.
+/// Apple-style springs for the Muses theme.
 ///
 /// A spring is named the way SwiftUI's `spring(duration:bounce:)` names it:
 /// by the time its motion reads as done and by its bounce. The system's
 /// default spring (`smooth`) has no bounce, and so do these, except
 /// [snappy]. A spring moves most of the way early and settles in a long,
 /// quiet tail, so its [AppMotionSpec.duration] is longer than its name.
-abstract final class MornyeMotion {
+abstract final class MusesMotion {
   static SpringDescription _spring(int milliseconds, [double bounce = 0]) =>
       SpringDescription.withDurationAndBounce(
         duration: Duration(milliseconds: milliseconds),
@@ -300,12 +300,12 @@ abstract final class MornyeMotion {
 ///
 /// Material follows Material 3 Expressive: spatial springs (position, size,
 /// scale) overshoot slightly; effects springs (opacity, color) settle
-/// without overshoot. Mornye follows the Apple guidelines with the
-/// [MornyeMotion] spring of the same role, which does not overshoot.
+/// without overshoot. Muses follows the Apple guidelines with the
+/// [MusesMotion] spring of the same role, which does not overshoot.
 ///
-/// Reduced motion keeps each call site's `fallback`, and so does Mornye
+/// Reduced motion keeps each call site's `fallback`, and so does Muses
 /// where the fallback has no length: such a site does not animate outside
-/// Material. A site that needs its own Mornye motion passes `mornye`.
+/// Material. A site that needs its own Muses motion passes `muses`.
 abstract final class AppMotion {
   static final _spatialFast = SpringCurve(M3EMotion.expressiveSpatialFast);
   static final _spatialDefault = SpringCurve(
@@ -334,11 +334,11 @@ abstract final class AppMotion {
 
   /// A move that must stop at its end: a section that opens above other
   /// content, a card that unfolds, a scroll most of a page long. Material's
-  /// standard spatial spring and Mornye's standard spring, neither of which
+  /// standard spatial spring and Muses's standard spring, neither of which
   /// passes its target; nothing with reduced motion.
   static AppMotionSpec surface(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) return _still;
-    return context.isMornye ? MornyeMotion.standard : materialPage;
+    return context.isMuses ? MusesMotion.standard : materialPage;
   }
 
   static AppMotionSpec _resolve(
@@ -346,11 +346,11 @@ abstract final class AppMotion {
     AppMotionSpec fallback,
     SpringCurve material,
     AppMotionSpec apple,
-    AppMotionSpec? mornye,
+    AppMotionSpec? muses,
   ) {
     if (MediaQuery.disableAnimationsOf(context)) return fallback;
-    if (!context.isMornye) return _spec(material);
-    if (mornye != null) return mornye;
+    if (!context.isMuses) return _spec(material);
+    if (muses != null) return muses;
     return fallback.duration == Duration.zero ? fallback : apple;
   }
 
@@ -358,53 +358,53 @@ abstract final class AppMotion {
   static AppMotionSpec spatialFast(
     BuildContext context,
     AppMotionSpec fallback, {
-    AppMotionSpec? mornye,
-  }) => _resolve(context, fallback, _spatialFast, MornyeMotion.fast, mornye);
+    AppMotionSpec? muses,
+  }) => _resolve(context, fallback, _spatialFast, MusesMotion.fast, muses);
 
   /// Default spatial spring for list items, panels and content changes.
   static AppMotionSpec spatial(
     BuildContext context,
     AppMotionSpec fallback, {
-    AppMotionSpec? mornye,
+    AppMotionSpec? muses,
   }) => _resolve(
     context,
     fallback,
     _spatialDefault,
-    MornyeMotion.standard,
-    mornye,
+    MusesMotion.standard,
+    muses,
   );
 
   /// Slow spatial spring for full-screen surfaces such as the player.
   static AppMotionSpec spatialSlow(
     BuildContext context,
     AppMotionSpec fallback, {
-    AppMotionSpec? mornye,
-  }) => _resolve(context, fallback, _spatialSlow, MornyeMotion.slow, mornye);
+    AppMotionSpec? muses,
+  }) => _resolve(context, fallback, _spatialSlow, MusesMotion.slow, muses);
 
   /// Fast effects spring for opacity and color.
   static AppMotionSpec effectsFast(
     BuildContext context,
     AppMotionSpec fallback, {
-    AppMotionSpec? mornye,
+    AppMotionSpec? muses,
   }) => _resolve(
     context,
     fallback,
     _effectsFast,
-    MornyeMotion.effectsFast,
-    mornye,
+    MusesMotion.effectsFast,
+    muses,
   );
 
   /// Default effects spring for opacity and color.
   static AppMotionSpec effects(
     BuildContext context,
     AppMotionSpec fallback, {
-    AppMotionSpec? mornye,
+    AppMotionSpec? muses,
   }) => _resolve(
     context,
     fallback,
     _effectsDefault,
-    MornyeMotion.effects,
-    mornye,
+    MusesMotion.effects,
+    muses,
   );
 
   /// Entrance and exit for sheets and popup menus. Both styles use their
@@ -415,14 +415,14 @@ abstract final class AppMotion {
     if (MediaQuery.disableAnimationsOf(context)) {
       return AnimationStyle.noAnimation;
     }
-    if (context.isMornye) {
-      final enter = MornyeMotion.slow;
-      final exit = MornyeMotion.fast;
+    if (context.isMuses) {
+      final enter = MusesMotion.slow;
+      final exit = MusesMotion.fast;
       return AnimationStyle(
         duration: enter.duration,
         curve: enter.curve,
         reverseDuration: exit.duration,
-        reverseCurve: MornyeMotion.fastLeaving,
+        reverseCurve: MusesMotion.fastLeaving,
       );
     }
     if (materialExpressiveEnabled(context)) {

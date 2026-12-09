@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mornye/utils/logger.dart';
+import 'package:muses/utils/logger.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -5,41 +5,41 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mornye/controllers/extension_auth_launcher.dart';
-import 'package:mornye/controllers/metadata_editor_controller.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/extension_provider.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/batch_metadata_re_enrich.dart';
-import 'package:mornye/services/cover_image_picker.dart';
-import 'package:mornye/services/metadata_cover_resources.dart';
-import 'package:mornye/services/metadata_autofill_service.dart';
-import 'package:mornye/services/metadata_persistence_service.dart';
-import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/theme/mornye_icons.dart';
-import 'package:mornye/utils/artist_utils.dart';
-import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/string_utils.dart';
-import 'package:mornye/widgets/app_action_button.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_choice_chip.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/desktop/desktop_info_section.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
+import 'package:muses/controllers/extension_auth_launcher.dart';
+import 'package:muses/controllers/metadata_editor_controller.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/extension_provider.dart';
+import 'package:muses/providers/player_motion_artwork_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/services/batch_metadata_re_enrich.dart';
+import 'package:muses/services/cover_image_picker.dart';
+import 'package:muses/services/metadata_cover_resources.dart';
+import 'package:muses/services/metadata_autofill_service.dart';
+import 'package:muses/services/metadata_persistence_service.dart';
+import 'package:muses/services/platform_bridge.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/theme/muses_icons.dart';
+import 'package:muses/utils/artist_utils.dart';
+import 'package:muses/utils/logger.dart';
+import 'package:muses/utils/string_utils.dart';
+import 'package:muses/widgets/app_action_button.dart';
+import 'package:muses/widgets/app_bottom_sheet.dart';
+import 'package:muses/widgets/app_choice_chip.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
+import 'package:muses/widgets/app_icon_button.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/widgets/desktop/desktop_info_section.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopCheckRow;
-import 'package:mornye/widgets/discard_changes_dialog.dart';
-import 'package:mornye/widgets/settings_form.dart' show SettingsFormPushButton;
-import 'package:mornye/widgets/lyrics_provider_picker.dart';
-import 'package:mornye/widgets/metadata_editor_fields.dart';
-import 'package:mornye/widgets/metadata_text_field.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/re_enrich_candidate_sheet.dart';
+import 'package:muses/widgets/discard_changes_dialog.dart';
+import 'package:muses/widgets/settings_form.dart' show SettingsFormPushButton;
+import 'package:muses/widgets/lyrics_provider_picker.dart';
+import 'package:muses/widgets/metadata_editor_fields.dart';
+import 'package:muses/widgets/metadata_text_field.dart';
+import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/widgets/re_enrich_candidate_sheet.dart';
 
 part 'track_metadata_edit_autofill.dart';
 part 'track_metadata_edit_cover.dart';
@@ -118,7 +118,7 @@ class _EditMetadataSheetState extends State<EditMetadataSheet> {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      showDragHandle: !context.isMornye,
+      showDragHandle: !context.isMuses,
       builder: (sheetContext) {
         final cs = Theme.of(sheetContext).colorScheme;
         final items = options(sheetContext);
@@ -134,7 +134,7 @@ class _EditMetadataSheetState extends State<EditMetadataSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // The glass carries the handle that Material's sheet draws.
-                if (sheetContext.isMornye) const AppSheetHandle(),
+                if (sheetContext.isMuses) const AppSheetHandle(),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                   child: Text(
@@ -177,7 +177,7 @@ class _EditMetadataSheetState extends State<EditMetadataSheet> {
                                         (checkInSheetTheme
                                                     ? sheetContext
                                                     : context)
-                                                .isMornye
+                                                .isMuses
                                             ? CupertinoIcons.checkmark
                                             : Icons.check_rounded,
                                       )
@@ -186,7 +186,7 @@ class _EditMetadataSheetState extends State<EditMetadataSheet> {
                                     Navigator.pop(sheetContext, items[index]),
                               ),
                               // Material rows are set apart by their gaps.
-                              if (sheetContext.isMornye &&
+                              if (sheetContext.isMuses &&
                                   index != items.length - 1)
                                 Divider(
                                   height: 1,
@@ -473,7 +473,7 @@ class _EditMetadataSheetState extends State<EditMetadataSheet> {
                 ),
               ),
               // Each group of the info layout opens with its own hairline.
-              if (context.isMornye && !info)
+              if (context.isMuses && !info)
                 Divider(
                   height: 1,
                   color: cs.outlineVariant.withValues(alpha: 0.5),

@@ -8,28 +8,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/app_localizations.dart';
-import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/unified_library_item.dart';
-import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/library_search_provider.dart';
-import 'package:mornye/providers/library_lyrics_search_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/track_metadata_screen.dart';
-import 'package:mornye/services/library_database.dart';
-import 'package:mornye/services/library_search.dart';
-import 'package:mornye/services/library_lyrics_search.dart';
-import 'package:mornye/services/music_player_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_choice_chip.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/desktop/desktop_media_row.dart';
-import 'package:mornye/widgets/desktop/desktop_push_button.dart';
-import 'package:mornye/widgets/library_search_results.dart';
-import 'package:mornye/widgets/song_row_tap.dart';
-import 'package:mornye/widgets/track_card.dart';
+import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/models/unified_library_item.dart';
+import 'package:muses/providers/download_history_provider.dart';
+import 'package:muses/providers/library_search_provider.dart';
+import 'package:muses/providers/library_lyrics_search_provider.dart';
+import 'package:muses/providers/playback_provider.dart';
+import 'package:muses/providers/settings_provider.dart';
+import 'package:muses/screens/track_metadata_screen.dart';
+import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_search.dart';
+import 'package:muses/services/library_lyrics_search.dart';
+import 'package:muses/services/music_player_service.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/app_choice_chip.dart';
+import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/desktop/desktop_media_row.dart';
+import 'package:muses/widgets/desktop/desktop_push_button.dart';
+import 'package:muses/widgets/library_search_results.dart';
+import 'package:muses/widgets/song_row_tap.dart';
+import 'package:muses/widgets/track_card.dart';
 
 import 'support/app_icon_finder.dart';
 import 'support/fixed_settings.dart';
@@ -166,9 +166,9 @@ void main() {
   });
 
   for (final desktop in [false, true]) {
-    for (final mornye in [false, true]) {
+    for (final muses in [false, true]) {
       testWidgets(
-        'Lyrics filter is explicit, reuses indexing while typing, and cancels on exit ($desktop/$mornye)',
+        'Lyrics filter is explicit, reuses indexing while typing, and cancels on exit ($desktop/$muses)',
         (tester) async {
           debugDesktopPlatformOverride = desktop;
           addTearDown(() => debugDesktopPlatformOverride = null);
@@ -204,8 +204,8 @@ void main() {
                 }),
               ],
               child: MaterialApp(
-                theme: mornye
-                    ? MornyeTheme.build(Brightness.light)
+                theme: muses
+                    ? MusesTheme.build(Brightness.light)
                     : ThemeData(),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
@@ -216,7 +216,7 @@ void main() {
                       slivers: [
                         LibrarySearchResults(
                           query: value,
-                          shelves: mornye,
+                          shelves: muses,
                           onOpenArtist: (_) {},
                         ),
                       ],
@@ -241,8 +241,8 @@ void main() {
           expect(started, 1);
           expect(find.textContaining('8 songs checked'), findsOneWidget);
           expect(find.text('Matching songs 0'), findsOneWidget);
-          // A Mornye computer draws its own list row.
-          final rowType = desktop && mornye ? DesktopMediaRow : TrackCard;
+          // A Muses computer draws its own list row.
+          final rowType = desktop && muses ? DesktopMediaRow : TrackCard;
           expect(find.byType(rowType), findsWidgets);
           var rowBuilds = 0;
           debugOnRebuildDirtyWidget = (element, _) {
@@ -275,7 +275,7 @@ void main() {
     }
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     for (final (local, tapPlays) in [
       (false, false),
       (true, false),
@@ -284,11 +284,11 @@ void main() {
     ]) {
       testWidgets(
         'search opens metadata on a tap or its info button and plays on the '
-        'other ($mornye/$local/tapPlays: $tapPlays)',
+        'other ($muses/$local/tapPlays: $tapPlays)',
         (tester) async {
           SharedPreferences.setMockInitialValues({});
           FlutterSecureStorage.setMockInitialValues({});
-          const channel = MethodChannel('com.zarz.mornye/backend');
+          const channel = MethodChannel('com.musesapp.muses/backend');
           tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
             channel,
             (call) async => switch (call.method) {
@@ -365,8 +365,8 @@ void main() {
                 }),
               ],
               child: MaterialApp(
-                theme: mornye
-                    ? MornyeTheme.build(Brightness.dark)
+                theme: muses
+                    ? MusesTheme.build(Brightness.dark)
                     : ThemeData(),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
@@ -383,7 +383,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(
             tester.widget<TrackCard>(find.byType(TrackCard)).style,
-            mornye ? TrackCardStyle.flat : TrackCardStyle.filled,
+            muses ? TrackCardStyle.flat : TrackCardStyle.filled,
           );
           final song = find.text('Song');
           final info = findByTooltip('Show details');
@@ -416,9 +416,9 @@ void main() {
     }
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'a played song continues into its Library list from the song ($mornye)',
+      'a played song continues into its Library list from the song ($muses)',
       (tester) async {
         SharedPreferences.setMockInitialValues({});
         FlutterSecureStorage.setMockInitialValues({});
@@ -487,7 +487,7 @@ void main() {
               }),
             ],
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
@@ -538,8 +538,8 @@ void main() {
     );
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('Library shows every result type and paginates ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('Library shows every result type and paginates ($muses)', (
       tester,
     ) async {
       final requests = <LibrarySearchRequest>[];
@@ -556,7 +556,7 @@ void main() {
             }),
           ],
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -708,9 +708,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'long-press selects songs for Library batch actions ($mornye)',
+      'long-press selects songs for Library batch actions ($muses)',
       (tester) async {
         SharedPreferences.setMockInitialValues({});
         FlutterSecureStorage.setMockInitialValues({});
@@ -759,7 +759,7 @@ void main() {
               ),
             ],
             child: MaterialApp(
-              theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
@@ -816,8 +816,8 @@ void main() {
     );
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('wide Library search offers covers, songs included ($mornye)', (
+  for (final muses in [false, true]) {
+    testWidgets('wide Library search offers covers, songs included ($muses)', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -857,7 +857,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -921,7 +921,7 @@ void main() {
     });
   }
 
-  testWidgets('a right press on a Mornye computer opens a cover menu at once', (
+  testWidgets('a right press on a Muses computer opens a cover menu at once', (
     tester,
   ) async {
     debugDesktopPlatformOverride = true;
@@ -942,7 +942,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: MornyeTheme.build(Brightness.dark),
+          theme: MusesTheme.build(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -1029,8 +1029,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mornye in [false, true]) {
-    testWidgets('a search with no matches says so ($mornye)', (tester) async {
+  for (final muses in [false, true]) {
+    testWidgets('a search with no matches says so ($muses)', (tester) async {
       tester.view.physicalSize = const Size(390, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -1045,7 +1045,7 @@ void main() {
             }),
           ],
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -1069,9 +1069,9 @@ void main() {
     });
   }
 
-  for (final mornye in [false, true]) {
-    testWidgets('a computer lists results as small rows only in Mornye '
-        '($mornye)', (tester) async {
+  for (final muses in [false, true]) {
+    testWidgets('a computer lists results as small rows only in Muses '
+        '($muses)', (tester) async {
       debugDesktopPlatformOverride = true;
       addTearDown(() => debugDesktopPlatformOverride = null);
       SharedPreferences.setMockInitialValues({});
@@ -1089,7 +1089,7 @@ void main() {
             }),
           ],
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -1103,7 +1103,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      if (!mornye) {
+      if (!muses) {
         expect(find.byType(DesktopMediaRow), findsNothing);
         expect(find.byType(TrackCard), findsWidgets);
         return;
@@ -1131,7 +1131,7 @@ void main() {
     });
 
     testWidgets('a failed kind offers retry as a push button only on a '
-        'Mornye computer ($mornye)', (tester) async {
+        'Muses computer ($muses)', (tester) async {
       debugDesktopPlatformOverride = true;
       addTearDown(() => debugDesktopPlatformOverride = null);
       SharedPreferences.setMockInitialValues({});
@@ -1151,7 +1151,7 @@ void main() {
             }),
           ],
           child: MaterialApp(
-            theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -1169,7 +1169,7 @@ void main() {
       expect(retry, findsOneWidget);
       expect(
         find.ancestor(of: retry, matching: find.byType(DesktopPushButton)),
-        mornye ? findsOneWidget : findsNothing,
+        muses ? findsOneWidget : findsNothing,
       );
       final before = calls;
       await tester.tap(retry);

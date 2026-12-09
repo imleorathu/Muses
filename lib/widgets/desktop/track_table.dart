@@ -6,17 +6,17 @@ import 'package:flutter/foundation.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/audio_quality_badge_policy.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/desktop/desktop_row_ink.dart';
-import 'package:mornye/widgets/desktop/desktop_selection.dart';
-import 'package:mornye/widgets/now_playing_indicator.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/theme/app_motion.dart';
+import 'package:muses/theme/app_tokens.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/audio_quality_badge_policy.dart';
+import 'package:muses/widgets/app_icon.dart';
+import 'package:muses/widgets/desktop/context_menu.dart';
+import 'package:muses/widgets/desktop/desktop_row_ink.dart';
+import 'package:muses/widgets/desktop/desktop_selection.dart';
+import 'package:muses/widgets/now_playing_indicator.dart';
 
 /// A column of a [SliverTrackTable], in display order. Genre and favorite
 /// belong to the library layout.
@@ -583,7 +583,7 @@ class _SliverTrackTableState extends State<SliverTrackTable> {
                 : (position) => widget.onContextMenu!(row.id, position),
           );
           final rowPlayback = row.playback;
-          if (rowPlayback == null || context.isMornye) {
+          if (rowPlayback == null || context.isMuses) {
             return rowView(key: ValueKey(row.id));
           }
           // Each row follows only its own track, so a track change
@@ -748,10 +748,10 @@ class TrackTableLayout {
   static const double libraryDurationEnd = 6;
   static const double libraryMore = 24;
 
-  // Pointer rows: 40pt for Mornye, and the M3 compact list density for Material
+  // Pointer rows: 40pt for Muses, and the M3 compact list density for Material
   // instead of the 48dp touch row.
   static double rowMinHeightFor(BuildContext context) =>
-      context.isMornye ? 40 : 44;
+      context.isMuses ? 40 : 44;
 
   static double headerHeightFor(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(20) + 16;
@@ -931,11 +931,11 @@ class _TrackTableHeader extends StatelessWidget {
       TrackTableColumn.album => l10n.trackAlbum,
       TrackTableColumn.genre => l10n.trackGenre,
       TrackTableColumn.favorite =>
-        context.isMornye ? l10n.mornyeFavorite : l10n.collectionLoved,
+        context.isMuses ? l10n.musesFavorite : l10n.collectionLoved,
       TrackTableColumn.quality => l10n.audioInfoQuality,
-      // Mornye names the length column as the reference app does.
+      // Muses names the length column as the reference app does.
       TrackTableColumn.duration =>
-        context.isMornye ? l10n.trackTableTime : l10n.trackDuration,
+        context.isMuses ? l10n.trackTableTime : l10n.trackDuration,
     };
   }
 
@@ -1071,7 +1071,7 @@ class _TrackTableRowViewState extends State<_TrackTableRowView> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tokens = context.tokens;
-    final material = !context.isMornye;
+    final material = !context.isMuses;
     // Material text takes the content color of the row's fill. A selected
     // row keeps the selection fill; being current then shows only through
     // the glyph and the title weight.
@@ -1203,7 +1203,7 @@ class _TrackTableRowViewState extends State<_TrackTableRowView> {
       TrackTableColumn.duration => plain(row.displayDuration, end: true),
     };
 
-    final selectedFill = context.isMornye
+    final selectedFill = context.isMuses
         ? colorScheme.primary.withValues(alpha: 0.16)
         : colorScheme.secondaryContainer;
     final press = desktopRowInk(context, content: content);

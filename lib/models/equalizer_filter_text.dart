@@ -1,4 +1,4 @@
-import 'package:mornye/models/equalizer_settings.dart';
+import 'package:muses/models/equalizer_settings.dart';
 
 /// The plain text list of parametric filters that measurement and tuning
 /// tools exchange, one filter a line:

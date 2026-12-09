@@ -7,22 +7,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/system_volume_provider.dart';
-import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/desktop/desktop_commands.dart';
-import 'package:mornye/widgets/desktop/desktop_player_bar.dart';
-import 'package:mornye/widgets/desktop/desktop_shortcuts.dart';
-import 'package:mornye/widgets/desktop/desktop_window.dart';
-import 'package:mornye/widgets/desktop/desktop_window_controls.dart';
+import 'package:muses/l10n/l10n.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/system_volume_provider.dart';
+import 'package:muses/theme/app_theme.dart';
+import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/widgets/desktop/desktop_commands.dart';
+import 'package:muses/widgets/desktop/desktop_player_bar.dart';
+import 'package:muses/widgets/desktop/desktop_shortcuts.dart';
+import 'package:muses/widgets/desktop/desktop_window.dart';
+import 'package:muses/widgets/desktop/desktop_window_controls.dart';
 
 import 'support/app_icon_finder.dart';
 import 'support/tooltip_finder.dart';
 
-const _channel = MethodChannel('com.zarz.mornye/window');
+const _channel = MethodChannel('com.musesapp.muses/window');
 
 class _Player implements MusicPlayerController {
   @override
@@ -223,7 +223,7 @@ void main() {
 
   Future<void> pumpApp(
     WidgetTester tester, {
-    required bool mornye,
+    required bool muses,
     required Widget home,
     bool shortcuts = false,
     GlobalKey<NavigatorState>? navigator,
@@ -243,8 +243,8 @@ void main() {
         ],
         child: MaterialApp(
           navigatorKey: navigatorKey,
-          theme: mornye
-              ? MornyeTheme.build(Brightness.light)
+          theme: muses
+              ? MusesTheme.build(Brightness.light)
               : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -258,14 +258,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final mornye in [false, true]) {
+  for (final muses in [false, true]) {
     testWidgets(
-      'window mode changes preserve mounted content and text (Mornye: $mornye)',
+      'window mode changes preserve mounted content and text (Muses: $muses)',
       (tester) async {
         var mounts = 0;
         await pumpApp(
           tester,
-          mornye: mornye,
+          muses: muses,
           home: _MountProbe(() => mounts++),
         );
         await tester.enterText(find.byType(TextField), 'kept text');
@@ -284,12 +284,12 @@ void main() {
     );
 
     testWidgets(
-      'borderless controls invoke native window actions (Mornye: $mornye)',
+      'borderless controls invoke native window actions (Muses: $muses)',
       (tester) async {
         await emitMode(DesktopWindowMode.borderless);
         await pumpApp(
           tester,
-          mornye: mornye,
+          muses: muses,
           home: const Scaffold(body: Text('content')),
         );
         for (final tooltip in [
@@ -319,11 +319,11 @@ void main() {
     );
 
     testWidgets(
-      'the window mode sheet marks the current mode (Mornye: $mornye)',
+      'the window mode sheet marks the current mode (Muses: $muses)',
       (tester) async {
         await pumpApp(
           tester,
-          mornye: mornye,
+          muses: muses,
           home: const Scaffold(body: DesktopWindowModeSetting()),
         );
         await tester.tap(find.text('Window mode'));
@@ -336,18 +336,18 @@ void main() {
         );
         // Only the setting row behind the sheet opens something.
         expect(
-          findAppIcon(mornye ? CupertinoIcons.forward : Icons.chevron_right),
+          findAppIcon(muses ? CupertinoIcons.forward : Icons.chevron_right),
           findsOneWidget,
         );
       },
     );
 
     testWidgets(
-      'fullscreen fills the window and exits with F11 or Escape (Mornye: $mornye)',
+      'fullscreen fills the window and exits with F11 or Escape (Muses: $muses)',
       (tester) async {
         await pumpApp(
           tester,
-          mornye: mornye,
+          muses: muses,
           shortcuts: true,
           home: const Scaffold(body: DesktopWindowModeSetting()),
         );
@@ -377,7 +377,7 @@ void main() {
     final navigator = GlobalKey<NavigatorState>();
     await pumpApp(
       tester,
-      mornye: false,
+      muses: false,
       shortcuts: true,
       navigator: navigator,
       home: const Scaffold(body: Text('home')),
@@ -411,7 +411,7 @@ void main() {
     );
     await pumpApp(
       tester,
-      mornye: true,
+      muses: true,
       shortcuts: true,
       home: const Scaffold(body: Text('content')),
     );
@@ -437,7 +437,7 @@ void main() {
     final navigator = GlobalKey<NavigatorState>();
     await pumpApp(
       tester,
-      mornye: false,
+      muses: false,
       shortcuts: true,
       navigator: navigator,
       home: const Scaffold(body: Text('home')),

@@ -152,7 +152,7 @@ extension _DownloadQueueFinalization on DownloadQueueNotifier {
     Track? folderTrack,
   }) async {
     // Store independently of history preferences and the selected UI theme.
-    // A later switch to Mornye must still work without network access.
+    // A later switch to Muses must still work without network access.
     try {
       final album = (
         album:
