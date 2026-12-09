@@ -618,10 +618,11 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
         ? MotionHeaderBanner(videoUrl: motionUrl, fallback: headerBgImage())
         : headerBgImage();
 
-    // A Muses album centers its cover; an animated cover or a service's own
-    // banner fills the top.
+    // Reuse the exact Genre Hero (`AlbumDetailHeader(immersive: true)`)
+    // whenever album artwork or motion artwork exists.
     final immersive =
-        context.isMuses && (hasMotion || headerBgUrl != coverThumbUrl);
+        context.isMuses &&
+        (hasMotion || (headerBgUrl != null && headerBgUrl.isNotEmpty));
     _centeredCover = context.isMuses && !immersive && !isDesktopPlatform;
 
     return AlbumDetailHeader(

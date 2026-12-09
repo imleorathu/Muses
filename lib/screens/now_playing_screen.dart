@@ -247,8 +247,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       currentMediaItemProvider,
       (previous, next) {
         if (previous?.value?.id != next.value?.id) _seekPreview.reset();
-        // A station or talk has no lyrics page.
-        if (!mediaKindOf(next.value).isSong && _currentPage == 1) {
+        // A station or streaming talk without local captions has no lyrics page.
+        if (!_supportsLyricsOrCaptions(next.value) && _currentPage == 1) {
           setState(() => _currentPage = 0);
         }
         unawaited(
@@ -259,7 +259,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         );
       },
     );
-    if (!mediaKindOf(ref.read(currentMediaItemProvider).value).isSong &&
+    if (!_supportsLyricsOrCaptions(ref.read(currentMediaItemProvider).value) &&
         _currentPage == 1) {
       _currentPage = 0;
     }
@@ -335,13 +335,31 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     });
   }
 
-  /// Reads a song's file tags, lyrics and format. A station or talk has none
-  /// to show, and its stream is not probed.
+  static bool _supportsLyricsOrCaptions(MediaItem? item) {
+    final kind = mediaKindOf(item);
+    if (kind.isSong) return true;
+    if (kind == MediaKind.episode) {
+      final source = item?.extras?['source']?.toString() ?? '';
+      if (source.isNotEmpty &&
+          !source.startsWith('http://') &&
+          !source.startsWith('https://')) {
+        return true;
+      }
+      final displayMeta = item?.extras?['displayMetadata'];
+      if (displayMeta is Map && displayMeta['captionPath'] != null) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Reads a song's file tags, lyrics and format, or an imported podcast's
+  /// sidecar captions. A station or remote stream is not probed.
   Future<void> _loadMetadata(
     MediaItem? item, {
     required bool inspectUnresolvedContentUri,
   }) => _trackMetadata.load(
-    mediaKindOf(item).isSong ? item : null,
+    _supportsLyricsOrCaptions(item) ? item : null,
     inspectUnresolvedContentUri: inspectUnresolvedContentUri,
   );
 
@@ -902,7 +920,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         metadata: _trackMetadata,
                         seekPreview: _seekPreview,
                         colorScheme: colorScheme,
-                        showLyrics: kind.isSong && _currentPage == 1,
+                        showLyrics:
+                            _supportsLyricsOrCaptions(mediaItem) &&
+                            _currentPage == 1,
                         immersive: _lyricsImmersive,
                         compactPlayer: ref.watch(
                           settingsProvider.select((s) => s.compactPlayer),
@@ -934,14 +954,17 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              // A station or talk has no lyrics; its sleep
-                              // timer takes the slot.
-                              if (!kind.isSong)
+                              // A station or remote talk without captions shows
+                              // its sleep timer; songs & captioned podcasts
+                              // show the Lyrics / Captions toggle.
+                              if (!_supportsLyricsOrCaptions(mediaItem))
                                 PlayerSleepButton(colorScheme: colorScheme)
                               else
                                 IconButton(
                                   tooltip: _currentPage == 1
                                       ? context.l10n.nowPlayingTabPlayer
+                                      : kind == MediaKind.episode
+                                      ? 'Captions'
                                       : context.l10n.nowPlayingTabLyrics,
                                   isSelected: _showsPage(1),
                                   color: Colors.white,
@@ -1189,22 +1212,64 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
+                          // Cover-derived fallback gradient while artwork decodes
+                          // or when a track has no artwork.
                           MusesPlayerBackground(
                             artUri: mediaItem.artUri,
                             squareArtwork: squareArtwork,
                             artworkAspectRatio: artworkRatio,
                             fadeStart: backgroundFadeStart,
                             immersion: immersion,
-                            artwork: showsFullArtwork
-                                ? PlayerTransitionArtwork(
-                                    artworkKey: _motionArtworkKey,
-                                    child: Hero(
-                                      tag: kNowPlayingArtworkHeroTag,
-                                      child: artwork(),
-                                    ),
-                                  )
-                                : null,
+                            artwork: null,
                           ),
+                          // Unified GPU-optimized animated blurred album/podcast
+                          // artwork backdrop covering the entire full-screen
+                          // Music Player, Podcast Player, Lyrics, and Captions.
+                          if (!widget.embedded)
+                            MusesMovingBackdrop(
+                              artUri: mediaItem.artUri?.toString(),
+                              visible: true,
+                              moving: true,
+                            ),
+                          // When full-bleed cover is shown on page 0, blend its
+                          // lower edge smoothly into the animated blurred artwork
+                          // background below it.
+                          if (showsFullArtwork)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 0,
+                              height: musesArtworkHeight(
+                                MediaQuery.sizeOf(context),
+                                squareArtwork: squareArtwork,
+                                aspectRatio: artworkRatio,
+                                immersion: immersion,
+                              ),
+                              child: ShaderMask(
+                                shaderCallback: (bounds) => LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: const [
+                                    Colors.white,
+                                    Colors.white,
+                                    Colors.transparent,
+                                  ],
+                                  stops: [
+                                    0.0,
+                                    backgroundFadeStart.clamp(0.0, 0.95),
+                                    1.0,
+                                  ],
+                                ).createShader(bounds),
+                                blendMode: BlendMode.dstIn,
+                                child: PlayerTransitionArtwork(
+                                  artworkKey: _motionArtworkKey,
+                                  child: Hero(
+                                    tag: kNowPlayingArtworkHeroTag,
+                                    child: artwork(),
+                                  ),
+                                ),
+                              ),
+                            ),
                           // Inside the sample: the labels sit on its colour.
                           MusesCoverGlow(
                             artUri: mediaItem.artUri?.toString(),
@@ -1212,25 +1277,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                             squareArtwork: squareArtwork,
                             artworkAspectRatio: artworkRatio,
                             fadeStart: fadeStart,
-                          ),
-                          // Opt-in. Watched here, so that play and pause do
-                          // not rebuild the player.
-                          Consumer(
-                            builder: (context, ref, _) =>
-                                widget.embedded ||
-                                    !ref.watch(
-                                      settingsProvider.select(
-                                        (s) => s.playerMovingBackground,
-                                      ),
-                                    )
-                                ? const SizedBox.shrink()
-                                : MusesMovingBackdrop(
-                                    artUri: mediaItem.artUri?.toString(),
-                                    visible: !showsFullArtwork,
-                                    moving:
-                                        ref.watch(playbackPlayingProvider) &&
-                                        !ref.watch(lowEndDeviceProvider),
-                                  ),
                           ),
                         ],
                       ),

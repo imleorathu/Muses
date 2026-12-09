@@ -766,7 +766,7 @@ class AppSettings {
     this.playerCoverStyle = '',
     this.playerCoverFade = 'medium',
     this.playerCoverWhole = false,
-    this.playerMovingBackground = false,
+    this.playerMovingBackground = true,
     this.playerCoverSize = 1,
     this.landscapeLyricsArtwork = false,
     this.autoHideLyricsControls = true,

@@ -209,6 +209,9 @@ class _MusesMovingBackdropState extends State<MusesMovingBackdrop>
     _showArt();
   }
 
+  /// Smooth crossfade duration between album/podcast artworks.
+  static const _crossfadeDuration = Duration(milliseconds: 550);
+
   void _showArt() {
     _artOnSurface = false;
     final art = _art;
@@ -223,7 +226,7 @@ class _MusesMovingBackdropState extends State<MusesMovingBackdrop>
       } else {
         _outgoing = previous;
         _fade
-          ..duration = _motion.duration
+          ..duration = _crossfadeDuration
           ..forward(from: 0);
       }
     });
@@ -413,20 +416,33 @@ class _Drift extends CustomPainter {
       );
     }
     final paint = Paint()..filterQuality = FilterQuality.low;
-    canvas.drawImageRect(
-      fields.whole,
-      _source,
-      Rect.fromCenter(
-        center: bounds.center,
-        width: size.width * 1.25,
-        height: size.height * 1.25,
-      ),
-      paint,
-    );
-    // The patches sit either side of the centre and go round it once a
-    // loop. One keeps its side up; the other turns once on the way.
+    // Seamless 60-second phase driving gentle breathing zoom, slow floating
+    // drift, subtle rotation, and counter-orbiting colour patches — zero
+    // per-frame blur shaders (all 3 textures are pre-blurred once per cover).
     final turn = 2 * math.pi * phase.value;
+    final breathScale = 1.26 + 0.08 * math.sin(turn);
+    final driftX = size.width * 0.035 * math.cos(turn);
+    final driftY = size.height * 0.035 * math.sin(turn);
+    final subtleTilt = 0.035 * math.sin(turn);
+    canvas
+      ..save()
+      ..translate(bounds.center.dx + driftX, bounds.center.dy + driftY)
+      ..rotate(subtleTilt)
+      ..drawImageRect(
+        fields.whole,
+        _source,
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: size.width * breathScale,
+          height: size.height * breathScale,
+        ),
+        paint,
+      )
+      ..restore();
+    // The patches sit either side of the centre and orbit smoothly with
+    // soft breathing scale so the blurred artwork's colours flow organically.
     final side = size.longestSide * 1.38;
+    final patchBreath = 1.0 + 0.07 * math.cos(2 * turn);
     final patch = Paint()
       ..filterQuality = FilterQuality.low
       ..color = const Color.fromRGBO(0, 0, 0, 0.92);
@@ -442,8 +458,8 @@ class _Drift extends CustomPainter {
         _source,
         Rect.fromCenter(
           center: Offset.zero,
-          width: side * 0.96,
-          height: side * 0.96,
+          width: side * 0.96 * patchBreath,
+          height: side * 0.96 * patchBreath,
         ),
         patch,
       )
@@ -455,8 +471,8 @@ class _Drift extends CustomPainter {
         _source,
         Rect.fromCenter(
           center: Offset.zero,
-          width: side * 0.9,
-          height: side * 0.9,
+          width: side * 0.90 * (2.0 - patchBreath),
+          height: side * 0.90 * (2.0 - patchBreath),
         ),
         patch,
       )

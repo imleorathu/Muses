@@ -252,32 +252,29 @@ void main() {
     await pumpBackdrop(tester, artUri: red);
     await tester.pump(const Duration(seconds: 1));
 
-    // Back from the background: the first frames draw the old fields.
+    // Back from the background: GPU fields are released while hidden and
+    // redrawn cleanly once the surface is displayed again.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     await display(false);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
-    expect(opacity(tester), 1);
-    var [r, _, b, _] = pixel(await painted(tester), 200, 400);
-    expect(r, greaterThan(b * 2));
+    expect(opacity(tester), 0);
 
-    // The next song's cover waits too, then fades in.
+    // The next song's cover waits for the surface, then fades in smoothly.
     await pumpBackdrop(tester, artUri: blue);
     await tester.pump(const Duration(seconds: 1));
-    [r, _, b, _] = pixel(await painted(tester), 200, 400);
-    expect(r, greaterThan(b * 2));
     await display(true);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    [r, _, b, _] = pixel(await painted(tester), 200, 400);
+    final [r, _, b, _] = pixel(await painted(tester), 200, 400);
     expect(b, greaterThan(r * 2));
     expect(tester.takeException(), isNull);
   });
 
-  test('the moving background is off until it is asked for', () {
-    expect(const AppSettings().playerMovingBackground, isFalse);
-    expect(AppSettings.fromJson(const {}).playerMovingBackground, isFalse);
-    final on = const AppSettings().copyWith(playerMovingBackground: true);
-    expect(AppSettings.fromJson(on.toJson()).playerMovingBackground, isTrue);
+  test('the moving background is enabled by default and serializes', () {
+    expect(const AppSettings().playerMovingBackground, isTrue);
+    expect(AppSettings.fromJson(const {}).playerMovingBackground, isTrue);
+    final off = const AppSettings().copyWith(playerMovingBackground: false);
+    expect(AppSettings.fromJson(off.toJson()).playerMovingBackground, isFalse);
   });
 }

@@ -1,0 +1,446 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/services/media_kind.dart';
+import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/podcasty/imported_podcast_database.dart';
+import 'package:muses/services/podcasty/podcasty_bridge.dart';
+import 'package:muses/services/podcasty/podcasty_models.dart';
+import 'package:muses/services/source_metadata_events.dart';
+import 'package:muses/utils/logger.dart';
+
+final _log = AppLogger('PodcastyImport');
+
+@immutable
+class PodcastyLibraryState {
+  const PodcastyLibraryState({
+    this.isLoaded = false,
+    this.episodes = const [],
+    this.jobs = const {},
+  });
+
+  final bool isLoaded;
+  final List<ImportedPodcastEpisode> episodes;
+  final Map<String, PodcastImportJobState> jobs;
+
+  List<ImportedPodcastEpisode> get recentlyAdded =>
+      episodes.take(10).toList(growable: false);
+
+  List<ImportedPodcastEpisode> get continueListening => episodes
+      .where((e) => e.isInProgress)
+      .toList(growable: false);
+
+  List<ImportedPodcastEpisode> get favourites =>
+      episodes.where((e) => e.isFavourite).toList(growable: false);
+
+  List<ImportedPodcastEpisode> get completedEpisodes =>
+      episodes.where((e) => e.completed).toList(growable: false);
+
+  List<PodcastImportJobState> get visibleJobs => jobs.values
+      .where((j) => j.status == 'running' || j.status == 'failed')
+      .toList(growable: false);
+
+  PodcastyLibraryState copyWith({
+    bool? isLoaded,
+    List<ImportedPodcastEpisode>? episodes,
+    Map<String, PodcastImportJobState>? jobs,
+  }) => PodcastyLibraryState(
+    isLoaded: isLoaded ?? this.isLoaded,
+    episodes: episodes ?? this.episodes,
+    jobs: jobs ?? this.jobs,
+  );
+}
+
+class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
+  StreamSubscription<Map<dynamic, dynamic>>? _progressSub;
+  final _db = ImportedPodcastDatabase.instance;
+  final _bridge = PodcastyBridge.instance;
+
+  @override
+  PodcastyLibraryState build() {
+    _progressSub?.cancel();
+    _progressSub = _bridge.progressEvents.listen(_onProgressEvent);
+    ref.onDispose(() {
+      _progressSub?.cancel();
+      _progressSub = null;
+    });
+    unawaited(_load());
+    return const PodcastyLibraryState();
+  }
+
+  Future<void> _load() async {
+    try {
+      final list = await _db.getAll();
+      state = state.copyWith(isLoaded: true, episodes: list);
+    } catch (e, st) {
+      _log.e('Failed to load imported podcasts: $e', e, st);
+      state = state.copyWith(isLoaded: true);
+    }
+  }
+
+  Future<void> reload() => _load();
+
+  Future<AnalyzedPodcastSource> analyzeUrl(String url) =>
+      _bridge.analyzeUrl(url);
+
+  Future<String?> checkDuplicate({
+    String? episodeId,
+    String? sourceUrl,
+    String? videoId,
+  }) async {
+    final existing = await _db.findBySourceOrId(
+      episodeId: episodeId,
+      sourceUrl: sourceUrl,
+      videoId: videoId,
+    );
+    return existing?.title;
+  }
+
+  Future<String> startYouTubeImport({
+    required AnalyzedPodcastSource source,
+    String? preferredAudioTrackId,
+    String? preferredCaptionLanguage,
+    required bool extractCaptions,
+  }) async {
+    final jobId =
+        'yt_${source.videoId ?? DateTime.now().millisecondsSinceEpoch}_${DateTime.now().microsecondsSinceEpoch}';
+    final args = <String, Object?>{
+      'jobId': jobId,
+      'sourceType': 'youtube',
+      'url': source.normalizedUrl,
+      'preferredAudioTrackId': preferredAudioTrackId,
+      'preferredCaptionLanguage': preferredCaptionLanguage,
+      'extractCaptions': extractCaptions,
+    };
+    final jobState = PodcastImportJobState(
+      jobId: jobId,
+      title: source.title,
+      sourceType: 'youtube',
+      requestArgs: args,
+      stageIndex: 1,
+      stageName: 'Checking URL...',
+      fraction: 0.02,
+    );
+    state = state.copyWith(jobs: {...state.jobs, jobId: jobState});
+    await _bridge.startImport(args);
+    return jobId;
+  }
+
+  Future<String> startEpisodeImport({
+    required String sourceType, // rss or direct
+    required String sourceUrl,
+    required String episodeId,
+    required String podcastId,
+    required String title,
+    required String channelName,
+    required String description,
+    required String audioUrl,
+    String? artworkUrl,
+    int durationMs = 0,
+    int publishedAtMs = 0,
+    String? transcriptUrl,
+    String? transcriptMimeType,
+    String? transcriptLanguage,
+    required bool extractCaptions,
+  }) async {
+    final jobId =
+        '${sourceType}_${episodeId.hashCode.toUnsigned(32).toRadixString(16)}_${DateTime.now().microsecondsSinceEpoch}';
+    final args = <String, Object?>{
+      'jobId': jobId,
+      'sourceType': sourceType,
+      'url': sourceUrl,
+      'episodeId': episodeId,
+      'podcastId': podcastId,
+      'title': title,
+      'channelName': channelName,
+      'description': description,
+      'audioUrl': audioUrl,
+      'artworkUrl': artworkUrl,
+      'durationMs': durationMs,
+      'publishedAtMs': publishedAtMs,
+      'transcriptUrl': transcriptUrl,
+      'transcriptMimeType': transcriptMimeType,
+      'transcriptLanguage': transcriptLanguage,
+      'extractCaptions': extractCaptions,
+    };
+    final jobState = PodcastImportJobState(
+      jobId: jobId,
+      title: title,
+      sourceType: sourceType,
+      requestArgs: args,
+      stageIndex: 1,
+      stageName: 'Checking URL...',
+      fraction: 0.02,
+    );
+    state = state.copyWith(jobs: {...state.jobs, jobId: jobState});
+    await _bridge.startImport(args);
+    return jobId;
+  }
+
+  Future<void> cancelJob(String jobId) async {
+    await _bridge.cancelImport(jobId);
+    final updated = Map<String, PodcastImportJobState>.from(state.jobs)
+      ..remove(jobId);
+    state = state.copyWith(jobs: updated);
+  }
+
+  void dismissJob(String jobId) {
+    final updated = Map<String, PodcastImportJobState>.from(state.jobs)
+      ..remove(jobId);
+    state = state.copyWith(jobs: updated);
+  }
+
+  Future<void> retryJob(String jobId) async {
+    final existing = state.jobs[jobId];
+    if (existing == null) return;
+    final retryArgs = Map<String, Object?>.from(existing.requestArgs);
+    final newJobId =
+        '${existing.sourceType}_retry_${DateTime.now().microsecondsSinceEpoch}';
+    retryArgs['jobId'] = newJobId;
+    final updated = Map<String, PodcastImportJobState>.from(state.jobs)
+      ..remove(jobId);
+    updated[newJobId] = PodcastImportJobState(
+      jobId: newJobId,
+      title: existing.title,
+      sourceType: existing.sourceType,
+      requestArgs: retryArgs,
+      stageIndex: 1,
+      stageName: 'Retrying import...',
+      fraction: 0.02,
+    );
+    state = state.copyWith(jobs: updated);
+    await _bridge.startImport(retryArgs);
+  }
+
+  void _onProgressEvent(Map<dynamic, dynamic> event) {
+    final jobId = event['jobId']?.toString() ?? '';
+    if (jobId.isEmpty) return;
+    final current = state.jobs[jobId];
+    if (current == null) return;
+
+    final status = (event['status'] ?? 'running').toString();
+    final updatedJob = current.copyWith(
+      stageIndex: (event['stageIndex'] as num?)?.toInt() ?? current.stageIndex,
+      stageName: (event['stageName'] ?? current.stageName).toString(),
+      downloadedBytes:
+          (event['downloadedBytes'] as num?)?.toInt() ??
+          current.downloadedBytes,
+      totalBytes: (event['totalBytes'] as num?)?.toInt() ?? current.totalBytes,
+      speedBytesPerSec:
+          (event['speedBytesPerSec'] as num?)?.toInt() ??
+          current.speedBytesPerSec,
+      fraction: (event['fraction'] as num?)?.toDouble() ?? current.fraction,
+      status: status,
+      errorMessage: event['errorMessage']?.toString(),
+    );
+
+    if (status == 'completed') {
+      final payload = event['resultPayload'];
+      if (payload is Map) {
+        unawaited(_persistCompletedImport(jobId, payload, current));
+      } else {
+        dismissJob(jobId);
+      }
+      return;
+    }
+
+    if (status == 'cancelled') {
+      dismissJob(jobId);
+      return;
+    }
+
+    state = state.copyWith(jobs: {...state.jobs, jobId: updatedJob});
+  }
+
+  Future<void> _persistCompletedImport(
+    String jobId,
+    Map<dynamic, dynamic> payload,
+    PodcastImportJobState job,
+  ) async {
+    try {
+      final episode = ImportedPodcastEpisode(
+        episodeId: (payload['episodeId'] ?? jobId).toString(),
+        podcastId: (payload['podcastId'] ?? 'imported_podcast').toString(),
+        title: (payload['title'] ?? job.title).toString(),
+        channelName: (payload['channelName'] ?? 'Podcast').toString(),
+        description: (payload['description'] ?? '').toString(),
+        sourceUrl: (payload['sourceUrl'] ?? '').toString(),
+        sourceType: (payload['sourceType'] ?? job.sourceType).toString(),
+        videoId: payload['videoId']?.toString(),
+        transcriptUrl: job.requestArgs['transcriptUrl']?.toString(),
+        localAudioPath: (payload['localAudioPath'] ?? '').toString(),
+        artworkPath: payload['artworkPath']?.toString(),
+        durationMs: (payload['durationMs'] as num?)?.toInt() ?? 0,
+        publishedAtMs:
+            (payload['publishedAtMs'] as num?)?.toInt() ??
+            DateTime.now().millisecondsSinceEpoch,
+        importedAtMs: DateTime.now().millisecondsSinceEpoch,
+        audioLanguage: payload['audioLanguage']?.toString(),
+        captionLanguage: payload['captionLanguage']?.toString(),
+        captionPath: payload['captionPath']?.toString(),
+        captionFormat: payload['captionFormat']?.toString(),
+        captionCueCount: (payload['captionCueCount'] as num?)?.toInt() ?? 0,
+      );
+      await _db.upsert(episode);
+      final updatedJobs = Map<String, PodcastImportJobState>.from(state.jobs)
+        ..remove(jobId);
+      final list = await _db.getAll();
+      state = state.copyWith(episodes: list, jobs: updatedJobs);
+      unawaited(SourceMetadataEvents.instance.publish(episode.localAudioPath));
+    } catch (e, st) {
+      _log.e('Failed to persist imported podcast: $e', e, st);
+    }
+  }
+
+  PlayableMedia toPlayable(ImportedPodcastEpisode ep) => PlayableMedia(
+    id: ep.episodeId,
+    source: ep.localAudioPath,
+    originSource: ep.sourceUrl,
+    title: ep.title,
+    artist: ep.channelName,
+    album: ep.channelName,
+    artUri: ep.artworkPath,
+    duration: ep.durationMs > 0 ? Duration(milliseconds: ep.durationMs) : null,
+    kind: MediaKind.episode,
+    collectionId: ep.podcastId,
+    displayMetadata: {
+      'importedPodcast': true,
+      if (ep.captionPath != null) 'captionPath': ep.captionPath,
+      if (ep.captionLanguage != null) 'captionLanguage': ep.captionLanguage,
+      if (ep.audioLanguage != null) 'audioLanguage': ep.audioLanguage,
+    },
+  );
+
+  Future<void> playEpisode(
+    ImportedPodcastEpisode episode, {
+    List<ImportedPodcastEpisode>? queue,
+    bool resumeFromSaved = true,
+  }) async {
+    final list = (queue != null && queue.isNotEmpty) ? queue : [episode];
+    final idx = list.indexWhere((e) => e.episodeId == episode.episodeId);
+    final controller = ref.read(musicPlayerControllerProvider);
+    await controller.playAll(
+      [for (final ep in list) toPlayable(ep)],
+      initialIndex: idx < 0 ? 0 : idx,
+    );
+    if (resumeFromSaved && episode.positionMs > 5000 && !episode.completed) {
+      await controller.seek(Duration(milliseconds: episode.positionMs));
+    }
+  }
+
+  Future<void> toggleFavourite(ImportedPodcastEpisode episode) async {
+    final next = !episode.isFavourite;
+    await _db.setFavourite(episode.episodeId, next);
+    state = state.copyWith(
+      episodes: [
+        for (final ep in state.episodes)
+          if (ep.episodeId == episode.episodeId)
+            ep.copyWith(isFavourite: next)
+          else
+            ep,
+      ],
+    );
+  }
+
+  Future<void> markCompleted(
+    ImportedPodcastEpisode episode,
+    bool completed,
+  ) async {
+    final pos = completed ? episode.durationMs : 0;
+    await _db.updatePlaybackProgress(
+      episode.episodeId,
+      positionMs: pos,
+      completed: completed,
+    );
+    state = state.copyWith(
+      episodes: [
+        for (final ep in state.episodes)
+          if (ep.episodeId == episode.episodeId)
+            ep.copyWith(positionMs: pos, completed: completed)
+          else
+            ep,
+      ],
+    );
+  }
+
+  Future<void> savePlaybackPosition(
+    String episodeId,
+    Duration position,
+    Duration? duration,
+  ) async {
+    final idx = state.episodes.indexWhere((e) => e.episodeId == episodeId);
+    if (idx < 0) return;
+    final ep = state.episodes[idx];
+    final durMs = duration?.inMilliseconds ?? ep.durationMs;
+    final posMs = position.inMilliseconds;
+    final completed = durMs > 0 && posMs >= (durMs * 0.95).round();
+    await _db.updatePlaybackProgress(
+      episodeId,
+      positionMs: posMs,
+      completed: completed,
+    );
+    final updated = List<ImportedPodcastEpisode>.from(state.episodes);
+    updated[idx] = ep.copyWith(positionMs: posMs, completed: completed);
+    state = state.copyWith(episodes: updated);
+  }
+
+  Future<ImportedPodcastEpisode> extractCaptionsAgain(
+    ImportedPodcastEpisode episode, {
+    String? preferredLanguage,
+  }) async {
+    final res = await _bridge.extractCaptions(
+      localAudioPath: episode.localAudioPath,
+      videoId: episode.videoId,
+      transcriptUrl: episode.transcriptUrl,
+      preferredLanguage: preferredLanguage,
+    );
+    final captionPath = (res['captionPath'] ?? '').toString();
+    final captionLang = (res['captionLanguage'] ?? preferredLanguage ?? 'en')
+        .toString();
+    final captionFormat = (res['captionFormat'] ?? 'lrc').toString();
+    final cueCount = (res['cueCount'] as num?)?.toInt() ?? 0;
+
+    await _db.updateCaptions(
+      episode.episodeId,
+      captionPath: captionPath,
+      captionLanguage: captionLang,
+      captionFormat: captionFormat,
+      captionCueCount: cueCount,
+    );
+    final updatedEpisode = episode.copyWith(
+      captionPath: captionPath,
+      captionLanguage: captionLang,
+      captionFormat: captionFormat,
+      captionCueCount: cueCount,
+    );
+    state = state.copyWith(
+      episodes: [
+        for (final ep in state.episodes)
+          if (ep.episodeId == episode.episodeId) updatedEpisode else ep,
+      ],
+    );
+    unawaited(SourceMetadataEvents.instance.publish(episode.localAudioPath));
+    return updatedEpisode;
+  }
+
+  Future<void> deleteEpisode(ImportedPodcastEpisode episode) async {
+    await _bridge.deleteEpisodeFiles(
+      localAudioPath: episode.localAudioPath,
+      artworkPath: episode.artworkPath,
+      captionPath: episode.captionPath,
+    );
+    await _db.delete(episode.episodeId);
+    state = state.copyWith(
+      episodes: state.episodes
+          .where((e) => e.episodeId != episode.episodeId)
+          .toList(growable: false),
+    );
+  }
+}
+
+final podcastyImportProvider =
+    NotifierProvider<PodcastyImportNotifier, PodcastyLibraryState>(
+      PodcastyImportNotifier.new,
+    );

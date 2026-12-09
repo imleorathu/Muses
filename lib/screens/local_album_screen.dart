@@ -17,6 +17,7 @@ import 'package:muses/utils/adaptive_layout.dart';
 import 'package:muses/utils/audio_quality_badge_policy.dart';
 import 'package:muses/utils/file_access.dart';
 import 'package:muses/utils/image_cache_utils.dart';
+import 'package:muses/services/album_hero_artwork_selector.dart';
 import 'package:muses/services/library_album_artwork.dart';
 import 'package:muses/services/library_database.dart';
 import 'package:muses/services/batch_track_actions.dart';
@@ -130,6 +131,40 @@ class _LocalAlbumScreenState extends ConsumerState<LocalAlbumScreen>
   bool get _hasMultipleDiscsCache => _trackOrder.discGroups.length > 1;
   String? _commonQualityCache;
   String? _commonQualityModeCache;
+  String? _heroCoverCacheKey;
+  String? _resolvedHeroCover;
+  int _heroCoverGeneration = 0;
+
+  void _syncHeroCoverSelection() {
+    final explicit = widget.coverPath?.trim();
+    final trackCovers = [
+      for (final track in _sortedTracksCache) track.coverPath,
+    ];
+    final key = AlbumHeroArtworkSelector.cacheKey(
+      explicitCover: explicit,
+      trackCovers: trackCovers,
+    );
+    if (key == _heroCoverCacheKey) return;
+    _heroCoverCacheKey = key;
+    final cached = AlbumHeroArtworkSelector.peekCached(
+      explicitCover: explicit,
+      trackCovers: trackCovers,
+    );
+    if (cached != null) {
+      _resolvedHeroCover = cached;
+      return;
+    }
+    final generation = ++_heroCoverGeneration;
+    AlbumHeroArtworkSelector.resolve(
+      explicitCover: explicit,
+      trackCovers: trackCovers,
+    ).then((selected) {
+      if (!mounted || generation != _heroCoverGeneration) return;
+      if (selected != _resolvedHeroCover) {
+        setState(() => _resolvedHeroCover = selected);
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -183,6 +218,7 @@ class _LocalAlbumScreenState extends ConsumerState<LocalAlbumScreen>
     );
     _commonQualityCache = null;
     _commonQualityModeCache = null;
+    _syncHeroCoverSelection();
   }
 
   Future<void> _deleteSelected(List<LocalLibraryItem> currentTracks) async {
@@ -295,22 +331,21 @@ class _LocalAlbumScreenState extends ConsumerState<LocalAlbumScreen>
   @override
   Widget build(BuildContext context) {
     final albumCover = widget.coverPath?.trim();
+    final foundCover = _foundCover();
+    final selectedCover =
+        _resolvedHeroCover ??
+        (albumCover?.isNotEmpty == true ? albumCover : null);
     final artworkTrack =
         _sortedTracksCache
             .where(
-              (track) => albumCover?.isNotEmpty == true
-                  ? track.coverPath == albumCover
+              (track) => selectedCover != null
+                  ? track.coverPath?.trim() == selectedCover
                   : track.coverPath?.isNotEmpty == true,
             )
             .firstOrNull ??
         _sortedTracksCache.firstOrNull;
-    // Songs handed to the page keep the covers they had when it opened, so
-    // a cover found from here shows from its record.
-    final foundCover = _foundCover();
     return LocalLibraryArtworkBuilder(
-      coverPath: albumCover?.isNotEmpty == true
-          ? albumCover
-          : artworkTrack?.coverPath ?? foundCover,
+      coverPath: selectedCover ?? artworkTrack?.coverPath ?? foundCover,
       filePath: artworkTrack?.filePath,
       builder: (context, coverPath) => context.isMuses
           ? MusesArtistSurface(
@@ -502,8 +537,9 @@ class _LocalAlbumScreenState extends ConsumerState<LocalAlbumScreen>
             ),
           );
 
-    // A Muses album centers its cover; only an animated cover fills the top.
-    final immersive = context.isMuses && motion != null;
+    // Reuse the exact Genre Hero (`AlbumDetailHeader(immersive: true)` +
+    // `MusesArtistSurface`) whenever album artwork or motion artwork exists.
+    final immersive = context.isMuses && (motion != null || coverPath != null);
     _centeredCover = context.isMuses && !immersive && !isDesktopPlatform;
     return AlbumDetailHeader(
       title: widget.albumName,

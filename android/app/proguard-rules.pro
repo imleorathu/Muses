@@ -73,3 +73,12 @@
 # The Media3 FFmpeg JNI registers these classes and looks up growOutputBuffer.
 -keep,includedescriptorclasses class androidx.media3.decoder.ffmpeg.FfmpegAudioDecoder { *; }
 -keep class androidx.media3.decoder.ffmpeg.FfmpegLibrary { *; }
+
+# NewPipeExtractor uses Rhino to evaluate YouTube's JavaScript player code (reused from Podcasty).
+-keep class org.mozilla.javascript.** { *; }
+-keep class org.mozilla.classfile.ClassFileWriter
+-dontwarn org.mozilla.javascript.tools.**
+-dontwarn org.schabi.newpipe.extractor.**
+-dontwarn java.beans.**
+-dontwarn javax.script.**
+-dontwarn jdk.dynalink.**

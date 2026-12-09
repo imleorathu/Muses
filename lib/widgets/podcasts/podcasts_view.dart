@@ -25,6 +25,9 @@ import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/browse_widgets.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/desktop/desktop_row_grid.dart';
+import 'package:muses/widgets/header_toolbar_actions.dart';
+import 'package:muses/widgets/podcasts/add_podcast_import_sheet.dart';
+import 'package:muses/widgets/podcasts/imported_podcasts_section.dart';
 import 'package:muses/widgets/podcasts/podcast_common.dart';
 import 'package:muses/widgets/podcasts/podcast_episode_row.dart'
     show PodcastEpisodeGridCell;
@@ -191,7 +194,14 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
     final searching = _query.isNotEmpty;
     final tabHeader = radioTabHeader(
       context,
-      buttons: [RadioToolbarMoreButton(groups: (_) => _menu())],
+      buttons: [
+        IconButton(
+          tooltip: 'Add Podcast',
+          icon: const AppIcon.adaptive(Icons.add),
+          onPressed: () => showAddPodcastImportSheet(context),
+        ),
+        RadioToolbarMoreButton(groups: (_) => _menu()),
+      ],
       search: AppSearchField(
         controller: _search,
         // The whole hint does not fit the toolbar's field.
@@ -210,7 +220,21 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
       slivers: [
         ?tabHeader,
         if (widget.showHeader)
-          AppSliverHeader.page(title: l10n.podcastTitle, actions: [more]),
+          AppSliverHeader.page(
+            title: l10n.podcastTitle,
+            actions: [
+              HeaderToolbarGroup(
+                children: [
+                  HeaderCircleButton(
+                    icon: Icons.add,
+                    tooltip: 'Add Podcast',
+                    onPressed: () => showAddPodcastImportSheet(context),
+                  ),
+                  more,
+                ],
+              ),
+            ],
+          ),
         AppRefreshIndicator.sliver(enabled: !searching),
         if (tabHeader == null)
           SliverToBoxAdapter(
@@ -250,7 +274,16 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
                   ),
                   if (!widget.showHeader) ...[
                     SizedBox(width: tokens.gapSm),
-                    more,
+                    HeaderToolbarGroup(
+                      children: [
+                        HeaderCircleButton(
+                          icon: Icons.add,
+                          tooltip: 'Add Podcast',
+                          onPressed: () => showAddPodcastImportSheet(context),
+                        ),
+                        more,
+                      ],
+                    ),
                   ],
                 ],
               ),
@@ -383,6 +416,7 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
           )
         : PodcastEpisodeSliver(views: views, showShowTitle: true);
     return [
+      SliverToBoxAdapter(child: ImportedPodcastsSection(inset: inset)),
       if (continuing.isNotEmpty) ...[
         SliverToBoxAdapter(
           child: PodcastSectionTitle(

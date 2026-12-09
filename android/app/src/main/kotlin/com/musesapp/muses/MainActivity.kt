@@ -553,6 +553,7 @@ class MainActivity: FlutterFragmentActivity() {
         registerAudioOutputChannel(messenger)
         registerSystemBarsChannel(messenger)
         registerSurfaceChannel(flutterEngine)
+        com.musesapp.muses.podcasty.PodcastyPlatformPlugin.attach(applicationContext, messenger)
 
         attachProgressStreams(messenger)
 

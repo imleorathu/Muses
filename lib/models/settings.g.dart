@@ -138,7 +138,7 @@ AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => AppSettings(
       ? 'medium'
       : playerCoverFadeFromJson(json['playerCoverFade']),
   playerCoverWhole: json['playerCoverWhole'] as bool? ?? false,
-  playerMovingBackground: json['playerMovingBackground'] as bool? ?? false,
+  playerMovingBackground: json['playerMovingBackground'] as bool? ?? true,
   playerCoverSize: json['playerCoverSize'] == null
       ? 1
       : playerCoverSizeFromJson(json['playerCoverSize']),

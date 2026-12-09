@@ -457,8 +457,11 @@ class _DownloadedAlbumScreenState extends ConsumerState<DownloadedAlbumScreen>
             ),
           );
 
-    // A Muses album centers its cover; only an animated cover fills the top.
-    final immersive = context.isMuses && motion != null;
+    // Reuse the exact Genre Hero (`AlbumDetailHeader(immersive: true)`)
+    // whenever album artwork or motion artwork exists.
+    final immersive =
+        context.isMuses &&
+        (motion != null || embeddedCoverPath != null || widget.coverUrl != null);
     _centeredCover = context.isMuses && !immersive && !isDesktopPlatform;
     return AlbumDetailHeader(
       title: widget.albumName,
