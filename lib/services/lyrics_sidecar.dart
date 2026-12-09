@@ -32,6 +32,32 @@ const mlrcExtension = 'mlrc';
 
 /// `.lrc`, the plain lyrics file other players also read next to a song.
 const lrcExtension = 'lrc';
+
+/// `.ttml`, Timed Text Markup Language word-level synchronized lyrics.
+const ttmlExtension = 'ttml';
+
+/// `.yrc`, NetEase word-level synchronized lyrics.
+const yrcExtension = 'yrc';
+
+/// `.qrc`, QQ Music word-level synchronized lyrics.
+const qrcExtension = 'qrc';
+
+/// `.ass`, SubStation Alpha karaoke lyrics.
+const assExtension = 'ass';
+
+/// `.txt`, plain unsynchronized lyrics stored beside a song.
+const txtExtension = 'txt';
+
+/// External sidecar lyrics extensions searched beside an audio file in
+/// priority order (word-level formats first, then standard LRC, then plain TXT).
+const localLyricsSidecarExtensions = [
+  ttmlExtension,
+  yrcExtension,
+  qrcExtension,
+  assExtension,
+  lrcExtension,
+  txtExtension,
+];
 const _mlrcHeader = '[x-mlrc:2]';
 const _maxSidecarBytes = 8 * 1024 * 1024;
 
@@ -287,6 +313,28 @@ class LyricsSidecarStore {
       return PlatformBridge.readSafText(sidecar.uri, _maxSidecarBytes);
     }
     return null;
+  }
+
+  /// Deletes the sidecar file next to [source] if present. Never touches the
+  /// audio file itself.
+  Future<bool> delete(String source) async {
+    final path = _localPath(source);
+    if (path != null) {
+      final target = File(sidecarPathFor(path, extension));
+      if (!await target.exists()) return false;
+      await target.delete();
+      return true;
+    }
+    if (_isDocument(source)) {
+      try {
+        final sidecar = await SafSiblings.instance.sidecar(source, extension);
+        if (sidecar == null) return false;
+        return await PlatformBridge.safDelete(sidecar.uri);
+      } finally {
+        SafSiblings.instance.forget(source);
+      }
+    }
+    return false;
   }
 
   Future<void> write(String source, String content) async {

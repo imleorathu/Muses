@@ -619,9 +619,15 @@ class _MusesSelectionForegroundState extends State<MusesSelectionForeground> {
         if (scope.color.a == 0) return false;
         final row =
             scope.rowKey.currentContext?.findRenderObject() as RenderBox?;
-        if (row == null || !row.hasSize) return false;
+        if (row == null ||
+            !row.hasSize ||
+            row.size.isEmpty ||
+            scope.count <= 0) {
+          return false;
+        }
         width = row.size.width / scope.count;
         rowHeight = row.size.height;
+        if (width <= 0 || rowHeight <= 0) return false;
         final alignment = scope.rtl
             ? -scope.readAlignment()
             : scope.readAlignment();
@@ -637,6 +643,7 @@ class _MusesSelectionForegroundState extends State<MusesSelectionForeground> {
           height: rowHeight * scaleY,
         );
         local = MatrixUtils.transformRect(row.getTransformTo(box), lens);
+        if (local.isEmpty || !local.isFinite) return false;
         // Keep generous AA room, including inverse foreground scaling.
         final padX = 2 * math.max(1.0, local.width / width);
         final padY = 2 * math.max(1.0, local.height / rowHeight);

@@ -92,8 +92,7 @@ import 'package:muses/models/home_shortcut.dart';
 import 'package:muses/screens/equalizer_screen.dart';
 import 'package:muses/screens/favorite_artists_screen.dart';
 import 'package:muses/screens/library_mix_screen.dart';
-import 'package:muses/widgets/album_related_shelves.dart'
-    show openLibraryAlbum;
+import 'package:muses/widgets/album_related_shelves.dart' show openLibraryAlbum;
 import 'package:muses/screens/library_tracks_folder_screen.dart';
 import 'package:muses/screens/listening_statistics_screen.dart';
 import 'package:muses/screens/settings/extensions_page.dart';
@@ -159,8 +158,7 @@ import 'package:muses/widgets/library_radio_art.dart';
 import 'package:muses/widgets/local_library_artwork_builder.dart';
 import 'package:muses/widgets/player_artwork.dart';
 import 'package:muses/widgets/error_card.dart';
-import 'package:muses/widgets/album_detail_header.dart'
-    show HeaderFilledButton;
+import 'package:muses/widgets/album_detail_header.dart' show HeaderFilledButton;
 import 'package:muses/widgets/in_library_badge.dart';
 import 'package:muses/widgets/preview_button.dart';
 import 'package:muses/widgets/app_search_field.dart';
@@ -239,9 +237,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
   /// The Muses desktop Search page can switch between the library and the
   /// selected online provider.
   bool get _offersLibraryScope =>
-      widget.mode == HomeTabMode.search &&
-      context.isMuses &&
-      isDesktopPlatform;
+      widget.mode == HomeTabMode.search && context.isMuses && isDesktopPlatform;
   bool _searchesLibrary = false;
   String _libraryQuery = '';
   Timer? _libraryQueryDebounce;
@@ -1131,6 +1127,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
           notificationPredicate: (notification) => showExplore || showFeedError,
           child: CustomScrollView(
             controller: _homeScrollController,
+            scrollCacheExtent: const ScrollCacheExtent.pixels(640),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
               if (searchToolbar)
@@ -1426,12 +1423,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
     return SliverToBoxAdapter(
       child: Padding(
         // Centered with the search results on tablets.
-        padding: EdgeInsets.fromLTRB(
-          side,
-          8,
-          side,
-          8,
-        ),
+        padding: EdgeInsets.fromLTRB(side, 8, side, 8),
         child: _buildSearchBar(),
       ),
     );

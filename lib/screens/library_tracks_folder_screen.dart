@@ -223,7 +223,10 @@ class _LibraryTracksFolderScreenState
     }
   }
 
-  void _artworkFolderChanged() => setState(() {});
+  void _artworkFolderChanged() {
+    if (!mounted) return;
+    setState(() {});
+  }
 
   @override
   void dispose() {

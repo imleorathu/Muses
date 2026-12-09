@@ -179,8 +179,13 @@ class _Timeline extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(musicPlayerControllerProvider);
-    final position = ref.watch(playbackPositionProvider);
-    final playback = ref.watch(playbackStateProvider).value;
+    final tickersEnabled = TickerMode.valuesOf(context).enabled;
+    final position = tickersEnabled
+        ? ref.watch(playbackPositionProvider)
+        : ref.read(playbackPositionProvider);
+    final playback = tickersEnabled
+        ? ref.watch(playbackStateProvider).value
+        : ref.read(playbackStateProvider).value;
     final playing =
         ref.watch(playbackPlayingProvider) &&
         !ref.watch(playbackLoadingProvider);

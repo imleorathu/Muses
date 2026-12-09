@@ -233,7 +233,7 @@ class _MainShellState extends ConsumerState<MainShell>
 
   /// The destinations of the bar, rail or sidebar, in order.
   List<ShellTab> _tabOrder(AppSettings settings) => shellTabOrder(
-    showRadio: false,
+    showRadio: settings.showsRadioTab,
     showStore: false,
     settingsTab: _settingsTab,
   );
@@ -1097,7 +1097,9 @@ class _MainShellState extends ConsumerState<MainShell>
       (_, enabled) => listeningRecorder.setEnabled(enabled),
     );
     const showStore = false;
-    const showRadio = false;
+    final showRadio = ref.watch(
+      settingsProvider.select((s) => s.showsRadioTab),
+    );
     final heroAnimationsEnabled = ref.watch(
       settingsProvider.select((s) => s.heroAnimationsEnabled),
     );

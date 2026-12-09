@@ -117,6 +117,18 @@ class _MusesMovingBackdropState extends State<MusesMovingBackdrop>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      if (mounted && (_fields != null || _outgoing != null)) {
+        setState(() {
+          _dropOutgoing();
+          _fields?.dispose();
+          _fields = null;
+        });
+      }
+      _redrawOnSurface = true;
+      return;
+    }
     // A hidden surface may lose its GPU context. Draw the fields again, once
     // a surface shows the app; until then the old fields stay.
     if (state != AppLifecycleState.resumed || !mounted) return;

@@ -309,6 +309,28 @@ Future<bool> _supportsTrigramFts5(DatabaseExecutor db) {
 
 Future<bool> _probeTrigramFts5(DatabaseExecutor db) async {
   try {
+    // Check compile_options first so Android SQLite builds without FTS5 avoid
+    // logging a native SQLiteLog abort error on every cold launch.
+    final options = await db.rawQuery('PRAGMA compile_options');
+    final hasFts5 = options.any((row) {
+      for (final value in row.values) {
+        if (value?.toString().toUpperCase().contains('ENABLE_FTS5') == true) {
+          return true;
+        }
+      }
+      return false;
+    });
+    if (options.isNotEmpty && !hasFts5) {
+      _log.i(
+        'FTS5 is not enabled in this SQLite runtime; '
+        'search will use the LIKE fallback',
+      );
+      return false;
+    }
+  } catch (_) {
+    // Fall through to the direct virtual-table probe if PRAGMA is restricted.
+  }
+  try {
     await db.execute('''
       CREATE VIRTUAL TABLE temp.$_trigramFts5ProbeTable USING fts5(
         search_text,

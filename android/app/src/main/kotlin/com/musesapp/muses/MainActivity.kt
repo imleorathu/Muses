@@ -32,6 +32,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -505,6 +506,8 @@ class MainActivity: FlutterFragmentActivity() {
             pendingSafTreeResult = null
             pending?.success(null)
         }
+        backendChannel?.setMethodCallHandler(null)
+        backendChannel = null
         concertCalendarChannel?.setMethodCallHandler(null)
         concertCalendarChannel = null
         audioOutputChannel?.setMethodCallHandler(null)
@@ -522,6 +525,7 @@ class MainActivity: FlutterFragmentActivity() {
         // service. Activity recreation must not shut it down (or wait for its
         // active scans/downloads on the UI thread).
         detachProgressStreams()
+        scope.cancel()
         super.onDestroy()
     }
 

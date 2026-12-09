@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muses/controllers/clickable_metadata.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/podcast_provider.dart';
-import 'package:muses/screens/podcasts/podcast_downloads_screen.dart';
 import 'package:muses/screens/podcasts/podcast_list_screens.dart';
 import 'package:muses/services/podcasts/podcast_opml.dart'
     show PodcastOpmlException;
@@ -123,14 +122,6 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
           icon: Icons.file_upload_outlined,
           label: l10n.podcastExportOpml,
           onSelected: () => ignorePodcastFuture(_exportOpml()),
-        ),
-      ],
-      [
-        ContextMenuAction(
-          icon: Icons.download_done_rounded,
-          label: l10n.podcastDownloads,
-          onSelected: () =>
-              pushPage<void>(context, (_) => const PodcastDownloadsScreen()),
         ),
       ],
     ];

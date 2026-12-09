@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
@@ -12,14 +11,11 @@ import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/editorial_notes.dart' show editorialNotesLine;
 import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:muses/widgets/app_icon.dart';
-import 'package:muses/widgets/app_progress_indicator.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/desktop/desktop_media_row.dart';
-import 'package:muses/widgets/desktop/desktop_page_controls.dart';
 import 'package:muses/widgets/desktop/desktop_row_grid.dart';
 import 'package:muses/widgets/desktop/desktop_selection.dart';
-import 'package:muses/widgets/desktop/reveal_action.dart';
 import 'package:muses/widgets/podcasts/podcast_common.dart';
 import 'package:muses/widgets/podcasts/podcast_episode_details.dart';
 import 'package:muses/widgets/queue_swipe.dart';
@@ -486,78 +482,8 @@ class PodcastDownloadControl extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final colorScheme = Theme.of(context).colorScheme;
-    if (!canDownload) {
-      return IconButton(
-        tooltip: l10n.podcastDownloadNeedsFollow,
-        onPressed: null,
-        icon: AppIcon.adaptive(Icons.download_outlined),
-      );
-    }
-    final state = ref.watch(podcastDownloadStateProvider(view.id));
-    final actions = ref.read(podcastActionsProvider);
-    final downloaded =
-        state.phase == PodcastDownloadPhase.done ||
-        (state.phase == PodcastDownloadPhase.none && view.isDownloaded);
-    if (downloaded) {
-      return IconButton(
-        tooltip: l10n.podcastDownloaded,
-        onPressed: () => confirmRemovePodcastDownload(context, ref, view),
-        icon: AppIcon.adaptive(
-          Icons.download_done_rounded,
-          color: colorScheme.primary,
-        ),
-      );
-    }
-    switch (state.phase) {
-      case PodcastDownloadPhase.queued || PodcastDownloadPhase.running:
-        final running = state.phase == PodcastDownloadPhase.running;
-        final fraction = running ? state.fraction : null;
-        final tooltip = state.waitingForWifi
-            ? l10n.podcastDownloadWaitingWifi
-            : running && fraction != null
-            ? l10n.podcastDownloadProgress((fraction * 100).round())
-            : running
-            ? l10n.podcastDownloadCancel
-            : l10n.podcastDownloadQueued;
-        return IconButton(
-          tooltip: tooltip,
-          onPressed: () => ignorePodcastFuture(actions.cancel(view.id)),
-          icon: SizedBox.square(
-            dimension: 26,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned.fill(
-                  child: AppProgressIndicator.circular(
-                    value: fraction,
-                    strokeWidth: 2.5,
-                    wavy: false,
-                    color: colorScheme.primary,
-                  ),
-                ),
-                AppIcon.adaptive(Icons.close, size: 14),
-              ],
-            ),
-          ),
-        );
-      case PodcastDownloadPhase.failed:
-        return IconButton(
-          tooltip:
-              '${l10n.podcastDownloadFailed}. '
-              '${podcastDownloadErrorText(context, state.failure)} '
-              '${l10n.podcastTryAgain}',
-          onPressed: () => ignorePodcastFuture(actions.download(view.episode)),
-          icon: AppIcon.adaptive(Icons.error_outline, color: colorScheme.error),
-        );
-      case PodcastDownloadPhase.none || PodcastDownloadPhase.done:
-        return IconButton(
-          tooltip: l10n.podcastDownloadEpisode,
-          onPressed: () => ignorePodcastFuture(actions.download(view.episode)),
-          icon: AppIcon.adaptive(Icons.download_outlined),
-        );
-    }
+    // Podcast downloading is permanently disabled in Muses (streaming only).
+    return const SizedBox.shrink();
   }
 }
 
@@ -584,116 +510,8 @@ class PodcastDesktopDownloadGlyph extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!canDownload) return _blank;
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final state = ref.watch(podcastDownloadStateProvider(view.id));
-    final actions = ref.read(podcastActionsProvider);
-    Widget glyph(
-      IconData icon,
-      String tooltip,
-      VoidCallback onPressed, {
-      Color? tint,
-    }) => Tooltip(
-      message: tooltip,
-      excludeFromSemantics: true,
-      child: DesktopGlyphButton(
-        icon: icon,
-        label: tooltip,
-        size: DesktopMediaRowLayout.glyph,
-        glyphSize: 16,
-        color: color ?? tint,
-        onPressed: onPressed,
-      ),
-    );
-    final downloaded =
-        state.phase == PodcastDownloadPhase.done ||
-        (state.phase == PodcastDownloadPhase.none && view.isDownloaded);
-    if (downloaded) {
-      // A filled arrow, so it does not read as the played check.
-      return glyph(
-        CupertinoIcons.arrow_down_circle_fill,
-        l10n.podcastDownloaded,
-        () => confirmRemovePodcastDownload(context, ref, view),
-      );
-    }
-    switch (state.phase) {
-      case PodcastDownloadPhase.queued || PodcastDownloadPhase.running:
-        final running = state.phase == PodcastDownloadPhase.running;
-        final fraction = running ? state.fraction : null;
-        final tooltip = state.waitingForWifi
-            ? l10n.podcastDownloadWaitingWifi
-            : running && fraction != null
-            ? l10n.podcastDownloadProgress((fraction * 100).round())
-            : running
-            ? l10n.podcastDownloadCancel
-            : l10n.podcastDownloadQueued;
-        final ring = SizedBox.square(
-          dimension: 15,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned.fill(
-                child: fraction == null
-                    ? DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: color ?? scheme.onSurfaceVariant,
-                            width: 1.5,
-                          ),
-                        ),
-                      )
-                    : CircularProgressIndicator(
-                        value: fraction,
-                        strokeWidth: 1.75,
-                        color: color ?? scheme.primary,
-                        backgroundColor: (color ?? scheme.onSurface).withValues(
-                          alpha: 0.15,
-                        ),
-                      ),
-              ),
-              SizedBox.square(
-                dimension: 5,
-                child: ColoredBox(color: color ?? scheme.onSurfaceVariant),
-              ),
-            ],
-          ),
-        );
-        return Tooltip(
-          message: tooltip,
-          excludeFromSemantics: true,
-          child: Semantics(
-            button: true,
-            label: tooltip,
-            excludeSemantics: true,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => ignorePodcastFuture(actions.cancel(view.id)),
-              child: SizedBox.square(
-                dimension: DesktopMediaRowLayout.glyph,
-                child: Center(child: ring),
-              ),
-            ),
-          ),
-        );
-      case PodcastDownloadPhase.failed:
-        return glyph(
-          Icons.error_outline,
-          '${l10n.podcastDownloadFailed}. '
-          '${podcastDownloadErrorText(context, state.failure)} '
-          '${l10n.podcastTryAgain}',
-          () => ignorePodcastFuture(actions.download(view.episode)),
-          tint: scheme.error,
-        );
-      case PodcastDownloadPhase.none || PodcastDownloadPhase.done:
-        if (!revealed) return _blank;
-        return glyph(
-          Icons.download_outlined,
-          l10n.podcastDownloadEpisode,
-          () => ignorePodcastFuture(actions.download(view.episode)),
-        );
-    }
+    // Podcast downloading is permanently disabled in Muses (streaming only).
+    return _blank;
   }
 }
 
@@ -729,18 +547,6 @@ Future<void> showPodcastEpisodeMenu(
   final actions = ref.read(podcastActionsProvider);
   final controller = ref.read(musicPlayerControllerProvider);
   final playerUi = ref.read(playerUiEnabledProvider);
-  final state = canDownload
-      ? ref.read(podcastDownloadStateProvider(view.id))
-      : PodcastDownloadState.none;
-  final downloaded =
-      state.phase == PodcastDownloadPhase.done ||
-      (state.phase == PodcastDownloadPhase.none && view.isDownloaded);
-  final savedPath = !downloaded
-      ? null
-      : state.phase == PodcastDownloadPhase.done
-      ? state.path
-      : view.downloadedPath;
-  final active = state.isActive;
   final link = view.episode.link ?? view.episode.audioUrl;
   void queue({required bool playNext}) {
     final playable = _playable(view);
@@ -789,34 +595,6 @@ Future<void> showPodcastEpisodeMenu(
             actions.markPlayed(view.episode, !view.isPlayed),
           ),
         ),
-        if (!canDownload)
-          ContextMenuAction(
-            icon: Icons.download_outlined,
-            label: l10n.podcastDownloadNeedsFollow,
-            onSelected: null,
-          )
-        else if (downloaded) ...[
-          ?revealMenuAction(context, savedPath),
-          ContextMenuAction(
-            icon: Icons.delete_outline,
-            label: l10n.podcastRemoveDownload,
-            destructive: true,
-            onSelected: () =>
-                ignorePodcastFuture(actions.removeDownload(view.episode)),
-          ),
-        ] else if (active)
-          ContextMenuAction(
-            icon: Icons.close,
-            label: l10n.podcastDownloadCancel,
-            onSelected: () => ignorePodcastFuture(actions.cancel(view.id)),
-          )
-        else
-          ContextMenuAction(
-            icon: Icons.download_outlined,
-            label: l10n.podcastDownloadEpisode,
-            onSelected: () =>
-                ignorePodcastFuture(actions.download(view.episode)),
-          ),
       ],
       [
         if (onSelect != null)

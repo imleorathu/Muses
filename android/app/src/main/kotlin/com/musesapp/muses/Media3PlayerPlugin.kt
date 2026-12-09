@@ -78,7 +78,7 @@ class Media3PlayerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 reply.error(Media3Errors.NO_PLAYER, "Playback engine was detached", null)
             } else {
                 try {
-                    handle(call, reply, currentPlayers)
+                    handle(call, reply, currentPlayers, epoch)
                 } catch (error: Exception) {
                     Log.w(TAG, "${call.method} failed: ${error.javaClass.simpleName}")
                     reply.error(Media3Errors.NATIVE_ERROR, error.message, null)
@@ -88,7 +88,12 @@ class Media3PlayerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         if (!accepted) result.error(Media3Errors.NO_PLAYER, "Playback engine is not attached", null)
     }
 
-    private fun handle(call: MethodCall, reply: MethodChannel.Result, players: HashMap<String, Media3Player>) {
+    private fun handle(
+        call: MethodCall,
+        reply: MethodChannel.Result,
+        players: HashMap<String, Media3Player>,
+        epoch: Int,
+    ) {
         val id = call.argument<String>("playerId")
             ?: return reply.error(Media3Errors.NO_PLAYER, "playerId is required", null)
         when (call.method) {
@@ -98,6 +103,11 @@ class Media3PlayerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 val player = Media3Player(context, requireNotNull(Looper.myLooper()), channel::send)
                 players[id] = player
                 main.post {
+                    if (epoch != generation) {
+                        channel.dispose()
+                        reply.error(Media3Errors.NO_PLAYER, "Playback engine was detached", null)
+                        return@post
+                    }
                     events.remove(id)?.dispose()
                     events[id] = channel
                     channel.register()

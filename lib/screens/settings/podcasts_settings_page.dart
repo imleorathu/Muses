@@ -6,21 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:muses/controllers/clickable_metadata.dart' show pushPage;
 import 'package:muses/l10n/l10n.dart';
-import 'package:muses/providers/local_library_provider.dart';
-import 'package:muses/providers/podcast_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/screens/audiobooks/audiobooks_screen.dart';
-import 'package:muses/screens/podcasts/podcasts_screen.dart';
 import 'package:muses/screens/radio_tab.dart';
 import 'package:muses/services/platform_bridge.dart';
-import 'package:muses/services/podcasts/podcast_folder.dart';
 import 'package:muses/services/shell_navigation_service.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/desktop_folders.dart';
 import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/file_access.dart' show isContentUri;
 import 'package:muses/utils/nav_bar_inset.dart';
-import 'package:muses/utils/string_utils.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/settings_form.dart';
@@ -73,43 +68,6 @@ final podcastFolderPickerProvider =
 class PodcastsSettingsPage extends ConsumerWidget {
   const PodcastsSettingsPage({super.key});
 
-  Future<void> _pickFolder(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final settings = ref.read(settingsProvider);
-    ({String folder, String label})? picked;
-    try {
-      picked = await ref.read(podcastFolderPickerProvider)(
-        l10n.settingsPodcastFolder,
-        settings.podcastFolder,
-      );
-    } catch (error) {
-      if (context.mounted) {
-        showAppSnackBar(
-          context,
-          content: Text(
-            l10n.snackbarFolderPickerFailed(context.friendlyError(error)),
-          ),
-        );
-      }
-      return;
-    }
-    if (picked == null || !context.mounted) return;
-    final library = [
-      settings.localLibraryPath,
-      for (final source in ref.read(localLibraryProvider).sources) source.path,
-    ];
-    if (podcastFolderInLibrary(picked.folder, library)) {
-      showAppSnackBar(
-        context,
-        content: Text(l10n.settingsPodcastFolderInLibrary),
-      );
-      return;
-    }
-    ref
-        .read(settingsProvider.notifier)
-        .setPodcastFolder(picked.folder, label: picked.label);
-  }
-
   Future<void> _setNotice(
     BuildContext context,
     WidgetRef ref,
@@ -158,9 +116,6 @@ class PodcastsSettingsPage extends ConsumerWidget {
     final l10n = context.l10n;
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
-    final downloadsSize = ref.watch(
-      podcastDownloadsSizeProvider.select((s) => s.value),
-    );
 
     return Scaffold(
       body: CustomScrollView(
@@ -202,57 +157,6 @@ class PodcastsSettingsPage extends ConsumerWidget {
                 subtitle: l10n.settingsPodcastNoticeSubtitle,
                 value: settings.podcastNewEpisodeNotice,
                 onChanged: (value) => _setNotice(context, ref, value),
-              ),
-              SettingsSwitchItem(
-                icon: Icons.download_outlined,
-                title: l10n.settingsPodcastAutoDownload,
-                subtitle: l10n.settingsPodcastAutoDownloadSubtitle,
-                value: settings.podcastAutoDownload,
-                onChanged: notifier.setPodcastAutoDownload,
-              ),
-              SettingsSwitchItem(
-                icon: Icons.delete_sweep_outlined,
-                title: l10n.settingsPodcastRemovePlayed,
-                subtitle: l10n.settingsPodcastRemovePlayedSubtitle,
-                value: settings.podcastRemovePlayedDownloads,
-                onChanged: notifier.setPodcastRemovePlayedDownloads,
-              ),
-              if (podcastFolderSupported) ...[
-                SettingsItem(
-                  icon: Icons.folder_outlined,
-                  title: l10n.settingsPodcastFolder,
-                  subtitle: settings.podcastFolder.isEmpty
-                      ? l10n.settingsPodcastFolderApp
-                      : settings.podcastFolderLabel.isNotEmpty
-                      ? settings.podcastFolderLabel
-                      : settings.podcastFolder,
-                  onTap: () => _pickFolder(context, ref),
-                ),
-                if (settings.podcastFolder.isNotEmpty)
-                  SettingsItem(
-                    icon: Icons.phone_android_outlined,
-                    title: l10n.settingsPodcastFolderUseApp,
-                    // Acts at once: no page arrow.
-                    trailing: const SizedBox.shrink(),
-                    onTap: () => notifier.setPodcastFolder(''),
-                  ),
-              ],
-              SettingsItem(
-                icon: Icons.sd_storage_outlined,
-                title: l10n.settingsPodcastDownloads,
-                subtitle: switch (downloadsSize) {
-                  null => null,
-                  <= 0 => l10n.settingsPodcastDownloadsNone,
-                  final bytes => l10n.settingsPodcastDownloadsSize(
-                    formatBytes(bytes),
-                  ),
-                },
-                onTap: () => _openContent(
-                  context,
-                  ref,
-                  RadioTabPage.podcasts,
-                  (_) => const PodcastsScreen(),
-                ),
                 showDivider: false,
               ),
             ],

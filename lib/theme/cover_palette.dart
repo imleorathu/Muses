@@ -223,7 +223,8 @@ class CoverPalette {
                   sample,
                   premultiplied: false,
                 );
-                return _storeSourceColor(version, _sourceColorOf(straight));
+                final color = await compute(_sourceColorOf, straight);
+                return _storeSourceColor(version, color);
               } catch (_) {
                 return null;
               }

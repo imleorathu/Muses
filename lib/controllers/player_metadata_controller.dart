@@ -85,13 +85,15 @@ class PlayerMetadataController extends ChangeNotifier {
     SourceMetadataEvents? metadataEvents,
     LyricsSidecarStore? sidecar,
     LyricsSidecarStore? lrcFile,
+    LyricsSidecarStore? txtFile,
   }) : _readMetadata = readMetadata ?? readPlaybackFileMetadataWithRetry,
        _parseLyrics = parseLyrics ?? LyricsParser.parseAsyncNative,
        _fetchOnline = fetchOnlineLyrics ?? _fetchOnlineLyrics,
        _saveOnline = saveOnlineLyrics ?? persistPlayerLyrics,
        _metadataEvents = metadataEvents ?? SourceMetadataEvents.instance,
        _sidecar = sidecar ?? const LyricsSidecarStore(),
-       _lrcFile = lrcFile ?? const LyricsSidecarStore(extension: lrcExtension) {
+       _lrcFile = lrcFile ?? const LyricsSidecarStore(extension: lrcExtension),
+       _txtFile = txtFile ?? const LyricsSidecarStore(extension: txtExtension) {
     _unsubscribeMetadata = _metadataEvents.subscribe((changed) async {
       if (_disposed ||
           changed != source ||
@@ -132,6 +134,7 @@ class PlayerMetadataController extends ChangeNotifier {
 
   /// The `.lrc` file next to the song, read when its own file has no lyrics.
   final LyricsSidecarStore _lrcFile;
+  final LyricsSidecarStore _txtFile;
   final _savingLyricsSources = <String>{};
 
   /// The song's `.mlrc` lyrics, laid over [_fileLyrics] for [lyrics].
@@ -434,6 +437,76 @@ class PlayerMetadataController extends ChangeNotifier {
     }
   }
 
+  /// Whether local sidecar lyrics (`.mlrc`) can be imported for this track
+  /// without modifying the original audio file.
+  bool get canImportLocalLyrics {
+    final source = this.source;
+    return !_disposed &&
+        _item != null &&
+        source != null &&
+        source.isNotEmpty &&
+        _sidecar.canWrite(source);
+  }
+
+  /// Whether this track currently has imported/saved `.mlrc` sidecar lyrics.
+  bool get hasImportedSidecarLyrics => _saved != null;
+
+  /// Imports local lyrics text (LRC, Enhanced LRC, TTML, YRC, QRC, ASS, TXT)
+  /// into the song's `.mlrc` sidecar without modifying the original audio file.
+  Future<bool> importLocalLyrics(String rawContent) async {
+    final source = this.source;
+    if (_disposed || _item == null || source == null || source.isEmpty) {
+      return false;
+    }
+    if (!_sidecar.canWrite(source)) return false;
+    final generation = _generation;
+    final parsed = await _parseLyrics(rawContent);
+    if (parsed.isEmpty) return false;
+    final mlrc = buildMlrc(raw: rawContent, shown: parsed);
+    _savingLyricsSources.add(source);
+    try {
+      await _sidecar.write(source, mlrc);
+      await _metadataEvents.publish(source);
+      if (_disposed || generation != _generation || this.source != source) {
+        return false;
+      }
+      final saved = await readMlrc(mlrc, _parseLyrics);
+      if (_disposed || generation != _generation || this.source != source) {
+        return false;
+      }
+      _saved = saved.isEmpty ? parsed : saved;
+      _lyrics = _saved!;
+      notifyListeners();
+      return true;
+    } finally {
+      _savingLyricsSources.remove(source);
+    }
+  }
+
+  /// Removes the song's `.mlrc` sidecar lyrics and restores the track's own
+  /// embedded or external sidecar lyrics, without modifying the audio file.
+  Future<bool> removeImportedLyrics() async {
+    final source = this.source;
+    if (_disposed || _item == null || source == null || source.isEmpty) {
+      return false;
+    }
+    final generation = _generation;
+    _savingLyricsSources.add(source);
+    try {
+      await _sidecar.delete(source);
+      await _metadataEvents.publish(source);
+      if (_disposed || generation != _generation || this.source != source) {
+        return false;
+      }
+      _saved = null;
+      _lyrics = _fileLyrics;
+      notifyListeners();
+      return true;
+    } finally {
+      _savingLyricsSources.remove(source);
+    }
+  }
+
   /// The song's `.mlrc` lyrics, or null when it has none or they cannot be
   /// read.
   Future<ParsedLyrics?> _readSaved(String source) async {
@@ -559,14 +632,33 @@ class PlayerMetadataController extends ChangeNotifier {
     if (pending != null) await pending;
   }
 
-  /// The `.lrc` file's lyrics, or null when the song has no such file, it
-  /// holds no lyrics, or it cannot be read.
+  /// External sidecar lyrics (`.ttml`, `.yrc`, `.qrc`, `.ass`, `.lrc`, or
+  /// fallback `.txt`) beside the song, or null when none exists or is usable.
   Future<String?> _readLrcFile(String source) async {
+    for (final ext in const [
+      ttmlExtension,
+      yrcExtension,
+      qrcExtension,
+      assExtension,
+    ]) {
+      try {
+        final raw = await LyricsSidecarStore(extension: ext).read(source);
+        if (raw != null && hasUsableLyricsContent(raw)) return raw;
+      } catch (error) {
+        _log.w('Could not read the .$ext lyrics: $error');
+      }
+    }
     try {
       final raw = await _lrcFile.read(source);
-      return raw != null && hasUsableLyricsContent(raw) ? raw : null;
+      if (raw != null && hasUsableLyricsContent(raw)) return raw;
     } catch (error) {
       _log.w('Could not read the .lrc lyrics: $error');
+    }
+    try {
+      final raw = await _txtFile.read(source);
+      return raw != null && hasUsableLyricsContent(raw) ? raw : null;
+    } catch (error) {
+      _log.w('Could not read the .txt lyrics: $error');
       return null;
     }
   }

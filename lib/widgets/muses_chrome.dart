@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
@@ -292,9 +293,7 @@ class MusesGlass extends ConsumerWidget {
         level != MusesGlassLevel.flat &&
         clarity > 0 &&
         !ref.watch(
-          musesGlassContrastBlockedProvider(
-            MediaQuery.highContrastOf(context),
-          ),
+          musesGlassContrastBlockedProvider(MediaQuery.highContrastOf(context)),
         );
     final dark = scheme.brightness == Brightness.dark;
     final outlines = MusesTheme.glassOutlinesOf(context);
@@ -747,8 +746,7 @@ class MusesTabBar extends ConsumerWidget {
             ? Colors.black.withValues(alpha: 0.42)
             : null,
         maskItemForeground: false,
-        liquidInteraction:
-            floating && MusesTheme.glassClarityOf(context) > 0.2,
+        liquidInteraction: floating && MusesTheme.glassClarityOf(context) > 0.2,
         labels: [for (final destination in destinations) destination.label],
         selectedIndex: selectedIndex,
         onChanged: onSelected,
@@ -770,24 +768,31 @@ class MusesTabBar extends ConsumerWidget {
                     animation: fold,
                     builder: (context, _) {
                       final amount = fold.value;
+                      final targetWidth = lerpDouble(
+                        constraints.maxWidth,
+                        foldedSize,
+                        amount,
+                      )!.clamp(1.0, double.infinity);
+                      final targetHeight = lerpDouble(
+                        constraints.maxHeight,
+                        foldedSize,
+                        amount,
+                      )!.clamp(1.0, double.infinity);
+                      final targetRadius = lerpDouble(
+                        32,
+                        foldedSize / 2,
+                        amount,
+                      )!.clamp(0.0, math.min(targetWidth, targetHeight) / 2);
                       return Align(
                         alignment: AlignmentDirectional.bottomStart,
                         child: SizedBox(
-                          width: lerpDouble(
-                            constraints.maxWidth,
-                            foldedSize,
-                            amount,
-                          ),
-                          height: lerpDouble(
-                            constraints.maxHeight,
-                            foldedSize,
-                            amount,
-                          ),
+                          width: targetWidth,
+                          height: targetHeight,
                           child: MusesGlass.navigation(
                             blurEnabled: blurEnabled,
                             tintOpacity: MusesTheme.navigationOpacity(context),
                             refractionDepth: 0.45 + 0.15 * progress,
-                            radius: lerpDouble(32, foldedSize / 2, amount)!,
+                            radius: targetRadius,
                             child: const SizedBox.expand(),
                           ),
                         ),

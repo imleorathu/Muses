@@ -247,6 +247,27 @@ class LyricsParser {
       }
     }
 
+    if (_looksLikeAss(text)) {
+      final ass = _parseAss(text);
+      if (ass != null && ass.lines.isNotEmpty) {
+        return _withCredits(text, ass);
+      }
+    }
+
+    if (_looksLikeYrc(text)) {
+      final yrc = _parseYrc(text);
+      if (yrc != null && yrc.lines.isNotEmpty) {
+        return _withCredits(text, yrc);
+      }
+    }
+
+    if (_looksLikeQrc(text)) {
+      final qrc = _parseQrc(text);
+      if (qrc != null && qrc.lines.isNotEmpty) {
+        return _withCredits(text, qrc);
+      }
+    }
+
     return _withCredits(text, _parseLrcOrPlain(text));
   }
 
@@ -260,6 +281,13 @@ class LyricsParser {
   static Future<ParsedLyrics> parseAsyncNative(String? raw) async {
     if (raw == null || raw.isEmpty) return ParsedLyrics.empty;
     final normalized = _normalizeInput(raw);
+    // YRC, QRC, and ASS word-level formats are parsed in Dart on a background
+    // isolate so genuine word timestamps are never downgraded to line-level.
+    if (_looksLikeAss(normalized) ||
+        _looksLikeYrc(normalized) ||
+        _looksLikeQrc(normalized)) {
+      return compute(_parseLyricsInBackground, normalized);
+    }
     final inline = normalized.length <= inlineNativeParseChars;
     Map<String, dynamic> result;
     try {
@@ -883,6 +911,270 @@ class LyricsParser {
       index += length;
     }
     return paired;
+  }
+
+  static final RegExp _yrcLinePattern = RegExp(r'^\[(\d+),(\d+)\](.*)$');
+  static final RegExp _yrcWordPattern = RegExp(r'\((\d+),(\d+),\d+\)([^(]*)');
+  static final RegExp _qrcLinePattern = RegExp(r'^\[(\d+),(\d+)\](.+)$');
+  static final RegExp _qrcWordPattern = RegExp(r'([^\r\n(]+?)\((\d+),(\d+)\)');
+  static final RegExp _qrcXmlContent = RegExp(
+    r'LyricContent="([^"]*)"',
+    caseSensitive: false,
+    dotAll: true,
+  );
+  static final RegExp _assDialoguePattern = RegExp(
+    r'^Dialogue:\s*\d+\s*,\s*(\d+:\d{2}:\d{2}\.\d{1,3})\s*,\s*(\d+:\d{2}:\d{2}\.\d{1,3})\s*,[^,]*,[^,]*,[^,]*,[^,]*,[^,]*,[^,]*,(.*)$',
+    caseSensitive: false,
+  );
+  static final RegExp _assKaraokeTag = RegExp(
+    r'\{\\[^}]*?[kK][fo]?(\d+)[^}]*\}',
+  );
+  static final RegExp _assOverrideTag = RegExp(r'\{[^}]*\}');
+
+  static bool _looksLikeYrc(String text) {
+    for (final rawLine in text.split('\n')) {
+      final line = rawLine.trim();
+      if (line.isEmpty || line.startsWith('{')) continue;
+      final match = _yrcLinePattern.firstMatch(line);
+      if (match != null && _yrcWordPattern.hasMatch(match.group(3)!)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static ParsedLyrics? _parseYrc(String text) {
+    final lines = <LyricLine>[];
+    var sawWordTiming = false;
+    for (final rawLine in text.split('\n')) {
+      final trimmed = rawLine.trim();
+      if (trimmed.isEmpty || trimmed.startsWith('{')) continue;
+      final match = _yrcLinePattern.firstMatch(trimmed);
+      if (match == null) continue;
+      final lineStartMs = int.tryParse(match.group(1)!);
+      final lineDurMs = int.tryParse(match.group(2)!);
+      if (lineStartMs == null || lineDurMs == null) continue;
+      final body = match.group(3)!;
+      final words = <LyricWord>[];
+      final buffer = StringBuffer();
+      for (final wm in _yrcWordPattern.allMatches(body)) {
+        final wStart = int.tryParse(wm.group(1)!);
+        final wDur = int.tryParse(wm.group(2)!);
+        final wText = wm.group(3) ?? '';
+        if (wStart == null || wDur == null || wText.isEmpty) continue;
+        buffer.write(wText);
+        words.add(
+          LyricWord(
+            time: Duration(milliseconds: wStart),
+            end: Duration(milliseconds: wStart + (wDur > 0 ? wDur : 0)),
+            text: wText,
+          ),
+        );
+      }
+      final lineText = buffer.toString().trim();
+      if (lineText.isEmpty) continue;
+      if (words.isNotEmpty) sawWordTiming = true;
+      lines.add(
+        LyricLine(
+          time: Duration(milliseconds: lineStartMs),
+          end: Duration(
+            milliseconds: lineStartMs + (lineDurMs > 0 ? lineDurMs : 0),
+          ),
+          text: lineText,
+          words: List.unmodifiable(words),
+        ),
+      );
+    }
+    if (lines.isEmpty) return null;
+    _sortLines(lines);
+    final synced = _hasUsableTiming(lines);
+    return ParsedLyrics(
+      synced: synced,
+      wordSynced: synced && sawWordTiming,
+      lines: List.unmodifiable(lines),
+      plainText: lines.map((l) => l.text).join('\n'),
+    );
+  }
+
+  static String _unwrapQrc(String text) {
+    final match = _qrcXmlContent.firstMatch(text);
+    if (match == null) return text;
+    return match
+        .group(1)!
+        .replaceAll('&quot;', '"')
+        .replaceAll('&apos;', "'")
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&amp;', '&');
+  }
+
+  static bool _looksLikeQrc(String text) {
+    final content = _unwrapQrc(text);
+    for (final rawLine in content.split('\n')) {
+      final line = rawLine.trim();
+      if (line.isEmpty) continue;
+      final match = _qrcLinePattern.firstMatch(line);
+      if (match != null &&
+          !_yrcWordPattern.hasMatch(match.group(3)!) &&
+          _qrcWordPattern.hasMatch(match.group(3)!)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static ParsedLyrics? _parseQrc(String text) {
+    final content = _unwrapQrc(text);
+    final lines = <LyricLine>[];
+    var sawWordTiming = false;
+    for (final rawLine in content.split('\n')) {
+      final trimmed = rawLine.trim();
+      if (trimmed.isEmpty) continue;
+      final match = _qrcLinePattern.firstMatch(trimmed);
+      if (match == null) continue;
+      final lineStartMs = int.tryParse(match.group(1)!);
+      final lineDurMs = int.tryParse(match.group(2)!);
+      if (lineStartMs == null || lineDurMs == null) continue;
+      final body = match.group(3)!;
+      final words = <LyricWord>[];
+      final buffer = StringBuffer();
+      for (final wm in _qrcWordPattern.allMatches(body)) {
+        final wText = wm.group(1) ?? '';
+        final wStart = int.tryParse(wm.group(2)!);
+        final wDur = int.tryParse(wm.group(3)!);
+        if (wStart == null || wDur == null || wText.isEmpty) continue;
+        buffer.write(wText);
+        words.add(
+          LyricWord(
+            time: Duration(milliseconds: wStart),
+            end: Duration(milliseconds: wStart + (wDur > 0 ? wDur : 0)),
+            text: wText,
+          ),
+        );
+      }
+      final lineText = buffer.toString().trim();
+      if (lineText.isEmpty) continue;
+      if (words.isNotEmpty) sawWordTiming = true;
+      lines.add(
+        LyricLine(
+          time: Duration(milliseconds: lineStartMs),
+          end: Duration(
+            milliseconds: lineStartMs + (lineDurMs > 0 ? lineDurMs : 0),
+          ),
+          text: lineText,
+          words: List.unmodifiable(words),
+        ),
+      );
+    }
+    if (lines.isEmpty) return null;
+    _sortLines(lines);
+    final synced = _hasUsableTiming(lines);
+    return ParsedLyrics(
+      synced: synced,
+      wordSynced: synced && sawWordTiming,
+      lines: List.unmodifiable(lines),
+      plainText: lines.map((l) => l.text).join('\n'),
+    );
+  }
+
+  static bool _looksLikeAss(String text) {
+    if (text.contains('[Script Info]') || text.contains('[Events]')) {
+      return text.contains('Dialogue:');
+    }
+    return RegExp(r'^Dialogue:\s*\d+,', multiLine: true).hasMatch(text);
+  }
+
+  static Duration? _parseAssTimestamp(String raw) {
+    final parts = raw.split(':');
+    if (parts.length != 3) return null;
+    final hours = int.tryParse(parts[0]);
+    final minutes = int.tryParse(parts[1]);
+    final secParts = parts[2].split('.');
+    if (hours == null || minutes == null || secParts.length != 2) return null;
+    final seconds = int.tryParse(secParts[0]);
+    final frac = secParts[1];
+    final fracVal = int.tryParse(frac);
+    if (seconds == null || fracVal == null) return null;
+    final millis = frac.length == 2
+        ? fracVal * 10
+        : frac.length == 1
+        ? fracVal * 100
+        : fracVal;
+    return Duration(
+      hours: hours,
+      minutes: minutes,
+      seconds: seconds,
+      milliseconds: millis,
+    );
+  }
+
+  static ParsedLyrics? _parseAss(String text) {
+    final lines = <LyricLine>[];
+    var sawWordTiming = false;
+    for (final rawLine in text.split('\n')) {
+      final trimmed = rawLine.trim();
+      final match = _assDialoguePattern.firstMatch(trimmed);
+      if (match == null) continue;
+      final start = _parseAssTimestamp(match.group(1)!);
+      final end = _parseAssTimestamp(match.group(2)!);
+      if (start == null || end == null) continue;
+      final body = match
+          .group(3)!
+          .replaceAll(r'\N', ' ')
+          .replaceAll(r'\n', ' ');
+      final tagMatches = _assKaraokeTag.allMatches(body).toList();
+      if (tagMatches.isEmpty) {
+        final plain = body.replaceAll(_assOverrideTag, '').trim();
+        if (plain.isEmpty) continue;
+        lines.add(LyricLine(time: start, end: end, text: plain));
+        continue;
+      }
+      final words = <LyricWord>[];
+      final buffer = StringBuffer();
+      var cursorMs = start.inMilliseconds;
+      for (var i = 0; i < tagMatches.length; i++) {
+        final tag = tagMatches[i];
+        final durCs = int.tryParse(tag.group(1)!) ?? 0;
+        final durMs = durCs * 10;
+        final segEnd = i + 1 < tagMatches.length
+            ? tagMatches[i + 1].start
+            : body.length;
+        final segText = body
+            .substring(tag.end, segEnd)
+            .replaceAll(_assOverrideTag, '');
+        if (segText.isNotEmpty) {
+          buffer.write(segText);
+          words.add(
+            LyricWord(
+              time: Duration(milliseconds: cursorMs),
+              end: Duration(milliseconds: cursorMs + durMs),
+              text: segText,
+            ),
+          );
+        }
+        cursorMs += durMs;
+      }
+      final lineText = buffer.toString().trim();
+      if (lineText.isEmpty) continue;
+      if (words.isNotEmpty) sawWordTiming = true;
+      lines.add(
+        LyricLine(
+          time: start,
+          end: end,
+          text: lineText,
+          words: List.unmodifiable(words),
+        ),
+      );
+    }
+    if (lines.isEmpty) return null;
+    _sortLines(lines);
+    final synced = _hasUsableTiming(lines);
+    return ParsedLyrics(
+      synced: synced,
+      wordSynced: synced && sawWordTiming,
+      lines: List.unmodifiable(lines),
+      plainText: lines.map((l) => l.text).join('\n'),
+    );
   }
 
   static void _sortLines(List<LyricLine> lines) {

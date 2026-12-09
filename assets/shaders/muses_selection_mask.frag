@@ -8,9 +8,10 @@ uniform vec4 uColor;
 out vec4 fragColor;
 
 void main() {
+  vec2 safeScale = max(uScale, vec2(0.0001));
   vec2 center = uRect.xy + uRect.zw * 0.5;
-  vec2 halfSize = uRect.zw / uScale * 0.5;
-  vec2 position = (FlutterFragCoord().xy - center) / uScale;
+  vec2 halfSize = uRect.zw / safeScale * 0.5;
+  vec2 position = (FlutterFragCoord().xy - center) / safeScale;
   vec2 corner = abs(position) - halfSize + vec2(uRadius);
   float distance = length(max(corner, vec2(0.0)))
       + min(max(corner.x, corner.y), 0.0) - uRadius;

@@ -195,7 +195,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   Future<void> _loadDonationGoal({bool refresh = true}) async {}
 
   void _applyDonationGoal(RemoteConfigSnapshot snapshot) {
-    if (_activeDonationJson == snapshot.rawJson) return;
+    if (!mounted || _activeDonationJson == snapshot.rawJson) return;
     setState(() {
       _activeDonationJson = snapshot.rawJson;
       _monthlyGoal = snapshot.config.donate.monthlyGoal;
@@ -277,7 +277,15 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       iconColor: Colors.cyan,
       title: l10n.settingsLyrics,
       subtitle: l10n.settingsLyricsSubtitle,
-      keywords: const ['lrc', 'synced', 'provider'],
+      keywords: const [
+        'lrc',
+        'txt',
+        'synced',
+        'offset',
+        'size',
+        'blur',
+        'romanize',
+      ],
       searchEntries: searchCatalog.lyrics,
       pageBuilder: () => const LyricsSettingsPage(),
     );
@@ -399,7 +407,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       pageBuilder: () => const AboutPage(),
     );
     final groups = [
-      _Group(destinations: [appearance, library, playback]),
+      _Group(destinations: [appearance, library, playback, lyrics, spoken]),
       _Group(destinations: [cache, about]),
     ];
     // The list changes with the player choice; the open category stays open.

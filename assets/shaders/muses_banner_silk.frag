@@ -18,7 +18,7 @@ out vec4 fragColor;
 const float kTurn = 6.28318530718;
 
 void main() {
-  vec2 p = FlutterFragCoord().xy / uWidth;
+  vec2 p = FlutterFragCoord().xy / max(uWidth, 1.0);
   float a = uSeed.y;
   float b = uSeed.z;
   float t = uSeed.x * uPhase;
@@ -45,6 +45,6 @@ void main() {
   color = mix(color, uEnd, min(fold * 1.25, 1.0));
   color = mix(color, uDepth, fold * fold * 0.4);
   // The caption's gradient darkens the bottom 32% of the field.
-  float caption = clamp((FlutterFragCoord().y / uHeight - 0.68) / 0.32, 0.0, 1.0);
+  float caption = clamp((FlutterFragCoord().y / max(uHeight, 1.0) - 0.68) / 0.32, 0.0, 1.0);
   fragColor = vec4(color * (1.0 - 0.26 * caption), 1.0);
 }

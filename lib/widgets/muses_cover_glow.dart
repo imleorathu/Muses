@@ -79,8 +79,7 @@ class _MusesCoverGlowState extends State<MusesCoverGlow>
   /// labels sit on. Black at an opacity scales the encoded values, so the
   /// luminance falls by about that scale to the power 2.2.
   static final _brightest =
-      musesLabelBackgroundLuminance /
-      math.pow(1 - musesControlsDimAlpha, 2.2);
+      musesLabelBackgroundLuminance / math.pow(1 - musesControlsDimAlpha, 2.2);
 
   late final _listener = ImageStreamListener(
     _setArt,
@@ -151,6 +150,16 @@ class _MusesCoverGlowState extends State<MusesCoverGlow>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      if (mounted && (_glow != null || _outgoing != null)) {
+        setState(_dropGlow);
+      } else {
+        _dropGlow();
+      }
+      _redrawOnSurface = true;
+      return;
+    }
     // A hidden surface may lose its GPU context. Draw the glow again, once a
     // surface shows the app; until then the old glow stays.
     if (state != AppLifecycleState.resumed || !mounted) return;
@@ -513,6 +522,7 @@ class _GlowChange extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     final change = progress.value.clamp(0.0, 1.0);
     void draw(_Glow glow, double opacity, BlendMode blendMode) {
       final image = glow.image;
@@ -528,6 +538,7 @@ class _GlowChange extends CustomPainter {
     }
 
     final top = math.min(from.top, to.top);
+    if (top >= size.height) return;
     canvas.saveLayer(Rect.fromLTRB(0, top, size.width, size.height), Paint());
     draw(from, 1 - change, BlendMode.srcOver);
     // Adds up to the weighted mix of the two, colour and coverage alike.

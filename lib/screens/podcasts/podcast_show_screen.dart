@@ -321,12 +321,6 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
     );
   }
 
-  /// Starts selecting from the show menu, with nothing selected yet.
-  void _startSelecting() => setState(() {
-    isSelectionMode = true;
-    selectionAnchorId = null;
-  });
-
   /// A click while selecting on a computer: a plain one toggles the episode,
   /// Shift selects a range.
   void _desktopSelectionClick(String id, List<String> ids) {
@@ -646,12 +640,7 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
           ContextMenuAction(
             icon: Icons.filter_list,
             label: l10n.podcastFilter,
-            onSelected: () => _showFilterMenu(button, followed),
-          ),
-          ContextMenuAction(
-            icon: Icons.checklist,
-            label: l10n.podcastSelectEpisodes,
-            onSelected: _startSelecting,
+            onSelected: () => _showFilterMenu(button),
           ),
         ],
         if (followed)
@@ -733,7 +722,7 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
     );
   }
 
-  Future<void> _showFilterMenu(BuildContext button, bool followed) async {
+  Future<void> _showFilterMenu(BuildContext button) async {
     if (!button.mounted) return;
     final l10n = context.l10n;
     void pick(PodcastEpisodeFilter filter) => setState(() => _filter = filter);
@@ -753,14 +742,6 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
             checked: _filter == PodcastEpisodeFilter.unplayed,
             onSelected: () => pick(PodcastEpisodeFilter.unplayed),
           ),
-          // A show not followed keeps no downloads.
-          if (followed)
-            ContextMenuAction(
-              icon: Icons.download_done_rounded,
-              label: l10n.podcastFilterDownloaded,
-              checked: _filter == PodcastEpisodeFilter.downloaded,
-              onSelected: () => pick(PodcastEpisodeFilter.downloaded),
-            ),
         ],
       ],
     );

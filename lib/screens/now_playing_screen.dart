@@ -156,6 +156,9 @@ class NowPlayingScreen extends ConsumerStatefulWidget {
   /// inspector beside the player instead of replacing it.
   final bool embedded;
 
+  /// Clears cached artwork-contrast dim values under OS memory pressure.
+  static void clearCoverDimCache() => _NowPlayingScreenState._coverDim.clear();
+
   @override
   ConsumerState<NowPlayingScreen> createState() => _NowPlayingScreenState();
 }

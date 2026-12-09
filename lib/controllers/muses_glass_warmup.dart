@@ -9,6 +9,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
 import 'package:muses/providers/runtime_profile_provider.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/widgets/muses_chrome.dart';
+import 'package:muses/utils/raster_snapshots.dart';
 import 'package:muses/utils/logger.dart';
 
 /// Prepares the actual backdrop pipeline, not just the fragment asset. The
@@ -42,6 +43,7 @@ class MusesGlassWarmup {
       () async {
         final binding = WidgetsBinding.instance;
         if (binding.lifecycleState != AppLifecycleState.resumed ||
+            !RasterSnapshots.ready ||
             !binding.platformDispatcher.views.contains(view)) {
           _pending = null;
           return;

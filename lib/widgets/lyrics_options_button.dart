@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -248,7 +251,9 @@ class _LyricsOptionsButtonState extends ConsumerState<LyricsOptionsButton> {
     bool ready,
   ) {
     final metadata = widget.metadata;
-    if (metadata.loading || metadata.lyrics.isEmpty) return null;
+    if (metadata.loading) return null;
+    final canImport = metadata.canImportLocalLyrics;
+    if (metadata.lyrics.isEmpty && !canImport) return null;
     final canEdit = canEditPlayerLyrics(metadata);
     final original = metadata.lyrics;
     final lyrics = ref
@@ -285,7 +290,7 @@ class _LyricsOptionsButtonState extends ConsumerState<LyricsOptionsButton> {
         canTranslate ||
         translating ||
         canEditTranslation;
-    if (!language && !timing) {
+    if (!language && !timing && !canImport) {
       return canEdit ? _editButton(context) : null;
     }
     final colorScheme = widget.colorScheme;
@@ -361,6 +366,40 @@ class _LyricsOptionsButtonState extends ConsumerState<LyricsOptionsButton> {
       await openLyricsEditor(context, widget.metadata);
     } finally {
       _setOpen(false);
+    }
+  }
+
+  Future<void> _importLocalLyrics() async {
+    try {
+      // Android SAF does not register MIME types for .lrc/.yrc/.qrc/.mlrc/.ass,
+      // so FileType.any ensures users can always select local lyrics files.
+      final picked = await FilePicker.pickFile(type: FileType.any);
+      if (picked == null || !mounted) return;
+      final path = picked.path;
+      if (path == null || path.isEmpty) return;
+      final content = utf8.decode(
+        await File(path).readAsBytes(),
+        allowMalformed: true,
+      );
+      if (content.trim().isEmpty) return;
+      final ok = await widget.metadata.importLocalLyrics(content);
+      if (!mounted) return;
+      showAppSnackBar(
+        context,
+        content: Text(
+          ok
+              ? 'Lyrics imported'
+              : 'Could not read lyrics from the selected file',
+        ),
+      );
+    } catch (error) {
+      _log.w('Failed to import local lyrics: $error');
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          content: const Text('Could not import lyrics file'),
+        );
+      }
     }
   }
 
@@ -447,6 +486,16 @@ class _LyricsOptionsButtonState extends ConsumerState<LyricsOptionsButton> {
         ),
       if (timing) ('timing', l10n.lyricsOffset, Icons.timer_outlined),
       if (canEdit) ('edit', l10n.lyricsEditTitle, Icons.edit_note),
+      if (widget.metadata.canImportLocalLyrics)
+        (
+          'import',
+          widget.metadata.lyrics.isEmpty
+              ? 'Import lyrics file'
+              : 'Replace lyrics file',
+          Icons.file_open_outlined,
+        ),
+      if (widget.metadata.hasImportedSidecarLyrics)
+        ('removeImported', 'Remove imported lyrics', Icons.delete_outline),
     ];
     _setOpen(true);
     String? action;
@@ -522,7 +571,29 @@ class _LyricsOptionsButtonState extends ConsumerState<LyricsOptionsButton> {
       if (action != 'translateInto' &&
           action != 'edit' &&
           action != 'editTranslation' &&
-          action != 'timing') {
+          action != 'timing' &&
+          action != 'import' &&
+          action != 'removeImported') {
+        _setOpen(false);
+      }
+    }
+    if (action == 'import') {
+      try {
+        await _importLocalLyrics();
+      } finally {
+        _setOpen(false);
+      }
+    }
+    if (action == 'removeImported') {
+      try {
+        final removed = await widget.metadata.removeImportedLyrics();
+        if (removed && mounted) {
+          showAppSnackBar(
+            context,
+            content: const Text('Imported lyrics removed'),
+          );
+        }
+      } finally {
         _setOpen(false);
       }
     }

@@ -191,9 +191,14 @@ class _MusesAlbumPickState extends State<MusesAlbumPick>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Release offscreen GPU textures while backgrounded so EGL/GL memory drops
     // immediately; they re-render cleanly when the surface returns.
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
       _clearSoftCache();
-      if (mounted) _dropSoft();
+      if (mounted && _soft != null) {
+        setState(_dropSoft);
+      } else {
+        _dropSoft();
+      }
       return;
     }
     // A hidden surface may lose its GPU context. Draw the soft copy again,
@@ -232,8 +237,10 @@ class _MusesAlbumPickState extends State<MusesAlbumPick>
   /// Asks for the cover again when the card's width in pixels changed; on
   /// desktop in 64 px steps, so a window drag does not decode every frame.
   void _resolveAtWidth() {
-    final rawWidth = (widget.width * MediaQuery.devicePixelRatioOf(context))
-        .round();
+    final dpr = MediaQuery.devicePixelRatioOf(
+      context,
+    ).clamp(1.0, 3.0).toDouble();
+    final rawWidth = (widget.width * dpr).round().clamp(64, 512);
     final cacheWidth = isDesktopPlatform
         ? ((rawWidth + 63) ~/ 64) * 64
         : rawWidth;

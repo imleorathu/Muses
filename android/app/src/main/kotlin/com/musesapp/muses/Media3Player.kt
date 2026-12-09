@@ -590,7 +590,10 @@ internal class Media3Player(
             equalizer = null
             throw error
         }
-        if (configuration["enabled"] != true) equalizer = null
+        if (configuration["enabled"] != true) {
+            if (Build.VERSION.SDK_INT >= 28) equalizer?.close()
+            equalizer = null
+        }
     }
 
     private fun applyVolume(volume: Double) {

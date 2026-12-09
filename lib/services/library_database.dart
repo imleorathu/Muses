@@ -45,6 +45,7 @@ class LibraryDatabase {
   static final sqlite.SingleFlightInitializer<Database> _database =
       sqlite.SingleFlightInitializer<Database>();
   bool _historyAttached = false;
+  Future<void>? _attachingHistory;
   LibraryFileSizes? _fileSizes;
   late final LibraryIngestionStore _ingestion = LibraryIngestionStore(
     openDatabase: () => database,
@@ -207,23 +208,33 @@ class LibraryDatabase {
     bool rebuild = true,
   }) => includeLocal ? _shadow.read(db, read, rebuild: rebuild) : read(false);
 
-  Future<void> _ensureHistoryAttached(Database db) async {
-    if (_historyAttached) return;
-    await HistoryDatabase.instance.database;
-    final dbPath = await sqlite.appDatabaseDirectory();
-    final historyPath = join(dbPath.path, 'history.db');
-    try {
-      await db.execute('ATTACH DATABASE ? AS history_db', [historyPath]);
-    } catch (e) {
-      final message = e.toString().toLowerCase();
-      if (!message.contains('already in use') &&
-          !message.contains('already exists')) {
-        rethrow;
+  Future<void> _ensureHistoryAttached(Database db) {
+    if (_historyAttached) return Future<void>.value();
+    final inFlight = _attachingHistory;
+    if (inFlight != null) return inFlight;
+    final future = () async {
+      await HistoryDatabase.instance.database;
+      final dbPath = await sqlite.appDatabaseDirectory();
+      final historyPath = join(dbPath.path, 'history.db');
+      try {
+        await db.execute('ATTACH DATABASE ? AS history_db', [historyPath]);
+      } catch (e) {
+        final message = e.toString().toLowerCase();
+        if (!message.contains('already in use') &&
+            !message.contains('already exists')) {
+          rethrow;
+        }
       }
-    }
-    // From here every write transaction on this connection locks history.db.
-    sqlite.joinWriterQueue(db, sqlite.historyWriterQueue);
-    _historyAttached = true;
+      // From here every write transaction on this connection locks history.db.
+      sqlite.joinWriterQueue(db, sqlite.historyWriterQueue);
+      _historyAttached = true;
+    }();
+    _attachingHistory = future;
+    return future.whenComplete(() {
+      if (identical(_attachingHistory, future)) {
+        _attachingHistory = null;
+      }
+    });
   }
 
   void _putPathKeysInBatch(Batch batch, String id, String? filePath) =>

@@ -465,7 +465,7 @@ class _LiquidMenuGlassState extends State<_LiquidMenuGlass> {
           child: Visibility(
             visible:
                 dropSize != 0 ||
-                (resting.isEmpty ? math.min(width, height) > 0 : shortest >= 1),
+                (resting.width >= 2 && resting.height >= 2 && shortest >= 4),
             maintainSize: true,
             maintainAnimation: true,
             maintainState: true,
@@ -663,8 +663,8 @@ class _RenderMenuContent extends RenderProxyBox {
     final resting = content.size;
     geometry.resting = resting;
     size = Size(
-      math.max(lerpDouble(dropSize, resting.width, widthProgress)!, 0),
-      math.max(lerpDouble(dropSize, resting.height, heightProgress)!, 0),
+      math.max(lerpDouble(dropSize, resting.width, widthProgress)!, 1),
+      math.max(lerpDouble(dropSize, resting.height, heightProgress)!, 1),
     );
   }
 

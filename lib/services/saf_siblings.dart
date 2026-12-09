@@ -29,7 +29,7 @@ class SafSiblings {
   static final instance = SafSiblings();
 
   /// The sidecar extensions and file names one listing answers.
-  static const extensions = ['mlrc', 'lrc'];
+  static const extensions = ['mlrc', 'ttml', 'yrc', 'qrc', 'ass', 'lrc', 'txt'];
   static const names = ['cover.mp4'];
 
   /// Long enough for the lookups of one song start, which wait on the

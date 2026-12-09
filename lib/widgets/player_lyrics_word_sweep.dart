@@ -835,7 +835,9 @@ class _TimedLyricSweepPainter extends CustomPainter {
     final glowFilter = _glowFilter;
     if (glowFilter != null) {
       for (final (clip, lift, glow) in glows) {
-        final bounds = clip.getBounds().inflate(glowSigma * 3);
+        final rawBounds = clip.getBounds();
+        if (rawBounds.isEmpty) continue;
+        final bounds = rawBounds.inflate(glowSigma * 3);
         canvas.save();
         canvas.translate(0, -lift);
         canvas.saveLayer(

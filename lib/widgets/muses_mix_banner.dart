@@ -5,8 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/utils/desktop_platform.dart';
 
-const musesLockupAsset =
-    'assets/images/logo-transparent.png';
+const musesLockupAsset = 'assets/images/logo-transparent.png';
 
 /// The colors of one banner: the two tones of its folds, the light they
 /// catch and their shade.
@@ -158,7 +157,7 @@ class MusesMixBanner extends StatelessWidget {
                   child: Image.asset(
                     musesLockupAsset,
                     width: logoWidth,
-                    cacheWidth: (logoWidth * pixelRatio).round(),
+                    cacheWidth: (logoWidth * pixelRatio).round().clamp(1, 512),
                     filterQuality: FilterQuality.medium,
                   ),
                 ),
@@ -324,6 +323,7 @@ class _BannerPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     final rect = Offset.zero & size;
     final silk = this.silk;
     final palette = _palettes[seed % _palettes.length];

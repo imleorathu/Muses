@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
+import 'package:muses/utils/raster_snapshots.dart';
 import 'package:muses/widgets/muses_player_background.dart'
     show musesControlsDimAlpha;
 
@@ -175,6 +176,7 @@ class _MusesArtworkContrastState extends State<MusesArtworkContrast>
 
   Future<void> _sample() async {
     if (!mounted || !widget.enabled || !_tickersEnabled) return;
+    if (!RasterSnapshots.ready) return;
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
     final route = ModalRoute.of(context);

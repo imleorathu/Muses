@@ -241,6 +241,7 @@ class _PlayerQueueSheetState extends ConsumerState<PlayerQueueSheet> {
           Expanded(
             child: ReorderableListView.builder(
               scrollController: widget.scrollController,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(480),
               // The last row's own gap is part of the 24 below the songs.
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24 - _rowGap),
               itemCount: queue.length,

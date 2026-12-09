@@ -33,20 +33,33 @@ class MusesApplication : Application() {
         }
     }
 
+    private val memoryExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "muses-memory-trim").apply { isDaemon = true }
+    }
+
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
-            level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE
-        ) {
-            runCatching { RustCoreBackend.releaseMemoryUnderPressure() }
+        // Note: TRIM_MEMORY_UI_HIDDEN (20) > TRIM_MEMORY_RUNNING_LOW (10), so
+        // distinguish foreground running-memory trim levels (< UI_HIDDEN) from
+        // background/cached trim levels (>= UI_HIDDEN).
+        val underPressure = level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE ||
+            (level in ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW until ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        if (underPressure) {
+            memoryExecutor.execute {
+                runCatching { RustCoreBackend.releaseMemoryUnderPressure() }
+            }
         } else if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
-            runCatching { RustCoreBackend.releaseIdleResources() }
+            memoryExecutor.execute {
+                runCatching { RustCoreBackend.releaseIdleResources() }
+            }
         }
     }
 
     @Deprecated("Deprecated in Java")
     override fun onLowMemory() {
         super.onLowMemory()
-        runCatching { RustCoreBackend.releaseMemoryUnderPressure() }
+        memoryExecutor.execute {
+            runCatching { RustCoreBackend.releaseMemoryUnderPressure() }
+        }
     }
 }

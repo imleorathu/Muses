@@ -64,8 +64,7 @@ import 'package:muses/services/track_artwork_folder.dart';
 import 'package:muses/services/downloaded_embedded_cover_resolver.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/services/playable_media.dart';
-import 'package:muses/utils/file_access.dart'
-    show fileExists, isCueVirtualPath;
+import 'package:muses/utils/file_access.dart' show fileExists, isCueVirtualPath;
 import 'package:muses/services/playback_clip.dart';
 
 export 'autoplay_signal.dart';
@@ -641,7 +640,9 @@ class MusicPlayerHandler extends BaseAudioHandler
     }
     _updateAndroidVolume();
     _cast.initialize();
-    if (_dependencies.isIOS) WidgetsBinding.instance.addObserver(this);
+    if (_dependencies.isIOS || _dependencies.isAndroid) {
+      WidgetsBinding.instance.addObserver(this);
+    }
   }
 
   /// Writes listening time every 10 s from the start of playback until a
@@ -670,9 +671,10 @@ class MusicPlayerHandler extends BaseAudioHandler
       unawaited(_runtime.taste.flush());
       unawaited(_runtime.ranker.flush());
     }
-    if (state == AppLifecycleState.resumed ||
-        state == AppLifecycleState.inactive ||
-        state == AppLifecycleState.paused) {
+    if (_dependencies.isIOS &&
+        (state == AppLifecycleState.resumed ||
+            state == AppLifecycleState.inactive ||
+            state == AppLifecycleState.paused)) {
       unawaited(restoreIosNowPlaying());
     }
   }
@@ -2996,6 +2998,7 @@ class MusicPlayerHandler extends BaseAudioHandler
           startAt,
           audio: cue == null ? null : audio,
           clip: cue?.clip,
+          startPaused: startPaused,
         );
       }
       if (!_isCurrentPlayRequest(generation, media)) return;
@@ -4186,7 +4189,9 @@ class MusicPlayerHandler extends BaseAudioHandler
     await _cast.dispose();
     _runtime.personalization.finish();
     await _runtime.personalization.flush();
-    if (_dependencies.isIOS) WidgetsBinding.instance.removeObserver(this);
+    if (_dependencies.isIOS || _dependencies.isAndroid) {
+      WidgetsBinding.instance.removeObserver(this);
+    }
     if (identical(musicPlayerRuntime.handler, this)) {
       autoMixStatus.value = AutoMixStatus.idle;
       autoMixPreparing.value = false;

@@ -284,13 +284,18 @@ class _RenderFadeBand extends RenderProxyBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     final child = this.child;
-    if (child == null) {
+    if (child == null || size.isEmpty) {
       layer = null;
       _clip.layer = null;
       return;
     }
     final top = _fadeTop(size.height, _fadeStart, _devicePixelRatio);
     final band = Rect.fromLTRB(0, top, size.width, size.height);
+    if (band.isEmpty) {
+      layer = null;
+      _clip.layer = null;
+      return;
+    }
     // The layer draws the shader from the band's corner, so the gradient's
     // box starts above it, where the cover's box starts.
     layer = (layer ?? ShaderMaskLayer())
@@ -518,6 +523,7 @@ class _BlurredCoverState extends State<_BlurredCover>
       blurred = LayoutBuilder(
         builder: (context, constraints) {
           final size = constraints.biggest;
+          if (size.isEmpty) return const SizedBox.shrink();
           final inputs = (art, dpr);
           final drawn = _blurSize;
           final stale =

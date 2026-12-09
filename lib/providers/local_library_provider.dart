@@ -438,7 +438,7 @@ class LocalLibraryNotifier extends Notifier<LocalLibraryState> {
     final loading = _loadFuture;
     if (loading != null) {
       await loading;
-      return;
+      if (!ref.mounted) return;
     }
     _isLoaded = false;
     _hasLoadedFromDatabase = false;

@@ -52,7 +52,7 @@ final _routerProvider = Provider<GoRouter>((ref) {
     hasCompletedTutorial: routingSettings.hasCompletedTutorial,
   );
 
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: AppNavigationService.rootNavigatorKey,
     observers: [AppOrientationObserver()],
     initialLocation: initialLocation,
@@ -68,6 +68,8 @@ final _routerProvider = Provider<GoRouter>((ref) {
     // GoRouter, redirect to home instead of showing "Page Not Found".
     errorBuilder: (context, state) => const MainShell(),
   );
+  ref.onDispose(router.dispose);
+  return router;
 });
 
 /// iOS-style fluid scroll on mobile and macOS: momentum glide + bounce instead

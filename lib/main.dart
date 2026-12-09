@@ -87,6 +87,29 @@ void main() {
       final binding = isDesktopPlatform && kDesktopWheelSmoothing
           ? _DesktopBinding.ensureInitialized()
           : WidgetsFlutterBinding.ensureInitialized();
+      // Route Flutter framework errors and uncaught platform-dispatcher errors
+      // into centralized local diagnostics without suppressing error details.
+      final previousFlutterErrorHandler = FlutterError.onError;
+      FlutterError.onError = (FlutterErrorDetails details) {
+        _log.e(
+          'FlutterError: ${details.exceptionAsString()}',
+          details.exception,
+          details.stack,
+        );
+        unawaited(
+          AppCrashService.recordRuntimeError(details.exception, details.stack),
+        );
+        if (previousFlutterErrorHandler != null) {
+          previousFlutterErrorHandler(details);
+        } else {
+          FlutterError.presentError(details);
+        }
+      };
+      PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+        _log.e('Uncaught PlatformDispatcher error: $error', error, stack);
+        unawaited(AppCrashService.recordRuntimeError(error, stack));
+        return true;
+      };
       // The preferences plugin answers without an Activity, so on Android
       // the load overlaps the Activity's creation.
       final preferences = SharedPreferences.getInstance();
@@ -190,9 +213,7 @@ void main() {
       unawaited(
         _prepareAndroidInstallationState(prefs, installMarker: installMarker),
       );
-      unawaited(
-        _resolveRuntimeProfile(prefs).then(_configureImageCache),
-      );
+      unawaited(_resolveRuntimeProfile(prefs).then(_configureImageCache));
 
       runApp(
         ProviderScope(
@@ -590,6 +611,7 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
     imageCache.clear();
     imageCache.clearLiveImages();
     MusesAlbumPick.clearSoftCache();
+    NowPlayingScreen.clearCoverDimCache();
     CoverPalette.clearMemoryCache();
     FFmpegProbe.clearCache();
     if (CoverCacheManager.isInitialized) {

@@ -342,7 +342,8 @@ class _MusesBottomBarState extends ConsumerState<MusesBottomBar>
             // A capsule grows quickly out of the bar, and stretches along its
             // path with its speed, as a drop of glass does.
             final grown =
-                math.pow(clamped, 0.6) * (1 + (fold - clamped).abs() * 2);
+                (math.pow(clamped, 0.6) * (1 + (fold - clamped).abs() * 2))
+                    .clamp(0.05, 1.5);
             final stretch = (_controller.velocity.abs() * 0.045).clamp(
               0.0,
               0.28,

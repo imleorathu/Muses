@@ -56,7 +56,8 @@ private val PROBLEMATIC_MODELS = listOf(
 
 internal fun hasKnownImpellerRasterCrash(sdk: Int, manufacturer: String, model: String): Boolean =
     (sdk == 35 && manufacturer.equals("xiaomi", ignoreCase = true) &&
-        model.equals("25053PC47I", ignoreCase = true)) ||
+        (model.equals("25053PC47I", ignoreCase = true) ||
+            model.equals("23129RA5FL", ignoreCase = true))) ||
         (sdk == 36 && manufacturer.equals("xiaomi", ignoreCase = true) &&
             model.equals("23090RA98G", ignoreCase = true)) ||
         (sdk == 36 && manufacturer.equals("samsung", ignoreCase = true) &&
@@ -134,6 +135,10 @@ internal fun shouldDisableImpeller(): Boolean {
  */
 private fun getGpuRenderer(): String {
     return try {
+        val currentContext = android.opengl.EGL14.eglGetCurrentContext()
+        if (currentContext == null || currentContext == android.opengl.EGL14.EGL_NO_CONTEXT) {
+            return ""
+        }
         android.opengl.GLES20.glGetString(android.opengl.GLES20.GL_RENDERER) ?: ""
     } catch (e: Exception) {
         ""

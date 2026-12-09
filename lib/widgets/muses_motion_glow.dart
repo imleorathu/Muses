@@ -194,6 +194,7 @@ class _OneColour extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      if (constraints.biggest.isEmpty) return const SizedBox.shrink();
       final small = constraints.biggest / shrink;
       // Wider than its input and mirrored at the edges, the blur leaves
       // the average of what it is given.

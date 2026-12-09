@@ -173,7 +173,7 @@ class RenderLyricBlurSnapshot extends RenderProxyBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (_sigma == 0 || child == null) {
+    if (_sigma == 0 || child == null || size.isEmpty) {
       _live.layer = null;
       _disposeSnapshot();
       super.paint(context, offset);
@@ -185,7 +185,11 @@ class RenderLyricBlurSnapshot extends RenderProxyBox
       (_sigma * 3 * _devicePixelRatio).ceil() / _devicePixelRatio,
     );
     final live = _live.layer;
-    if (_canSnapshot && _snapshot == null && _unchanged && live != null) {
+    if (_canSnapshot &&
+        _snapshot == null &&
+        _unchanged &&
+        live != null &&
+        !bounds.isEmpty) {
       // The previous frame's live layer still holds the same, unchanged line.
       _snapshot = live.toImageSync(bounds, pixelRatio: _devicePixelRatio);
       _live.layer = null;

@@ -134,56 +134,56 @@ class MusesPlayerBackground extends StatelessWidget {
               builder: (context, gradient, artworkLayer) => DecoratedBox(
                 decoration: BoxDecoration(gradient: gradient),
                 child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  artworkLayer!,
-                  // An outgoing cover fades out while the gradient leaves
-                  // the full-bleed layout.
-                  if (immersion < 1 &&
-                      (artwork != null || gradient.begin != background.begin))
-                    Opacity(
-                      opacity: 1 - immersion,
-                      child: CustomPaint(
-                        painter: _ArtworkFade(
-                          gradient,
-                          artworkHeight * fadeStart,
-                          artworkHeight,
+                  fit: StackFit.expand,
+                  children: [
+                    artworkLayer!,
+                    // An outgoing cover fades out while the gradient leaves
+                    // the full-bleed layout.
+                    if (immersion < 1 &&
+                        (artwork != null || gradient.begin != background.begin))
+                      Opacity(
+                        opacity: 1 - immersion,
+                        child: CustomPaint(
+                          painter: _ArtworkFade(
+                            gradient,
+                            artworkHeight * fadeStart,
+                            artworkHeight,
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-            ),
-            child: Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              height: artworkHeight,
-              child: HeroMode(
-                // The compact header owns the route hero while the
-                // full cover is fading out behind the lyrics.
-                enabled: artwork != null,
-                child: AnimatedSwitcher(
-                  duration: motion.duration,
-                  switchInCurve: motion.curve,
-                  switchOutCurve: motion.leaving,
-                  layoutBuilder: (current, previous) => Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      for (final child in previous)
-                        HeroMode(enabled: false, child: child),
-                      ?current,
-                    ],
-                  ),
-                  child: artwork == null
-                      ? null
-                      : KeyedSubtree(
-                          key: const ValueKey('full-player-artwork'),
-                          child: artwork!,
-                        ),
+                  ],
                 ),
               ),
-            ),
+              child: Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: artworkHeight,
+                child: HeroMode(
+                  // The compact header owns the route hero while the
+                  // full cover is fading out behind the lyrics.
+                  enabled: artwork != null,
+                  child: AnimatedSwitcher(
+                    duration: motion.duration,
+                    switchInCurve: motion.curve,
+                    switchOutCurve: motion.leaving,
+                    layoutBuilder: (current, previous) => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        for (final child in previous)
+                          HeroMode(enabled: false, child: child),
+                        ?current,
+                      ],
+                    ),
+                    child: artwork == null
+                        ? null
+                        : KeyedSubtree(
+                            key: const ValueKey('full-player-artwork'),
+                            child: artwork!,
+                          ),
+                  ),
+                ),
+              ),
             ),
           );
         },
@@ -257,9 +257,7 @@ class MusesControlsDim extends StatelessWidget {
                 colors: [
                   Colors.black.withValues(alpha: 0),
                   // 4.5:1 for white over a white frame mid-fade.
-                  Colors.black.withValues(
-                    alpha: musesControlsDimAlpha * alpha,
-                  ),
+                  Colors.black.withValues(alpha: musesControlsDimAlpha * alpha),
                 ],
               ),
             ),
@@ -289,7 +287,7 @@ class _ArtworkFade extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (bottom <= top) return;
+    if (size.isEmpty || bottom <= top) return;
     final rect = Rect.fromLTRB(0, top, size.width, bottom);
     final paint = Paint()..isAntiAlias = false;
     if (background.begin == Alignment.topCenter &&
