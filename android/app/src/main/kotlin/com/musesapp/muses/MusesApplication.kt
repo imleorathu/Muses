@@ -1,6 +1,7 @@
 package com.musesapp.muses
 
 import android.app.Application
+import android.content.ComponentCallbacks2
 import com.ryanheise.audioservice.AudioServicePlugin
 
 class MusesApplication : Application() {
@@ -30,5 +31,22 @@ class MusesApplication : Application() {
                 else -> 0
             }
         }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+            level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE
+        ) {
+            runCatching { RustCoreBackend.releaseMemoryUnderPressure() }
+        } else if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            runCatching { RustCoreBackend.releaseIdleResources() }
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onLowMemory() {
+        super.onLowMemory()
+        runCatching { RustCoreBackend.releaseMemoryUnderPressure() }
     }
 }

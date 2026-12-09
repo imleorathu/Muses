@@ -23,6 +23,10 @@ import 'package:muses/widgets/muses_mix_banner.dart';
 /// The caption stays white: the blur is darkened only as far as a light
 /// cover needs.
 class MusesAlbumPick extends StatefulWidget {
+  /// Releases cached blurred GPU textures so backgrounded or memory-pressured
+  /// states do not retain offscreen `ui.Image` buffers.
+  static void clearSoftCache() => _MusesAlbumPickState._clearSoftCache();
+
   const MusesAlbumPick({
     super.key,
     required this.artUri,
@@ -185,6 +189,13 @@ class _MusesAlbumPickState extends State<MusesAlbumPick>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Release offscreen GPU textures while backgrounded so EGL/GL memory drops
+    // immediately; they re-render cleanly when the surface returns.
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      _clearSoftCache();
+      if (mounted) _dropSoft();
+      return;
+    }
     // A hidden surface may lose its GPU context. Draw the soft copy again,
     // once a surface shows the app; the dim read from the same cover holds.
     if (state != AppLifecycleState.resumed || !mounted) return;
@@ -194,6 +205,11 @@ class _MusesAlbumPickState extends State<MusesAlbumPick>
     } else {
       _redrawOnSurface = true;
     }
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    _clearSoftCache();
   }
 
   bool _redrawOnSurface = false;

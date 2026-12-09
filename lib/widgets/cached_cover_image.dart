@@ -343,7 +343,10 @@ class LocalOrNetworkCoverImage extends StatelessWidget {
 
   static int? _localDecodeExtent(BuildContext context, double? size) {
     if (size == null || !size.isFinite || size <= 0) return null;
-    return (size * MediaQuery.devicePixelRatioOf(context)).ceil();
+    final dpr = MediaQuery.devicePixelRatioOf(
+      context,
+    ).clamp(1.0, 3.0).toDouble();
+    return (size * dpr).ceil().clamp(64, 1080);
   }
 }
 

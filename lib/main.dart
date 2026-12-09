@@ -12,9 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:muses/app.dart';
 import 'package:muses/constants/app_info.dart';
 import 'package:muses/l10n/supported_locales.dart';
-import 'package:muses/models/settings.dart';
 import 'package:muses/models/theme_settings.dart';
-import 'package:muses/providers/download_history_provider.dart';
 import 'package:muses/providers/local_library_provider.dart';
 import 'package:muses/providers/media_kinds_wiring.dart';
 import 'package:muses/providers/runtime_profile_provider.dart';
@@ -22,9 +20,12 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/theme_provider.dart';
 import 'package:muses/services/notification_service.dart';
 import 'package:muses/services/platform_bridge.dart';
-import 'package:muses/services/share_intent_service.dart';
 import 'package:muses/services/cover_cache_manager.dart';
+import 'package:muses/services/ffmpeg_probe.dart';
+import 'package:muses/services/sqlite_helpers.dart' show shrinkAllAppDatabases;
 import 'package:muses/services/track_artwork_folder.dart';
+import 'package:muses/theme/cover_palette.dart';
+import 'package:muses/widgets/muses_album_pick.dart';
 import 'package:muses/services/app_state_database.dart';
 import 'package:muses/services/app_navigation_service.dart';
 import 'package:muses/services/app_orientation.dart';
@@ -44,12 +45,8 @@ import 'package:muses/utils/local_library_scan_prefs.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/utils/raster_snapshots.dart';
 import 'package:muses/utils/view_display.dart';
-import 'package:muses/widgets/desktop/desktop_commands.dart'
-    show restoreDesktopSidebar;
 import 'package:muses/widgets/desktop/desktop_inspector.dart'
     show bindDesktopFullScreenLyrics;
-import 'package:muses/widgets/desktop/desktop_table_columns.dart'
-    show restoreDesktopSongsColumns;
 import 'package:muses/widgets/desktop/desktop_wheel_smoother.dart';
 import 'package:muses/widgets/desktop/desktop_window.dart'
     show listenDesktopWindowFullScreen;
@@ -93,9 +90,8 @@ void main() {
       // The preferences plugin answers without an Activity, so on Android
       // the load overlaps the Activity's creation.
       final preferences = SharedPreferences.getInstance();
-      // Desktop: log files and the unclean-exit marker, awaited before the
-      // error hooks below start writing to them.
-      final desktopDiagnostics = DesktopDiagnostics.initialize();
+      // Desktop: log files and the unclean-exit marker.
+      unawaited(DesktopDiagnostics.initialize());
       Future<(InstallationState?, Object?)>? installMarker;
       if (Platform.isAndroid) {
         // A media service can start the engine before MainActivity registers
@@ -194,7 +190,9 @@ void main() {
       unawaited(
         _prepareAndroidInstallationState(prefs, installMarker: installMarker),
       );
-      unawaited(_resolveRuntimeProfile(prefs));
+      unawaited(
+        _resolveRuntimeProfile(prefs).then(_configureImageCache),
+      );
 
       runApp(
         ProviderScope(
@@ -359,38 +357,6 @@ Future<bool> _prepareAndroidInstallationState(
   return resetStarted;
 }
 
-/// Starts the startup SAF grant check for [settings]. A failure is captured
-/// with the result, so a check that is replaced never reports an error.
-Future<(bool, Object?)>? _startSafTreeValidation(AppSettings settings) {
-  if (!Platform.isAndroid ||
-      settings.isFirstLaunch ||
-      settings.storageMode != 'saf' ||
-      settings.downloadTreeUri.isEmpty) {
-    return null;
-  }
-
-  return PlatformBridge.validateSafTreeAccess(settings.downloadTreeUri)
-      .timeout(const Duration(seconds: 2))
-      .then<(bool, Object?)>(
-        (accessible) => (accessible, null),
-        onError: (Object error) => (true, error),
-      );
-}
-
-/// True when the grant is lost, null when the check gave no answer.
-Future<bool?> _detectInitialSafAccessLoss(
-  Future<(bool, Object?)> validation,
-) async {
-  final (accessible, error) = await validation;
-  if (error != null) {
-    // A transient bridge failure must not trap the user at launch. Download
-    // preflight validates strictly again before any write starts.
-    _log.w('Failed to validate SAF access during startup: $error');
-    return null;
-  }
-  return !accessible;
-}
-
 Future<_RuntimeProfile> _resolveRuntimeProfile(SharedPreferences prefs) async {
   final cachedTier = prefs.getString(_runtimeProfileTierKey);
   if (cachedTier != null) {
@@ -408,14 +374,21 @@ Future<_RuntimeProfile> _resolveRuntimeProfile(SharedPreferences prefs) async {
   try {
     final androidInfo = await DeviceInfoPlugin().androidInfo;
     final isArm32Only = androidInfo.supported64BitAbis.isEmpty;
-    final isLowRamDevice =
-        androidInfo.isLowRamDevice || androidInfo.physicalRamSize <= 2500;
+    final ramMb = androidInfo.physicalRamSize;
+    final isLowRamDevice = androidInfo.isLowRamDevice || ramMb <= 3072;
 
-    final profile = (isArm32Only || isLowRamDevice)
-        ? const _RuntimeProfile.low()
-        : androidInfo.physicalRamSize >= 6000
-        ? const _RuntimeProfile.high()
-        : defaults;
+    final _RuntimeProfile profile;
+    if (isArm32Only || isLowRamDevice) {
+      profile = const _RuntimeProfile.low();
+    } else if (ramMb <= 4608) {
+      profile = const _RuntimeProfile.mid();
+    } else if (ramMb <= 6656) {
+      profile = const _RuntimeProfile.standard();
+    } else if (ramMb <= 10240) {
+      profile = const _RuntimeProfile.high();
+    } else {
+      profile = const _RuntimeProfile.ultra();
+    }
     await prefs.setString(_runtimeProfileTierKey, profile.tier);
     return profile;
   } catch (e) {
@@ -426,8 +399,8 @@ Future<_RuntimeProfile> _resolveRuntimeProfile(SharedPreferences prefs) async {
 
 void _configureImageCache(_RuntimeProfile runtimeProfile) {
   final imageCache = PaintingBinding.instance.imageCache;
-  // Keep memory cache bounded so cover-heavy pages don't retain too many
-  // full-resolution images simultaneously.
+  // Keep memory cache bounded according to device RAM so cover-heavy pages
+  // scroll smoothly without retaining excessive decoded bitmaps.
   imageCache.maximumSize = runtimeProfile.imageCacheMaximumSize;
   imageCache.maximumSizeBytes = runtimeProfile.imageCacheMaximumSizeBytes;
 }
@@ -447,48 +420,73 @@ class _RuntimeProfile {
     required this.enableBackdropBlur,
   });
 
+  // 2-3 GB / Android Go / 32-bit
   const _RuntimeProfile.low()
     : this._(
         tier: 'low',
-        imageCacheMaximumSize: 120,
-        imageCacheMaximumSizeBytes: 24 << 20,
+        imageCacheMaximumSize: 80,
+        imageCacheMaximumSizeBytes: 20 << 20,
         disableOverscrollEffects: true,
-        enableBackdropBlur: false,
+        enableBackdropBlur: true,
       );
 
+  // 4 GB
+  const _RuntimeProfile.mid()
+    : this._(
+        tier: 'mid',
+        imageCacheMaximumSize: 140,
+        imageCacheMaximumSizeBytes: 32 << 20,
+        disableOverscrollEffects: false,
+        enableBackdropBlur: true,
+      );
+
+  // 6 GB
   const _RuntimeProfile.standard()
     : this._(
         tier: 'standard',
-        imageCacheMaximumSize: 240,
-        imageCacheMaximumSizeBytes: 60 << 20,
+        imageCacheMaximumSize: 180,
+        imageCacheMaximumSizeBytes: 44 << 20,
         disableOverscrollEffects: false,
-        enableBackdropBlur: false,
+        enableBackdropBlur: true,
       );
 
+  // 8 GB
   const _RuntimeProfile.high()
     : this._(
         tier: 'high',
-        imageCacheMaximumSize: 320,
-        imageCacheMaximumSizeBytes: 80 << 20,
+        imageCacheMaximumSize: 220,
+        imageCacheMaximumSizeBytes: 56 << 20,
+        disableOverscrollEffects: false,
+        enableBackdropBlur: true,
+      );
+
+  // 12 GB+
+  const _RuntimeProfile.ultra()
+    : this._(
+        tier: 'ultra',
+        imageCacheMaximumSize: 280,
+        imageCacheMaximumSizeBytes: 72 << 20,
         disableOverscrollEffects: false,
         enableBackdropBlur: true,
       );
 
   static _RuntimeProfile? fromTier(String tier) => switch (tier) {
     'low' => const _RuntimeProfile.low(),
+    'mid' => const _RuntimeProfile.mid(),
     'standard' => const _RuntimeProfile.standard(),
     'high' => const _RuntimeProfile.high(),
+    'ultra' => const _RuntimeProfile.ultra(),
     _ => null,
   };
 }
 
 _RuntimeProfile _cachedRuntimeProfileSync(SharedPreferences prefs) {
-  final cached = prefs.getString('runtime_profile_tier');
+  final cached = prefs.getString(_runtimeProfileTierKey);
   if (cached != null) {
     final parsed = _RuntimeProfile.fromTier(cached);
     if (parsed != null) return parsed;
   }
-  return const _RuntimeProfile.high();
+  return const _RuntimeProfile.standard();
 }
 
 class EagerInitialization extends ConsumerStatefulWidget {
@@ -503,7 +501,6 @@ class EagerInitialization extends ConsumerStatefulWidget {
 class _EagerInitializationState extends ConsumerState<EagerInitialization>
     with WidgetsBindingObserver {
   ProviderSubscription<bool>? _localLibraryEnabledSub;
-  Timer? _downloadHistoryWarmupTimer;
   Timer? _localLibraryWarmupTimer;
   bool _localLibraryWarmupScheduled = false;
   bool _autoScanTriggeredOnLaunch = false;
@@ -534,7 +531,6 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
     WidgetsBinding.instance.removeObserver(this);
     CoverCacheManager.stopMaintenance();
     _localLibraryEnabledSub?.close();
-    _downloadHistoryWarmupTimer?.cancel();
     _localLibraryWarmupTimer?.cancel();
     unawaited(_desktopDeepLinks?.dispose());
     _stationMovesSub?.close();
@@ -579,28 +575,31 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
       }
     } else if (state == AppLifecycleState.paused) {
       CoverCacheManager.stopMaintenance();
+      MusesAlbumPick.clearSoftCache();
+      PaintingBinding.instance.imageCache.clearLiveImages();
+      unawaited(shrinkAllAppDatabases());
       unawaited(PlatformBridge.releaseNativeMemory());
     }
   }
 
   @override
   void didHaveMemoryPressure() {
-    // OS memory pressure: drop decoded bitmaps (disk caches stay intact) and
-    // ask the native backend to release disposable runtimes and caches.
+    // OS memory pressure: drop decoded bitmaps and reconstructable caches
+    // (disk caches stay intact) and ask native/SQLite backends to shrink.
     final imageCache = PaintingBinding.instance.imageCache;
     imageCache.clear();
     imageCache.clearLiveImages();
+    MusesAlbumPick.clearSoftCache();
+    CoverPalette.clearMemoryCache();
+    FFmpegProbe.clearCache();
     if (CoverCacheManager.isInitialized) {
       CoverCacheManager.instance.store.emptyMemoryCache();
     }
+    unawaited(shrinkAllAppDatabases());
     unawaited(PlatformBridge.releaseNativeMemory(underPressure: true));
   }
 
   void _initializeDeferredProviders() {
-    _downloadHistoryWarmupTimer = _scheduleProviderWarmup(
-      const Duration(milliseconds: 400),
-      () => ref.read(downloadHistoryProvider),
-    );
     _maybeScheduleLocalLibraryWarmup(
       ref.read(
         settingsProvider.select((settings) => settings.localLibraryEnabled),
@@ -689,9 +688,6 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
   Future<void> _initializeAppServices() async {
     try {
       await Future.wait([
-        CoverCacheManager.initialize().then(
-          (_) => CoverCacheManager.scheduleMaintenance(),
-        ),
         NotificationService().initialize(),
         AudioFileOpenService.instance.initialize(),
       ]);

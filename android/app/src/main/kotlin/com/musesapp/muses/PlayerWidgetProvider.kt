@@ -193,9 +193,22 @@ class PlayerWidgetProvider : AppWidgetProvider() {
         fun state(context: Context): JSONObject =
             runCatching { JSONObject(preferences(context).getString("state", "{}")!!) }.getOrDefault(JSONObject())
 
-        fun cover(context: Context, state: JSONObject): Bitmap? = if (state.optString("artworkKey").isNotEmpty()) {
-            BitmapFactory.decodeFile(File(context.filesDir, "player-widget-cover.png").path)
-        } else null
+        fun cover(context: Context, state: JSONObject): Bitmap? {
+            if (state.optString("artworkKey").isEmpty()) return null
+            val path = File(context.filesDir, "player-widget-cover.png").path
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(path, bounds)
+            val maxDim = maxOf(bounds.outWidth, bounds.outHeight)
+            if (maxDim <= 0) return null
+            var sample = 1
+            while (maxDim / (sample * 2) >= 512) {
+                sample *= 2
+            }
+            return BitmapFactory.decodeFile(
+                path,
+                BitmapFactory.Options().apply { inSampleSize = sample },
+            )
+        }
 
         /** Builds one widget instance; the configuration screen reuses it as a live preview. */
         fun render(

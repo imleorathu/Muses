@@ -76,6 +76,24 @@ class SingleFlightInitializer<T extends Object> {
   }
 }
 
+final List<WeakReference<Database>> _openAppDatabases = [];
+
+/// Asks every open SQLite database to release unused page-cache memory back
+/// to the OS. Safe to call when backgrounded or under memory pressure.
+Future<void> shrinkAllAppDatabases() async {
+  _openAppDatabases.removeWhere((ref) {
+    final db = ref.target;
+    return db == null || !db.isOpen;
+  });
+  for (final ref in List<WeakReference<Database>>.of(_openAppDatabases)) {
+    final db = ref.target;
+    if (db == null || !db.isOpen) continue;
+    try {
+      await db.rawQuery('PRAGMA shrink_memory');
+    } catch (_) {}
+  }
+}
+
 /// Opens a database file in [appDatabaseDirectory] with the shared
 /// WAL + synchronous=NORMAL configuration.
 Future<Database> openAppDatabase(
@@ -94,7 +112,7 @@ Future<Database> openAppDatabase(
 
   _log.i('Initializing database at: $path');
 
-  return openDatabase(
+  final database = await openDatabase(
     path,
     version: version,
     onConfigure: (db) async {
@@ -128,13 +146,16 @@ Future<Database> openAppDatabase(
       await db.rawQuery('PRAGMA journal_mode = WAL');
       await db.execute('PRAGMA synchronous = NORMAL');
       await db.execute('PRAGMA temp_store = MEMORY');
-      await db.rawQuery('PRAGMA cache_size = -16000');
-      await db.rawQuery('PRAGMA mmap_size = 67108864');
+      // Bound per-DB cache & mmap so opening multiple SQLite stores stays lean.
+      await db.rawQuery('PRAGMA cache_size = -2000');
+      await db.rawQuery('PRAGMA mmap_size = 4194304');
     },
     onCreate: onCreate,
     onUpgrade: onUpgrade,
     onOpen: onOpen,
   );
+  _openAppDatabases.add(WeakReference(database));
+  return database;
 }
 
 String normalizeLookupText(String? value) {

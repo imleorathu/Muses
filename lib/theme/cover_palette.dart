@@ -116,6 +116,17 @@ class CoverPalette {
     return source;
   }
 
+  /// Releases cached colour schemes and extracted cover colours under memory
+  /// pressure; schemes re-derive lazily when a cover is viewed again.
+  static void clearMemoryCache() {
+    _cache.clear();
+    _sourceColors.clear();
+    _sourceKeys.clear();
+    _cacheOrder.clear();
+    _coverColors.clear();
+    _coverVersions.clear();
+  }
+
   /// Cached scheme for [source], or null when it has not been resolved yet.
   ///
   /// With [neutralGrayscale], a near-grayscale cover ([isNearGrayscaleCover])

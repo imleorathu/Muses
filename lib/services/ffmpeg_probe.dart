@@ -27,6 +27,8 @@ abstract final class FFmpegProbe {
 
   static void invalidate(String path) => _cache.remove(path);
 
+  static void clearCache() => _cache.clear();
+
   @visibleForTesting
   static ({int width, int height})? imageDimensionsFromProperties(
     Map<dynamic, dynamic> properties,
