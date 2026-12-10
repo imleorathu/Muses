@@ -105,12 +105,12 @@ class PodcastDownloadEngine(
             onProgress(PodcastImportProgressEvent(jobId, 3, "Selecting audio source", fraction = 0.15))
 
             coroutineScope {
-                val streamDeferred = async {
+                val streamResult = async {
                     streamResolver.resolve(
                         videoId = videoId,
                         preferredAudioTrackId = preferredAudioTrackId,
                         audioTrackHints = inspected?.audioTrackHints.orEmpty(),
-                    ).getOrThrow()
+                    )
                 }
                 val captionDeferred = async {
                     if (!extractCaptions) {
@@ -125,7 +125,10 @@ class PodcastDownloadEngine(
                     }
                 }
 
-                val stream = streamDeferred.await()
+                val stream = streamResult.await().getOrElse { error ->
+                    val detail = error.message ?: error.javaClass.simpleName
+                    throw IllegalStateException("Audio stream resolution failed: $detail")
+                }
                 val title = inspected?.title?.takeIf { it.isNotBlank() } ?: stream.title
                 val channel = inspected?.channelName?.takeIf { it.isNotBlank() } ?: stream.channelName
                 val description = inspected?.description?.takeIf { it.isNotBlank() } ?: stream.description

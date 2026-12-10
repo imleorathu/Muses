@@ -234,11 +234,14 @@ object PodcastyPlatformPlugin {
             DetectedPodcastUrlType.YouTube -> {
                 val videoId = detected.youtubeVideoId!!
                 coroutineScope {
-                    val metaDeferred = async { runCatching { cap.inspectVideo(videoId) }.getOrNull() }
-                    val meta = metaDeferred.await()
-                    val stream = runCatching {
-                        resolver.resolve(videoId, null, meta?.audioTrackHints.orEmpty()).getOrNull()
-                    }.getOrNull()
+                    val metaResult = async {
+                        runCatching { cap.inspectVideo(videoId) }
+                    }
+                    val meta = metaResult.await().getOrNull()
+                    val streamResult = async {
+                        resolver.resolve(videoId, null, meta?.audioTrackHints.orEmpty())
+                    }
+                    val stream = streamResult.await().getOrNull()
 
                     val title = meta?.title?.takeIf { it.isNotBlank() }
                         ?: stream?.title

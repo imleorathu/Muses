@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,7 @@ import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_loading_indicator.dart';
+import 'package:muses/widgets/app_progress_indicator.dart';
 import 'package:muses/widgets/app_text_field.dart';
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/widgets/podcasts/podcast_common.dart';
@@ -26,21 +29,21 @@ Future<void> showAddPodcastImportSheet(BuildContext context) async {
   }
 }
 
-/// Native Muses form body for "Add Podcast", styled identically to
-/// `RadioAddStationForm` (`AppTextField`, `ExpressiveButton`,
-/// `AppLoadingIndicator`, `TrackCard`, `ConnectedGroupRow`, `AppSheetOption`).
-class AddPodcastForm extends ConsumerStatefulWidget {
-  const AddPodcastForm({super.key});
-
-  @override
-  ConsumerState<AddPodcastForm> createState() => _AddPodcastFormState();
+/// Import lifecycle state tracked inside the Add Podcast sheet.
+enum _ImportStage {
+  idle,
+  analyzing,
+  readyToImport,
+  downloadingAudio,
+  extractingCaptions,
+  savingPodcast,
+  readyToPlay,
 }
 
 class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
   final _url = TextEditingController();
 
-  bool _checking = false;
-  bool _starting = false;
+  _ImportStage _stage = _ImportStage.idle;
   String? _checkedUrl;
   String? _error;
   AnalyzedPodcastSource? _analyzed;
@@ -48,6 +51,9 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
   String? _selectedCaptionLang;
   bool _extractCaptions = true;
   final Set<String> _selectedFeedGuids = {};
+
+  /// The active import job id, used to look up progress from the provider.
+  String? _activeJobId;
 
   @override
   void initState() {
@@ -68,6 +74,8 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
         _analyzed = null;
         _checkedUrl = null;
         _error = null;
+        _activeJobId = null;
+        _stage = _ImportStage.idle;
         _selectedFeedGuids.clear();
       });
     } else {
@@ -86,11 +94,13 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
 
   Future<void> _checkUrl() async {
     final link = _url.text.trim();
-    if (link.isEmpty || _checking) return;
+    if (link.isEmpty) return;
     setState(() {
-      _checking = true;
+      _stage = _ImportStage.analyzing;
       _error = null;
       _analyzed = null;
+      _checkedUrl = link;
+      _activeJobId = null;
       _selectedFeedGuids.clear();
     });
     try {
@@ -114,7 +124,7 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
         _selectedFeedGuids.add(result.episodes.first.guid);
       }
       setState(() {
-        _checking = false;
+        _stage = _ImportStage.readyToImport;
         _checkedUrl = link;
         _analyzed = result;
         _selectedAudioTrackId = defaultAudio;
@@ -123,7 +133,7 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _checking = false;
+        _stage = _ImportStage.idle;
         _checkedUrl = link;
         _error = _cleanError(error);
       });
@@ -132,9 +142,11 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
 
   Future<void> _playOffline() async {
     final source = _analyzed;
-    if (source == null || _starting) return;
+    if (source == null) return;
+    if (_stage == _ImportStage.downloadingAudio ||
+        _stage == _ImportStage.extractingCaptions ||
+        _stage == _ImportStage.savingPodcast) return;
     setState(() {
-      _starting = true;
       _error = null;
     });
     final notifier = ref.read(podcastyImportProvider.notifier);
@@ -147,24 +159,29 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
         );
         if (dup != null && mounted) {
           setState(() {
-            _starting = false;
+            _stage = _ImportStage.idle;
             _error = '"$dup" is already in Your Podcasts.';
           });
           return;
         }
-        await notifier.startYouTubeImport(
+        final jobId = await notifier.startYouTubeImport(
           source: source,
           preferredAudioTrackId: _selectedAudioTrackId,
           preferredCaptionLanguage: _selectedCaptionLang,
           extractCaptions: _extractCaptions,
         );
+        if (!mounted) return;
+        setState(() {
+          _activeJobId = jobId;
+          _stage = _ImportStage.downloadingAudio;
+        });
       } else if (source.sourceType == 'rss') {
         final chosen = source.episodes
             .where((e) => _selectedFeedGuids.contains(e.guid))
             .toList(growable: false);
         if (chosen.isEmpty) {
           setState(() {
-            _starting = false;
+            _stage = _ImportStage.idle;
             _error = 'Select at least one episode.';
           });
           return;
@@ -200,7 +217,7 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
         }
         if (started == 0 && mounted) {
           setState(() {
-            _starting = false;
+            _stage = _ImportStage.idle;
             _error = 'Selected episodes are already in Your Podcasts.';
           });
           return;
@@ -214,7 +231,7 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
         );
         if (dup != null && mounted) {
           setState(() {
-            _starting = false;
+            _stage = _ImportStage.idle;
             _error = '"$dup" is already in Your Podcasts.';
           });
           return;
@@ -235,11 +252,15 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
         );
       }
 
-      if (mounted) Navigator.of(context).pop(true);
+      // Do not pop the sheet here. The sheet stays open showing progress.
+      // When the import completes, MainShell's
+      // _openImportedYouTubePodcast listener fires (via
+      // completedYouTubeImports()) and navigates to the Podcast Player
+      // with automatic playback.
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _starting = false;
+        _stage = _ImportStage.idle;
         _error = _cleanError(error);
       });
     }
@@ -254,20 +275,50 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
     return text.replaceFirst('Exception: ', '').trim();
   }
 
+  String _stageLabel(_ImportStage stage) {
+    switch (stage) {
+      case _ImportStage.idle:
+        return '';
+      case _ImportStage.analyzing:
+        return 'Checking URL...';
+      case _ImportStage.readyToImport:
+        return 'Ready to Play Offline';
+      case _ImportStage.downloadingAudio:
+        return 'Getting Ready...';
+      case _ImportStage.extractingCaptions:
+        return 'Preparing Captions...';
+      case _ImportStage.savingPodcast:
+        return 'Starting in Online...';
+      case _ImportStage.readyToPlay:
+        return 'Ready to Play Offline';
+    }
+  }
+
+  bool get _busy =>
+      _stage == _ImportStage.analyzing ||
+      _stage == _ImportStage.downloadingAudio ||
+      _stage == _ImportStage.extractingCaptions ||
+      _stage == _ImportStage.savingPodcast;
+
   @override
   Widget build(BuildContext context) {
+    // Watch the provider so the UI rebuilds when import progress changes.
+    final state = ref.watch(podcastyImportProvider);
     final tokens = context.tokens;
     final colors = Theme.of(context).colorScheme;
     final pad = EdgeInsets.symmetric(horizontal: tokens.gapXl);
-    final busy = _checking || _starting;
     final hasLink = _url.text.trim().isNotEmpty;
     final source = _analyzed;
+    final job = _activeJobId != null ? state.jobs[_activeJobId] : null;
+
+    // Determine the primary action based on stage
+    final bool canCheckUrl = hasLink && !_busy;
 
     final Widget primary;
-    if (source != null) {
+    if (source != null && !_busy) {
       primary = ExpressiveButton(
-        onPressed: busy ? null : _playOffline,
-        icon: _starting
+        onPressed: _busy ? null : _playOffline,
+        icon: _busy
             ? const AppLoadingIndicator(
                 size: 18,
                 semanticLabel: 'Preparing...',
@@ -277,14 +328,14 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
       );
     } else {
       primary = ExpressiveButton(
-        onPressed: busy || !hasLink ? null : _checkUrl,
-        icon: _checking
+        onPressed: canCheckUrl ? _checkUrl : null,
+        icon: _stage == _ImportStage.analyzing
             ? const AppLoadingIndicator(
                 size: 18,
                 semanticLabel: 'Checking URL...',
               )
             : null,
-        child: Text(_checking ? 'Checking URL...' : 'Check URL'),
+        child: Text(_stage == _ImportStage.analyzing ? 'Checking URL...' : 'Check URL'),
       );
     }
 
@@ -308,7 +359,7 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
                 suffixIcon: IconButton(
                   tooltip: 'Paste',
                   icon: const AppIcon.adaptive(Icons.content_paste),
-                  onPressed: busy ? null : _pasteClipboard,
+                  onPressed: _busy ? null : _pasteClipboard,
                 ),
               ),
             ),
@@ -325,7 +376,7 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
               ),
             ),
           ],
-          if (source != null) ...[
+          if (source != null && !_busy) ...[
             SizedBox(height: tokens.gapLg),
             _buildPreview(context, source),
             if (source.episodes.isNotEmpty) ...[
@@ -351,7 +402,7 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
                   ),
                 ),
                 value: _extractCaptions,
-                onChanged: busy
+                onChanged: _busy
                     ? null
                     : (v) => setState(() => _extractCaptions = v),
               ),
@@ -360,6 +411,35 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
               SizedBox(height: tokens.gapXs),
               _buildCaptionPicker(context, source),
             ],
+          ],
+          if (_busy && job != null) ...[
+            SizedBox(height: tokens.gapLg),
+            Padding(
+              padding: pad,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    _stageLabel(_stage),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  AppProgressIndicator.linear(
+                    value: job.fraction > 0 ? job.fraction.clamp(0.02, 1.0) : null,
+                    wavy: false,
+                    minHeight: 2.5,
+                    semanticsLabel: _stageLabel(_stage),
+                  ),
+                  if (job.errorMessage != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      job.errorMessage!,
+                      style: TextStyle(color: colors.error, fontSize: 12),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ],
           SizedBox(height: tokens.gapLg),
           Padding(
@@ -521,4 +601,12 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
       ],
     );
   }
+}
+
+/// ConsumerStatefulWidget wrapper so the form can read Riverpod providers.
+class AddPodcastForm extends ConsumerStatefulWidget {
+  const AddPodcastForm({super.key});
+
+  @override
+  ConsumerState<AddPodcastForm> createState() => _AddPodcastFormState();
 }

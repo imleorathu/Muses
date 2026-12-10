@@ -50,6 +50,8 @@ class YouTubeAudioStreamResolver(private val context: Context) {
     private val lock = Mutex()
     private val cache = LinkedHashMap<String, ResolvedYouTubeAudioStream>()
 
+    class ResolveError(message: String, cause: Throwable?) : Exception(message, cause)
+
     suspend fun resolve(
         videoId: String,
         preferredAudioTrackId: String? = null,
@@ -100,6 +102,15 @@ class YouTubeAudioStreamResolver(private val context: Context) {
                     cache[key] = it
                     while (cache.size > 12) cache.remove(cache.keys.first())
                 }
+            }.recover { error ->
+                // Wrap low-level exceptions with context before returning Result.failure
+                val detail = when (error) {
+                    is org.json.JSONException -> "Malformed YouTube response: ${error.message}"
+                    is NoSuchMethodException -> "YouTube-DL bridge method not found: ${error.message}"
+                    is ClassCastException -> "Unexpected response type from YouTube-DL: ${error.message}"
+                    else -> error.message ?: error.javaClass.simpleName
+                }
+                throw ResolveError("Failed to resolve YouTube audio stream: $detail", error)
             }
         }
     }
