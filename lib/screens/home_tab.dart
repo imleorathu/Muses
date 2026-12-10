@@ -1368,27 +1368,56 @@ class _HomeTabState extends ConsumerState<HomeTab>
   }
 
   Widget _buildHeaderSliver({required String? greeting}) {
+    final isSearch = widget.mode == HomeTabMode.search;
+    final canPopSearch = isSearch && (ModalRoute.of(context)?.canPop ?? false);
+    if (canPopSearch) {
+      return AppSliverHeader.page(title: context.l10n.musesSearch);
+    }
+    final showProfile =
+        !isDesktopPlatform &&
+        (context.isMuses ||
+            (_showsHome &&
+                !shellSettingsIsTab(
+                  muses: false,
+                  showRadio: ref.watch(
+                    settingsProvider.select((s) => s.showsRadioTab),
+                  ),
+                )));
+    final showTopSearch = !isDesktopPlatform && !isSearch;
+    Widget? trailing;
+    if (showTopSearch && showProfile) {
+      trailing = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppIconButton(
+            icon: Icon(
+              context.isMuses ? CupertinoIcons.search : Icons.search,
+            ),
+            tooltip: context.l10n.musesSearch,
+            onPressed: () => ShellNavigationService.requestSearch(),
+          ),
+          const SizedBox(width: 4),
+          const HomeProfileButton(),
+        ],
+      );
+    } else if (showTopSearch) {
+      trailing = AppIconButton(
+        icon: Icon(context.isMuses ? CupertinoIcons.search : Icons.search),
+        tooltip: context.l10n.musesSearch,
+        onPressed: () => ShellNavigationService.requestSearch(),
+      );
+    } else if (showProfile) {
+      trailing = const HomeProfileButton();
+    }
     return AppSliverHeader.tabRoot(
       alignToContent: true,
       contentInset: homeContentInset(context),
-      title: widget.mode == HomeTabMode.search
+      title: isSearch
           ? context.l10n.musesSearch
           : greeting ?? context.l10n.homeTitle,
-      // Muses on Home and on Search, so the profile keeps its place from tab
-      // to tab; Material on Home while Settings has no tab. The desktop
-      // sidebar's account row already opens the profile.
-      titleTrailing:
-          !isDesktopPlatform &&
-              (context.isMuses ||
-                  (_showsHome &&
-                      !shellSettingsIsTab(
-                        muses: false,
-                        showRadio: ref.watch(
-                          settingsProvider.select((s) => s.showsRadioTab),
-                        ),
-                      )))
-          ? const HomeProfileButton()
-          : null,
+      titleTrailing: trailing,
+      // A 48 pt search button, a 4 pt gap and the 56 pt avatar.
+      titleTrailingWidth: showTopSearch && showProfile ? 108 : null,
     );
   }
 

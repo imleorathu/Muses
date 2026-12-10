@@ -120,13 +120,89 @@ internal fun MainActivity.loadExistingFilesFromSnapshot(snapshotPath: String): M
         return result
     }
 
-    // Keep the SAF folder walk aligned with the backend's supported audio formats.
+    // Keep the SAF folder walk aligned with all playable local audio formats
+    // supported by Muses / ExoPlayer / Android MediaExtractor.
     // CUE files are handled separately.
     private val libraryScanAudioExtensions = setOf(
-        ".flac", ".m4a", ".mp4", ".aac", ".mp3", ".opus", ".ogg",
+        ".flac", ".m4a", ".mp4", ".aac", ".mp3", ".opus", ".ogg", ".oga",
+        ".weba", ".alac", ".wma", ".mka", ".m4b", ".mpga", ".amr", ".3gp",
         ".ac3", ".ec3", ".eac3", ".ac4",
-        ".ape", ".wv", ".mpc", ".wav", ".aiff", ".aif", ".dsf", ".dff"
+        ".ape", ".wv", ".mpc", ".wav", ".aiff", ".aif", ".aifc", ".dsf", ".dff"
     )
+
+    private fun isSupportedSafAudioFile(name: String, mimeType: String?): Boolean {
+        val ext = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
+        if (ext.isNotBlank() && libraryScanAudioExtensions.contains(".$ext")) {
+            return true
+        }
+        val normalizedMime = mimeType?.lowercase(Locale.ROOT)?.trim()
+        if (!normalizedMime.isNullOrEmpty() && normalizedMime.startsWith("audio/")) {
+            // Avoid treating playlist/lyrics files that some providers mislabel as audio/*.
+            return ext != "m3u" && ext != "m3u8" && ext != "pls" && ext != "lrc" && ext != "cue"
+        }
+        return false
+    }
+
+    private fun MainActivity.buildFallbackAudioMetadata(
+        stableUri: String,
+        fileName: String,
+        lastModified: Long,
+        folderImage: SafChildEntry?,
+        folderCovers: SafFolderCovers,
+    ): JSONObject {
+        val dotIndex = fileName.lastIndexOf('.')
+        val rawTitle = if (dotIndex > 0) fileName.substring(0, dotIndex) else fileName
+        val title = rawTitle.trim().ifEmpty { fileName }
+        val ext = if (dotIndex > 0 && dotIndex < fileName.length - 1) {
+            fileName.substring(dotIndex + 1).lowercase(Locale.ROOT)
+        } else {
+            ""
+        }
+        var durationSeconds = 0
+        var artist = "Unknown Artist"
+        var album = "Unknown Album"
+        var parsedTitle = title
+        val retriever = android.media.MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(this, android.net.Uri.parse(stableUri))
+            val durationMs = retriever.extractMetadata(
+                android.media.MediaMetadataRetriever.METADATA_KEY_DURATION
+            )?.toLongOrNull() ?: 0L
+            if (durationMs > 0L) {
+                durationSeconds = (durationMs / 1000L).toInt()
+            }
+            val metaTitle = retriever.extractMetadata(
+                android.media.MediaMetadataRetriever.METADATA_KEY_TITLE
+            )?.trim()
+            if (!metaTitle.isNullOrEmpty()) parsedTitle = metaTitle
+            val metaArtist = retriever.extractMetadata(
+                android.media.MediaMetadataRetriever.METADATA_KEY_ARTIST
+            )?.trim()
+            if (!metaArtist.isNullOrEmpty()) artist = metaArtist
+            val metaAlbum = retriever.extractMetadata(
+                android.media.MediaMetadataRetriever.METADATA_KEY_ALBUM
+            )?.trim()
+            if (!metaAlbum.isNullOrEmpty()) album = metaAlbum
+        } catch (_: Exception) {
+            // Keep filename-based fallback metadata when MediaMetadataRetriever cannot read tags.
+        } finally {
+            try { retriever.release() } catch (_: Exception) {}
+        }
+        val obj = JSONObject()
+        obj.put("id", buildStableLibraryId(stableUri))
+        obj.put("filePath", stableUri)
+        obj.put("trackName", parsedTitle)
+        obj.put("artistName", artist)
+        obj.put("albumName", album)
+        obj.put("albumArtist", "")
+        obj.put("duration", durationSeconds)
+        obj.put("format", ext)
+        obj.put("fileModTime", lastModified)
+        obj.put("lastModified", lastModified)
+        obj.put("isVideo", false)
+        folderCovers.fill(obj, folderImage)
+        return obj
+    }
 
 private const val SAF_SCAN_PAUSE_POLL_MS = 100L
 
@@ -259,7 +335,7 @@ internal fun MainActivity.scanSafTree(
                         val ext = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
                         if (ext == "cue") {
                             cueFiles.add(SafCueEntry(child.doc, dir, name, lastModified, folderImage))
-                        } else if (ext.isNotBlank() && supportedAudioExt.contains(".$ext")) {
+                        } else if (isSupportedSafAudioFile(name, child.mimeType)) {
                             audioFiles.add(SafAudioEntry(child.doc, name, lastModified, folderImage))
                         }
                     }
@@ -272,7 +348,13 @@ internal fun MainActivity.scanSafTree(
         }
 
         if (traversalErrors > 0) {
-            throw IOException("SAF traversal failed for $traversalErrors entries")
+            android.util.Log.w(
+                "Muses",
+                "SAF full scan: $traversalErrors traversal error(s) encountered; continuing with ${audioFiles.size} audio files and ${cueFiles.size} CUE files",
+            )
+            if (audioFiles.isEmpty() && cueFiles.isEmpty() && visitedDirUris.size <= 1) {
+                throw IOException("SAF traversal failed for $traversalErrors entries")
+            }
         }
 
         val totalItems = audioFiles.size + cueFiles.size
@@ -516,15 +598,59 @@ internal fun MainActivity.scanSafTree(
             if (outcome == null) {
                 errors++
                 val error = result.exceptionOrNull()
-                reportLibraryScanError(audio.doc.uri.toString(), "Read metadata", error?.message ?: "Metadata task failed")
+                val stableUri = audio.doc.uri.toString()
+                reportLibraryScanError(stableUri, "Read metadata", error?.message ?: "Metadata task failed")
+                val ext = audio.name.substringAfterLast('.', "").lowercase(Locale.ROOT)
+                if (ext != "mp4") {
+                    try {
+                        val fallback = buildFallbackAudioMetadata(
+                            stableUri,
+                            audio.name,
+                            audio.lastModified,
+                            audio.folderImage,
+                            folderCovers,
+                        )
+                        putResult(fallback)
+                        recordCheckpoint(stableUri, audio.lastModified)
+                    } catch (fallbackErr: Exception) {
+                        reportLibraryScanError(stableUri, "Fallback index", fallbackErr.message ?: fallbackErr.javaClass.simpleName)
+                    }
+                }
             } else {
                 updateSafScanProgress { it.currentFile = outcome.name }
                 val metadataObj = outcome.metadata
                 if (metadataObj == null) {
                     errors++
                     reportLibraryScanError(outcome.uri, "Read metadata", outcome.error ?: "No readable audio metadata for ${outcome.name}")
+                    val ext = outcome.name.substringAfterLast('.', "").lowercase(Locale.ROOT)
+                    if (ext != "mp4") {
+                        try {
+                            val fallback = buildFallbackAudioMetadata(
+                                outcome.uri,
+                                outcome.name,
+                                outcome.lastModified,
+                                audio.folderImage,
+                                folderCovers,
+                            )
+                            putResult(fallback)
+                            recordCheckpoint(outcome.uri, outcome.lastModified)
+                        } catch (fallbackErr: Exception) {
+                            reportLibraryScanError(outcome.uri, "Fallback index", fallbackErr.message ?: fallbackErr.javaClass.simpleName)
+                        }
+                    }
                 } else if (!metadataObj.optBoolean("isVideo")) {
                     try {
+                        if (metadataObj.optString("trackName", "").trim().isEmpty()) {
+                            val dotIdx = outcome.name.lastIndexOf('.')
+                            val fallbackTitle = if (dotIdx > 0) outcome.name.substring(0, dotIdx) else outcome.name
+                            metadataObj.put("trackName", fallbackTitle.trim().ifEmpty { outcome.name })
+                        }
+                        if (metadataObj.optString("artistName", "").trim().isEmpty()) {
+                            metadataObj.put("artistName", "Unknown Artist")
+                        }
+                        if (metadataObj.optString("albumName", "").trim().isEmpty()) {
+                            metadataObj.put("albumName", "Unknown Album")
+                        }
                         metadataObj.put("id", buildStableLibraryId(outcome.uri))
                         metadataObj.put("filePath", outcome.uri)
                         metadataObj.put("fileModTime", outcome.lastModified)
@@ -720,7 +846,7 @@ internal fun MainActivity.scanSafTreeIncremental(
                             } else {
                                 cueFilesToScan.add(CueEntry(child.doc, dir, name, lastModified, folderImage))
                             }
-                        } else if (ext.isNotBlank() && supportedAudioExt.contains(".$ext")) {
+                        } else if (isSupportedSafAudioFile(name, child.mimeType)) {
                             val existingModified = existingFiles[uriStr]
                             val lastModified = child.lastModified
 
@@ -738,7 +864,13 @@ internal fun MainActivity.scanSafTreeIncremental(
         }
 
         if (traversalErrors > 0) {
-            throw IOException("SAF traversal failed for $traversalErrors entries")
+            android.util.Log.w(
+                "Muses",
+                "SAF incremental scan: $traversalErrors traversal error(s) encountered; continuing with ${currentUris.size} discovered entries",
+            )
+            if (currentUris.isEmpty() && visitedDirUris.size <= 1) {
+                throw IOException("SAF traversal failed for $traversalErrors entries")
+            }
         }
 
         val removedUris = existingFiles.keys.filter { !currentUris.contains(it) }
@@ -927,20 +1059,49 @@ internal fun MainActivity.scanSafTreeIncremental(
             },
         ) { audio, result ->
             updateSafScanProgress { it.currentFile = audio.name }
-            // A failed read aborts the incremental scan, as it did when serial.
+            val stableUri = audio.doc.uri.toString()
             val metadataObj = try {
-                result.getOrThrow()
+                result.getOrNull()
             } catch (error: Exception) {
-                reportLibraryScanError(audio.doc.uri.toString(), "Read metadata", error.message ?: error.javaClass.simpleName)
-                throw error
+                reportLibraryScanError(stableUri, "Read metadata", error.message ?: error.javaClass.simpleName)
+                null
+            }
+            if (result.isFailure) {
+                val error = result.exceptionOrNull()
+                reportLibraryScanError(stableUri, "Read metadata", error?.message ?: error?.javaClass?.simpleName ?: "Metadata task failed")
             }
             if (metadataObj == null) {
                 errors++
+                val ext = audio.name.substringAfterLast('.', "").lowercase(Locale.ROOT)
+                if (ext != "mp4") {
+                    try {
+                        val fallback = buildFallbackAudioMetadata(
+                            stableUri,
+                            audio.name,
+                            audio.lastModified,
+                            audio.folderImage,
+                            folderCovers,
+                        )
+                        putFile(fallback)
+                    } catch (fallbackErr: Exception) {
+                        reportLibraryScanError(stableUri, "Fallback index", fallbackErr.message ?: fallbackErr.javaClass.simpleName)
+                    }
+                }
             } else if (metadataObj.optBoolean("isVideo")) {
-                currentUris.remove(audio.doc.uri.toString())
+                currentUris.remove(stableUri)
             } else {
                 try {
-                    val stableUri = audio.doc.uri.toString()
+                    if (metadataObj.optString("trackName", "").trim().isEmpty()) {
+                        val dotIdx = audio.name.lastIndexOf('.')
+                        val fallbackTitle = if (dotIdx > 0) audio.name.substring(0, dotIdx) else audio.name
+                        metadataObj.put("trackName", fallbackTitle.trim().ifEmpty { audio.name })
+                    }
+                    if (metadataObj.optString("artistName", "").trim().isEmpty()) {
+                        metadataObj.put("artistName", "Unknown Artist")
+                    }
+                    if (metadataObj.optString("albumName", "").trim().isEmpty()) {
+                        metadataObj.put("albumName", "Unknown Album")
+                    }
                     metadataObj.put("id", buildStableLibraryId(stableUri))
                     metadataObj.put("filePath", stableUri)
                     metadataObj.put("fileModTime", audio.lastModified)
@@ -948,7 +1109,7 @@ internal fun MainActivity.scanSafTreeIncremental(
                     putFile(metadataObj)
                 } catch (error: Exception) {
                     errors++
-                    reportLibraryScanError(audio.doc.uri.toString(), "Index track", error.message ?: error.javaClass.simpleName)
+                    reportLibraryScanError(stableUri, "Index track", error.message ?: error.javaClass.simpleName)
                 }
             }
             scanned++

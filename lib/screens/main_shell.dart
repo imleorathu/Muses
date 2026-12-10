@@ -18,6 +18,9 @@ import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/network_upload_provider.dart';
 import 'package:muses/providers/media_kinds_wiring.dart' show podcastFeedLink;
 import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/providers/podcasty_import_provider.dart';
+import 'package:muses/services/podcasty/podcasty_models.dart';
+import 'package:muses/screens/now_playing_screen.dart';
 import 'package:muses/screens/podcasts/podcast_show_screen.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/playback_notification_provider.dart';
@@ -141,6 +144,7 @@ class _MainShellState extends ConsumerState<MainShell>
   bool _usbVolumeWarningShown = false;
   StreamSubscription<String>? _shareSubscription;
   StreamSubscription<List<OpenAudioFile>>? _audioOpenSubscription;
+  StreamSubscription<ImportedPodcastEpisode>? _youtubeImportSubscription;
   DateTime? _lastBackPress;
   late final PageBackSwipe _backSwipe = PageBackSwipe(_backNavigators);
   final GlobalKey<NavigatorState> _homeTabNavigatorKey =
@@ -289,6 +293,10 @@ class _MainShellState extends ConsumerState<MainShell>
   @override
   void initState() {
     super.initState();
+    _youtubeImportSubscription = ref
+        .read(podcastyImportProvider.notifier)
+        .completedYouTubeImports()
+        .listen(_openImportedYouTubePodcast);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addObserver(_backSwipe);
     usbAudioStatus.addListener(_onUsbAudioStatusChanged);
@@ -329,6 +337,7 @@ class _MainShellState extends ConsumerState<MainShell>
       initialTab: startupTab,
       handler: _onShellTabRequested,
       libraryLinkHandler: _requestDesktopLibraryLink,
+      searchRouteHandler: _openGlobalSearchPage,
     );
     ShellNavigationService.syncState(
       currentTabIndex: _currentIndex,
@@ -512,8 +521,24 @@ class _MainShellState extends ConsumerState<MainShell>
     }
   }
 
+  Future<void> _openImportedYouTubePodcast(
+    ImportedPodcastEpisode episode,
+  ) async {
+    if (!mounted) return;
+    final audio = File(episode.localAudioPath);
+    if (!await audio.exists() || await audio.length() == 0) return;
+    await ref.read(podcastyImportProvider.notifier).playEpisode(
+      episode,
+      resumeFromSaved: false,
+    );
+    if (!mounted) return;
+    final navigator = Navigator.of(context, rootNavigator: true);
+    unawaited(navigator.push(NowPlayingRoute(child: const NowPlayingScreen())));
+  }
+
   @override
   void dispose() {
+    _youtubeImportSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     WidgetsBinding.instance.removeObserver(_backSwipe);
     usbAudioStatus.removeListener(_onUsbAudioStatusChanged);
@@ -547,15 +572,51 @@ class _MainShellState extends ConsumerState<MainShell>
     ref.read(trackProvider.notifier).clear();
   }
 
-  /// The Muses bar's search button opens Search on its feed; pressed there,
-  /// or with no feed to open on, it goes to the field.
+  /// The Muses bar's trailing button opens Folders (or Search on desktop).
+  /// Tapping Folders again returns to the root folder.
   void _openSearchFromBar() {
-    final index = _indexOf(ShellTab.search)!;
-    if (_currentIndex == index || ref.read(homeFeedExtensionProvider) == null) {
-      ShellNavigationService.requestSearch();
-    } else {
-      _onNavTap(index);
+    final trailingTab = _tabs.last;
+    if (trailingTab == ShellTab.search) {
+      final index = _indexOf(ShellTab.search)!;
+      if (_currentIndex == index ||
+          ref.read(homeFeedExtensionProvider) == null) {
+        ShellNavigationService.requestSearch();
+      } else {
+        _onNavTap(index);
+      }
+      return;
     }
+    final index = _indexOf(trailingTab);
+    if (index == null) return;
+    if (_currentIndex == index && trailingTab == ShellTab.folders) {
+      ShellNavigationService.foldersTabNavigatorKey.currentState
+          ?.popUntil((route) => route.isFirst);
+      return;
+    }
+    _onNavTap(index);
+  }
+
+  bool _globalSearchPageOpen = false;
+
+  /// Opens the global Search screen on the active tab navigator when Search
+  /// is not in the bottom navigation bar.
+  void _openGlobalSearchPage() {
+    if (!mounted || _globalSearchPageOpen) return;
+    final navigator = _navigatorForTab(_currentIndex) ?? Navigator.of(context);
+    _globalSearchPageOpen = true;
+    unawaited(
+      navigator
+          .push<void>(
+            SteadyPageRoute<void>(
+              builder: (_) => const Scaffold(
+                body: HomeTab(mode: HomeTabMode.search),
+              ),
+            ),
+          )
+          .whenComplete(() {
+            _globalSearchPageOpen = false;
+          }),
+    );
   }
 
   void _onShellTabRequested(ShellTab tab) {
@@ -563,6 +624,10 @@ class _MainShellState extends ConsumerState<MainShell>
     if (isDesktopPlatform) desktopNowPlayingOpen.value = false;
     if (tab == ShellTab.settings && !_settingsTab) {
       unawaited(_openProfileSettings());
+      return;
+    }
+    if (tab == ShellTab.search && _indexOf(ShellTab.search) == null) {
+      _openGlobalSearchPage();
       return;
     }
     final index = _indexOf(tab);
@@ -873,6 +938,12 @@ class _MainShellState extends ConsumerState<MainShell>
                 : Icons.radio,
             label: l10n.navRadio,
           ),
+          ShellTab.folders => DesktopDestination(
+            tab: tab,
+            icon: muses ? CupertinoIcons.folder : Icons.folder_outlined,
+            selectedIcon: muses ? CupertinoIcons.folder_fill : Icons.folder,
+            label: l10n.libraryFolders,
+          ),
           ShellTab.repository => DesktopDestination(
             tab: tab,
             icon: muses
@@ -1062,6 +1133,8 @@ class _MainShellState extends ConsumerState<MainShell>
     ShellTab.home => _homeTabNavigatorKey.currentState,
     ShellTab.library => _libraryTabNavigatorKey.currentState,
     ShellTab.radio => ShellNavigationService.radioTabNavigatorKey.currentState,
+    ShellTab.folders =>
+      ShellNavigationService.foldersTabNavigatorKey.currentState,
     ShellTab.repository => _repoTabNavigatorKey.currentState,
     ShellTab.search => _searchTabNavigatorKey.currentState,
     ShellTab.settings => null,
@@ -1155,12 +1228,19 @@ class _MainShellState extends ConsumerState<MainShell>
           child: const RepoTab(),
         ),
       _TabNavigator(
-        key: const ValueKey('tab-search'),
-        navigatorKey: _searchTabNavigatorKey,
-        observers: [_searchPreviewStopObserver],
+        key: const ValueKey('tab-folders'),
+        navigatorKey: ShellNavigationService.foldersTabNavigatorKey,
         heroAnimationsEnabled: heroAnimationsEnabled,
-        child: const HomeTab(mode: HomeTabMode.search),
+        child: const LibraryDirectoryScreen(),
       ),
+      if (isDesktopPlatform)
+        _TabNavigator(
+          key: const ValueKey('tab-search'),
+          navigatorKey: _searchTabNavigatorKey,
+          observers: [_searchPreviewStopObserver],
+          heroAnimationsEnabled: heroAnimationsEnabled,
+          child: const HomeTab(mode: HomeTabMode.search),
+        ),
       // Phones and tablets open Settings as a page instead.
       if (settingsTab) const SettingsTab(key: ValueKey('tab-settings')),
     ];
@@ -1199,7 +1279,9 @@ class _MainShellState extends ConsumerState<MainShell>
               index: selectedDestination,
               preloadKeys: isAndroidTv
                   ? const {}
-                  : {const ValueKey('tab-search')},
+                  : {
+                      if (isDesktopPlatform) const ValueKey('tab-search'),
+                    },
               // A phone cross-fades its tabs as the platform's music app
               // does, briefly, so the glass bar's backdrop settles soon.
               fade: context.isMuses && !isDesktopPlatform && !isAndroidTv
@@ -1405,6 +1487,13 @@ class _MainShellState extends ConsumerState<MainShell>
             ),
             selectedIcon: BouncingIcon(child: const AppIcon(Icons.radio)),
             label: l10n.navRadio,
+          ),
+          ShellTab.folders => NavigationDestination(
+            icon: AppIcon(
+              muses ? CupertinoIcons.folder_fill : Icons.folder_outlined,
+            ),
+            selectedIcon: BouncingIcon(child: const AppIcon(Icons.folder)),
+            label: l10n.libraryFolders,
           ),
           ShellTab.repository => NavigationDestination(
             icon: muses

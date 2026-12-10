@@ -1,0 +1,323 @@
+package com.podcasty.youtubeextractor.core
+
+import android.text.Html
+import android.os.Build
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+/**
+ * Native Kotlin port of the public v1.10.2 extraction flow.
+ *
+ * This uses undocumented YouTube web/mobile endpoints and is therefore experimental.
+ * It is not an official YouTube API and may stop working without notice.
+ */
+class YouTubeCaptionExtractor(
+    private val httpClient: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(25, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS)
+        .callTimeout(45, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .build()
+) {
+    private data class ClientProfile(
+        val name: String,
+        val clientName: String,
+        val clientVersion: String,
+        val clientNameHeader: String,
+        val userAgent: String,
+        val extraClientContext: JSONObject
+    )
+
+    private data class CaptionTrack(
+        val baseUrl: String,
+        val vssId: String?,
+        val languageCode: String?,
+        val kind: String?
+    )
+
+    private data class PlayerData(
+        val json: JSONObject,
+        val tracks: List<CaptionTrack>
+    )
+
+    private val endpoint = "https://youtubei.googleapis.com/youtubei/v1/player?prettyPrint=false"
+    private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
+
+    private val clients = listOf(
+        ClientProfile(
+            name = "ios",
+            clientName = "IOS",
+            clientVersion = "20.10.4",
+            clientNameHeader = "5",
+            userAgent = "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)",
+            extraClientContext = JSONObject()
+                .put("deviceMake", "Apple")
+                .put("deviceModel", "iPhone16,2")
+                .put("platform", "MOBILE")
+                .put("osName", "iOS")
+                .put("osVersion", "18.3.2.22D82")
+        ),
+        ClientProfile(
+            name = "android_vr",
+            clientName = "ANDROID_VR",
+            clientVersion = "1.62.20",
+            clientNameHeader = "28",
+            userAgent = "com.google.android.apps.youtube.vr.oculus/1.62.20 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip",
+            extraClientContext = JSONObject()
+                .put("deviceMake", "Oculus")
+                .put("deviceModel", "Quest 3")
+                .put("platform", "MOBILE")
+                .put("osName", "Android")
+                .put("osVersion", "12L")
+                .put("androidSdkVersion", 32)
+        ),
+        ClientProfile(
+            name = "mweb",
+            clientName = "MWEB",
+            clientVersion = "2.20251209.01.00",
+            clientNameHeader = "2",
+            userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
+            extraClientContext = JSONObject()
+                .put("platform", "MOBILE")
+                .put("osName", "iOS")
+                .put("osVersion", "17.5.1")
+        )
+    )
+
+    suspend fun getVideoDetails(videoUrlOrId: String, lang: String = "en"): VideoDetails =
+        withContext(Dispatchers.IO) {
+            getVideoDetailsBlocking(videoUrlOrId, lang)
+        }
+
+    suspend fun getSubtitles(videoUrlOrId: String, lang: String = "en"): List<Subtitle> =
+        withContext(Dispatchers.IO) {
+            val videoId = YouTubeUrlParser.extractVideoId(videoUrlOrId)
+            val player = fetchPlayer(videoId)
+            extractSubtitles(player.tracks, lang)
+        }
+
+    private fun getVideoDetailsBlocking(videoUrlOrId: String, lang: String): VideoDetails {
+        val videoId = YouTubeUrlParser.extractVideoId(videoUrlOrId)
+        val player = fetchPlayer(videoId)
+        val videoDetails = player.json.optJSONObject("videoDetails")
+        val title = videoDetails?.optString("title")?.takeIf { it.isNotBlank() } ?: "No title found"
+        val description = videoDetails?.optString("shortDescription")?.takeIf { it.isNotBlank() }
+            ?: "No description found"
+
+        val selected = selectCaptionTrack(player.tracks, lang)
+        return try {
+            val subtitles = if (selected == null) emptyList() else fetchCaptionTrack(selected)
+            VideoDetails(
+                videoId = videoId,
+                title = title,
+                description = description,
+                subtitles = subtitles,
+                requestedLanguage = lang,
+                selectedLanguage = selected?.languageCode,
+                isAutoGenerated = selected?.kind == "asr" || selected?.vssId?.startsWith("a.") == true,
+                warning = if (selected == null) "No caption track was found for this video." else null
+            )
+        } catch (error: Exception) {
+            VideoDetails(
+                videoId = videoId,
+                title = title,
+                description = description,
+                subtitles = emptyList(),
+                requestedLanguage = lang,
+                selectedLanguage = selected?.languageCode,
+                isAutoGenerated = selected?.kind == "asr" || selected?.vssId?.startsWith("a.") == true,
+                warning = "Video details were found, but captions could not be fetched: ${error.message ?: "Unknown error"}"
+            )
+        }
+    }
+
+    private fun fetchPlayer(videoId: String): PlayerData {
+        var firstPlayable: JSONObject? = null
+        var firstPlayableTracks: List<CaptionTrack> = emptyList()
+        val failures = mutableListOf<String>()
+
+        for (client in clients) {
+            try {
+                val json = fetchPlayerWithClient(videoId, client)
+                val statusObject = json.optJSONObject("playabilityStatus")
+                val status = statusObject?.optString("status")
+                if (!status.isNullOrBlank() && status != "OK") {
+                    val reason = statusObject.optString("reason")
+                    failures += "${client.name}: $status${if (reason.isNotBlank()) " - $reason" else ""}"
+                    continue
+                }
+
+                val tracks = readCaptionTracks(json)
+                if (firstPlayable == null) {
+                    firstPlayable = json
+                    firstPlayableTracks = tracks
+                }
+                if (tracks.isNotEmpty()) return PlayerData(json, tracks)
+                failures += "${client.name}: OK but no caption tracks"
+            } catch (error: Exception) {
+                failures += "${client.name}: ${error.message ?: error.javaClass.simpleName}"
+            }
+        }
+
+        if (firstPlayable != null) return PlayerData(firstPlayable, firstPlayableTracks)
+        throw CaptionExtractionException(
+            "Video not playable on any client. Attempts:\n${failures.joinToString("\n")}"
+        )
+    }
+
+    private fun fetchPlayerWithClient(videoId: String, client: ClientProfile): JSONObject {
+        val clientContext = JSONObject()
+            .put("clientName", client.clientName)
+            .put("clientVersion", client.clientVersion)
+            .put("hl", "en")
+            .put("gl", "US")
+        val extraKeys = client.extraClientContext.keys()
+        while (extraKeys.hasNext()) {
+            val key = extraKeys.next()
+            clientContext.put(key, client.extraClientContext.get(key))
+        }
+
+        val context = JSONObject()
+            .put("client", clientContext)
+            .put("user", JSONObject().put("lockedSafetyMode", false))
+            .put("request", JSONObject().put("useSsl", true))
+        val body = JSONObject()
+            .put("context", context)
+            .put("videoId", videoId)
+            .put("contentCheckOk", true)
+            .put("racyCheckOk", true)
+
+        val request = Request.Builder()
+            .url(endpoint)
+            .post(body.toString().toRequestBody(jsonMediaType))
+            .header("Accept", "*/*")
+            .header("User-Agent", client.userAgent)
+            .header("X-YouTube-Client-Name", client.clientNameHeader)
+            .header("X-YouTube-Client-Version", client.clientVersion)
+            .header("Origin", "https://www.youtube.com")
+            .build()
+
+        httpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) {
+                throw IOException("Player request failed (${client.name}): HTTP ${response.code}")
+            }
+            val responseText = response.body?.string().orEmpty()
+            if (responseText.isBlank()) throw IOException("Empty player response (${client.name})")
+            return try {
+                JSONObject(responseText)
+            } catch (error: Exception) {
+                throw IOException("Invalid player JSON (${client.name})", error)
+            }
+        }
+    }
+
+    private fun readCaptionTracks(player: JSONObject): List<CaptionTrack> {
+        val tracks = player.optJSONObject("captions")
+            ?.optJSONObject("playerCaptionsTracklistRenderer")
+            ?.optJSONArray("captionTracks") ?: return emptyList()
+
+        return buildList {
+            for (index in 0 until tracks.length()) {
+                val item = tracks.optJSONObject(index) ?: continue
+                val baseUrl = item.optString("baseUrl")
+                if (baseUrl.isBlank()) continue
+                add(
+                    CaptionTrack(
+                        baseUrl = baseUrl,
+                        vssId = item.optString("vssId").takeIf(String::isNotBlank),
+                        languageCode = item.optString("languageCode").takeIf(String::isNotBlank),
+                        kind = item.optString("kind").takeIf(String::isNotBlank)
+                    )
+                )
+            }
+        }
+    }
+
+    private fun selectCaptionTrack(tracks: List<CaptionTrack>, lang: String): CaptionTrack? {
+        if (tracks.isEmpty()) return null
+        return tracks.firstOrNull { it.vssId == ".$lang" }
+            ?: tracks.firstOrNull { it.vssId == "a.$lang" }
+            ?: tracks.firstOrNull { it.languageCode == lang }
+            ?: tracks.firstOrNull { it.vssId?.contains(".$lang") == true }
+            ?: tracks.first()
+    }
+
+    private fun extractSubtitles(tracks: List<CaptionTrack>, lang: String): List<Subtitle> {
+        val track = selectCaptionTrack(tracks, lang) ?: return emptyList()
+        return fetchCaptionTrack(track)
+    }
+
+    private fun fetchCaptionTrack(track: CaptionTrack): List<Subtitle> {
+        val baseUrl = track.baseUrl.toHttpUrlOrNull()
+            ?: throw CaptionExtractionException("The caption track URL is invalid.")
+        val captionUrl = baseUrl.newBuilder()
+            .removeAllQueryParameters("fmt")
+            .addQueryParameter("fmt", "json3")
+            .build()
+
+        val request = Request.Builder()
+            .url(captionUrl)
+            .get()
+            .header("User-Agent", clients.first().userAgent)
+            .build()
+
+        httpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) {
+                throw CaptionExtractionException("Caption fetch failed: HTTP ${response.code}")
+            }
+            val responseText = response.body?.string().orEmpty()
+            if (responseText.isBlank()) return emptyList()
+
+            val json = try {
+                JSONObject(responseText)
+            } catch (error: Exception) {
+                throw CaptionExtractionException("Caption response was not valid JSON.", error)
+            }
+            val events = json.optJSONArray("events") ?: JSONArray()
+            val subtitles = ArrayList<Subtitle>(events.length())
+
+            for (index in 0 until events.length()) {
+                val event = events.optJSONObject(index) ?: continue
+                if (event.optInt("aAppend", 0) == 1) continue
+                val segments = event.optJSONArray("segs") ?: continue
+                val rawText = buildString {
+                    for (segmentIndex in 0 until segments.length()) {
+                        val segment = segments.optJSONObject(segmentIndex) ?: continue
+                        append(segment.optString("utf8"))
+                    }
+                }
+                val cleanText = decodeAndStripHtml(rawText)
+                if (cleanText.isBlank()) continue
+
+                val startMs = event.optLong("tStartMs", 0L)
+                val durationMs = event.optLong("dDurationMs", 0L)
+                subtitles += Subtitle(
+                    start = (startMs / 1000.0).toString(),
+                    dur = (durationMs / 1000.0).toString(),
+                    text = cleanText
+                )
+            }
+            return subtitles
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun decodeAndStripHtml(raw: String): String {
+        val decoded = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            Html.fromHtml(raw, Html.FROM_HTML_MODE_LEGACY)
+        } else {
+            Html.fromHtml(raw)
+        }
+        return decoded.toString().replace('\u00A0', ' ').trim()
+    }
+}

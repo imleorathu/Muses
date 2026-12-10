@@ -318,6 +318,14 @@ class LibraryDirectory {
       yield* folder.allTracks;
     }
   }
+
+  /// Every subfolder nested under this folder, depth-first.
+  Iterable<LibraryDirectory> get allFolders sync* {
+    for (final folder in folders) {
+      yield folder;
+      yield* folder.allFolders;
+    }
+  }
 }
 
 class LibraryDirectoryIndex {
@@ -397,6 +405,46 @@ class LibraryDirectoryIndex {
 
   /// The folder with [key], or null when it no longer holds songs.
   LibraryDirectory? operator [](String key) => _byKey[key];
+
+  /// Breadcrumb chain from [root] down to [folderKey] (inclusive).
+  List<LibraryDirectory> ancestorsOf(String folderKey) {
+    if (folderKey == root.key) return [root];
+    final chain = <LibraryDirectory>[];
+    bool walk(LibraryDirectory current) {
+      chain.add(current);
+      if (current.key == folderKey) return true;
+      for (final child in current.folders) {
+        if (walk(child)) return true;
+      }
+      chain.removeLast();
+      return false;
+    }
+
+    if (walk(root)) return chain;
+    final direct = _byKey[folderKey];
+    return direct == null ? const [] : [direct];
+  }
+
+  /// Finds subfolders matching [query] (case-insensitive substring on name or
+  /// path) inside [scope] (or [root] when omitted).
+  List<LibraryDirectory> searchFolders(
+    String query, {
+    LibraryDirectory? scope,
+    int limit = 50,
+  }) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return const [];
+    final base = scope ?? root;
+    final matches = <LibraryDirectory>[];
+    for (final child in base.allFolders) {
+      if (child.name.toLowerCase().contains(normalized) ||
+          child.path.toLowerCase().contains(normalized)) {
+        matches.add(child);
+        if (matches.length >= limit) break;
+      }
+    }
+    return matches;
+  }
 
   static int _compareTracks(LibraryDirectoryTrack a, LibraryDirectoryTrack b) {
     final byName = compareNaturally(a.fileName, b.fileName);

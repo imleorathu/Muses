@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:muses/utils/android_tv.dart';
 import 'package:muses/utils/desktop_platform.dart';
 
-enum ShellTab { home, library, radio, repository, settings, search }
+enum ShellTab { home, library, radio, folders, repository, settings, search }
 
 /// Whether Settings is a destination. Desktop and TV always list it, Material
 /// phones while Radio leaves the bar room, Muses phones never.
@@ -11,7 +11,8 @@ bool shellSettingsIsTab({required bool muses, required bool showRadio}) =>
     isDesktopPlatform || isAndroidTv || (!muses && !showRadio);
 
 /// The destinations in order: Home, Library, Radio when switched on, the
-/// Store when shown, Search, then Settings where it is a destination.
+/// Store when shown, Folders (replacing Search on mobile bottom nav), Search
+/// on desktop, then Settings where it is a destination.
 List<ShellTab> shellTabOrder({
   required bool showRadio,
   required bool showStore,
@@ -21,7 +22,8 @@ List<ShellTab> shellTabOrder({
   ShellTab.library,
   if (showRadio) ShellTab.radio,
   if (showStore) ShellTab.repository,
-  ShellTab.search,
+  ShellTab.folders,
+  if (isDesktopPlatform) ShellTab.search,
   if (settingsTab) ShellTab.settings,
 ];
 
@@ -113,9 +115,22 @@ class ShellNavigationService {
 
   /// Opens Search at its field. A [query] fills the field and runs it there.
   static void requestSearch({String? query}) {
-    if (!requestTab(ShellTab.search)) return;
     final generation = ++_searchGeneration;
     _pendingSearchQuery = query?.trim();
+    if (!_tabs.contains(ShellTab.search)) {
+      final routeHandler = _searchRouteHandler;
+      if (routeHandler != null) {
+        routeHandler();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (generation != _searchGeneration) return;
+          searchRequests.value++;
+          WidgetsBinding.instance.ensureVisualUpdate();
+        });
+        WidgetsBinding.instance.ensureVisualUpdate();
+      }
+      return;
+    }
+    if (!requestTab(ShellTab.search)) return;
     final owner = _tabSelectionOwner;
     // PageView creates Search lazily. Deliver the request after its navigator
     // and focus listener mount, rather than losing the first tap on another tab.
@@ -149,6 +164,8 @@ class ShellNavigationService {
       GlobalKey<NavigatorState>();
   static final GlobalKey<NavigatorState> radioTabNavigatorKey =
       GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> foldersTabNavigatorKey =
+      GlobalKey<NavigatorState>();
   static final GlobalKey<NavigatorState> repoTabNavigatorKey =
       GlobalKey<NavigatorState>();
   static final GlobalKey<NavigatorState> searchTabNavigatorKey =
@@ -158,22 +175,25 @@ class ShellNavigationService {
   static List<ShellTab> _tabs = const [
     ShellTab.home,
     ShellTab.library,
-    ShellTab.search,
+    ShellTab.folders,
   ];
   static Object? _tabSelectionOwner;
   static ValueChanged<ShellTab>? _tabSelectionHandler;
   static bool Function(String id)? _libraryLinkHandler;
+  static VoidCallback? _searchRouteHandler;
 
   static void registerTabSelectionHandler({
     required Object owner,
     required ValueChanged<ShellTab> handler,
     ShellTab? initialTab,
     bool Function(String id)? libraryLinkHandler,
+    VoidCallback? searchRouteHandler,
   }) {
     if (initialTab != null) resetHistory(initialTab: initialTab);
     _tabSelectionOwner = owner;
     _tabSelectionHandler = handler;
     _libraryLinkHandler = libraryLinkHandler;
+    _searchRouteHandler = searchRouteHandler;
   }
 
   static void unregisterTabSelectionHandler(Object owner) {
@@ -181,6 +201,7 @@ class ShellNavigationService {
     _tabSelectionOwner = null;
     _tabSelectionHandler = null;
     _libraryLinkHandler = null;
+    _searchRouteHandler = null;
     resetHistory();
   }
 
@@ -220,6 +241,7 @@ class ShellNavigationService {
         ShellTab.home => homeTabNavigatorKey,
         ShellTab.library => libraryTabNavigatorKey,
         ShellTab.radio => radioTabNavigatorKey,
+        ShellTab.folders => foldersTabNavigatorKey,
         ShellTab.repository => repoTabNavigatorKey,
         ShellTab.search => searchTabNavigatorKey,
         ShellTab.settings => null,

@@ -149,7 +149,11 @@ fn read(
     // A malformed container keeps the existing tag and filename recovery paths.
     // ObservedReader still propagates I/O failures and cancellation.
     if matches!(format, "mp4" | "m4a" | "aac")
-        && crate::media::mp4::has_video_track(file, extension == "m4a").unwrap_or(false)
+        && crate::media::mp4::has_video_track(
+            file,
+            matches!(extension.as_str(), "m4a" | "aac"),
+        )
+        .unwrap_or(false)
     {
         return Ok(json!({"isVideo": true}));
     }

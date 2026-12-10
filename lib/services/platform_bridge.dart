@@ -3195,4 +3195,18 @@ class PlatformBridge {
       'audio_dir': audioDir,
     });
   }
+
+  /// Dynamically retrieves the installed app version, build number, and
+  /// package name from the native Android build configuration.
+  static Future<Map<String, dynamic>?> getAppVersionInfo() async {
+    try {
+      final result = await _channel.invokeMethod('getAppVersionInfo');
+      if (result is Map) {
+        return Map<String, dynamic>.from(result);
+      }
+    } catch (_) {
+      // Fallback to Dart compile-time AppInfo constants on non-Android/tests.
+    }
+    return null;
+  }
 }

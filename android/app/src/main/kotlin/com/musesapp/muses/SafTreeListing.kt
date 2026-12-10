@@ -132,6 +132,7 @@ internal data class SafChildEntry(
     val isDirectory: Boolean,
     val lastModified: Long,
     val isFile: Boolean,
+    val mimeType: String? = null,
 )
 
 internal fun Context.listSafChildrenOrThrow(
@@ -233,7 +234,7 @@ private fun Context.querySafChildrenOrThrow(
                     } else {
                         try { child.lastModified() } catch (_: Exception) { 0L }
                     }
-                    add(SafChildEntry(child, name, isDirectory, lastModified, isFile))
+                    add(SafChildEntry(child, name, isDirectory, lastModified, isFile, mimeType))
                 }
             }
         }

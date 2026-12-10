@@ -11,11 +11,15 @@ import 'package:muses/models/home_pin.dart';
 import 'package:muses/models/library_database_models.dart';
 import 'package:muses/models/unified_library_item.dart';
 import 'package:muses/providers/library_directory_provider.dart';
+import 'package:muses/providers/local_library_provider.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/playback_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/screens/library_directory_screen.dart';
+import 'package:muses/screens/settings/library_settings_page.dart';
 import 'package:muses/screens/track_metadata_screen.dart';
+import 'package:muses/theme/page_transitions.dart';
+import 'package:muses/widgets/folder_search_sheet.dart';
 import 'package:muses/services/batch_track_actions.dart';
 import 'package:muses/services/library_directory_index.dart';
 import 'package:muses/services/local_track_redownload_service.dart';
@@ -305,6 +309,181 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
     }
   }
 
+  /// Adds every song under [folder] to the playback queue.
+  Future<void> _addFolderToQueue(LibraryDirectory folder) async {
+    try {
+      final items = await ref.read(libraryDirectoryItemsLoaderProvider)(
+        folder.allTracks,
+      );
+      if (!mounted || items.isEmpty) return;
+      final media = items
+          .where((item) => item.filePath.trim().isNotEmpty)
+          .map(_media)
+          .toList(growable: false);
+      if (media.isEmpty) return;
+      await ref.read(musicPlayerControllerProvider).enqueueMedia(media);
+      if (!mounted) return;
+      showAppSnackBar(
+        context,
+        content: Text(context.l10n.queueTrackCount(media.length)),
+      );
+    } catch (error) {
+      if (mounted) showCannotOpenFileSnackBar(context, error);
+    }
+  }
+
+  void _openFolderSettings() {
+    Navigator.of(context).push(
+      SteadyPageRoute<void>(builder: (_) => const LibrarySettingsPage()),
+    );
+  }
+
+  Future<void> _rescanMusicFolders({bool forceFullScan = false}) async {
+    final notifier = ref.read(localLibraryProvider.notifier);
+    if (ref.read(localLibraryProvider).sources.isEmpty) {
+      _openFolderSettings();
+      return;
+    }
+    showAppSnackBar(
+      context,
+      content: Text(
+        forceFullScan
+            ? 'Rescanning all music folders...'
+            : 'Refreshing music folders...',
+      ),
+    );
+    await notifier.scanAllSources(forceFullScan: forceFullScan);
+    if (!mounted) return;
+    ref.invalidate(libraryDirectoryIndexProvider);
+  }
+
+  Future<void> _showFolderManagementMenu(
+    BuildContext menuContext,
+    LibraryDirectory? folder,
+  ) async {
+    final box = menuContext.findRenderObject() as RenderBox?;
+    final position = box != null
+        ? box.localToGlobal(Offset(box.size.width / 2, box.size.height))
+        : const Offset(200, 80);
+    final l10n = context.l10n;
+    final hasTracks = folder != null && folder.trackCount > 0;
+    await showContextMenu(
+      context,
+      position: position,
+      groups: [
+        if (hasTracks)
+          [
+            ContextMenuAction(
+              icon: Icons.play_arrow_rounded,
+              label: l10n.tooltipPlay,
+              onSelected: () => _playFolder(folder),
+            ),
+            ContextMenuAction(
+              icon: Icons.shuffle_rounded,
+              label: l10n.actionShuffle,
+              onSelected: () => _playFolder(folder, shuffle: true),
+            ),
+            ContextMenuAction(
+              icon: Icons.queue_music_rounded,
+              label: 'Add to Queue',
+              onSelected: () => _addFolderToQueue(folder),
+            ),
+            ContextMenuAction(
+              icon: Icons.playlist_add_rounded,
+              label: 'Add to Playlist',
+              onSelected: () => _addFolderToPlaylist(folder),
+            ),
+          ],
+        [
+          ContextMenuAction(
+            icon: Icons.refresh_rounded,
+            label: widget.folderKey == null
+                ? 'Rescan All Music Folders'
+                : 'Rescan Current Folder',
+            onSelected: () => _rescanMusicFolders(forceFullScan: false),
+          ),
+          ContextMenuAction(
+            icon: Icons.sync_rounded,
+            label: 'Refresh Music Library',
+            onSelected: () {
+              ref.invalidate(libraryDirectoryIndexProvider);
+              _rescanMusicFolders(forceFullScan: true);
+            },
+          ),
+          ContextMenuAction(
+            icon: Icons.create_new_folder_outlined,
+            label: 'Manage Music Folders',
+            onSelected: _openFolderSettings,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildBreadcrumbs(
+    BuildContext context,
+    LibraryDirectoryIndex index,
+    LibraryDirectory folder,
+  ) {
+    final chain = index.ancestorsOf(folder.key);
+    if (chain.length <= 1) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final gutter = context.tokens.gapLg;
+    return SizedBox(
+      height: 36,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: gutter),
+        itemCount: chain.length,
+        separatorBuilder: (_, _) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Icon(
+            Icons.chevron_right_rounded,
+            size: 16,
+            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+          ),
+        ),
+        itemBuilder: (context, i) {
+          final dir = chain[i];
+          final isCurrent = i == chain.length - 1;
+          final label = i == 0 && dir.key.isEmpty
+              ? context.l10n.libraryFolders
+              : dir.name;
+          return InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: isCurrent
+                ? null
+                : () {
+                    if (i == 0) {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                    } else {
+                      Navigator.of(context).pushReplacement(
+                        SteadyPageRoute<void>(
+                          builder: (_) =>
+                              LibraryDirectoryScreen(folderKey: dir.key),
+                        ),
+                      );
+                    }
+                  },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: isCurrent
+                      ? colorScheme.onSurface
+                      : colorScheme.primary,
+                  fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   /// Adds every song under [folder] to a playlist the user picks.
   Future<void> _addFolderToPlaylist(LibraryDirectory folder) async {
     try {
@@ -528,7 +707,49 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
         if (detailHeader)
           ..._desktopHeader(context, folder)
         else if (widget.showHeader)
-          AppSliverHeader.page(title: title),
+          AppSliverHeader.page(
+            title: title,
+            actions: [
+              if (index != null && folder != null)
+                AppIconButton(
+                  icon: Icon(
+                    context.isMuses ? CupertinoIcons.search : Icons.search,
+                  ),
+                  tooltip: context.l10n.musesSearch,
+                  onPressed: () => showFolderSearchSheet(
+                    context: context,
+                    index: index,
+                    currentFolder: folder,
+                    onOpenFolder: (dir) => Navigator.of(context).push(
+                      SteadyPageRoute<void>(
+                        builder: (_) =>
+                            LibraryDirectoryScreen(folderKey: dir.key),
+                      ),
+                    ),
+                    onPlaySong: (item) => _play([item], start: item),
+                  ),
+                ),
+              Builder(
+                builder: (menuCtx) => AppIconButton(
+                  icon: Icon(
+                    context.isMuses
+                        ? CupertinoIcons.ellipsis_circle
+                        : Icons.more_vert,
+                  ),
+                  tooltip: 'Folder options',
+                  onPressed: () => _showFolderManagementMenu(menuCtx, folder),
+                ),
+              ),
+            ],
+          ),
+        if (!detailHeader &&
+            widget.showHeader &&
+            widget.folderKey != null &&
+            index != null &&
+            folder != null)
+          SliverToBoxAdapter(
+            child: _buildBreadcrumbs(context, index, folder),
+          ),
         AppRefreshIndicator.sliver(),
         ...body,
         // Same reserve as the Library list, so the last rows can scroll

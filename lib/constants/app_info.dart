@@ -16,11 +16,13 @@ class AppInfo {
       debug ? 'Internal' : version;
 
   static const String appName = 'Muses';
-  static const String license = 'LGPL-3.0-only';
-  static const String copyright =
-      '© 2026 Muses Contributors (derived from Mornye, LGPL-3.0-only)';
+  static const String packageName = 'com.musesapp.muses';
+  static const String description =
+      'A calm, tactile Android music, radio & podcast player';
+  static const String license = 'GNU GPL v3.0 / LGPL-3.0-only';
+  static const String copyright = '© 2026 Aanantharasa Rathursikan';
 
-  static const String mobileAuthor = 'Muses';
+  static const String mobileAuthor = 'Aanantharasa Rathursikan';
 
   /// Configure these placeholders to enable standalone update/remote-config
   /// infrastructure for Muses. Left empty so Muses never contacts upstream

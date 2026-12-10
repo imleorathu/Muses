@@ -6,6 +6,8 @@
 package com.musesapp.muses.podcasty
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.StatFs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +22,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.io.ByteArrayOutputStream
 import java.io.RandomAccessFile
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -63,7 +66,7 @@ data class PodcastImportResult(
 class PodcastDownloadEngine(
     private val context: Context,
     private val captionExtractor: YouTubeCaptionExtractor = YouTubeCaptionExtractor(),
-    private val streamResolver: YouTubeAudioStreamResolver = YouTubeAudioStreamResolver(),
+    private val streamResolver: YouTubeAudioStreamResolver = YouTubeAudioStreamResolver(context),
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(35, TimeUnit.SECONDS)
@@ -125,7 +128,7 @@ class PodcastDownloadEngine(
                 val stream = streamDeferred.await()
                 val title = inspected?.title?.takeIf { it.isNotBlank() } ?: stream.title
                 val channel = inspected?.channelName?.takeIf { it.isNotBlank() } ?: stream.channelName
-                val description = inspected?.description.orEmpty()
+                val description = inspected?.description?.takeIf { it.isNotBlank() } ?: stream.description
                 val durationMs = inspected?.durationMs?.takeIf { it > 0L } ?: stream.durationMs
                 val thumbUrl = inspected?.thumbnailUrl ?: stream.thumbnailUrl
 
@@ -144,7 +147,7 @@ class PodcastDownloadEngine(
                     url = stream.url,
                     partFile = partAudioFile,
                     finalFile = finalAudioFile,
-                    userAgent = MobileDownloadUserAgent,
+                    userAgent = stream.userAgent ?: MobileDownloadUserAgent,
                     onProgress = onProgress,
                 )
 
@@ -208,7 +211,7 @@ class PodcastDownloadEngine(
                     localAudioPath = finalAudioFile.absolutePath,
                     artworkPath = artworkFile?.absolutePath,
                     durationMs = durationMs,
-                    publishedAtMs = System.currentTimeMillis(),
+                    publishedAtMs = stream.publishedAtMs ?: System.currentTimeMillis(),
                     audioLanguage = stream.audioLanguageCode ?: stream.audioTrackDisplayName,
                     captionLanguage = captions?.languageCode,
                     captionPath = captionFile?.absolutePath,
@@ -653,14 +656,56 @@ class PodcastDownloadEngine(
                 .build()
             httpClient.newCall(req).execute().use { res ->
                 if (!res.isSuccessful) return@use null
-                val bytes = res.body?.bytes() ?: return@use null
-                if (bytes.isEmpty() || bytes.size > 10 * 1024 * 1024) return@use null
-                val ext = when {
-                    res.header("Content-Type")?.contains("png", true) == true -> "png"
-                    res.header("Content-Type")?.contains("webp", true) == true -> "webp"
-                    else -> "jpg"
+                val body = res.body ?: return@use null
+                val maxArtworkBytes = 10 * 1024 * 1024
+                if (body.contentLength() > maxArtworkBytes) return@use null
+                val bytes = ByteArrayOutputStream().use { output ->
+                    body.byteStream().use { input ->
+                        val chunk = ByteArray(16 * 1024)
+                        while (true) {
+                            val count = input.read(chunk)
+                            if (count < 0) break
+                            if (output.size() + count > maxArtworkBytes) {
+                                throw java.io.IOException("Artwork exceeds 10 MB")
+                            }
+                            output.write(chunk, 0, count)
+                        }
+                    }
+                    output.toByteArray()
                 }
-                File(artworkDir, "$baseName.$ext").apply { writeBytes(bytes) }
+                if (bytes.isEmpty()) return@use null
+                // Decode at cover size before cropping to avoid retaining a full-resolution
+                // landscape thumbnail in native memory. Cropping preserves proportions.
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@use null
+                val shortest = minOf(bounds.outWidth, bounds.outHeight)
+                var sample = 1
+                while (shortest / (sample * 2) >= 768) sample *= 2
+                val options = BitmapFactory.Options().apply { inSampleSize = sample }
+                val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                    ?: return@use null
+                try {
+                    val side = minOf(decoded.width, decoded.height)
+                    val square = Bitmap.createBitmap(
+                        decoded,
+                        (decoded.width - side) / 2,
+                        (decoded.height - side) / 2,
+                        side,
+                        side,
+                    )
+                    try {
+                        File(artworkDir, "$baseName.jpg").apply {
+                            outputStream().buffered().use { output ->
+                                check(square.compress(Bitmap.CompressFormat.JPEG, 92, output))
+                            }
+                        }
+                    } finally {
+                        if (square !== decoded) square.recycle()
+                    }
+                } finally {
+                    decoded.recycle()
+                }
             }
         }.getOrNull()
     }

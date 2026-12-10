@@ -12,7 +12,7 @@ class ImportedPodcastDatabase {
   ImportedPodcastDatabase.withDatabase(Database db) : _given = db;
 
   static final instance = ImportedPodcastDatabase._();
-  static const _version = 1;
+  static const _version = 2;
 
   final Database? _given;
   final _database = sqlite.SingleFlightInitializer<Database>();
@@ -38,6 +38,7 @@ class ImportedPodcastDatabase {
         description TEXT NOT NULL DEFAULT '',
         source_url TEXT NOT NULL,
         source_type TEXT NOT NULL DEFAULT 'youtube',
+        media_type TEXT NOT NULL DEFAULT 'podcast',
         video_id TEXT,
         transcript_url TEXT,
         local_audio_path TEXT NOT NULL,
@@ -65,8 +66,13 @@ class ImportedPodcastDatabase {
     );
   }
 
-  static Future<void> _upgrade(Database db, int oldVersion, int _) =>
-      _create(db, _version);
+  static Future<void> _upgrade(Database db, int oldVersion, int _) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        "ALTER TABLE imported_podcasts ADD COLUMN media_type TEXT NOT NULL DEFAULT 'podcast'",
+      );
+    }
+  }
 
   Future<List<ImportedPodcastEpisode>> getAll() async {
     final db = await _open();

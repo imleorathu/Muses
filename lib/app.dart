@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -235,7 +236,30 @@ Widget buildAppContent(
       ),
     );
   }
-  return AndroidKeyboardLifecycle(child: _AppMediaQuery(child: appContent));
+  // The page paints behind both system bars. App bars still own the status
+  // bar's band; at the bottom this annotation wins, keeping the navigation
+  // bar transparent with icons that follow the theme.
+  return AnnotatedRegion<SystemUiOverlayStyle>(
+    value: appSystemOverlayStyle(context),
+    child: AndroidKeyboardLifecycle(child: _AppMediaQuery(child: appContent)),
+  );
+}
+
+/// The system bars for the app: transparent, with no contrast scrim, and
+/// icons that follow the theme's brightness.
+SystemUiOverlayStyle appSystemOverlayStyle(BuildContext context) {
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  final iconBrightness = dark ? Brightness.light : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+    statusBarIconBrightness: iconBrightness,
+    systemStatusBarContrastEnforced: false,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: iconBrightness,
+    systemNavigationBarContrastEnforced: false,
+  );
 }
 
 /// Treats the display as one continuous surface so bottom sheets and dialogs

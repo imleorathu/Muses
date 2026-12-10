@@ -16,7 +16,13 @@ pub(crate) struct Atom {
 }
 
 /// Album pictures in covr are metadata, outside the movie's tracks.
-pub(crate) fn has_video_track(file: &mut (impl Read + Seek), is_m4a: bool) -> Result<bool, String> {
+/// Files with explicit audio extensions (`.m4a`, `.aac`) that contain a valid
+/// `soun` audio track are always treated as playable audio even when a `vide`
+/// track (e.g. animated cover or muxed visual stream) is also present.
+pub(crate) fn has_video_track(
+    file: &mut (impl Read + Seek),
+    is_audio_ext: bool,
+) -> Result<bool, String> {
     let size = file.seek(SeekFrom::End(0)).map_err(|e| e.to_string())?;
     let mut reader = Reader {
         file,
@@ -28,6 +34,7 @@ pub(crate) fn has_video_track(file: &mut (impl Read + Seek), is_m4a: bool) -> Re
     };
     let mut next = moov.payload;
     let mut has_picture = false;
+    let mut has_video = false;
     let mut has_audio = false;
     while let Some(track) = reader.find(next, moov.end, b"trak")? {
         next = track.end;
@@ -42,18 +49,25 @@ pub(crate) fn has_video_track(file: &mut (impl Read + Seek), is_m4a: bool) -> Re
                 b"soun" => has_audio = true,
                 b"vide" => {
                     if !reader
-                        .is_still_picture_track(media, moov, is_m4a)
+                        .is_still_picture_track(media, moov, is_audio_ext)
                         .unwrap_or(false)
                     {
-                        return Ok(true);
+                        if !is_audio_ext {
+                            return Ok(true);
+                        }
+                        has_video = true;
+                    } else {
+                        has_picture = true;
                     }
-                    has_picture = true;
                 }
                 _ => {}
             }
         }
     }
-    Ok(has_picture && !has_audio)
+    if is_audio_ext && has_audio {
+        return Ok(false);
+    }
+    Ok((has_video || has_picture) && !has_audio)
 }
 
 pub(super) fn probe(

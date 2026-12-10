@@ -45,6 +45,7 @@ class KeyboardShortcutsPage extends ConsumerWidget {
       ShellTab.home => l10n.navHome,
       ShellTab.library => l10n.navLibrary,
       ShellTab.radio => l10n.navRadio,
+      ShellTab.folders => l10n.libraryFolders,
       ShellTab.repository => l10n.navStore,
       ShellTab.search => l10n.musesSearch,
       ShellTab.settings => l10n.navSettings,

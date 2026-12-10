@@ -55,6 +55,10 @@ class PodcastyLibraryState {
 
 class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
   StreamSubscription<Map<dynamic, dynamic>>? _progressSub;
+  final _completedYouTubeImports =
+      StreamController<ImportedPodcastEpisode>.broadcast();
+  Stream<ImportedPodcastEpisode> completedYouTubeImports() =>
+      _completedYouTubeImports.stream;
   final _db = ImportedPodcastDatabase.instance;
   final _bridge = PodcastyBridge.instance;
 
@@ -65,6 +69,7 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     ref.onDispose(() {
       _progressSub?.cancel();
       _progressSub = null;
+      _completedYouTubeImports.close();
     });
     unawaited(_load());
     return const PodcastyLibraryState();
@@ -289,6 +294,10 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
       final list = await _db.getAll();
       state = state.copyWith(episodes: list, jobs: updatedJobs);
       unawaited(SourceMetadataEvents.instance.publish(episode.localAudioPath));
+      if (episode.sourceType == 'youtube' &&
+          !_completedYouTubeImports.isClosed) {
+        _completedYouTubeImports.add(episode);
+      }
     } catch (e, st) {
       _log.e('Failed to persist imported podcast: $e', e, st);
     }

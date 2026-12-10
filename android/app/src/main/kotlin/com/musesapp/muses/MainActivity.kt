@@ -105,6 +105,7 @@ class MainActivity: FlutterFragmentActivity() {
         "isCharging",
         "getBackendImplementations",
         "ensureInstallMarker",
+        "getAppVersionInfo",
         "prepareRuntimeState",
         "readAudioMetadata",
         "readFileMetadata",
@@ -396,8 +397,27 @@ class MainActivity: FlutterFragmentActivity() {
         // delegate looks it up by cached id (see getCachedEngineId above).
         AudioServicePlugin.getFlutterEngine(this)
         super.onCreate(savedInstanceState)
+        applyEdgeToEdgeWindow()
         requestHighestRefreshRate()
         PlayerWidgetBridge.handleIntent(intent)
+    }
+
+    /**
+     * The page paints behind both system bars on every supported Android
+     * version, not only those that enforce edge-to-edge. The bars themselves
+     * stay transparent; Flutter sets their icon brightness from the theme.
+     */
+    @Suppress("DEPRECATION")
+    private fun applyEdgeToEdgeWindow() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // Without this, gesture navigation draws a light scrim behind
+            // the bar in a dark theme, cutting the page off above it.
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
     }
 
     /**
@@ -660,6 +680,15 @@ class MainActivity: FlutterFragmentActivity() {
                             val logs = call.argument<String>("logs") ?: ""
                             withContext(Dispatchers.IO) { AppCrashReporter.recordRuntimeError(error, stack, logs) }
                             result.success(null)
+                        }
+                        "getAppVersionInfo" -> {
+                            result.success(
+                                mapOf(
+                                    "version" to BuildConfig.VERSION_NAME,
+                                    "buildNumber" to BuildConfig.VERSION_CODE.toString(),
+                                    "packageName" to packageName,
+                                ),
+                            )
                         }
                         "cancelLibraryScan" -> handleCancelLibraryScan(call, result)
                         "pauseLibraryScan" -> handlePauseLibraryScan(call, result)

@@ -45,7 +45,7 @@ object PodcastyPlatformPlugin {
     fun attach(appContext: Context, messenger: BinaryMessenger) {
         val ctx = appContext.applicationContext
         if (captionExtractor == null) captionExtractor = YouTubeCaptionExtractor()
-        if (streamResolver == null) streamResolver = YouTubeAudioStreamResolver()
+        if (streamResolver == null) streamResolver = YouTubeAudioStreamResolver(ctx)
         if (engine == null) {
             engine = PodcastDownloadEngine(
                 context = ctx,
@@ -276,7 +276,7 @@ object PodcastyPlatformPlugin {
                         "isShorts" to detected.isYouTubeShorts,
                         "title" to title,
                         "channelName" to channel,
-                        "description" to (meta?.description.orEmpty()),
+                        "description" to (meta?.description?.takeIf { it.isNotBlank() } ?: stream?.description.orEmpty()),
                         "artworkUrl" to thumb,
                         "durationMs" to durationMs,
                         "audioTracks" to audioTracks,

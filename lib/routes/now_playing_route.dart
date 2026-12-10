@@ -228,6 +228,31 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
     true => 1 - _coverSwap.transform(_dismissProgress),
   };
 
+  /// Which route currently owns [coverLanding] and [moving] so a disposing
+  /// route during rapid open/close never clobbers a newly pushed route.
+  static NowPlayingRoute? _activeCoverRoute;
+  static NowPlayingRoute? _activeMovingRoute;
+
+  void _setCoverLanding(bool value) {
+    if (value) {
+      _activeCoverRoute = this;
+      coverLanding.value = true;
+    } else if (identical(_activeCoverRoute, this) || _activeCoverRoute == null) {
+      _activeCoverRoute = null;
+      coverLanding.value = false;
+    }
+  }
+
+  void _setMoving(bool value) {
+    if (value) {
+      _activeMovingRoute = this;
+      moving.value = true;
+    } else if (identical(_activeMovingRoute, this) || _activeMovingRoute == null) {
+      _activeMovingRoute = null;
+      moving.value = false;
+    }
+  }
+
   /// How far the surface has closed onto the mini player.
   double get _dismissProgress =>
       (1 - (animation?.value ?? 1) / _dismissStartValue).clamp(0.0, 1.0);
@@ -338,7 +363,7 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
         );
         if (_openCoverTo != null) {
           _openCoverTo = null;
-          coverLanding.value = false;
+          _setCoverLanding(false);
         }
         _openFrom = null;
         // Only a handoff ends here. A drag on the open page also reaches
@@ -347,12 +372,12 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
         _openLinear = false;
         _openFromProgress = 0;
       }
-      moving.value = status.isAnimating;
+      _setMoving(status.isAnimating);
       // The frame that removes the closed player shows the mini player's.
       if (status.isDismissed) {
         _openLinear = false;
         _openFromProgress = 0;
-        coverLanding.value = false;
+        _setCoverLanding(false);
         _endLanding();
         _endShrink();
       }
@@ -377,7 +402,7 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
         if (openingCover != null && _openSize != null) {
           _openCoverTo = restingCoverFor(_openSize!);
           // The bar's own cover is the one on its way.
-          if (_openCoverTo != null) coverLanding.value = true;
+          if (_openCoverTo != null) _setCoverLanding(true);
         }
       }
     }
@@ -398,8 +423,8 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
       WidgetsBinding.instance.removeObserver(observer);
     }
     // A route removed while it moves never reports that it stopped.
-    moving.value = false;
-    coverLanding.value = false;
+    _setMoving(false);
+    _setCoverLanding(false);
     // The bar rebuilds for this, which a tree being taken down forbids.
     if (_landing != null) scheduleMicrotask(_endLanding);
     _endShrink();
@@ -570,7 +595,7 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
       _openFrom = null;
       if (_openCoverTo != null) {
         _openCoverTo = null;
-        coverLanding.value = false;
+        _setCoverLanding(false);
       }
       _openLinear = false;
       _openFromProgress = 0;
@@ -754,7 +779,7 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
       ),
       final art => art,
     };
-    coverLanding.value = _dismissArtwork != null;
+    _setCoverLanding(_dismissArtwork != null);
     _shrinking = this;
     return true;
   }
@@ -834,7 +859,7 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
     _dismissStart = null;
     _dismissSize = null;
     _dismissArtwork = null;
-    coverLanding.value = false;
+    _setCoverLanding(false);
     _endShrink();
   }
 
@@ -916,7 +941,7 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
           ? 1 - _pageFade.transform(progress)
           : _solid(_dismissOpen * (1 - progress));
       if (_dismissArtwork case final artwork?) {
-        cover = _dismissCover(artwork, target.artwork, progress);
+        cover = _dismissCover(artwork, target, progress);
       }
     } else if (_openFrom != null &&
         _openSize == size &&
@@ -1049,47 +1074,69 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
     ),
   );
 
-  /// The captured cover on its way from [cover]'s bounds onto [artwork].
+  /// The captured cover on its way from [cover]'s bounds onto [target.artwork].
   Widget _dismissCover(
     ({Rect bounds, Widget child, bool fullBleed}) cover,
-    Rect artwork,
+    ({Rect surface, Rect artwork}) target,
     double progress,
-  ) => Positioned.fromRect(
-    rect: Rect.lerp(cover.bounds, artwork, progress)!,
-    child: ClipRRect(
-      key: const ValueKey('player-minimize-artwork'),
-      borderRadius: BorderRadius.circular(
-        cover.fullBleed ? 6 * progress : 12 - 6 * progress,
+  ) {
+    final Rect coverRect;
+    if (cover.fullBleed && _dismissStart != null && _dismissSize != null) {
+      // Align the handoff rect with where the page's full-bleed cover sits
+      // inside the shrinking surface at the start of [_coverSwap], eliminating
+      // any size/position jump or double-cover ghosting during collapse.
+      final swapStart = _coverSwap.begin;
+      final swapSurface = Rect.lerp(_dismissStart, target.surface, swapStart)!;
+      final scale = swapSurface.width / _dismissSize!.width;
+      final startRect = Rect.fromLTWH(
+        swapSurface.left + (cover.bounds.left - _dismissStart!.left) * scale,
+        swapSurface.top + (cover.bounds.top - _dismissStart!.top) * scale,
+        cover.bounds.width * scale,
+        cover.bounds.height * scale,
+      );
+      final flightT =
+          ((progress - swapStart) / (1 - swapStart)).clamp(0.0, 1.0);
+      coverRect = Rect.lerp(startRect, target.artwork, flightT)!;
+    } else {
+      coverRect = Rect.lerp(cover.bounds, target.artwork, progress)!;
+    }
+    return Positioned.fromRect(
+      rect: coverRect,
+      child: ClipRRect(
+        key: const ValueKey('player-minimize-artwork'),
+        borderRadius: BorderRadius.circular(
+          cover.fullBleed ? 6 * progress : 12 - 6 * progress,
+        ),
+        child: cover.fullBleed
+            // Takes over from the page's own cover ([pageArtworkOpacity]).
+            ? Opacity(
+                opacity: _coverSwap.transform(progress),
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) => LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0, 0.58, 1],
+                    colors: [
+                      Colors.white,
+                      Colors.white,
+                      Colors.white.withValues(alpha: progress),
+                    ],
+                  ).createShader(bounds),
+                  child: cover.child,
+                ),
+              )
+            : cover.child,
       ),
-      child: cover.fullBleed
-          // Takes over from the page's own cover ([pageArtworkOpacity]).
-          ? Opacity(
-              opacity: _coverSwap.transform(progress),
-              child: ShaderMask(
-                blendMode: BlendMode.dstIn,
-                shaderCallback: (bounds) => LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0, 0.58, 1],
-                  colors: [
-                    Colors.white,
-                    Colors.white,
-                    Colors.white.withValues(alpha: progress),
-                  ],
-                ).createShader(bounds),
-                child: cover.child,
-              ),
-            )
-          : cover.child,
-    ),
-  );
+    );
+  }
 
   /// How far a closing Muses page has faded out by a given progress.
-  static const _pageFade = Interval(0.3, 1);
+  static const _pageFade = Interval(0.24, 0.92, curve: Curves.easeOut);
 
-  /// Where a full bleed cover gives way to the copy that lands: as the page
-  /// starts to fade, and quickly, so the two are not read as two covers.
-  static const _coverSwap = Interval(0.3, 0.5);
+  /// Where a full bleed cover gives way to the copy that lands: pixel-aligned
+  /// with the shrinking surface so the two are never read as two covers.
+  static const _coverSwap = Interval(0.18, 0.34);
 
   /// The Muses mini player's corner, which the page keeps while it moves.
   static const _capsuleRadius = 32.0;
@@ -1146,12 +1193,7 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
           child: Transform.scale(
             scale: bounds == null ? 1 : bounds.width / size.width,
             alignment: Alignment.topLeft,
-            // Scaled as a picture, so its text is not drawn again at a new
-            // size on every frame.
-            filterQuality: bounds == null || bounds.width == size.width
-                ? null
-                : FilterQuality.low,
-            child: child,
+            child: RepaintBoundary(child: child),
           ),
         ),
       ),

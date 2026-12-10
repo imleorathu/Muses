@@ -259,6 +259,7 @@ class ImportedPodcastEpisode {
     'description': description,
     'source_url': sourceUrl,
     'source_type': sourceType,
+    'media_type': 'podcast',
     'video_id': videoId,
     'transcript_url': transcriptUrl,
     'local_audio_path': localAudioPath,

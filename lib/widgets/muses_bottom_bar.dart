@@ -5,7 +5,6 @@ import 'package:flutter/physics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show GlassBackdropGroup;
-import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/runtime_profile_provider.dart';
 import 'package:muses/theme/app_motion.dart';
@@ -284,7 +283,7 @@ class _MusesBottomBarState extends ConsumerState<MusesBottomBar>
           ),
           tooltip: leading
               ? destinations[leadingIndex].label
-              : context.l10n.musesSearch,
+              : destinations[index].label,
           iconSize: 25,
           constraints: const BoxConstraints.tightFor(
             width: _compactSize,

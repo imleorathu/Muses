@@ -1225,11 +1225,17 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           // Unified GPU-optimized animated blurred album/podcast
                           // artwork backdrop covering the entire full-screen
                           // Music Player, Podcast Player, Lyrics, and Captions.
+                          // Pause motion during route expand/collapse so the
+                          // shrinking GPU layer stays crisp and stutter-free.
                           if (!widget.embedded)
-                            MusesMovingBackdrop(
-                              artUri: mediaItem.artUri?.toString(),
-                              visible: true,
-                              moving: true,
+                            ValueListenableBuilder<bool>(
+                              valueListenable: NowPlayingRoute.moving,
+                              builder: (_, isRouteMoving, _) =>
+                                  MusesMovingBackdrop(
+                                artUri: mediaItem.artUri?.toString(),
+                                visible: true,
+                                moving: !isRouteMoving,
+                              ),
                             ),
                           // When full-bleed cover is shown on page 0, blend its
                           // lower edge smoothly into the animated blurred artwork

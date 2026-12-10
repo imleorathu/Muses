@@ -171,15 +171,12 @@ class AppTheme {
       fontFamily: family,
       fontVariations: _brandVariations(family),
     ),
+    // An app bar owns the status bar's band only. The app's root annotation
+    // (see buildAppContent) sets the navigation bar for every screen, so a
+    // bar never paints an opaque strip along the bottom edge.
     systemOverlayStyle: SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: scheme.brightness == Brightness.dark
-          ? Brightness.light
-          : Brightness.dark,
-      systemNavigationBarColor: isAmoled
-          ? Colors.black
-          : scheme.surfaceContainer,
-      systemNavigationBarIconBrightness: scheme.brightness == Brightness.dark
           ? Brightness.light
           : Brightness.dark,
     ),
