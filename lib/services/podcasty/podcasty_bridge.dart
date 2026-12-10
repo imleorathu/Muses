@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:muses/services/podcasty/podcasty_models.dart';
 
 class PodcastyBridge {
   PodcastyBridge._();
@@ -26,15 +25,20 @@ class PodcastyBridge {
         .map((event) => event as Map<dynamic, dynamic>);
   }
 
-  Future<AnalyzedPodcastSource> analyzeUrl(String url) async {
+  Future<Map<String, dynamic>?> analyzeUrl(String url) async {
     final raw = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
       'analyzeUrl',
       {'url': url.trim()},
     );
-    if (raw == null) {
-      throw const FormatException('No metadata returned for this URL.');
-    }
-    return AnalyzedPodcastSource.fromMap(raw);
+    return raw?.cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>?> analyzePlaylist(String url) async {
+    final raw = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
+      'analyzePlaylist',
+      {'url': url.trim()},
+    );
+    return raw?.cast<String, dynamic>();
   }
 
   Future<String> startImport(Map<String, Object?> args) async {

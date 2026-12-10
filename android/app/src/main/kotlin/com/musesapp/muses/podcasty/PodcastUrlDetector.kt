@@ -10,6 +10,7 @@ import java.net.URLDecoder
 
 enum class DetectedPodcastUrlType {
     YouTube,
+    YouTubePlaylist,
     RssOrAtomFeed,
     DirectAudio,
 }
@@ -18,6 +19,7 @@ data class DetectedPodcastUrl(
     val normalizedUrl: String,
     val type: DetectedPodcastUrlType,
     val youtubeVideoId: String? = null,
+    val youtubePlaylistId: String? = null,
     val isYouTubeShorts: Boolean = false,
 )
 
@@ -35,6 +37,10 @@ class InvalidPodcastUrlException(message: String) : IllegalArgumentException(mes
 object PodcastUrlDetector {
     private val youtubeWatchPattern = Regex(
         "(?:https?://)?(?:www\\.|m\\.|music\\.)?youtube\\.com/(?:watch\\?(?:[^#\\s]*&)?v=|live/|embed/)([A-Za-z0-9_-]{11})",
+        RegexOption.IGNORE_CASE,
+    )
+    private val youtubePlaylistPattern = Regex(
+        "(?:https?://)?(?:www\\.|m\\.|music\\.)?youtube\\.com/playlist\\?.*\\blist=([A-Za-z0-9_-]+)",
         RegexOption.IGNORE_CASE,
     )
     private val youtubeShortsPattern = Regex(
@@ -81,6 +87,18 @@ object PodcastUrlDetector {
         }
         if (!allowPrivateNetworkHosts && isDisallowedPrivateHost(host)) {
             throw InvalidPodcastUrlException("Private or local network URLs cannot be imported as public podcast feeds.")
+        }
+
+        // 1. YouTube playlist detection (playlist?list=...)
+        val playlistMatch = youtubePlaylistPattern.find(withScheme)
+        if (playlistMatch != null) {
+            val playlistId = playlistMatch.groupValues[1]
+            val canonical = "https://www.youtube.com/playlist?list=$playlistId"
+            return@runCatching DetectedPodcastUrl(
+                normalizedUrl = canonical,
+                type = DetectedPodcastUrlType.YouTubePlaylist,
+                youtubePlaylistId = playlistId,
+            )
         }
 
         // 1. YouTube detection (watch, youtu.be, shorts, live, embed, music.youtube.com)

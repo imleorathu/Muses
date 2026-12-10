@@ -220,6 +220,93 @@ object PodcastyPlatformPlugin {
                 }
             }
 
+            "analyzePlaylist" -> {
+                val playlistUrl = call.argument<String>("url").orEmpty()
+                scope.launch {
+                    try {
+                        val payload = resolver.analyzePlaylist(playlistUrl)
+                        val playlistInfo = payload.getOrThrow()
+                        postSuccess(result, playlistInfoToMap(playlistInfo))
+                    } catch (err: Exception) {
+                        postError(result, "PLAYLIST_ANALYZE_FAILED", err.message ?: "Could not analyze playlist")
+                    }
+                }
+            }
+
+            "importPlaylist" -> {
+                val playlistId = call.argument<String>("playlistId") ?: ""
+                val playlistTitle = call.argument<String>("playlistTitle") ?: "YouTube Playlist"
+                val playlistChannel = call.argument<String>("playlistChannel") ?: "YouTube"
+                val playlistThumbnail = call.argument<String>("thumbnailUrl")
+                val videoIds = call.argument<List<String>>("videoIds") ?: emptyList()
+                val preferredCaptionLanguage = call.argument<String>("preferredCaptionLanguage")
+                val extractCaptions = call.argument<Boolean>("extractCaptions") ?: true
+
+                val playlistInfo = PlaylistInfo(
+                    playlistId = playlistId,
+                    playlistTitle = playlistTitle,
+                    playlistChannel = playlistChannel,
+                    playlistThumbnail = playlistThumbnail,
+                    itemCount = videoIds.size,
+                    items = videoIds.map { vid ->
+                        PlaylistItemInfo(
+                            videoId = vid,
+                            title = "",
+                            channelName = playlistChannel,
+                            durationMs = 0,
+                            thumbnailUrl = null,
+                            url = "https://www.youtube.com/watch?v=$vid",
+                        )
+                    },
+                )
+
+                scope.launch {
+                    try {
+                        val playlistResult = eng.importPlaylist(
+                            playlistInfo = playlistInfo,
+                            selectedVideoIds = videoIds,
+                            preferredCaptionLanguage = preferredCaptionLanguage,
+                            extractCaptions = extractCaptions,
+                            onProgress = ::emitProgress,
+                        )
+                        emitProgress(
+                            PodcastImportProgressEvent(
+                                jobId = "playlist_${playlistInfo.playlistId}",
+                                stageIndex = 10,
+                                stageName = "Playlist import complete",
+                                downloadedBytes = 0L,
+                                totalBytes = 0L,
+                                fraction = 1.0,
+                                status = "completed",
+                                resultPayload = playlistResult.toMap(),
+                            ),
+                        )
+                    } catch (_: CancellationException) {
+                        emitProgress(
+                            PodcastImportProgressEvent(
+                                jobId = "playlist_${playlistInfo.playlistId}",
+                                stageIndex = 0,
+                                stageName = "Playlist import cancelled",
+                                status = "cancelled",
+                            ),
+                        )
+                    } catch (err: Exception) {
+                        emitProgress(
+                            PodcastImportProgressEvent(
+                                jobId = "playlist_${playlistInfo.playlistId}",
+                                stageIndex = 0,
+                                stageName = "Playlist import failed",
+                                status = "failed",
+                                errorMessage = err.message ?: "Playlist import failed",
+                            ),
+                        )
+                    } finally {
+                        activeJobs.remove("playlist_${playlistInfo.playlistId}")
+                    }
+                }
+                result.success(mapOf("jobId" to "playlist_${playlistInfo.playlistId}"))
+            }
+
             else -> result.notImplemented()
         }
     }
@@ -231,6 +318,32 @@ object PodcastyPlatformPlugin {
     ): Map<String, Any?> {
         val detected = PodcastUrlDetector.detect(rawUrl).getOrThrow()
         return when (detected.type) {
+            DetectedPodcastUrlType.YouTubePlaylist -> {
+                val playlistUrl = detected.normalizedUrl
+                val playlistInfo = resolver.analyzePlaylist(playlistUrl).getOrThrow()
+                mapOf(
+                    "sourceType" to "youtube_playlist",
+                    "normalizedUrl" to playlistUrl,
+                    "playlistId" to playlistInfo.playlistId,
+                    "playlistTitle" to playlistInfo.playlistTitle,
+                    "playlistChannel" to playlistInfo.playlistChannel,
+                    "playlistThumbnail" to playlistInfo.playlistThumbnail,
+                    "itemCount" to playlistInfo.itemCount,
+                    "items" to playlistInfo.items.map { item ->
+                        mapOf(
+                            "videoId" to item.videoId,
+                            "title" to item.title,
+                            "channelName" to item.channelName,
+                            "durationMs" to item.durationMs,
+                            "thumbnailUrl" to item.thumbnailUrl,
+                            "url" to item.url,
+                        )
+                    },
+                    "audioTracks" to emptyList<Map<String, Any?>>(),
+                    "captionTracks" to emptyList<Map<String, Any?>>(),
+                    "episodes" to emptyList<Map<String, Any?>>(),
+                )
+            }
             DetectedPodcastUrlType.YouTube -> {
                 val videoId = detected.youtubeVideoId!!
                 coroutineScope {
@@ -252,15 +365,27 @@ object PodcastyPlatformPlugin {
                     val durationMs = meta?.durationMs?.takeIf { it > 0L } ?: (stream?.durationMs ?: 0L)
                     val thumb = meta?.thumbnailUrl ?: stream?.thumbnailUrl
 
+                    val inferredCaptionLanguage = meta?.captionTracks
+                        ?.singleOrNull()
+                        ?.takeIf { it.isAutoGenerated }
+                        ?.languageCode
+                        ?.let { code ->
+                            java.util.Locale.forLanguageTag(code)
+                                .getDisplayName(java.util.Locale.getDefault())
+                                .takeIf { it.isNotBlank() && it != code } ?: code
+                        }
                     val audioTracks = stream?.availableTracks.orEmpty().map { t ->
                         mapOf(
                             "trackId" to t.trackId,
                             "languageCode" to t.languageCode,
-                            "displayName" to t.displayName,
+                            "displayName" to if (t.languageCode == null && inferredCaptionLanguage != null)
+                                "Likely $inferredCaptionLanguage" else t.displayName,
+                            "languageInferredFromCaptions" to (t.languageCode == null && inferredCaptionLanguage != null),
                             "isOriginal" to t.isOriginal,
                             "isAutoDubbed" to t.isAutoDubbed,
                             "bitrateKbps" to t.bestBitrateKbps,
                             "codec" to t.codec,
+                            "container" to t.mimeType.substringAfter('/', ""),
                         )
                     }
                     val captionTracks = meta?.captionTracks.orEmpty().map { c ->
@@ -376,6 +501,45 @@ object PodcastyPlatformPlugin {
         "captionCueCount" to captionCueCount,
         "captionWarning" to captionWarning,
         "fileSizeBytes" to fileSizeBytes,
+    )
+
+    private fun PlaylistImportResult.toMap(): Map<String, Any?> = mapOf(
+        "playlistId" to playlistId,
+        "playlistTitle" to playlistTitle,
+        "totalItems" to totalItems,
+        "completedItems" to completedItems,
+        "failedItems" to failedItems,
+        "itemResults" to itemResults.map { item ->
+            mapOf(
+                "videoId" to item.videoId,
+                "title" to item.title,
+                "channelName" to item.channelName,
+                "localAudioPath" to item.localAudioPath,
+                "artworkPath" to item.artworkPath,
+                "captionPath" to item.captionPath,
+                "durationMs" to item.durationMs,
+                "status" to item.status,
+                "errorMessage" to item.errorMessage,
+            )
+        },
+    )
+
+    private fun playlistInfoToMap(info: PlaylistInfo): Map<String, Any?> = mapOf(
+        "playlistId" to info.playlistId,
+        "playlistTitle" to info.playlistTitle,
+        "playlistChannel" to info.playlistChannel,
+        "playlistThumbnail" to info.playlistThumbnail,
+        "itemCount" to info.itemCount,
+        "items" to info.items.map { item ->
+            mapOf(
+                "videoId" to item.videoId,
+                "title" to item.title,
+                "channelName" to item.channelName,
+                "durationMs" to item.durationMs,
+                "thumbnailUrl" to item.thumbnailUrl,
+                "url" to item.url,
+            )
+        },
     )
 
     private fun emitProgress(event: PodcastImportProgressEvent) {

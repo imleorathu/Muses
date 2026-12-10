@@ -159,6 +159,10 @@ dev_dependencies:
   path_provider_platform_interface: 2.1.3
   video_player_platform_interface: 6.9.0
 
+  bonsoir: any
+  fake_async: any
+  shared_preferences_platform_interface: any
+  sqflite_common: any
 flutter_launcher_icons:
   android: true
   ios: false

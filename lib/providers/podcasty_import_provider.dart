@@ -87,8 +87,15 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
 
   Future<void> reload() => _load();
 
-  Future<AnalyzedPodcastSource> analyzeUrl(String url) =>
-      _bridge.analyzeUrl(url);
+  Future<Map<String, dynamic>?> analyzeUrl(String url) async {
+    final raw = await _bridge.analyzeUrl(url);
+    return raw?.cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>?> analyzePlaylist(String url) async {
+    final raw = await _bridge.analyzePlaylist(url);
+    return raw?.cast<String, dynamic>();
+  }
 
   Future<String?> checkDuplicate({
     String? episodeId,
@@ -123,6 +130,41 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
       jobId: jobId,
       title: source.title,
       sourceType: 'youtube',
+      requestArgs: args,
+      stageIndex: 1,
+      stageName: 'Checking URL...',
+      fraction: 0.02,
+    );
+    state = state.copyWith(jobs: {...state.jobs, jobId: jobState});
+    await _bridge.startImport(args);
+    return jobId;
+  }
+
+  Future<String> startPlaylistImport({
+    required String playlistId,
+    required String playlistTitle,
+    required String playlistChannel,
+    String? playlistThumbnail,
+    required List<String> videoIds,
+    String? preferredCaptionLanguage,
+    required bool extractCaptions,
+  }) async {
+    final jobId = 'playlist_$playlistId';
+    final args = <String, Object?>{
+      'jobId': jobId,
+      'sourceType': 'youtube_playlist',
+      'playlistId': playlistId,
+      'playlistTitle': playlistTitle,
+      'playlistChannel': playlistChannel,
+      'thumbnailUrl': playlistThumbnail,
+      'videoIds': videoIds,
+      'preferredCaptionLanguage': preferredCaptionLanguage,
+      'extractCaptions': extractCaptions,
+    };
+    final jobState = PodcastImportJobState(
+      jobId: jobId,
+      title: playlistTitle,
+      sourceType: 'youtube_playlist',
       requestArgs: args,
       stageIndex: 1,
       stageName: 'Checking URL...',

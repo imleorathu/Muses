@@ -95,6 +95,7 @@ void main() {
                 description TEXT NOT NULL DEFAULT '',
                 source_url TEXT NOT NULL,
                 source_type TEXT NOT NULL DEFAULT 'youtube',
+                media_type TEXT NOT NULL DEFAULT 'podcast',
                 video_id TEXT,
                 transcript_url TEXT,
                 local_audio_path TEXT NOT NULL,
