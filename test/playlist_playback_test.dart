@@ -805,9 +805,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.light(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const LibraryTracksFolderScreen(
@@ -864,9 +862,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.light(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const LibraryTracksFolderScreen(
@@ -1125,9 +1121,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.light(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const LibraryTracksFolderScreen(
@@ -1175,9 +1169,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.light(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(
@@ -1228,9 +1220,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.light(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(
@@ -1280,9 +1270,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.light(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const LibraryTracksFolderScreen(
@@ -1339,9 +1327,7 @@ void main() {
           ],
           child: MaterialApp(
             locale: const Locale('ar'),
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.light(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
             localizationsDelegates: const [
               _EnglishStrings(),
               ...GlobalMaterialLocalizations.delegates,

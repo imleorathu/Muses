@@ -230,9 +230,7 @@ void main() {
                 settingsProvider.overrideWith(ReEnrichTestSettings.new),
               ],
               child: MaterialApp(
-                theme: muses
-                    ? MusesTheme.build(Brightness.dark)
-                    : ThemeData(),
+                theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 home: Scaffold(

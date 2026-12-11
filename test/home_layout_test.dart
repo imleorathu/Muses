@@ -237,10 +237,7 @@ void main() {
           HomeSection.hiRes.availableIn(muses: muses, player: false),
           isFalse,
         );
-        expect(
-          HomeSection.hiRes.availableIn(muses: muses, ios: true),
-          isFalse,
-        );
+        expect(HomeSection.hiRes.availableIn(muses: muses, ios: true), isFalse);
       }
     });
   });

@@ -168,10 +168,7 @@ void main() {
       final tools = await DesktopFFmpegTools.locate(
         operatingSystem: 'linux',
         executablePath: '/opt/muses/muses',
-        environment: {
-          'MUSES_FFMPEG_DIR': '/usr/local/bin',
-          'PATH': '/usr/bin',
-        },
+        environment: {'MUSES_FFMPEG_DIR': '/usr/local/bin', 'PATH': '/usr/bin'},
         isFile: (path) async => existing.contains(path),
       );
       expect(tools.ffmpegPath, '/usr/local/bin/ffmpeg');

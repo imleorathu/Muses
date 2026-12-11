@@ -297,11 +297,7 @@ void main() {
     });
   }
 
-  for (final (desktop, muses) in [
-    (true, true),
-    (true, false),
-    (false, true),
-  ]) {
+  for (final (desktop, muses) in [(true, true), (true, false), (false, true)]) {
     testWidgets('order rows (desktop: $desktop, Muses: $muses)', (
       tester,
     ) async {

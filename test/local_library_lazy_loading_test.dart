@@ -320,9 +320,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.light(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(body: QueueTab(librarySection: 'playlists')),
@@ -365,9 +363,7 @@ void main() {
             downloadQueueProvider.overrideWith(_Queue.new),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.light(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(body: QueueTab(librarySection: 'playlists')),

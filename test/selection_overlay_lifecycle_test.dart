@@ -30,9 +30,7 @@ Widget _app(ThemeData theme, GlobalKey<NavigatorState> navigator) {
 void main() {
   for (final muses in [false, true]) {
     final name = muses ? 'Muses' : 'Material';
-    final theme = muses
-        ? MusesTheme.build(Brightness.light)
-        : AppTheme.light();
+    final theme = muses ? MusesTheme.build(Brightness.light) : AppTheme.light();
 
     testWidgets('$name: leaving a collection removes its selection bar', (
       tester,

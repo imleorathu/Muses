@@ -370,10 +370,7 @@ void main() {
       expect(find.text(_title), findsNothing);
       expect(find.text('Edit Home'), findsOneWidget);
       // Material still has its Shortcuts, so Home is not empty there.
-      expect(
-        find.text('Home is empty'),
-        muses ? findsOneWidget : findsNothing,
-      );
+      expect(find.text('Home is empty'), muses ? findsOneWidget : findsNothing);
     });
 
     testWidgets('an empty Home with another app playing does not promise '

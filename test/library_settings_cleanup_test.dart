@@ -368,9 +368,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Find Moved Downloads reports errors ($muses)', (
-      tester,
-    ) async {
+    testWidgets('Find Moved Downloads reports errors ($muses)', (tester) async {
       await _mount(
         tester,
         muses: muses,

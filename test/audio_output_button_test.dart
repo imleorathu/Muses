@@ -220,9 +220,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           key: ValueKey(muses),
-          child: app(
-            theme: muses ? MusesTheme.build(Brightness.light) : null,
-          ),
+          child: app(theme: muses ? MusesTheme.build(Brightness.light) : null),
         ),
       );
       final rings = find.byType(OutputWavesGlyph);
@@ -250,9 +248,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           key: ValueKey(muses),
-          child: app(
-            theme: muses ? MusesTheme.build(Brightness.light) : null,
-          ),
+          child: app(theme: muses ? MusesTheme.build(Brightness.light) : null),
         ),
       );
       expect(find.byType(OutputWavesGlyph), findsOneWidget);

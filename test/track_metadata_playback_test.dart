@@ -266,9 +266,7 @@ void main() {
             musicPlayerControllerProvider.overrideWithValue(player),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.dark(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: TrackMetadataScreen(
@@ -309,9 +307,7 @@ void main() {
             musicPlayerControllerProvider.overrideWithValue(player),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.dark(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: TrackMetadataScreen(

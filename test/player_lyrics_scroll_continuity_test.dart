@@ -154,9 +154,7 @@ void main() {
       final preview = ValueNotifier<Duration?>(null);
       addTearDown(playback.close);
       addTearDown(preview.dispose);
-      final theme = muses
-          ? MusesTheme.build(Brightness.dark)
-          : AppTheme.dark();
+      final theme = muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark();
       const lyrics = ParsedLyrics(
         synced: true,
         wordSynced: false,
@@ -257,9 +255,7 @@ void main() {
       final preview = ValueNotifier<Duration?>(null);
       addTearDown(playback.close);
       addTearDown(preview.dispose);
-      final theme = muses
-          ? MusesTheme.build(Brightness.dark)
-          : AppTheme.dark();
+      final theme = muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark();
       var colorScheme = theme.colorScheme;
       var writers = 'Fixture writer';
       late StateSetter rebuildParent;
@@ -384,9 +380,7 @@ void main() {
     ) async {
       final preview = ValueNotifier<Duration?>(null);
       addTearDown(preview.dispose);
-      final theme = muses
-          ? MusesTheme.build(Brightness.dark)
-          : AppTheme.dark();
+      final theme = muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark();
       var direction = TextDirection.ltr;
       late StateSetter rebuildParent;
       const lyrics = ParsedLyrics(

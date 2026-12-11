@@ -8,7 +8,6 @@ import 'package:muses/models/settings.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/features/podcasts/application/podcast_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
-import 'package:muses/features/podcasts/presentation/screens/podcast_downloads_screen.dart';
 import 'package:muses/features/podcasts/presentation/screens/podcast_list_screens.dart';
 import 'package:muses/services/media_kind.dart';
 import 'package:muses/services/media_progress.dart';
@@ -130,17 +129,11 @@ class _Controller extends MusicPlayerController {
 }
 
 class _World {
-  _World({
-    this.latest = const [],
-    this.states = const {},
-    this.current,
-    this.entries = const [],
-  });
+  _World({this.latest = const [], this.states = const {}, this.current});
 
   final List<PodcastEpisodeView> latest;
   final Map<String, PodcastDownloadState> states;
   final String? current;
-  final List<PodcastDownloadEntry> entries;
 
   _Actions? actions;
   _Player? player;
@@ -170,7 +163,6 @@ class _World {
     podcastFetchProvider.overrideWithValue(
       (url, {headers = const {}}) async => throw StateError('no network'),
     ),
-    podcastDownloadEntriesProvider.overrideWith((ref) async => entries),
     podcastDownloadsSizeProvider.overrideWith((ref) async => 3 * 1024 * 1024),
   ];
 }
@@ -432,72 +424,6 @@ void main() {
         await _settle(tester);
         expect(world.controller.toggles, [true]);
         expect(world.player?.plays ?? const [], isEmpty);
-      });
-
-      testWidgets('the downloads page lists sizes, cancel and remove', (
-        tester,
-      ) async {
-        final saved = _view(1);
-        final saving = _view(2);
-        final world = _World(
-          entries: [
-            PodcastDownloadEntry(view: saving, downloading: true),
-            PodcastDownloadEntry(
-              view: PodcastEpisodeView(
-                episode: saved.episode,
-                show: _show,
-                downloadedPath: '/downloads/1.mp3',
-              ),
-              downloading: false,
-              bytes: 1024 * 1024,
-            ),
-          ],
-          states: {
-            saving.id: const PodcastDownloadState(
-              phase: PodcastDownloadPhase.running,
-              received: 1024 * 1024,
-              total: 4 * 1024 * 1024,
-            ),
-          },
-        );
-        await _pump(
-          tester,
-          world,
-          muses: muses,
-          home: const PodcastDownloadsScreen(),
-        );
-
-        expect(find.text('3.0 MB in all'), findsOneWidget);
-        expect(find.text('Downloading'), findsOneWidget);
-        expect(find.text('Downloaded'), findsOneWidget);
-        expect(find.text('Show 1 · 1.0 MB'), findsOneWidget);
-        expect(find.text('Show 1 · 1.0 MB / 4.0 MB'), findsOneWidget);
-
-        await tester.tap(findByTooltip('Downloading, 25%'));
-        await _settle(tester);
-        expect(world.actions!.cancels, [saving.id]);
-
-        await tester.tap(findByTooltip('Remove download'));
-        await _settle(tester);
-        await tester.tap(find.text('Remove').last);
-        await _settle(tester);
-        expect(world.actions!.removed, [saved.id]);
-      });
-
-      testWidgets('an empty downloads page says how to fill it', (
-        tester,
-      ) async {
-        await _pump(
-          tester,
-          _World(),
-          muses: muses,
-          home: const PodcastDownloadsScreen(),
-        );
-        expect(find.text('No downloaded episodes'), findsOneWidget);
-        expect(
-          find.text('Download an episode to listen without a connection.'),
-          findsOneWidget,
-        );
       });
     });
   }

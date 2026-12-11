@@ -91,9 +91,7 @@ void main() {
       expect(reads, 0);
     });
 
-    testWidgets('the popover counts failed downloads ($muses)', (
-      tester,
-    ) async {
+    testWidgets('the popover counts failed downloads ($muses)', (tester) async {
       Future<void> pump(List<DownloadItem> items) => tester.pumpWidget(
         ProviderScope(
           overrides: [

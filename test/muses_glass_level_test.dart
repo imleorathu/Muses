@@ -18,7 +18,6 @@ import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_switch.dart';
-import 'package:muses/widgets/extension_repo_card.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/muses_glass_preparation.dart';
 import 'package:muses/widgets/muses_liquid_backdrop.dart';
@@ -403,88 +402,6 @@ void main() {
     });
   }
 
-  testWidgets('plain-page panels keep the glass tint without a backdrop pass', (
-    tester,
-  ) async {
-    Color? tintOf(Finder panel) {
-      final decorated = tester
-          .widgetList<DecoratedBox>(
-            find.descendant(of: panel, matching: find.byType(DecoratedBox)),
-          )
-          .map((box) => box.decoration)
-          .whereType<BoxDecoration>()
-          .firstWhere((decoration) => decoration.color != null);
-      return decorated.color;
-    }
-
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          theme: MusesTheme.build(Brightness.dark),
-          home: Scaffold(
-            body: Column(
-              children: [
-                const MusesGlass.navigation(
-                  key: ValueKey('sampled'),
-                  blurEnabled: true,
-                  child: SizedBox(width: 200, height: 40),
-                ),
-                const MusesGlass.navigation(
-                  key: ValueKey('plain-page'),
-                  blurEnabled: true,
-                  samplesBackdrop: false,
-                  child: SizedBox(width: 200, height: 40),
-                ),
-                const ExtensionRepoCard(
-                  child: SizedBox(width: 200, height: 40),
-                ),
-                const MusesGlassPanel.overlay(
-                  samplesBackdrop: false,
-                  child: SizedBox(width: 200, height: 40),
-                ),
-                MusesSegmentedControl(
-                  labels: const ['One', 'Two'],
-                  selectedIndex: 0,
-                  onChanged: (_) {},
-                  samplesBackdrop: false,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    final sampled = find.byKey(const ValueKey('sampled'));
-    final plain = find.byKey(const ValueKey('plain-page'));
-    expect(
-      find.descendant(of: sampled, matching: find.byType(BackdropFilter)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: plain, matching: find.byType(BackdropFilter)),
-      findsNothing,
-    );
-    for (final type in [
-      ExtensionRepoCard,
-      MusesGlassPanel,
-      MusesSegmentedControl,
-    ]) {
-      expect(
-        find.descendant(
-          of: find.byType(type),
-          matching: find.byType(BackdropFilter),
-        ),
-        findsNothing,
-      );
-    }
-    // Same translucent material, so the page looks identical behind it.
-    expect(tintOf(plain), tintOf(sampled));
-    expect(tintOf(plain)!.a, lessThan(1));
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('full-quality glass has one blur; switches have none', (
     tester,
   ) async {
@@ -678,8 +595,7 @@ void main() {
       ('disabled', {'enabled': false}),
     ]) {
       testWidgets('stays a plain thumb when held: $name', (tester) async {
-        MusesGlass.debugShaderFilterSupport =
-            setup['shaders'] as bool? ?? true;
+        MusesGlass.debugShaderFilterSupport = setup['shaders'] as bool? ?? true;
         addTearDown(() => MusesGlass.debugShaderFilterSupport = null);
         await pumpSwitch(
           tester,

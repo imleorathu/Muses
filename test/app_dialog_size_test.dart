@@ -33,9 +33,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          theme: muses
-              ? MusesTheme.build(Brightness.light)
-              : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(

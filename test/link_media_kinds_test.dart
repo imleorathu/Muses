@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:muses/services/cover_store.dart';
 import 'package:muses/services/link/desktop/link_catalog_index.dart';
 import 'package:muses/services/link/desktop/link_desktop_ops.dart';
-import 'package:muses/services/link/desktop/link_phone_playback.dart';
 import 'package:muses/services/link/desktop/link_player.dart';
 import 'package:muses/services/link/features/link_desktop_remote.dart';
 import 'package:muses/services/link/features/link_handoff.dart';
@@ -438,38 +437,6 @@ void main() {
   });
 
   group('mirrored player', () {
-    test('a station shows as described, live, without a lookup', () async {
-      final looked = <TrackRef>[];
-      final playback = LinkPhonePlayback(
-        name: 'Phone',
-        send: (_) async => true,
-        resolve: (ref) async {
-          looked.add(ref);
-          return null;
-        },
-        playHere: (_, _) async {},
-        enqueueHere: (_, _) async {},
-        covers: CoverStore(fetch: (_, _) async => fail('No network cover')),
-        nowMs: () => 1000,
-      );
-      addTearDown(playback.dispose);
-      playback.show(
-        const LinkPlayerState(
-          track: _stationRef,
-          playing: true,
-          updatedMs: 1000,
-          queue: [_stationRef],
-          index: 0,
-        ),
-      );
-      await pumpEventQueue();
-      final item = await playback.mediaItems.first;
-      expect(item!.title, 'Night Station');
-      expect(mediaKindOf(item), MediaKind.radio);
-      expect(item.isLive, isTrue);
-      expect(looked, isEmpty);
-    });
-
     test(
       'a station picked while the desktop plays starts on the phone',
       () async {

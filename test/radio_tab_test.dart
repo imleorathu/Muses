@@ -83,10 +83,7 @@ void main() {
           ? find.byType(MusesSegmentedControl)
           : find.byType(TabBar);
       expect(switcher, findsOneWidget);
-      expect(
-        find.byType(muses ? TabBar : MusesSegmentedControl),
-        findsNothing,
-      );
+      expect(find.byType(muses ? TabBar : MusesSegmentedControl), findsNothing);
       expect(find.text(l10n.navRadio), findsWidgets);
       expect(find.text('station 0'), findsOneWidget);
 

@@ -126,7 +126,9 @@ void main() {
     const connectivity = MethodChannel(
       'dev.fluttercommunity.plus/connectivity_status',
     );
-    const progress = MethodChannel('com.musesapp.muses/download_progress_stream');
+    const progress = MethodChannel(
+      'com.musesapp.muses/download_progress_stream',
+    );
     messenger.setMockMethodCallHandler(paths, (_) async => root.path);
     messenger.setMockMethodCallHandler(connectivity, (_) async => null);
     messenger.setMockMethodCallHandler(progress, (_) async => null);

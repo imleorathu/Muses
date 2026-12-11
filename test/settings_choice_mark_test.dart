@@ -16,9 +16,7 @@ void main() {
         '($style)', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: muses
-              ? MusesTheme.build(Brightness.light)
-              : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
           home: Scaffold(
             body: SettingsGroup(
               children: [

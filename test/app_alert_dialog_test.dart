@@ -140,10 +140,7 @@ void main() {
           find.byType(MusesGlassPanel),
           muses ? findsOneWidget : findsNothing,
         );
-        expect(
-          find.byType(AlertDialog),
-          muses ? findsNothing : findsOneWidget,
-        );
+        expect(find.byType(AlertDialog), muses ? findsNothing : findsOneWidget);
         if (muses) {
           final remove = find.widgetWithText(CupertinoButton, 'Remove');
           final cancel = find.widgetWithText(CupertinoButton, 'Cancel');

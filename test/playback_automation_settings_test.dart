@@ -243,9 +243,7 @@ void main() {
       );
     });
 
-    testWidgets('Compact player is a Material option ($muses)', (
-      tester,
-    ) async {
+    testWidgets('Compact player is a Material option ($muses)', (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;

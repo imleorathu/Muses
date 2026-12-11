@@ -394,9 +394,7 @@ void main() {
       anchor: const Rect.fromLTWH(330, 144, 44, 44),
       onResult: (_) {},
     );
-    final originalHeight = tester
-        .getSize(find.byType(MusesContextMenu))
-        .height;
+    final originalHeight = tester.getSize(find.byType(MusesContextMenu)).height;
     await tester.pumpWidget(const SizedBox());
     await openMenu(
       tester,

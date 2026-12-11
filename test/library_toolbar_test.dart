@@ -35,8 +35,7 @@ import 'package:muses/widgets/app_search_field.dart';
 import 'package:muses/widgets/desktop/desktop_album_grid.dart';
 import 'package:muses/widgets/animated_library_sliver_grid.dart';
 import 'package:muses/widgets/library_directory_view.dart';
-import 'package:muses/widgets/settings_form_choice.dart'
-    show SettingsFormPopUp;
+import 'package:muses/widgets/settings_form_choice.dart' show SettingsFormPopUp;
 import 'package:muses/widgets/song_row_tap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
@@ -1408,51 +1407,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'a Muses computer keeps Loved with the playlists, not on Songs',
-    (tester) async {
-      final now = DateTime(2026);
-      final loved = [
-        CollectionTrackEntry(
-          key: 'example:1',
-          addedAt: now,
-          track: Track(
-            id: 'example:1',
-            name: 'Loved song',
-            artistName: 'Example Artist',
-            albumName: 'Example Album',
-            duration: 180,
-            source: 'example',
-          ),
+  testWidgets('a Muses computer keeps Loved with the playlists, not on Songs', (
+    tester,
+  ) async {
+    final now = DateTime(2026);
+    final loved = [
+      CollectionTrackEntry(
+        key: 'example:1',
+        addedAt: now,
+        track: Track(
+          id: 'example:1',
+          name: 'Loved song',
+          artistName: 'Example Artist',
+          albumName: 'Example Album',
+          duration: 180,
+          source: 'example',
         ),
-      ];
-      await pumpLibrary(
-        tester,
-        desktop: true,
-        muses: true,
-        librarySection: 'playlists',
-        loved: loved,
-      );
-      final l10n = l10nOf(tester);
-      expect(
-        find.byKey(const ValueKey('plgrid_special_loved')),
-        findsOneWidget,
-      );
-      expect(find.text(l10n.collectionLoved), findsOneWidget);
+      ),
+    ];
+    await pumpLibrary(
+      tester,
+      desktop: true,
+      muses: true,
+      librarySection: 'playlists',
+      loved: loved,
+    );
+    final l10n = l10nOf(tester);
+    expect(find.byKey(const ValueKey('plgrid_special_loved')), findsOneWidget);
+    expect(find.text(l10n.collectionLoved), findsOneWidget);
 
-      await tester.pumpWidget(const SizedBox());
-      await pumpLibrary(
-        tester,
-        desktop: true,
-        muses: true,
-        librarySection: 'songs',
-        loved: loved,
-      );
-      // The Songs table lists songs alone.
-      expect(find.text(l10n.collectionLoved), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    await tester.pumpWidget(const SizedBox());
+    await pumpLibrary(
+      tester,
+      desktop: true,
+      muses: true,
+      librarySection: 'songs',
+      loved: loved,
+    );
+    // The Songs table lists songs alone.
+    expect(find.text(l10n.collectionLoved), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Material counts Loved with the playlists it leads', (
     tester,

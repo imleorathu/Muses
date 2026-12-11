@@ -136,56 +136,55 @@ void main() {
     );
   }
 
-  testWidgets(
-    'a Muses computer lists dates as quiet rows without date chips',
-    (tester) async {
-      debugDesktopPlatformOverride = true;
-      addTearDown(() => debugDesktopPlatformOverride = null);
-      tester.view.physicalSize = const Size(1200, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        app(
-          ArtistConcertsScreen(
-            artistName: 'Example Artist',
-            concerts: ArtistConcert.parseList([
-              event(),
-              {...event(id: 'event-2'), 'venue': ''},
-            ]),
-          ),
+  testWidgets('a Muses computer lists dates as quiet rows without date chips', (
+    tester,
+  ) async {
+    debugDesktopPlatformOverride = true;
+    addTearDown(() => debugDesktopPlatformOverride = null);
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        ArtistConcertsScreen(
+          artistName: 'Example Artist',
+          concerts: ArtistConcert.parseList([
+            event(),
+            {...event(id: 'event-2'), 'venue': ''},
+          ]),
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(DesktopArtistHeader), findsOneWidget);
-      expect(find.text('Upcoming Concerts'), findsOneWidget);
-      // No separate heading and no month-over-day chip.
-      expect(find.text('All Upcoming Concerts'), findsNothing);
-      expect(find.text('6'), findsNothing);
-      final venue = tester.widget<Text>(find.text('Example Hall'));
-      expect(venue.style?.fontSize, 13);
-      final city = tester.widget<Text>(find.text('Example City, Region').first);
-      expect(city.style?.fontSize, 11);
-      // A concert without a venue names its place alone.
-      expect(find.text('Example City, Region'), findsNWidgets(2));
-      expect(find.textContaining('21:00'), findsNWidgets(2));
-      expect(
-        find.descendant(
-          of: find.byType(SliverList),
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Container &&
-                widget.decoration is BoxDecoration &&
-                (widget.decoration! as BoxDecoration).color != null,
-          ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(DesktopArtistHeader), findsOneWidget);
+    expect(find.text('Upcoming Concerts'), findsOneWidget);
+    // No separate heading and no month-over-day chip.
+    expect(find.text('All Upcoming Concerts'), findsNothing);
+    expect(find.text('6'), findsNothing);
+    final venue = tester.widget<Text>(find.text('Example Hall'));
+    expect(venue.style?.fontSize, 13);
+    final city = tester.widget<Text>(find.text('Example City, Region').first);
+    expect(city.style?.fontSize, 11);
+    // A concert without a venue names its place alone.
+    expect(find.text('Example City, Region'), findsNWidgets(2));
+    expect(find.textContaining('21:00'), findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(SliverList),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Container &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration! as BoxDecoration).color != null,
         ),
-        findsNothing,
-      );
-      await tester.tap(find.text('Example Hall'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ConcertDetailScreen), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+      ),
+      findsNothing,
+    );
+    await tester.tap(find.text('Example Hall'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ConcertDetailScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('artist without concerts has no badge', (tester) async {
     await tester.pumpWidget(

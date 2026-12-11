@@ -578,9 +578,7 @@ void main() {
 
   for (final muses in [true, false]) {
     final style = muses ? 'Muses' : 'Material';
-    final theme = muses
-        ? MusesTheme.build(Brightness.dark)
-        : AppTheme.light();
+    final theme = muses ? MusesTheme.build(Brightness.dark) : AppTheme.light();
     // An offline copy names its source without loading the network storage
     // singleton, which would stay tied to this test's fake clock.
     MediaItem streamed() => item('first').copyWith(
@@ -1132,9 +1130,7 @@ void main() {
         );
         expect(
           tester
-              .widget<MusesPlayerBackground>(
-                find.byType(MusesPlayerBackground),
-              )
+              .widget<MusesPlayerBackground>(find.byType(MusesPlayerBackground))
               .artwork,
           isNotNull,
         );
@@ -1664,8 +1660,7 @@ void main() {
     tester,
   ) async {
     // The sample's own result is driven below instead.
-    MusesArtworkContrast.debugReadback = (_, _) =>
-        Completer<ui.Image>().future;
+    MusesArtworkContrast.debugReadback = (_, _) => Completer<ui.Image>().future;
     addTearDown(() => MusesArtworkContrast.debugReadback = null);
     await pumpNowPlaying(
       tester,
@@ -1726,8 +1721,7 @@ void main() {
 
   testWidgets('a cover read before opens with its layer', (tester) async {
     // The sample's own result is driven below instead.
-    MusesArtworkContrast.debugReadback = (_, _) =>
-        Completer<ui.Image>().future;
+    MusesArtworkContrast.debugReadback = (_, _) => Completer<ui.Image>().future;
     addTearDown(() => MusesArtworkContrast.debugReadback = null);
     final song = item(
       'first',
@@ -3752,42 +3746,41 @@ void main() {
     );
   }
 
-  testWidgets(
-    'Muses panel switch moves built panels without rebuilding them',
-    (tester) async {
-      await pumpNowPlaying(
-        tester,
-        theme: MusesTheme.build(Brightness.dark),
-        size: const Size(393, 852),
-      );
-      mediaItems.add(item('many'));
-      await settlePlayer(tester);
+  testWidgets('Muses panel switch moves built panels without rebuilding them', (
+    tester,
+  ) async {
+    await pumpNowPlaying(
+      tester,
+      theme: MusesTheme.build(Brightness.dark),
+      size: const Size(393, 852),
+    );
+    mediaItems.add(item('many'));
+    await settlePlayer(tester);
 
-      Future<Set<Widget>> switchFrames(IconData icon, Type panel) async {
-        await tester.tap(findAppIcon(icon));
-        final instances = <Widget>{};
-        for (var frame = 0; frame < 24; frame++) {
-          await tester.pump(const Duration(milliseconds: 16));
-          await completeLyrics(tester);
-          final found = find.byType(panel);
-          if (found.evaluate().isNotEmpty) instances.add(tester.widget(found));
-        }
-        await settlePlayer(tester);
-        return instances;
+    Future<Set<Widget>> switchFrames(IconData icon, Type panel) async {
+      await tester.tap(findAppIcon(icon));
+      final instances = <Widget>{};
+      for (var frame = 0; frame < 24; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        await completeLyrics(tester);
+        final found = find.byType(panel);
+        if (found.evaluate().isNotEmpty) instances.add(tester.widget(found));
       }
+      await settlePlayer(tester);
+      return instances;
+    }
 
-      expect(
-        await switchFrames(CupertinoIcons.quote_bubble, PlayerLyricsSection),
-        hasLength(1),
-      );
-      expect(
-        await switchFrames(CupertinoIcons.list_bullet, MusesPlayerQueue),
-        hasLength(1),
-      );
-      await tester.pumpWidget(const SizedBox());
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(
+      await switchFrames(CupertinoIcons.quote_bubble, PlayerLyricsSection),
+      hasLength(1),
+    );
+    expect(
+      await switchFrames(CupertinoIcons.list_bullet, MusesPlayerQueue),
+      hasLength(1),
+    );
+    await tester.pumpWidget(const SizedBox());
+    expect(tester.takeException(), isNull);
+  });
 
   for (final landscape in [false, true]) {
     testWidgets(
@@ -4215,10 +4208,7 @@ void main() {
     final elapsed = find.byKey(const ValueKey('elapsed:first'));
     final remaining = find.byKey(const ValueKey('remaining:first'));
     void expectTimes(int elapsedSeconds, int remainingSeconds) {
-      expect(
-        tester.widget<MusesPlaybackTime>(elapsed).seconds,
-        elapsedSeconds,
-      );
+      expect(tester.widget<MusesPlaybackTime>(elapsed).seconds, elapsedSeconds);
       expect(
         tester.widget<MusesPlaybackTime>(remaining).seconds,
         remainingSeconds,

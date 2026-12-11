@@ -60,9 +60,7 @@ void main() {
           ...linkHostOverrides(backend: backend, player: FakeLinkPlayer()),
         ],
         child: MaterialApp(
-          theme: muses
-              ? MusesTheme.build(Brightness.light)
-              : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           // Pushed over a root page, as in the app, so a stray pop shows.

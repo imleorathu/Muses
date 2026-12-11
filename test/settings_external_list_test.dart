@@ -121,11 +121,7 @@ void main() {
     testWidgets('$style: the player row brings the built-in player back', (
       tester,
     ) async {
-      final container = await _pump(
-        tester,
-        settings: _external,
-        muses: muses,
-      );
+      final container = await _pump(tester, settings: _external, muses: muses);
       final l10n = _l10n(tester);
 
       await tester.tap(find.byKey(_playerRow));

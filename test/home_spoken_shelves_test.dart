@@ -332,10 +332,7 @@ void main() {
     testWidgets('they stay away while the Radio tab is off ($style)', (
       tester,
     ) async {
-      await _open(
-        tester,
-        _home(muses: muses, played: _Played(), radio: false),
-      );
+      await _open(tester, _home(muses: muses, played: _Played(), radio: false));
       expect(find.text('Pick up where you left off'), findsNothing);
       expect(find.text('New episodes'), findsNothing);
       expect(find.text('Your stations'), findsNothing);

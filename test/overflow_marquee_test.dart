@@ -539,9 +539,7 @@ void main() {
                 backdropBlurEnabledProvider.overrideWithValue(false),
               ],
               child: MaterialApp(
-                theme: muses
-                    ? MusesTheme.build(Brightness.light)
-                    : ThemeData(),
+                theme: muses ? MusesTheme.build(Brightness.light) : ThemeData(),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 home: Scaffold(

@@ -81,14 +81,8 @@ void main() {
     expect(peak(MusesMotion.glassMorph), inExclusiveRange(1.01, 1.04));
     // Most of the way early: a spring is not a slow ease.
     expect(MusesMotion.standard.curve.transform(0.5), greaterThan(0.9));
-    expect(
-      MusesMotion.fast.duration,
-      lessThan(MusesMotion.standard.duration),
-    );
-    expect(
-      MusesMotion.standard.duration,
-      lessThan(MusesMotion.slow.duration),
-    );
+    expect(MusesMotion.fast.duration, lessThan(MusesMotion.standard.duration));
+    expect(MusesMotion.standard.duration, lessThan(MusesMotion.slow.duration));
   });
 
   const eased = AppMotionSpec(Duration(milliseconds: 250), Curves.easeOutCubic);
@@ -381,11 +375,7 @@ void main() {
       same(MusesMotion.snappy),
     );
     expect(
-      await resolve(
-        tester,
-        theme: AppTheme.light(),
-        muses: MusesMotion.snappy,
-      ),
+      await resolve(tester, theme: AppTheme.light(), muses: MusesMotion.snappy),
       isNot(same(MusesMotion.snappy)),
     );
   });

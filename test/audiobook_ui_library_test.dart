@@ -491,10 +491,7 @@ void main() {
     expect(find.text('No books match your search'), findsOneWidget);
   });
 
-  _forBothStyles('the scan shows a quiet progress line', (
-    tester,
-    muses,
-  ) async {
+  _forBothStyles('the scan shows a quiet progress line', (tester, muses) async {
     final harness = await _pump(
       tester,
       muses: muses,

@@ -319,10 +319,7 @@ void main() {
           // Sample below the icons once the growing circles are large enough to
           // expose their backdrop; the page stripes must stay blurred while moving.
           await tester.pump(const Duration(milliseconds: 95));
-          for (final key in [
-            'muses-compact-leading',
-            'muses-compact-search',
-          ]) {
+          for (final key in ['muses-compact-leading', 'muses-compact-search']) {
             final center = tester.getCenter(find.byKey(ValueKey(key)));
             // Just under the icon: a fast circle is squashed along its travel.
             await expectBlur(

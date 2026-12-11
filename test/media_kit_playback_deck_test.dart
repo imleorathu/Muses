@@ -547,9 +547,7 @@ void main() {
       playbackPitch.value = const PlaybackPitch(semitones: 12);
       await _settle();
       expect(
-        engine.filterWrites.where(
-          (call) => call[2].startsWith('@muses_probe'),
-        ),
+        engine.filterWrites.where((call) => call[2].startsWith('@muses_probe')),
         [
           ['set', 'af', '@muses_probe:lavfi-rubberband'],
         ],

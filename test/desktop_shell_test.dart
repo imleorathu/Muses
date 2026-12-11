@@ -285,9 +285,7 @@ void main() {
           playerMode: playerMode,
         ),
         child: MaterialApp(
-          theme: muses
-              ? MusesTheme.build(Brightness.light)
-              : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(

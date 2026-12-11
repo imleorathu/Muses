@@ -20,9 +20,7 @@ void main() {
       testWidgets('$style titles fade through without overlapping '
           '(reduced motion: $reducedMotion)', (tester) async {
         Widget app(String title) => MaterialApp(
-          theme: muses
-              ? MusesTheme.build(Brightness.light)
-              : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
           home: MediaQuery(
             data: MediaQueryData(disableAnimations: reducedMotion),
             child: Center(

@@ -6,8 +6,7 @@ import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/editorial_notes.dart';
 import 'package:muses/widgets/album_description.dart';
-import 'package:muses/widgets/album_detail_header.dart'
-    show HeaderCircleButton;
+import 'package:muses/widgets/album_detail_header.dart' show HeaderCircleButton;
 import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopTextAction;
 import 'package:muses/widgets/desktop/desktop_push_button.dart';

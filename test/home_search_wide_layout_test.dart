@@ -137,9 +137,7 @@ void main() {
     });
   }
 
-  testWidgets('Muses All view opens with Search Results cards', (
-    tester,
-  ) async {
+  testWidgets('Muses All view opens with Search Results cards', (tester) async {
     await pumpSearchFixture(
       tester,
       size: const Size(1000, 1800),

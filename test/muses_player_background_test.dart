@@ -392,10 +392,7 @@ void main() {
       textDirection: TextDirection.ltr,
       child: side(
         overlay,
-        MusesPlayerBackground(
-          artUri: null,
-          artwork: artwork ? _artwork : null,
-        ),
+        MusesPlayerBackground(artUri: null, artwork: artwork ? _artwork : null),
       ),
     );
     final fade = find.descendant(

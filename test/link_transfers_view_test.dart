@@ -407,12 +407,7 @@ void main() {
 
     testWidgets('$style: stops an active transfer', (tester) async {
       final cancelled = <String>[];
-      await _pump(
-        tester,
-        muses: muses,
-        transfers: _all,
-        cancelled: cancelled,
-      );
+      await _pump(tester, muses: muses, transfers: _all, cancelled: cancelled);
       await tester.tap(
         find.descendant(
           of: _tile('Receiving 5 songs from Studio'),

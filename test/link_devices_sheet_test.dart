@@ -1168,9 +1168,7 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
 
         expect(find.byType(LinkDevicesSheet), findsNothing);
-        final message = find.text(
-          'Update Muses on Studio PC to play together',
-        );
+        final message = find.text('Update Muses on Studio PC to play together');
         expect(message, findsOneWidget);
         // The message wears the style's own chrome.
         expect(

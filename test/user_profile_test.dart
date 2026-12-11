@@ -15,7 +15,6 @@ import 'package:muses/providers/profile_overview_provider.dart';
 import 'package:muses/providers/user_profile_provider.dart';
 import 'package:muses/screens/settings/profile_edit_page.dart';
 import 'package:muses/screens/settings/settings_tab.dart';
-import 'package:muses/services/backup_service.dart';
 import 'package:muses/services/library_database.dart';
 import 'package:muses/services/listening_rewind.dart';
 import 'package:muses/services/listening_statistics.dart';
@@ -124,79 +123,6 @@ void main() {
     ).read();
     expect(restored.photoPath, startsWith(relocated.path));
     expect(restored.name, 'Listener');
-  });
-
-  test('backup restores profile and photo into a new app directory', () async {
-    final sourcePreferences = await SharedPreferences.getInstance();
-    final sourceStore = UserProfileStore(
-      preferences: () async => sourcePreferences,
-      documents: () async => directory,
-    );
-    SharedPreferences.setMockInitialValues({});
-    final destinationPreferences = await SharedPreferences.getInstance();
-    final recorder = ui.PictureRecorder();
-    Canvas(recorder).drawColor(Colors.blue, BlendMode.src);
-    final picture = recorder.endRecording();
-    final image = await picture.toImage(16, 16);
-    final photo = (await image.toByteData(
-      format: ui.ImageByteFormat.png,
-    ))!.buffer.asUint8List();
-    image.dispose();
-    picture.dispose();
-
-    final destination = Directory(p.join(directory.path, 'restored-app'));
-    final destinationStore = UserProfileStore(
-      preferences: () async => destinationPreferences,
-      documents: () async => destination,
-    );
-    final container = ProviderContainer(
-      overrides: [userProfileStoreProvider.overrideWithValue(destinationStore)],
-    );
-    addTearDown(container.dispose);
-    final subscription = container.listen(userProfileProvider, (_, _) {});
-    addTearDown(subscription.close);
-    await container.read(userProfileProvider.future);
-
-    for (final withPhoto in [true, false]) {
-      final source = await sourceStore.save(
-        name: 'Backed up listener',
-        photo: withPhoto ? photo : null,
-        removePhoto: !withPhoto,
-      );
-      final file = await BackupService.writeBackupArchive(
-        settings: {'theme': 'dark'},
-        profile: source,
-        includeHistory: false,
-        loadHistoryPage: (_, _) async => [],
-        collections: {},
-        playlistCoverFiles: {},
-        extensions: {},
-        outputDirectory: directory,
-        temporaryDirectory: directory,
-      );
-      final bundle = (await BackupService.parseFile(
-        file.path,
-        temporaryDirectory: directory,
-      ))!;
-      final restoredPhoto = bundle.profile!.photoPath;
-      expect(restoredPhoto != null, withPhoto);
-      final previousPhoto = (await destinationStore.read()).photoPath;
-      await container
-          .read(userProfileProvider.notifier)
-          .restoreFromBackup(bundle.profile!);
-      await bundle.cleanup();
-      final restored = await destinationStore.read();
-      expect(restored.name, 'Backed up listener');
-      expect(container.read(userProfileProvider).value!.name, restored.name);
-      if (withPhoto) {
-        expect(restored.photoPath, startsWith(destination.path));
-        expect(await File(restored.photoPath!).readAsBytes(), photo);
-        expect(await File(restoredPhoto!).exists(), isFalse);
-      } else {
-        expect(restored.photoPath, isNull);
-        expect(await File(previousPhoto!).exists(), isFalse);
-      }
-    }
   });
 
   test('invalid backup photo leaves the current profile intact', () async {

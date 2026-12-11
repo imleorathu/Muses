@@ -199,9 +199,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.light(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: DesktopMiniPlayer(

@@ -938,9 +938,7 @@ void main() {
             trackProvider.overrideWith(() => search),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.dark(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const _Tabs(),
@@ -1234,9 +1232,7 @@ void main() {
             trackProvider.overrideWith(_Search.new),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.dark(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const HomeTab(mode: HomeTabMode.search),
@@ -1435,9 +1431,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Muses desktop Search says when its feed failed', (
-    tester,
-  ) async {
+  testWidgets('Muses desktop Search says when its feed failed', (tester) async {
     debugDesktopPlatformOverride = true;
     addTearDown(() => debugDesktopPlatformOverride = null);
     tester.view.physicalSize = const Size(1280, 800);

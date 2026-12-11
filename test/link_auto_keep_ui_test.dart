@@ -129,12 +129,7 @@ void main() {
     ]) {
       testWidgets('keeps ${mode.name} on this phone from its menu '
           '(Muses: $muses)', (tester) async {
-        await open(
-          tester,
-          muses: muses,
-          mode: mode,
-          client: FakeLinkClient(),
-        );
+        await open(tester, muses: muses, mode: mode, client: FakeLinkClient());
         expect(find.text('Kept on this phone'), findsNothing);
 
         await openMenu(tester);
@@ -175,11 +170,7 @@ void main() {
     testWidgets('no keep entry without a paired computer (Muses: $muses)', (
       tester,
     ) async {
-      await open(
-        tester,
-        muses: muses,
-        mode: LibraryTracksFolderMode.playlist,
-      );
+      await open(tester, muses: muses, mode: LibraryTracksFolderMode.playlist);
       await openMenu(tester);
       expect(find.text('Export as M3U8'), findsOneWidget);
       expect(find.text('Keep on this phone'), findsNothing);

@@ -212,10 +212,7 @@ void main() {
       );
       expect(find.text('No results'), findsOneWidget);
       // Muses on a computer says it in a gray line, no illustration.
-      expect(
-        find.byType(AppShapeBadge),
-        muses ? findsNothing : findsOneWidget,
-      );
+      expect(find.byType(AppShapeBadge), muses ? findsNothing : findsOneWidget);
       if (muses) expect(_fontSize(tester, 'No results'), 15);
       expect(tester.takeException(), isNull);
     });

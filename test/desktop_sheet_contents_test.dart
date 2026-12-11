@@ -568,9 +568,7 @@ void main() {
 
   group('create playlist', () {
     for (final muses in [true, false]) {
-      testWidgets('Muses=$muses offers the same three sources', (
-        tester,
-      ) async {
+      testWidgets('Muses=$muses offers the same three sources', (tester) async {
         await _pump(
           tester,
           muses: muses,

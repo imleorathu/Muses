@@ -221,9 +221,7 @@ void main() {
 
   for (final muses in [false, true]) {
     testWidgets('a station shows three artists in circles, its name and '
-        '"Radio Station", and opens as a mix (Muses: $muses)', (
-      tester,
-    ) async {
+        '"Radio Station", and opens as a mix (Muses: $muses)', (tester) async {
       debugDesktopPlatformOverride = false;
       addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = const Size(390, 844);

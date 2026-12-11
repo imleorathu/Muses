@@ -359,9 +359,7 @@ void main() {
             systemVolumeProvider.overrideWith((ref) => Stream.value(0.5)),
           ],
           child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.dark(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(

@@ -117,9 +117,7 @@ void main() {
     }
   });
 
-  testWidgets('only a lossless tier in Muses carries the mark', (
-    tester,
-  ) async {
+  testWidgets('only a lossless tier in Muses carries the mark', (tester) async {
     for (final (file, muses) in const [(opus, true), (hiRes, false)]) {
       await pumpControls(
         tester,

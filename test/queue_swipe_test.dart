@@ -91,9 +91,7 @@ void main() {
           playerUiEnabledProvider.overrideWith((ref) => true),
         ],
         child: MaterialApp(
-          theme: muses
-              ? MusesTheme.build(Brightness.light)
-              : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           // The app's messenger: a new confirmation replaces the last one.

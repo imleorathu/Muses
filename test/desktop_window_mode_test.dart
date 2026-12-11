@@ -243,9 +243,7 @@ void main() {
         ],
         child: MaterialApp(
           navigatorKey: navigatorKey,
-          theme: muses
-              ? MusesTheme.build(Brightness.light)
-              : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => shortcuts
@@ -263,11 +261,7 @@ void main() {
       'window mode changes preserve mounted content and text (Muses: $muses)',
       (tester) async {
         var mounts = 0;
-        await pumpApp(
-          tester,
-          muses: muses,
-          home: _MountProbe(() => mounts++),
-        );
+        await pumpApp(tester, muses: muses, home: _MountProbe(() => mounts++));
         await tester.enterText(find.byType(TextField), 'kept text');
         for (final mode in [
           DesktopWindowMode.borderless,

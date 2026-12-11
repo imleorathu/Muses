@@ -130,10 +130,7 @@ void main() {
             container: container,
             child: MaterialApp(
               theme: muses
-                  ? MusesTheme.build(
-                      Brightness.dark,
-                      accent: MusesAccent.blue,
-                    )
+                  ? MusesTheme.build(Brightness.dark, accent: MusesAccent.blue)
                   : AppTheme.light(seedColor: Colors.blue),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,

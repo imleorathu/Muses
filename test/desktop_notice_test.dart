@@ -81,9 +81,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a Muses computer says a failure without a card', (
-    tester,
-  ) async {
+  testWidgets('a Muses computer says a failure without a card', (tester) async {
     var retried = 0;
     await _pump(
       tester,

@@ -366,8 +366,7 @@ void main() {
         );
         for (
           var attempt = 0;
-          tester.widget<MusesLiquidBackdrop>(lens).progress < 1 &&
-              attempt < 20;
+          tester.widget<MusesLiquidBackdrop>(lens).progress < 1 && attempt < 20;
           attempt++
         ) {
           await wait(100);

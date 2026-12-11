@@ -599,9 +599,7 @@ void main() {
             theme: MusesTheme.build(brightness),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: MusesLibraryScreen(onOpenSection: opened.add),
-            ),
+            home: Scaffold(body: MusesLibraryScreen(onOpenSection: opened.add)),
           ),
         ),
       );

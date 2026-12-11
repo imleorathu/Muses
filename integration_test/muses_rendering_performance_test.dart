@@ -149,8 +149,7 @@ void main() {
           'focused': focused,
           'tracks': 2000,
           'unique_local_covers': fixture.covers.length,
-          'scope':
-              'production Muses chrome and MiniPlayer over a fixture grid',
+          'scope': 'production Muses chrome and MiniPlayer over a fixture grid',
         },
       );
     });

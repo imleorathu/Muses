@@ -208,10 +208,7 @@ void main() {
     });
 
     test('does not pass a relative path to the native picker', () async {
-      expect(
-        await resolveDesktopPickerInitialDirectory('Music/Muses'),
-        isNull,
-      );
+      expect(await resolveDesktopPickerInitialDirectory('Music/Muses'), isNull);
     });
   });
 

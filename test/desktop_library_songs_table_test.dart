@@ -35,8 +35,7 @@ import 'package:muses/widgets/desktop/desktop_table_columns.dart';
 import 'package:muses/widgets/desktop/track_table.dart';
 import 'package:muses/widgets/library_track_selection_bar.dart';
 import 'package:muses/widgets/muses_context_menu.dart';
-import 'package:muses/widgets/settings_form_choice.dart'
-    show SettingsFormPopUp;
+import 'package:muses/widgets/settings_form_choice.dart' show SettingsFormPopUp;
 import 'package:muses/widgets/song_row_tap.dart';
 import 'package:muses/widgets/track_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -291,9 +290,7 @@ void main() {
           librarySongTapPlaysProvider.overrideWithValue(tapPlays ?? true),
         ],
         child: MaterialApp(
-          theme: muses
-              ? MusesTheme.build(Brightness.light)
-              : AppTheme.light(),
+          theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           // Muses opens Songs as a section page from its Library root.
@@ -812,12 +809,7 @@ void main() {
       tester,
     ) async {
       final playback = _Playback();
-      await pumpLibrary(
-        tester,
-        desktop: true,
-        muses: true,
-        playback: playback,
-      );
+      await pumpLibrary(tester, desktop: true, muses: true, playback: playback);
       final scheme = schemeOf(tester);
 
       await click(tester, find.text('Alpha'));
@@ -1138,28 +1130,27 @@ void main() {
     }
   }
 
-  testWidgets(
-    'switching from Muses to Material keeps playlist songs visible',
-    (tester) async {
-      await pumpLibrary(
-        tester,
-        desktop: false,
-        muses: true,
-        root: true,
-        withPlaylistTracks: true,
-      );
-      expect(find.byType(MusesLibraryScreen), findsOneWidget);
-      await pumpLibrary(
-        tester,
-        desktop: false,
-        viewMode: 'grid',
-        withPlaylistTracks: true,
-      );
-      expect(find.byType(MusesLibraryScreen), findsNothing);
-      expect(find.text('2 tracks'), findsOneWidget);
-      expect(find.text('Alpha'), findsOneWidget);
-      expect(find.text('Bravo'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('switching from Muses to Material keeps playlist songs visible', (
+    tester,
+  ) async {
+    await pumpLibrary(
+      tester,
+      desktop: false,
+      muses: true,
+      root: true,
+      withPlaylistTracks: true,
+    );
+    expect(find.byType(MusesLibraryScreen), findsOneWidget);
+    await pumpLibrary(
+      tester,
+      desktop: false,
+      viewMode: 'grid',
+      withPlaylistTracks: true,
+    );
+    expect(find.byType(MusesLibraryScreen), findsNothing);
+    expect(find.text('2 tracks'), findsOneWidget);
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Bravo'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

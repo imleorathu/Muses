@@ -68,9 +68,7 @@ void main() {
   }
 
   for (final muses in [false, true]) {
-    testWidgets('internal music bypasses Files (Muses=$muses)', (
-      tester,
-    ) async {
+    testWidgets('internal music bypasses Files (Muses=$muses)', (tester) async {
       final music = File('${documents.path}/Muses/example.flac');
       music.parent.createSync(recursive: true);
       music.writeAsBytesSync([1, 2, 3]);

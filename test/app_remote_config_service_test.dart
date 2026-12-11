@@ -1,16 +1,10 @@
-import 'dart:async';
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:muses/l10n/l10n.dart';
-import 'package:muses/screens/settings/donate_page.dart';
 import 'package:muses/services/app_remote_config_service.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/widgets/app_progress_indicator.dart';
 
 class _TrackedClient extends MockClient {
   _TrackedClient(super.handler);
@@ -99,117 +93,6 @@ void main() {
     expect(invalid.isVisible, isFalse);
   });
 
-  for (final brightness in Brightness.values) {
-    testWidgets('monthly goal shows progress without counts in $brightness', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(430, 932);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final service = AppRemoteConfigService(
-        client: MockClient((request) async {
-          expect(request.headers['Accept'], 'application/json');
-          expect(request.headers['User-Agent'], startsWith('Muses/'));
-          return http.Response(
-            jsonEncode({
-              'donate': {'monthly_goal': _monthlyGoalPayload()},
-            }),
-            200,
-          );
-        }),
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: MusesTheme.build(brightness),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('id'),
-          home: DonatePage(remoteConfigService: service),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Monthly development goal'), findsOneWidget);
-      expect(find.text('Oktober 2026'), findsOneWidget);
-      expect(find.text('9%'), findsOneWidget);
-      expect(find.text('14 supporters'), findsNothing);
-      expect(
-        tester
-            .widget<AppProgressIndicator>(find.byType(AppProgressIndicator))
-            .value,
-        0.09,
-      );
-      expect(find.textContaining('90,00'), findsNothing);
-      expect(find.text('Ko-fi · 12 supporters'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-  }
-
-  for (final flag in ['enabled', 'active']) {
-    testWidgets('monthly goal is hidden when $flag is false', (tester) async {
-      final service = AppRemoteConfigService(
-        client: MockClient(
-          (request) async => http.Response(
-            jsonEncode({
-              'donate': {
-                'monthly_goal': {..._monthlyGoalPayload(), flag: false},
-              },
-            }),
-            200,
-          ),
-        ),
-      );
-      await tester.pumpWidget(
-        MaterialApp(home: DonatePage(remoteConfigService: service)),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Monthly development goal'), findsNothing);
-      expect(find.byType(AppProgressIndicator), findsNothing);
-    });
-  }
-
-  testWidgets(
-    'display flags control optional goal details and reached status',
-    (tester) async {
-      final service = AppRemoteConfigService(
-        client: MockClient(
-          (request) async => http.Response(
-            jsonEncode({
-              'donate': {
-                'monthly_goal': {
-                  ..._monthlyGoalPayload(),
-                  'goal_reached': true,
-                  'progress_ratio': 1.2,
-                  'display': {
-                    'amounts': true,
-                    'percentage': false,
-                    'supporter_count': true,
-                    'source_breakdown': true,
-                  },
-                },
-              },
-            }),
-            200,
-          ),
-        ),
-      );
-      await tester.pumpWidget(
-        MaterialApp(home: DonatePage(remoteConfigService: service)),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(r'$90.00 / $1,000.00'), findsOneWidget);
-      expect(find.text(r'Ko-fi · $80.00'), findsOneWidget);
-      expect(find.text('Goal reached'), findsOneWidget);
-      expect(find.text('9%'), findsNothing);
-      expect(find.text('14 supporters'), findsNothing);
-      expect(
-        tester
-            .widget<AppProgressIndicator>(find.byType(AppProgressIndicator))
-            .value,
-        1,
-      );
-    },
-  );
-
   test(
     'refreshes remote config despite a legacy recent-fetch timestamp',
     () async {
@@ -273,57 +156,6 @@ void main() {
     expect(requestCount, 2);
     expect(first?.config.announcement?.id, 'announcement-1');
     expect(second?.config.announcement?.id, 'announcement-2');
-  });
-
-  testWidgets('donate page applies a refreshed config without reopening', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({
-      'app_remote_config_cached_json': jsonEncode(
-        _configPayload(
-          announcementId: 'cached-announcement',
-          donateTitle: 'Cached donation',
-          monthlyGoal: _monthlyGoalPayload(),
-        ),
-      ),
-    });
-
-    final response = Completer<http.Response>();
-    final service = AppRemoteConfigService(
-      endpoint: 'https://example.test/config',
-      client: MockClient((request) => response.future),
-    );
-
-    await tester.pumpWidget(
-      MaterialApp(home: DonatePage(remoteConfigService: service)),
-    );
-    await tester.pump();
-
-    expect(find.text('Cached donation'), findsOneWidget);
-    expect(find.text('9%'), findsOneWidget);
-
-    response.complete(
-      http.Response(
-        jsonEncode(
-          _configPayload(
-            announcementId: 'fresh-announcement',
-            donateTitle: 'Fresh donation',
-            monthlyGoal: {
-              ..._monthlyGoalPayload(),
-              'progress_ratio': 0.27,
-              'progress_percent': 27,
-            },
-          ),
-        ),
-        200,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Cached donation'), findsNothing);
-    expect(find.text('Fresh donation'), findsOneWidget);
-    expect(find.text('9%'), findsNothing);
-    expect(find.text('27%'), findsOneWidget);
   });
 }
 

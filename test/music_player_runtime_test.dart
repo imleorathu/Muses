@@ -42,8 +42,7 @@ import 'package:muses/services/link/features/link_track_resolver.dart';
 import 'package:muses/services/link/link_protocol.dart';
 import 'package:muses/services/direct_usb_handover.dart';
 import 'package:muses/services/media_library_browser.dart';
-import 'package:muses/services/media3_playback_deck.dart'
-    show Media3EngineDeck;
+import 'package:muses/services/media3_playback_deck.dart' show Media3EngineDeck;
 import 'package:muses/services/music_playback_deck.dart'
     show UsbAudioStatus, UsbVolumeState, usbAudioStatus, usbHardwareVolume;
 import 'package:muses/services/music_player_service.dart';

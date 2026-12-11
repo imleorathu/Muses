@@ -62,9 +62,7 @@ void main() {
   });
 
   for (final muses in [false, true]) {
-    testWidgets('the button offers the sorts (Muses: $muses)', (
-      tester,
-    ) async {
+    testWidgets('the button offers the sorts (Muses: $muses)', (tester) async {
       final container = ProviderContainer();
       addTearDown(container.dispose);
       await tester.pumpWidget(

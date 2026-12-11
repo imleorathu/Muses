@@ -448,59 +448,58 @@ void main() {
   });
   for (final muses in [false, true]) {
     for (final failure in ['listing', 'save']) {
-      testWidgets(
-        'HTTP reports $failure failure separately (Muses: $muses)',
-        (tester) async {
-          final service = _NetworkFixture();
-          if (failure == 'listing') {
-            service.error = const NetworkListingException();
-          } else {
-            service.saveError = PlatformException(code: 'keystore_unavailable');
-          }
-          await tester.pumpWidget(
-            ProviderScope(
-              child: MaterialApp(
-                theme: muses
-                    ? MusesTheme.build(Brightness.dark)
-                    : ThemeData(useMaterial3: true),
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                home: NetworkStorageScreen(service: service),
-              ),
+      testWidgets('HTTP reports $failure failure separately (Muses: $muses)', (
+        tester,
+      ) async {
+        final service = _NetworkFixture();
+        if (failure == 'listing') {
+          service.error = const NetworkListingException();
+        } else {
+          service.saveError = PlatformException(code: 'keystore_unavailable');
+        }
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: muses
+                  ? MusesTheme.build(Brightness.dark)
+                  : ThemeData(useMaterial3: true),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: NetworkStorageScreen(service: service),
             ),
-          );
-          await tester.pumpAndSettle();
-          await tester.tap(findByTooltip('Add connection'));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('HTTP(S)').hitTestable());
-          await tester.pumpAndSettle();
-          await tester.enterText(find.byKey(const ValueKey('Name')), 'NAS');
-          await tester.enterText(
-            find.byKey(const ValueKey('Server or audio URL')),
-            'http://nas.test:8080/music/',
-          );
-          final save = find.widgetWithText(AppActionButton, 'Connect and save');
-          await _reveal(tester, save);
-          await tester.pumpAndSettle();
-          await tester.tap(save);
-          await tester.pumpAndSettle();
-          expect(
-            find.textContaining(
-              failure == 'listing'
-                  ? 'folder listing could not be read'
-                  : 'device could not save the connection',
-            ),
-            findsOneWidget,
-          );
-          expect(
-            find.textContaining('Could not access the network source.'),
-            findsNothing,
-          );
-          expect(await service.connections(), isEmpty);
-          expect(tester.takeException(), isNull);
-          await tester.pumpWidget(const SizedBox.shrink());
-        },
-      );
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(findByTooltip('Add connection'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('HTTP(S)').hitTestable());
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const ValueKey('Name')), 'NAS');
+        await tester.enterText(
+          find.byKey(const ValueKey('Server or audio URL')),
+          'http://nas.test:8080/music/',
+        );
+        final save = find.widgetWithText(AppActionButton, 'Connect and save');
+        await _reveal(tester, save);
+        await tester.pumpAndSettle();
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining(
+            failure == 'listing'
+                ? 'folder listing could not be read'
+                : 'device could not save the connection',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Could not access the network source.'),
+          findsNothing,
+        );
+        expect(await service.connections(), isEmpty);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
     }
     for (final protocol in [NetworkProtocol.smb, NetworkProtocol.webdav]) {
       testWidgets('sign-in error names a domain only for SMB '
@@ -540,56 +539,55 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
-    testWidgets(
-      'a folder already in Library reads as added (Muses: $muses)',
-      (tester) async {
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              localLibraryProvider.overrideWith(
-                () => _Library(
-                  LocalLibraryState(
-                    sources: [
-                      LocalLibrarySource(
-                        id: 'source',
-                        path: NetworkStorageService.source('nas', 'Album'),
-                        displayName: 'NAS / Album',
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-            child: MaterialApp(
-              theme: muses
-                  ? MusesTheme.build(Brightness.dark)
-                  : ThemeData(useMaterial3: true),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: NetworkStorageScreen(
-                service: _CoverFolder(),
-                path: 'Album',
-                connection: const NetworkConnection(
-                  id: 'nas',
-                  name: 'NAS',
-                  protocol: NetworkProtocol.webdav,
-                  address: 'https://nas.test/music/',
+    testWidgets('a folder already in Library reads as added (Muses: $muses)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            localLibraryProvider.overrideWith(
+              () => _Library(
+                LocalLibraryState(
+                  sources: [
+                    LocalLibrarySource(
+                      id: 'source',
+                      path: NetworkStorageService.source('nas', 'Album'),
+                      displayName: 'NAS / Album',
+                    ),
+                  ],
                 ),
               ),
             ),
+          ],
+          child: MaterialApp(
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
+                : ThemeData(useMaterial3: true),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: NetworkStorageScreen(
+              service: _CoverFolder(),
+              path: 'Album',
+              connection: const NetworkConnection(
+                id: 'nas',
+                name: 'NAS',
+                protocol: NetworkProtocol.webdav,
+                address: 'https://nas.test/music/',
+              ),
+            ),
           ),
-        );
-        await tester.pumpAndSettle();
-        final added = find.widgetWithText(
-          AppActionButton,
-          'Folder added to Library',
-        );
-        expect(added, findsOneWidget);
-        expect(tester.widget<AppActionButton>(added).onPressed, isNull);
-        expect(find.text('Add folder to Library'), findsNothing);
-        expect(tester.takeException(), isNull);
-      },
-    );
+        ),
+      );
+      await tester.pumpAndSettle();
+      final added = find.widgetWithText(
+        AppActionButton,
+        'Folder added to Library',
+      );
+      expect(added, findsOneWidget);
+      expect(tester.widget<AppActionButton>(added).onPressed, isNull);
+      expect(find.text('Add folder to Library'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
     testWidgets('adding during a Library scan says to wait (Muses: $muses)', (
       tester,
     ) async {
@@ -660,65 +658,64 @@ void main() {
       expect(find.text('Upload to this folder'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
-    testWidgets(
-      'back asks before losing a typed connection (Muses: $muses)',
-      (tester) async {
-        final service = _NetworkFixture();
-        await tester.pumpWidget(
-          ProviderScope(
-            child: MaterialApp(
-              theme: muses
-                  ? MusesTheme.build(Brightness.dark)
-                  : ThemeData(useMaterial3: true),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: NetworkStorageScreen(service: service),
-            ),
+    testWidgets('back asks before losing a typed connection (Muses: $muses)', (
+      tester,
+    ) async {
+      final service = _NetworkFixture();
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: muses
+                ? MusesTheme.build(Brightness.dark)
+                : ThemeData(useMaterial3: true),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: NetworkStorageScreen(service: service),
           ),
-        );
-        await tester.pumpAndSettle();
-        // An untouched form closes at once.
-        await tester.tap(findByTooltip('Add connection'));
-        await tester.pumpAndSettle();
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-        expect(find.text('Discard Changes?'), findsNothing);
-        expect(find.byKey(const ValueKey('Name')), findsNothing);
+        ),
+      );
+      await tester.pumpAndSettle();
+      // An untouched form closes at once.
+      await tester.tap(findByTooltip('Add connection'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Discard Changes?'), findsNothing);
+      expect(find.byKey(const ValueKey('Name')), findsNothing);
 
-        await tester.tap(findByTooltip('Add connection'));
-        await tester.pumpAndSettle();
-        await tester.enterText(
-          find.descendant(
-            of: find.byKey(const ValueKey('Name')),
-            matching: find.byType(EditableText),
-          ),
-          'Home music',
-        );
-        await tester.pumpAndSettle();
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-        expect(find.text('Discard Changes?'), findsOneWidget);
-        await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
-        expect(find.text('Home music'), findsOneWidget);
+      await tester.tap(findByTooltip('Add connection'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('Name')),
+          matching: find.byType(EditableText),
+        ),
+        'Home music',
+      );
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Discard Changes?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Home music'), findsOneWidget);
 
-        // The header arrow asks too.
-        await tester.tap(findByTooltip('Back').last);
-        await tester.pumpAndSettle();
-        expect(find.text('Discard Changes?'), findsOneWidget);
-        await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
-        expect(find.text('Home music'), findsOneWidget);
+      // The header arrow asks too.
+      await tester.tap(findByTooltip('Back').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Discard Changes?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Home music'), findsOneWidget);
 
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Discard'));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const ValueKey('Name')), findsNothing);
-        expect(await service.connections(), isEmpty);
-        expect(tester.takeException(), isNull);
-      },
-    );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('Name')), findsNothing);
+      expect(await service.connections(), isEmpty);
+      expect(tester.takeException(), isNull);
+    });
     testWidgets('local permission denial can be retried (Muses: $muses)', (
       tester,
     ) async {
@@ -1019,61 +1016,57 @@ void main() {
       expect(findByTooltip('Edit connection'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
-    testWidgets(
-      'connection form saves in the selected theme (Muses: $muses)',
-      (tester) async {
-        tester.view.physicalSize = const Size(390, 844);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        final service = _NetworkFixture();
-        await tester.pumpWidget(
-          ProviderScope(
-            child: MaterialApp(
-              theme: muses
-                  ? MusesTheme.build(Brightness.light)
-                  : ThemeData(useMaterial3: true),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: NetworkStorageScreen(service: service),
-            ),
+    testWidgets('connection form saves in the selected theme (Muses: $muses)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final service = _NetworkFixture();
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: muses
+                ? MusesTheme.build(Brightness.light)
+                : ThemeData(useMaterial3: true),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: NetworkStorageScreen(service: service),
           ),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(findByTooltip('Add connection'));
-        await tester.pumpAndSettle();
-        expect(
-          find.byType(CupertinoTextFormFieldRow),
-          muses ? findsWidgets : findsNothing,
-        );
-        expect(
-          find.byType(TextFormField),
-          muses ? findsNothing : findsWidgets,
-        );
-        await tester.enterText(
-          find.descendant(
-            of: find.byKey(const ValueKey('Name')),
-            matching: find.byType(EditableText),
-          ),
-          'Home music',
-        );
-        await tester.enterText(
-          find.descendant(
-            of: find.byKey(const ValueKey('Server or audio URL')),
-            matching: find.byType(EditableText),
-          ),
-          'smb://nas.test/Music/',
-        );
-        final save = find.widgetWithText(AppActionButton, 'Connect and save');
-        await _reveal(tester, save);
-        await tester.pumpAndSettle();
-        await tester.tap(save);
-        await tester.pumpAndSettle();
-        expect((await service.connections()).single.name, 'Home music');
-        expect(find.text('Home music'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(findByTooltip('Add connection'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(CupertinoTextFormFieldRow),
+        muses ? findsWidgets : findsNothing,
+      );
+      expect(find.byType(TextFormField), muses ? findsNothing : findsWidgets);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('Name')),
+          matching: find.byType(EditableText),
+        ),
+        'Home music',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('Server or audio URL')),
+          matching: find.byType(EditableText),
+        ),
+        'smb://nas.test/Music/',
+      );
+      final save = find.widgetWithText(AppActionButton, 'Connect and save');
+      await _reveal(tester, save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect((await service.connections()).single.name, 'Home music');
+      expect(find.text('Home music'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   }
 }
 

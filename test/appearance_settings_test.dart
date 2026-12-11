@@ -64,10 +64,7 @@ void main() {
           ? const Color(0xff1c1c1e)
           : Colors.white;
       for (final accent in MusesAccent.values) {
-        final scheme = MusesTheme.build(
-          brightness,
-          accent: accent,
-        ).colorScheme;
+        final scheme = MusesTheme.build(brightness, accent: accent).colorScheme;
         expect(
           contrast(scheme.primary, scheme.surface),
           greaterThanOrEqualTo(4.5),
@@ -119,9 +116,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a Muses computer can go pure black in the dark', (
-    tester,
-  ) async {
+  testWidgets('a Muses computer can go pure black in the dark', (tester) async {
     debugDesktopPlatformOverride = true;
     addTearDown(() => debugDesktopPlatformOverride = null);
     SharedPreferences.setMockInitialValues({
@@ -342,10 +337,7 @@ void main() {
       );
       await tester.drag(slider, const Offset(160, 0));
       await tester.pumpAndSettle();
-      expect(
-        tester.widget<AppSlider>(slider).value,
-        kDefaultMusesGlassClarity,
-      );
+      expect(tester.widget<AppSlider>(slider).value, kDefaultMusesGlassClarity);
       expect(prefs.getDouble(kMusesGlassClarityKey), isNull);
 
       final forceBlur = find.text('Always use blur effects');
@@ -509,9 +501,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Muses accent swatches share one row on a phone', (
-    tester,
-  ) async {
+  testWidgets('Muses accent swatches share one row on a phone', (tester) async {
     SharedPreferences.setMockInitialValues({kThemeStyleKey: 'muses'});
     final prefs = await SharedPreferences.getInstance();
     await openSettings(tester, prefs);

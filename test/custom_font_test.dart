@@ -226,51 +226,50 @@ void main() {
     expect(loadBootstrapThemeSettings(prefs).useSystemFont, isTrue);
   });
 
-  testWidgets(
-    'custom typography survives Muses local surface reconstruction',
-    (tester) async {
-      final theme = MusesTheme.build(
-        Brightness.dark,
-        fontFamily: 'ImportedFont_test',
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: theme,
-          home: Builder(
-            builder: (context) {
-              final surface = MusesTheme.fromContext(
-                context,
-                chromeSurface: Colors.red,
-              );
-              expect(
-                surface.textTheme.bodyLarge!.fontFamily,
-                'ImportedFont_test',
-              );
-              expect(
-                surface.textTheme.headlineSmall!.fontFamily,
-                'ImportedFont_test',
-              );
-              return const SizedBox();
-            },
-          ),
+  testWidgets('custom typography survives Muses local surface reconstruction', (
+    tester,
+  ) async {
+    final theme = MusesTheme.build(
+      Brightness.dark,
+      fontFamily: 'ImportedFont_test',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Builder(
+          builder: (context) {
+            final surface = MusesTheme.fromContext(
+              context,
+              chromeSurface: Colors.red,
+            );
+            expect(
+              surface.textTheme.bodyLarge!.fontFamily,
+              'ImportedFont_test',
+            );
+            expect(
+              surface.textTheme.headlineSmall!.fontFamily,
+              'ImportedFont_test',
+            );
+            return const SizedBox();
+          },
         ),
-      );
-      expect(
-        AppTheme.light(
-          fontFamily: 'ImportedFont_test',
-        ).textTheme.bodyMedium!.fontFamily,
-        'ImportedFont_test',
-      );
-      expect(
-        AppTheme.dark(
-          fontFamily: 'ImportedFont_test',
-        ).textTheme.bodyMedium!.fontFamily,
-        'ImportedFont_test',
-      );
-      expect(
-        MusesTheme.build(Brightness.dark).textTheme.bodyLarge!.fontFamily,
-        isNot('ImportedFont_test'),
-      );
-    },
-  );
+      ),
+    );
+    expect(
+      AppTheme.light(
+        fontFamily: 'ImportedFont_test',
+      ).textTheme.bodyMedium!.fontFamily,
+      'ImportedFont_test',
+    );
+    expect(
+      AppTheme.dark(
+        fontFamily: 'ImportedFont_test',
+      ).textTheme.bodyMedium!.fontFamily,
+      'ImportedFont_test',
+    );
+    expect(
+      MusesTheme.build(Brightness.dark).textTheme.bodyLarge!.fontFamily,
+      isNot('ImportedFont_test'),
+    );
+  });
 }

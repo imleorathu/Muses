@@ -34,9 +34,7 @@ Future<void> _openSheet(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   final container = ProviderContainer(
-    overrides: [
-      initialSettingsProvider.overrideWithValue(const AppSettings()),
-    ],
+    overrides: [initialSettingsProvider.overrideWithValue(const AppSettings())],
   );
   addTearDown(container.dispose);
   final remoteConfig = AppRemoteConfigService(

@@ -318,40 +318,36 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets(
-      'shared cards, settings and actions accept OK, Muses: $muses',
-      (tester) async {
-        final calls = <String>[];
-        await pumpTv(
-          tester,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppContentCard(
-                onTap: () => calls.add('song'),
-                child: const SizedBox(height: 64, child: Text('Song')),
-              ),
-              SettingsItem(
-                title: 'Library',
-                onTap: () => calls.add('settings'),
-              ),
-              ExpressiveButton(
-                onPressed: () => calls.add('action'),
-                child: const Text('Open'),
-              ),
-            ],
-          ),
-          muses: muses,
-        );
-        for (var i = 0; i < 3; i++) {
-          if (i != 0) await key(tester, LogicalKeyboardKey.arrowDown);
-          await key(tester, LogicalKeyboardKey.select);
-        }
-        expect(calls, ['song', 'settings', 'action']);
-        expect(tester.takeException(), isNull);
-        await tester.pump(const Duration(seconds: 1));
-      },
-    );
+    testWidgets('shared cards, settings and actions accept OK, Muses: $muses', (
+      tester,
+    ) async {
+      final calls = <String>[];
+      await pumpTv(
+        tester,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppContentCard(
+              onTap: () => calls.add('song'),
+              child: const SizedBox(height: 64, child: Text('Song')),
+            ),
+            SettingsItem(title: 'Library', onTap: () => calls.add('settings')),
+            ExpressiveButton(
+              onPressed: () => calls.add('action'),
+              child: const Text('Open'),
+            ),
+          ],
+        ),
+        muses: muses,
+      );
+      for (var i = 0; i < 3; i++) {
+        if (i != 0) await key(tester, LogicalKeyboardKey.arrowDown);
+        await key(tester, LogicalKeyboardKey.select);
+      }
+      expect(calls, ['song', 'settings', 'action']);
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(seconds: 1));
+    });
 
     testWidgets('seek can be adjusted and left with Down, Muses: $muses', (
       tester,

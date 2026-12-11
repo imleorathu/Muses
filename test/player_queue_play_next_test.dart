@@ -78,9 +78,7 @@ void main() {
     bool asSheet = false,
   }) async {
     final player = _Player();
-    final theme = muses
-        ? MusesTheme.build(Brightness.dark)
-        : AppTheme.light();
+    final theme = muses ? MusesTheme.build(Brightness.dark) : AppTheme.light();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

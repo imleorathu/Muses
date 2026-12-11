@@ -119,8 +119,7 @@ void main() {
       testWidgets(
         'album row opens metadata on ${tapPlays ? 'its info button' : 'a tap'} '
         'and plays on ${tapPlays ? 'a tap' : 'Play'} ($muses)',
-        (tester) =>
-            _albumRowTapTest(tester, muses: muses, tapPlays: tapPlays),
+        (tester) => _albumRowTapTest(tester, muses: muses, tapPlays: tapPlays),
       );
     }
 

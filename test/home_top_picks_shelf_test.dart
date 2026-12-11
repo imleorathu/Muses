@@ -431,9 +431,7 @@ void main() {
 
       expect(DecorativePhase.debugClockRunning, isFalse);
       expect(
-        tester
-            .widget<MusesMixBanner>(find.byType(MusesMixBanner).first)
-            .drift,
+        tester.widget<MusesMixBanner>(find.byType(MusesMixBanner).first).drift,
         isNull,
       );
     });

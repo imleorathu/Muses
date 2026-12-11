@@ -408,86 +408,82 @@ void main() {
         },
       );
 
-      testWidgets(
-        '${muses ? 'Muses' : 'Material'}: pairs a nearby computer',
-        (tester) async {
-          final harness = await pumpPage(tester, muses: muses);
-          expect(find.text(_l10n.linkSearching), findsOneWidget);
-          expect(harness.browser.started, 1);
-          harness.pairing.targets['10.0.0.3'] = linkTestTarget(
-            'b',
-            host: '10.0.0.3',
-          );
-          harness.browser.resolve('b', '10.0.0.3');
-          await _settle(tester);
-          expect(find.text('Desktop b'), findsOneWidget);
+      testWidgets('${muses ? 'Muses' : 'Material'}: pairs a nearby computer', (
+        tester,
+      ) async {
+        final harness = await pumpPage(tester, muses: muses);
+        expect(find.text(_l10n.linkSearching), findsOneWidget);
+        expect(harness.browser.started, 1);
+        harness.pairing.targets['10.0.0.3'] = linkTestTarget(
+          'b',
+          host: '10.0.0.3',
+        );
+        harness.browser.resolve('b', '10.0.0.3');
+        await _settle(tester);
+        expect(find.text('Desktop b'), findsOneWidget);
 
-          await tester.tap(find.text('Desktop b'));
-          await _settle(tester);
-          expect(
-            harness.pairing.probes.single.expectedFingerprint,
-            linkTestFingerprint('b'),
-          );
-          await tester.enterText(find.byKey(LinkPinDialog.fieldKey), '123456');
-          await tester.pump();
-          await tester.tap(find.text(_l10n.linkPair));
-          await _settle(tester);
-          expect(harness.pairing.pins, ['123456']);
-          expect(find.byType(LinkPinDialog), findsNothing);
-          expect(find.text(_l10n.linkPaired('Desktop b')), findsOneWidget);
-          // The message wears the style's own chrome, as on the other pages.
-          expect(
-            find.ancestor(
-              of: find.text(_l10n.linkPaired('Desktop b')),
-              matching: find.byType(MusesGlassPanel),
-            ),
-            muses ? findsOneWidget : findsNothing,
-          );
-          expect(find.text(_l10n.linkPairedSection), findsOneWidget);
-          expect(harness.sessions.single.server.serverId, 'b');
-          expect(harness.sessions.single.server.typedAddress, isFalse);
+        await tester.tap(find.text('Desktop b'));
+        await _settle(tester);
+        expect(
+          harness.pairing.probes.single.expectedFingerprint,
+          linkTestFingerprint('b'),
+        );
+        await tester.enterText(find.byKey(LinkPinDialog.fieldKey), '123456');
+        await tester.pump();
+        await tester.tap(find.text(_l10n.linkPair));
+        await _settle(tester);
+        expect(harness.pairing.pins, ['123456']);
+        expect(find.byType(LinkPinDialog), findsNothing);
+        expect(find.text(_l10n.linkPaired('Desktop b')), findsOneWidget);
+        // The message wears the style's own chrome, as on the other pages.
+        expect(
+          find.ancestor(
+            of: find.text(_l10n.linkPaired('Desktop b')),
+            matching: find.byType(MusesGlassPanel),
+          ),
+          muses ? findsOneWidget : findsNothing,
+        );
+        expect(find.text(_l10n.linkPairedSection), findsOneWidget);
+        expect(harness.sessions.single.server.serverId, 'b');
+        expect(harness.sessions.single.server.typedAddress, isFalse);
 
-          // What this phone does with the computer shows once paired.
-          expect(find.text(_l10n.linkPhoneSection), findsOneWidget);
-          expect(find.text(_l10n.linkShareSongsTitle), findsOneWidget);
-          final computerSongs = find.text(_l10n.linkShowComputerSongsTitle);
-          await tester.ensureVisible(computerSongs);
-          await tester.pump();
-          await tester.tap(computerSongs);
-          await _settle(tester);
-          final prefs = await SharedPreferences.getInstance();
-          expect(
-            prefs.getBool(LinkPhoneOptionsNotifier.showComputerSongsKey),
-            isFalse,
-          );
-          expect(harness.bridge.librarySources.values, everyElement(isFalse));
-          expect(harness.sessions.single.disposed, isFalse);
-          // The greyed switch below says why.
-          expect(
-            find.text(_l10n.linkHideDisconnectedNeedsSongs),
-            findsOneWidget,
-          );
-          await tester.tap(computerSongs);
-          await _settle(tester);
-          expect(harness.bridge.librarySources.values, everyElement(isTrue));
-          expect(find.text(_l10n.linkHideDisconnectedNeedsSongs), findsNothing);
-          expect(find.text(_l10n.linkHideDisconnectedSubtitle), findsOneWidget);
+        // What this phone does with the computer shows once paired.
+        expect(find.text(_l10n.linkPhoneSection), findsOneWidget);
+        expect(find.text(_l10n.linkShareSongsTitle), findsOneWidget);
+        final computerSongs = find.text(_l10n.linkShowComputerSongsTitle);
+        await tester.ensureVisible(computerSongs);
+        await tester.pump();
+        await tester.tap(computerSongs);
+        await _settle(tester);
+        final prefs = await SharedPreferences.getInstance();
+        expect(
+          prefs.getBool(LinkPhoneOptionsNotifier.showComputerSongsKey),
+          isFalse,
+        );
+        expect(harness.bridge.librarySources.values, everyElement(isFalse));
+        expect(harness.sessions.single.disposed, isFalse);
+        // The greyed switch below says why.
+        expect(find.text(_l10n.linkHideDisconnectedNeedsSongs), findsOneWidget);
+        await tester.tap(computerSongs);
+        await _settle(tester);
+        expect(harness.bridge.librarySources.values, everyElement(isTrue));
+        expect(find.text(_l10n.linkHideDisconnectedNeedsSongs), findsNothing);
+        expect(find.text(_l10n.linkHideDisconnectedSubtitle), findsOneWidget);
 
-          final follow = find.text(_l10n.linkFollowDesktopTitle);
-          await tester.ensureVisible(follow);
-          await tester.pump();
-          await tester.tap(follow);
-          await _settle(tester);
-          expect(
-            prefs.getBool(LinkPhoneOptionsNotifier.followDesktopKey),
-            isFalse,
-          );
+        final follow = find.text(_l10n.linkFollowDesktopTitle);
+        await tester.ensureVisible(follow);
+        await tester.pump();
+        await tester.tap(follow);
+        await _settle(tester);
+        expect(
+          prefs.getBool(LinkPhoneOptionsNotifier.followDesktopKey),
+          isFalse,
+        );
 
-          // Leaving the page stops discovery.
-          await tester.pumpWidget(const SizedBox());
-          await tester.pump();
-        },
-      );
+        // Leaving the page stops discovery.
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump();
+      });
 
       String requestCode() {
         final fingerprint = linkTestFingerprint('b');

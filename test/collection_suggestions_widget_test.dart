@@ -84,19 +84,16 @@ class _Collections extends LibraryCollectionsNotifier {
   }
 }
 
-Widget _app(
-  ProviderContainer container,
-  Widget child, {
-  required bool muses,
-}) => UncontrolledProviderScope(
-  container: container,
-  child: MaterialApp(
-    theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(body: child),
-  ),
-);
+Widget _app(ProviderContainer container, Widget child, {required bool muses}) =>
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: muses ? MusesTheme.build(Brightness.light) : AppTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: child),
+      ),
+    );
 
 void main() {
   for (final desktop in [false, true]) {

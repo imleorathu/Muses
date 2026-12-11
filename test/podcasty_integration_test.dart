@@ -127,49 +127,52 @@ void main() {
       await db.close();
     });
 
-    test('supports upsert, duplicate lookup, progress, captions, favourite and delete', () async {
-      final ep = ImportedPodcastEpisode(
-        episodeId: 'yt_abc12345678',
-        podcastId: 'yt_channel_test',
-        title: 'Deep Dive Episode',
-        channelName: 'Tech Talk',
-        sourceUrl: 'https://www.youtube.com/watch?v=abc12345678',
-        sourceType: 'youtube',
-        videoId: 'abc12345678',
-        localAudioPath: '/tmp/muses_podcasts/audio/deep_dive.m4a',
-        durationMs: 600000,
-        importedAtMs: 1700000000000,
-      );
-      await store.upsert(ep);
+    test(
+      'supports upsert, duplicate lookup, progress, captions, favourite and delete',
+      () async {
+        final ep = ImportedPodcastEpisode(
+          episodeId: 'yt_abc12345678',
+          podcastId: 'yt_channel_test',
+          title: 'Deep Dive Episode',
+          channelName: 'Tech Talk',
+          sourceUrl: 'https://www.youtube.com/watch?v=abc12345678',
+          sourceType: 'youtube',
+          videoId: 'abc12345678',
+          localAudioPath: '/tmp/muses_podcasts/audio/deep_dive.m4a',
+          durationMs: 600000,
+          importedAtMs: 1700000000000,
+        );
+        await store.upsert(ep);
 
-      final dup = await store.findBySourceOrId(videoId: 'abc12345678');
-      expect(dup, isNotNull);
-      expect(dup!.title, 'Deep Dive Episode');
+        final dup = await store.findBySourceOrId(videoId: 'abc12345678');
+        expect(dup, isNotNull);
+        expect(dup!.title, 'Deep Dive Episode');
 
-      await store.updatePlaybackProgress(
-        ep.episodeId,
-        positionMs: 120000,
-        completed: false,
-      );
-      await store.setFavourite(ep.episodeId, true);
-      await store.updateCaptions(
-        ep.episodeId,
-        captionPath: '/tmp/muses_podcasts/audio/deep_dive.lrc',
-        captionLanguage: 'en',
-        captionFormat: 'elrc',
-        captionCueCount: 42,
-      );
+        await store.updatePlaybackProgress(
+          ep.episodeId,
+          positionMs: 120000,
+          completed: false,
+        );
+        await store.setFavourite(ep.episodeId, true);
+        await store.updateCaptions(
+          ep.episodeId,
+          captionPath: '/tmp/muses_podcasts/audio/deep_dive.lrc',
+          captionLanguage: 'en',
+          captionFormat: 'elrc',
+          captionCueCount: 42,
+        );
 
-      final all = await store.getAll();
-      expect(all.length, 1);
-      expect(all.first.positionMs, 120000);
-      expect(all.first.isFavourite, isTrue);
-      expect(all.first.hasCaptions, isTrue);
-      expect(all.first.captionFormat, 'elrc');
-      expect(all.first.captionCueCount, 42);
+        final all = await store.getAll();
+        expect(all.length, 1);
+        expect(all.first.positionMs, 120000);
+        expect(all.first.isFavourite, isTrue);
+        expect(all.first.hasCaptions, isTrue);
+        expect(all.first.captionFormat, 'elrc');
+        expect(all.first.captionCueCount, 42);
 
-      await store.delete(ep.episodeId);
-      expect(await store.getAll(), isEmpty);
-    });
+        await store.delete(ep.episodeId);
+        expect(await store.getAll(), isEmpty);
+      },
+    );
   });
 }

@@ -286,11 +286,7 @@ void main() {
         seedColor: Colors.red,
         brightness: Brightness.dark,
       );
-      await pumpPage(
-        tester,
-        Stream.value(_track('a', _coverA)),
-        muses: muses,
-      );
+      await pumpPage(tester, Stream.value(_track('a', _coverA)), muses: muses);
       final queueType = muses ? MusesPlayerQueue : DesktopMaterialQueue;
       final column = controls(tester);
       final cover = find.byWidgetPredicate(

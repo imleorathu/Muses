@@ -381,9 +381,7 @@ void main() {
         addTearDown(() => debugDesktopPlatformOverride = null);
         await tester.pumpWidget(
           MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.light(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
             home: const Scaffold(
               body: Column(
                 children: [RadioStationSkeleton(index: 0, count: 2)],

@@ -204,10 +204,8 @@ void main() {
 }
 
 /// [text] on an album card of Muses's Top Picks.
-Finder _picked(String text) => find.descendant(
-  of: find.byType(MusesAlbumPick),
-  matching: find.text(text),
-);
+Finder _picked(String text) =>
+    find.descendant(of: find.byType(MusesAlbumPick), matching: find.text(text));
 
 /// How often the shelf's header shows. An album card of Muses's Top Picks
 /// carries the same words as its small label.

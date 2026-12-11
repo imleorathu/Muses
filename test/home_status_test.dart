@@ -490,10 +490,7 @@ void main() {
     testWidgets('an idle download focus is one compact row ($style)', (
       tester,
     ) async {
-      await _open(
-        tester,
-        _home(muses: muses, player: false, finishedToday: 5),
-      );
+      await _open(tester, _home(muses: muses, player: false, finishedToday: 5));
       expect(tester.takeException(), isNull);
       expect(find.text('Downloads'), findsOneWidget);
       expect(find.text('Nothing downloading'), findsOneWidget);

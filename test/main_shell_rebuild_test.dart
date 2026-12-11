@@ -130,9 +130,7 @@ void main() {
         child: ValueListenableBuilder<bool>(
           valueListenable: musesStyle,
           builder: (context, muses, _) => MaterialApp.router(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.dark(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
@@ -764,9 +762,7 @@ void main() {
       );
       await settle(tester);
       final probe = tester.element(find.byType(_ProbePage));
-      final bar = find.byType(
-        muses ? MusesBottomBar : ExpressiveNavigationBar,
-      );
+      final bar = find.byType(muses ? MusesBottomBar : ExpressiveNavigationBar);
       expect(bar, findsOneWidget);
       expect(find.byType(ExpressiveNavigationRail), findsNothing);
 

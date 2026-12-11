@@ -103,9 +103,7 @@ void main() {
     matching: find.byType(CupertinoButton),
   );
 
-  testWidgets('a Muses computer gives the story window chrome', (
-    tester,
-  ) async {
+  testWidgets('a Muses computer gives the story window chrome', (tester) async {
     await pumpRewind(tester, muses: true);
 
     // Close is a small glyph button after the window controls.

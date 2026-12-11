@@ -103,9 +103,7 @@ void main() {
         child: ValueListenableBuilder(
           valueListenable: locale,
           builder: (context, value, _) => MaterialApp.router(
-            theme: muses
-                ? MusesTheme.build(Brightness.dark)
-                : AppTheme.dark(),
+            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.dark(),
             builder: tv
                 ? (context, child) => MediaQuery(
                     data: MediaQuery.of(
