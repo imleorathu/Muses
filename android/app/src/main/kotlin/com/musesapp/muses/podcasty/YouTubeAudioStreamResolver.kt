@@ -76,9 +76,11 @@ class YouTubeAudioStreamResolver(private val context: Context) {
         videoId: String,
         preferredAudioTrackId: String? = null,
         audioTrackHints: List<InnerTubeAudioTrackHint> = emptyList(),
+        forceRefresh: Boolean = false,
     ): Result<ResolvedYouTubeAudioStream> = withContext(Dispatchers.IO) {
         val key = "$videoId:${preferredAudioTrackId.orEmpty()}"
         lock.withLock {
+            if (forceRefresh) cache.remove(key)
             cache[key]?.takeIf { !it.isExpired() }?.let { return@withContext Result.success(it) }
             runCatching {
                 if (!Python.isStarted()) Python.start(AndroidPlatform(context.applicationContext))

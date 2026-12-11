@@ -57,9 +57,15 @@ object PodcastUrlDetector {
 
     fun extractYouTubeVideoId(rawUrl: String): Pair<String, Boolean>? {
         val trimmed = rawUrl.trim()
-        youtubeShortsPattern.find(trimmed)?.let { return it.groupValues[1] to true }
-        youtubeWatchPattern.find(trimmed)?.let { return it.groupValues[1] to false }
-        youtubeShortLinkPattern.find(trimmed)?.let { return it.groupValues[1] to false }
+        val uri = runCatching { URI(if (trimmed.contains("://")) trimmed else "https://$trimmed") }.getOrNull() ?: return null
+        val host = uri.host?.lowercase() ?: return null
+        if (host !in setOf("youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be", "www.youtu.be")) return null
+        val path = uri.path.orEmpty()
+        val id = if (host.endsWith("youtu.be")) path.removePrefix("/").substringBefore('/')
+            else if (path == "/watch") uri.rawQuery.orEmpty().split('&').firstOrNull { it.startsWith("v=") }?.substringAfter('=')
+            else if (path.startsWith("/shorts/") || path.startsWith("/embed/") || path.startsWith("/live/")) path.split('/').getOrNull(2)
+            else null
+        if (id != null && id.matches(Regex("[A-Za-z0-9_-]{11}"))) return id to path.startsWith("/shorts/")
         return null
     }
 

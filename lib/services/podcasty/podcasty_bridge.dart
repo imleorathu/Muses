@@ -50,10 +50,9 @@ class PodcastyBridge {
   }
 
   Future<bool> cancelImport(String jobId) async {
-    final cancelled = await _methodChannel.invokeMethod<bool>(
-      'cancelImport',
-      {'jobId': jobId},
-    );
+    final cancelled = await _methodChannel.invokeMethod<bool>('cancelImport', {
+      'jobId': jobId,
+    });
     return cancelled == true;
   }
 
@@ -63,15 +62,13 @@ class PodcastyBridge {
     String? transcriptUrl,
     String? preferredLanguage,
   }) async {
-    final raw = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
-      'extractCaptions',
-      {
-        'localAudioPath': localAudioPath,
-        'videoId': videoId,
-        'transcriptUrl': transcriptUrl,
-        'preferredLanguage': preferredLanguage,
-      },
-    );
+    final raw = await _methodChannel
+        .invokeMethod<Map<dynamic, dynamic>>('extractCaptions', {
+          'localAudioPath': localAudioPath,
+          'videoId': videoId,
+          'transcriptUrl': transcriptUrl,
+          'preferredLanguage': preferredLanguage,
+        });
     return raw ?? const {};
   }
 

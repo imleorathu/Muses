@@ -48,7 +48,8 @@ def _score_audio_format(f):
     direct_bonus = 30 if protocol in ("http", "https") else 0
     drc_penalty = 10 if "drc" in _format_id(f.get("format_id")) else 0
 
-    return container_score + audio_only_bonus + direct_bonus - drc_penalty + (abr / 1000.0)
+    # Bitrate and sample rate rank audio-only sources before container preference.
+    return (abr, int(f.get("asr") or 0), -drc_penalty, container_score, direct_bonus)
 
 
 def _get_stream_url(f):
@@ -106,6 +107,8 @@ def analyze(video_id, preferred_format_id=None):
     url = "https://www.youtube.com/watch?v=" + value
 
     ydl_opts = {
+        "socket_timeout": 20,
+        "retries": 2,
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,

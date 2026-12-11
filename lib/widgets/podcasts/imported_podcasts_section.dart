@@ -14,7 +14,6 @@ import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_loading_indicator.dart';
 import 'package:muses/widgets/app_progress_indicator.dart';
-import 'package:muses/widgets/app_text_field.dart';
 import 'package:muses/widgets/cover_caption.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/podcasts/podcast_common.dart';
@@ -25,7 +24,7 @@ import 'package:muses/widgets/shelf_tile_ink.dart';
 import 'package:muses/widgets/track_card.dart';
 
 /// Maps internal import stages to clean, user-friendly Muses status labels.
-/// Never displays the word "Downloading" in the podcast interface.
+/// Uses the same stages as the Add Podcast sheet.
 String friendlyImportStatusLabel(PodcastImportJobState job) {
   if (job.isFailed) {
     return job.errorMessage?.trim().isNotEmpty == true
@@ -33,13 +32,15 @@ String friendlyImportStatusLabel(PodcastImportJobState job) {
         : 'Could not prepare podcast';
   }
   return switch (job.stageIndex) {
-    1 => 'Checking URL...',
-    2 || 3 => 'Preparing...',
-    4 => 'Starting in Online...',
-    5 => 'Preparing Captions...',
-    6 || 7 => 'Getting Ready...',
-    8 => 'Ready to Play Offline',
-    _ => 'Preparing...',
+    1 => 'Checking YouTube URL...',
+    2 => 'Getting Video Information...',
+    3 => 'Selecting Audio Quality...',
+    4 => 'Downloading MP3...',
+    5 => 'Downloading Captions...',
+    6 => 'Preparing Podcast...',
+    7 => 'Saving to Your Podcasts...',
+    8 || 9 => 'Ready to Play...',
+    _ => 'Preparing Podcast...',
   };
 }
 
@@ -98,8 +99,8 @@ class _ProcessingPodcastRow extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final notifier = ref.read(podcastyImportProvider.notifier);
     final statusLabel = friendlyImportStatusLabel(job);
-    final pct = job.fraction > 0 && job.fraction < 1
-        ? ' · ${(job.fraction * 100).round()}%'
+    final pct = job.stageIndex == 4 && job.totalBytes > 0
+        ? ' · ${(job.downloadedBytes / job.totalBytes * 100).clamp(0, 100).round()}%'
         : '';
 
     return TrackCard(
@@ -138,7 +139,9 @@ class _ProcessingPodcastRow extends ConsumerWidget {
           if (job.isActive) ...[
             const SizedBox(height: 6),
             AppProgressIndicator.linear(
-              value: job.fraction > 0 ? job.fraction.clamp(0.02, 1.0) : null,
+              value: job.stageIndex == 4 && job.totalBytes > 0
+                  ? (job.downloadedBytes / job.totalBytes).clamp(0.0, 1.0)
+                  : null,
               wavy: false,
               minHeight: 2.5,
               semanticsLabel: statusLabel,
@@ -461,8 +464,9 @@ Future<void> _showYourPodcastMenu(
         ContextMenuAction(
           icon: Icons.refresh,
           label: 'Refresh Captions',
-          onSelected: () =>
-              ignorePodcastFuture(_refreshCaptionsDialog(context, ref, episode)),
+          onSelected: () => ignorePodcastFuture(
+            _refreshCaptionsDialog(context, ref, episode),
+          ),
         ),
       ],
       [
@@ -515,10 +519,12 @@ Future<void> _showCaptionsSheet(
       ),
       children: [
         SelectableText(
-          cleanText.isEmpty ? 'No captions available for this episode.' : cleanText,
-          style: Theme.of(sheetContext).textTheme.bodyMedium?.copyWith(
-            height: 1.55,
-          ),
+          cleanText.isEmpty
+              ? 'No captions available for this episode.'
+              : cleanText,
+          style: Theme.of(
+            sheetContext,
+          ).textTheme.bodyMedium?.copyWith(height: 1.55),
         ),
       ],
     ),
@@ -530,10 +536,7 @@ Future<void> _showEpisodeDetailsSheet(
   ImportedPodcastEpisode episode,
 ) async {
   final durationText = episode.durationMs > 0
-      ? podcastLengthLabel(
-          context,
-          Duration(milliseconds: episode.durationMs),
-        )
+      ? podcastLengthLabel(context, Duration(milliseconds: episode.durationMs))
       : 'Unknown';
   await showAppScrollableBottomSheet<void>(
     context: context,
@@ -567,9 +570,9 @@ Future<void> _showEpisodeDetailsSheet(
           SizedBox(height: sheetContext.tokens.gapMd),
           SelectableText(
             episode.description.trim(),
-            style: Theme.of(sheetContext).textTheme.bodyMedium?.copyWith(
-              height: 1.5,
-            ),
+            style: Theme.of(
+              sheetContext,
+            ).textTheme.bodyMedium?.copyWith(height: 1.5),
           ),
         ],
       ],
@@ -582,35 +585,50 @@ Future<void> _refreshCaptionsDialog(
   WidgetRef ref,
   ImportedPodcastEpisode episode,
 ) async {
-  final controller = TextEditingController(
-    text: episode.captionLanguage ?? 'en',
-  );
-  final language = await showAppDialog<String>(
-    context: context,
-    builder: (dialogContext) => AppAlertDialog(
-      title: const Text('Refresh Captions'),
-      content: AppTextField(
-        controller: controller,
-        label: 'Caption language',
-        hint: 'en, ta, es, or auto',
-        autocorrect: false,
-        autofocus: true,
-        onSubmitted: (value) => Navigator.of(dialogContext).pop(value.trim()),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(dialogContext.l10n.dialogCancel),
+  String? language;
+  if (episode.sourceType == 'youtube') {
+    try {
+      final raw = await ref
+          .read(podcastyImportProvider.notifier)
+          .analyzeUrl(episode.sourceUrl);
+      if (!context.mounted || raw == null) return;
+      final tracks = AnalyzedPodcastSource.fromMap(
+        raw,
+      ).captionTracks.where((c) => c.isAutoGenerated).toList();
+      if (tracks.isEmpty) {
+        showPodcastMessage(
+          context,
+          'No auto-generated captions are available for this video.',
+        );
+        return;
+      }
+      language = await showAppBottomSheet<String>(
+        context: context,
+        title: 'Caption Language',
+        builder: (sheetContext) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final track in tracks)
+              AppSheetOption.choice(
+                title: Text(track.label),
+                selected: episode.captionLanguage == track.languageCode,
+                onTap: () => Navigator.of(sheetContext).pop(track.languageCode),
+              ),
+          ],
         ),
-        TextButton(
-          onPressed: () =>
-              Navigator.of(dialogContext).pop(controller.text.trim()),
-          child: const Text('Refresh'),
-        ),
-      ],
-    ),
-  );
-  controller.dispose();
+      );
+    } catch (_) {
+      if (context.mounted) {
+        showPodcastMessage(
+          context,
+          'Could not get caption languages. Please retry.',
+        );
+      }
+      return;
+    }
+  } else {
+    language = episode.captionLanguage;
+  }
   if (language == null || !context.mounted) return;
   showPodcastMessage(context, 'Preparing Captions...');
   try {

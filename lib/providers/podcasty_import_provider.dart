@@ -28,9 +28,8 @@ class PodcastyLibraryState {
   List<ImportedPodcastEpisode> get recentlyAdded =>
       episodes.take(10).toList(growable: false);
 
-  List<ImportedPodcastEpisode> get continueListening => episodes
-      .where((e) => e.isInProgress)
-      .toList(growable: false);
+  List<ImportedPodcastEpisode> get continueListening =>
+      episodes.where((e) => e.isInProgress).toList(growable: false);
 
   List<ImportedPodcastEpisode> get favourites =>
       episodes.where((e) => e.isFavourite).toList(growable: false);
@@ -55,10 +54,14 @@ class PodcastyLibraryState {
 
 class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
   StreamSubscription<Map<dynamic, dynamic>>? _progressSub;
+  final _captionWarnings = StreamController<String>.broadcast();
+  Stream<String> captionWarnings() => _captionWarnings.stream;
   final _completedYouTubeImports =
       StreamController<ImportedPodcastEpisode>.broadcast();
   Stream<ImportedPodcastEpisode> completedYouTubeImports() =>
       _completedYouTubeImports.stream;
+  final Map<String, Future<void>> _persistence = {};
+  final Set<String> _startedPlayback = {};
   final _db = ImportedPodcastDatabase.instance;
   final _bridge = PodcastyBridge.instance;
 
@@ -70,6 +73,7 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
       _progressSub?.cancel();
       _progressSub = null;
       _completedYouTubeImports.close();
+      _captionWarnings.close();
     });
     unawaited(_load());
     return const PodcastyLibraryState();
@@ -116,6 +120,18 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     String? preferredCaptionLanguage,
     required bool extractCaptions,
   }) async {
+    final duplicate = await checkDuplicate(
+      videoId: source.videoId,
+      sourceUrl: source.normalizedUrl,
+    );
+    if (duplicate != null) {
+      throw StateError('"$duplicate" is already in Your Podcasts.');
+    }
+    for (final job in state.jobs.values) {
+      if (job.isActive && job.requestArgs['url'] == source.normalizedUrl) {
+        return job.jobId;
+      }
+    }
     final jobId =
         'yt_${source.videoId ?? DateTime.now().millisecondsSinceEpoch}_${DateTime.now().microsecondsSinceEpoch}';
     final args = <String, Object?>{
@@ -239,9 +255,9 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     state = state.copyWith(jobs: updated);
   }
 
-  Future<void> retryJob(String jobId) async {
+  Future<String?> retryJob(String jobId) async {
     final existing = state.jobs[jobId];
-    if (existing == null) return;
+    if (existing == null) return null;
     final retryArgs = Map<String, Object?>.from(existing.requestArgs);
     final newJobId =
         '${existing.sourceType}_retry_${DateTime.now().microsecondsSinceEpoch}';
@@ -259,6 +275,7 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     );
     state = state.copyWith(jobs: updated);
     await _bridge.startImport(retryArgs);
+    return newJobId;
   }
 
   void _onProgressEvent(Map<dynamic, dynamic> event) {
@@ -283,10 +300,26 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
       errorMessage: event['errorMessage']?.toString(),
     );
 
-    if (status == 'completed') {
+    if (status == 'completed' || status == 'audio_ready') {
       final payload = event['resultPayload'];
       if (payload is Map) {
-        unawaited(_persistCompletedImport(jobId, payload, current));
+        final previous = _persistence[jobId] ?? Future<void>.value();
+        final next = previous.then(
+          (_) => _persistCompletedImport(
+            jobId,
+            payload,
+            current,
+            audioReady: status == 'audio_ready',
+          ),
+        );
+        _persistence[jobId] = next;
+        unawaited(
+          next.whenComplete(() {
+            if (identical(_persistence[jobId], next)) {
+              _persistence.remove(jobId);
+            }
+          }),
+        );
       } else {
         dismissJob(jobId);
       }
@@ -304,8 +337,9 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
   Future<void> _persistCompletedImport(
     String jobId,
     Map<dynamic, dynamic> payload,
-    PodcastImportJobState job,
-  ) async {
+    PodcastImportJobState job, {
+    bool audioReady = false,
+  }) async {
     try {
       final episode = ImportedPodcastEpisode(
         episodeId: (payload['episodeId'] ?? jobId).toString(),
@@ -329,19 +363,47 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
         captionPath: payload['captionPath']?.toString(),
         captionFormat: payload['captionFormat']?.toString(),
         captionCueCount: (payload['captionCueCount'] as num?)?.toInt() ?? 0,
+        sourceAudioCodec: payload['sourceAudioCodec']?.toString(),
+        finalMp3Bitrate: (payload['finalMp3Bitrate'] as num?)?.toInt(),
+        audioDownloadDurationMs: (payload['audioDownloadDurationMs'] as num?)
+            ?.toInt(),
+        captionExtractionDurationMs:
+            (payload['captionExtractionDurationMs'] as num?)?.toInt(),
       );
-      await _db.upsert(episode);
-      final updatedJobs = Map<String, PodcastImportJobState>.from(state.jobs)
-        ..remove(jobId);
+      final existing = await _db.findBySourceOrId(episodeId: episode.episodeId);
+      final saved = existing == null
+          ? episode
+          : episode.copyWith(
+              positionMs: existing.positionMs,
+              completed: existing.completed,
+              isFavourite: existing.isFavourite,
+            );
+      await _db.upsert(saved);
+      final warning = payload['captionWarning']?.toString();
+      if (warning != null && warning.isNotEmpty && !_captionWarnings.isClosed) {
+        _captionWarnings.add(warning);
+      }
+      final updatedJobs = Map<String, PodcastImportJobState>.from(state.jobs);
+      if (!audioReady) updatedJobs.remove(jobId);
       final list = await _db.getAll();
       state = state.copyWith(episodes: list, jobs: updatedJobs);
       unawaited(SourceMetadataEvents.instance.publish(episode.localAudioPath));
       if (episode.sourceType == 'youtube' &&
-          !_completedYouTubeImports.isClosed) {
+          !_completedYouTubeImports.isClosed &&
+          _startedPlayback.add(jobId)) {
         _completedYouTubeImports.add(episode);
       }
     } catch (e, st) {
       _log.e('Failed to persist imported podcast: $e', e, st);
+      state = state.copyWith(
+        jobs: {
+          ...state.jobs,
+          jobId: job.copyWith(
+            status: 'failed',
+            errorMessage: 'Could not save podcast. Retry the import.',
+          ),
+        },
+      );
     }
   }
 
@@ -372,10 +434,9 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     final list = (queue != null && queue.isNotEmpty) ? queue : [episode];
     final idx = list.indexWhere((e) => e.episodeId == episode.episodeId);
     final controller = ref.read(musicPlayerControllerProvider);
-    await controller.playAll(
-      [for (final ep in list) toPlayable(ep)],
-      initialIndex: idx < 0 ? 0 : idx,
-    );
+    await controller.playAll([
+      for (final ep in list) toPlayable(ep),
+    ], initialIndex: idx < 0 ? 0 : idx);
     if (resumeFromSaved && episode.positionMs > 5000 && !episode.completed) {
       await controller.seek(Duration(milliseconds: episode.positionMs));
     }

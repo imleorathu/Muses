@@ -15,6 +15,8 @@ import 'package:muses/models/settings.dart' show playerCoverFadeStart;
 import 'package:muses/providers/library_collections_provider.dart';
 import 'package:muses/providers/lyrics_translation_provider.dart';
 import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/providers/podcasty_import_provider.dart';
+import 'package:muses/services/podcasty/podcasty_models.dart';
 import 'package:muses/providers/runtime_profile_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/song_lyrics_offset_provider.dart';
@@ -170,6 +172,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   ProviderSubscription<bool>? _lyricsLayoutSub;
   ProviderSubscription<String?>? _nextColoursSub;
   ProviderSubscription<bool>? _lyricLineSub;
+  ProviderSubscription<List<ImportedPodcastEpisode>>? _podcastCaptionSub;
 
   /// Whether to read the song file itself, even an SAF document playback
   /// plays directly (it publishes no resolved copy then): only while lyrics
@@ -241,6 +244,32 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   @override
   void initState() {
     super.initState();
+    _podcastCaptionSub = ref.listenManual(
+      podcastyImportProvider.select((state) => state.episodes),
+      (previous, episodes) async {
+        final item = ref.read(currentMediaItemProvider).value;
+        if (mediaKindOf(item) != MediaKind.episode) return;
+        final source = item?.extras?['source']?.toString();
+        final episode = episodes
+            .where((e) => e.localAudioPath == source)
+            .firstOrNull;
+        final old = previous
+            ?.where((e) => e.localAudioPath == source)
+            .firstOrNull;
+        if (episode == null ||
+            !episode.hasCaptions ||
+            (episode.captionPath == old?.captionPath &&
+                episode.captionLanguage == old?.captionLanguage &&
+                episode.captionCueCount == old?.captionCueCount)) {
+          return;
+        }
+        // Refresh only podcast captions; the existing player keeps its position and speed.
+        await _trackMetadata.load(null);
+        if (mounted) {
+          await _loadMetadata(item, inspectUnresolvedContentUri: false);
+        }
+      },
+    );
     _lyricsTranslation = ref.read(lyricsTranslationProvider.notifier);
     if (widget.embedded) desktopInspectorPanel.addListener(_onInspectorChanged);
     _mediaItemSub = ref.listenManual<AsyncValue<MediaItem?>>(
@@ -440,6 +469,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     _nextColoursSub?.close();
     _lyricLineSub?.close();
     _lyricsTranslation.cancel(owner: this);
+    _podcastCaptionSub?.close();
     _trackMetadata.dispose();
     _artworkDim.dispose();
     _seekPreview.dispose();
@@ -1232,10 +1262,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                               valueListenable: NowPlayingRoute.moving,
                               builder: (_, isRouteMoving, _) =>
                                   MusesMovingBackdrop(
-                                artUri: mediaItem.artUri?.toString(),
-                                visible: true,
-                                moving: !isRouteMoving,
-                              ),
+                                    artUri: mediaItem.artUri?.toString(),
+                                    visible: true,
+                                    moving: !isRouteMoving,
+                                  ),
                             ),
                           // When full-bleed cover is shown on page 0, blend its
                           // lower edge smoothly into the animated blurred artwork

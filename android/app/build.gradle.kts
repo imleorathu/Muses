@@ -269,6 +269,7 @@ flutter {
 }
 
 dependencies {
+    implementation("com.antonkarpenko:ffmpeg-kit-audio:2.3.0")
     compileOnly("org.checkerframework:checker-qual:4.4.0")
     val discordSdk = file("../../third_party/muses_discord/sdk/discord_partner_sdk.aar")
     if (discordSdkEnabled && discordSdk.exists()) {

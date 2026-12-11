@@ -244,12 +244,10 @@ class YouTubeCaptionExtractor(
     }
 
     private fun selectCaptionTrack(tracks: List<CaptionTrack>, lang: String): CaptionTrack? {
-        if (tracks.isEmpty()) return null
-        return tracks.firstOrNull { it.vssId == ".$lang" }
-            ?: tracks.firstOrNull { it.vssId == "a.$lang" }
-            ?: tracks.firstOrNull { it.languageCode == lang }
-            ?: tracks.firstOrNull { it.vssId?.contains(".$lang") == true }
-            ?: tracks.first()
+        return tracks.firstOrNull {
+            (it.kind == "asr" || it.vssId?.startsWith("a.") == true) &&
+                it.languageCode.equals(lang, ignoreCase = true)
+        }
     }
 
     private fun extractSubtitles(tracks: List<CaptionTrack>, lang: String): List<Subtitle> {

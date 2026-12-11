@@ -354,7 +354,7 @@ object PodcastyPlatformPlugin {
                     val streamResult = async {
                         resolver.resolve(videoId, null, meta?.audioTrackHints.orEmpty())
                     }
-                    val stream = streamResult.await().getOrNull()
+                    val stream = streamResult.await().getOrThrow()
 
                     val title = meta?.title?.takeIf { it.isNotBlank() }
                         ?: stream?.title

@@ -145,6 +145,7 @@ class _MainShellState extends ConsumerState<MainShell>
   StreamSubscription<String>? _shareSubscription;
   StreamSubscription<List<OpenAudioFile>>? _audioOpenSubscription;
   StreamSubscription<ImportedPodcastEpisode>? _youtubeImportSubscription;
+  StreamSubscription<String>? _podcastCaptionWarningSubscription;
   DateTime? _lastBackPress;
   late final PageBackSwipe _backSwipe = PageBackSwipe(_backNavigators);
   final GlobalKey<NavigatorState> _homeTabNavigatorKey =
@@ -297,6 +298,12 @@ class _MainShellState extends ConsumerState<MainShell>
         .read(podcastyImportProvider.notifier)
         .completedYouTubeImports()
         .listen(_openImportedYouTubePodcast);
+    _podcastCaptionWarningSubscription = ref
+        .read(podcastyImportProvider.notifier)
+        .captionWarnings()
+        .listen((warning) {
+          if (mounted) showAppSnackBar(context, content: Text(warning));
+        });
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addObserver(_backSwipe);
     usbAudioStatus.addListener(_onUsbAudioStatusChanged);
@@ -527,18 +534,31 @@ class _MainShellState extends ConsumerState<MainShell>
     if (!mounted) return;
     final audio = File(episode.localAudioPath);
     if (!await audio.exists() || await audio.length() == 0) return;
-    await ref.read(podcastyImportProvider.notifier).playEpisode(
-      episode,
-      resumeFromSaved: false,
-    );
+    try {
+      await ref
+          .read(podcastyImportProvider.notifier)
+          .playEpisode(episode, resumeFromSaved: false);
+    } catch (_) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          content: const Text(
+            'Podcast saved. Playback could not start; try playing it from Your Podcasts.',
+          ),
+        );
+      }
+      return;
+    }
     if (!mounted) return;
     final navigator = Navigator.of(context, rootNavigator: true);
+    navigator.popUntil((route) => route is! PopupRoute);
     unawaited(navigator.push(NowPlayingRoute(child: const NowPlayingScreen())));
   }
 
   @override
   void dispose() {
     _youtubeImportSubscription?.cancel();
+    _podcastCaptionWarningSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     WidgetsBinding.instance.removeObserver(_backSwipe);
     usbAudioStatus.removeListener(_onUsbAudioStatusChanged);
@@ -589,8 +609,9 @@ class _MainShellState extends ConsumerState<MainShell>
     final index = _indexOf(trailingTab);
     if (index == null) return;
     if (_currentIndex == index && trailingTab == ShellTab.folders) {
-      ShellNavigationService.foldersTabNavigatorKey.currentState
-          ?.popUntil((route) => route.isFirst);
+      ShellNavigationService.foldersTabNavigatorKey.currentState?.popUntil(
+        (route) => route.isFirst,
+      );
       return;
     }
     _onNavTap(index);
@@ -608,9 +629,8 @@ class _MainShellState extends ConsumerState<MainShell>
       navigator
           .push<void>(
             SteadyPageRoute<void>(
-              builder: (_) => const Scaffold(
-                body: HomeTab(mode: HomeTabMode.search),
-              ),
+              builder: (_) =>
+                  const Scaffold(body: HomeTab(mode: HomeTabMode.search)),
             ),
           )
           .whenComplete(() {
@@ -964,9 +984,7 @@ class _MainShellState extends ConsumerState<MainShell>
           ShellTab.settings => DesktopDestination(
             tab: tab,
             icon: muses ? CupertinoIcons.gear_alt : Icons.settings_outlined,
-            selectedIcon: muses
-                ? CupertinoIcons.gear_alt_fill
-                : Icons.settings,
+            selectedIcon: muses ? CupertinoIcons.gear_alt_fill : Icons.settings,
             label: l10n.navSettings,
           ),
         },
@@ -1279,9 +1297,7 @@ class _MainShellState extends ConsumerState<MainShell>
               index: selectedDestination,
               preloadKeys: isAndroidTv
                   ? const {}
-                  : {
-                      if (isDesktopPlatform) const ValueKey('tab-search'),
-                    },
+                  : {if (isDesktopPlatform) const ValueKey('tab-search')},
               // A phone cross-fades its tabs as the platform's music app
               // does, briefly, so the glass bar's backdrop settles soon.
               fade: context.isMuses && !isDesktopPlatform && !isAndroidTv

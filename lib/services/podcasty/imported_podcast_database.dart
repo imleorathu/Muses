@@ -12,7 +12,7 @@ class ImportedPodcastDatabase {
   ImportedPodcastDatabase.withDatabase(Database db) : _given = db;
 
   static final instance = ImportedPodcastDatabase._();
-  static const _version = 2;
+  static const _version = 3;
 
   final Database? _given;
   final _database = sqlite.SingleFlightInitializer<Database>();
@@ -50,6 +50,10 @@ class ImportedPodcastDatabase {
         caption_language TEXT,
         caption_path TEXT,
         caption_format TEXT,
+        source_audio_codec TEXT,
+        final_mp3_bitrate INTEGER,
+        audio_download_duration_ms INTEGER,
+        caption_extraction_duration_ms INTEGER,
         caption_cue_count INTEGER NOT NULL DEFAULT 0,
         position_ms INTEGER NOT NULL DEFAULT 0,
         completed INTEGER NOT NULL DEFAULT 0,
@@ -67,6 +71,20 @@ class ImportedPodcastDatabase {
   }
 
   static Future<void> _upgrade(Database db, int oldVersion, int _) async {
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE imported_podcasts ADD COLUMN source_audio_codec TEXT',
+      );
+      await db.execute(
+        'ALTER TABLE imported_podcasts ADD COLUMN final_mp3_bitrate INTEGER',
+      );
+      await db.execute(
+        'ALTER TABLE imported_podcasts ADD COLUMN audio_download_duration_ms INTEGER',
+      );
+      await db.execute(
+        'ALTER TABLE imported_podcasts ADD COLUMN caption_extraction_duration_ms INTEGER',
+      );
+    }
     if (oldVersion < 2) {
       await db.execute(
         "ALTER TABLE imported_podcasts ADD COLUMN media_type TEXT NOT NULL DEFAULT 'podcast'",
