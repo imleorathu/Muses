@@ -21,6 +21,7 @@ import 'package:muses/features/podcasts/presentation/screens/podcasts_settings_p
 import 'package:muses/screens/settings/playback_settings_page.dart';
 import 'package:muses/utils/settings_search_catalog.dart';
 import 'package:muses/services/app_remote_config_service.dart';
+import 'package:muses/services/renderer_preference.dart';
 import 'package:muses/services/shell_navigation_service.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
@@ -113,6 +114,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   AppLocalizations? _cachedLocalizations;
   bool? _cachedBuiltInPlayer;
   bool? _cachedShowsRadioTab;
+  bool? _cachedRendererOverridable;
   List<_Group>? _cachedGroups;
   String _query = '';
 
@@ -148,10 +150,13 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
     final l10n = context.l10n;
     final settings = ref.read(settingsProvider);
     final builtInPlayer = settings.usesBuiltInPlayer;
+    final rendererOverridable =
+        ref.read(rendererStateProvider).value?.overridable ?? false;
 
     if (identical(_cachedLocalizations, l10n) &&
         _cachedBuiltInPlayer == builtInPlayer &&
         _cachedShowsRadioTab == settings.showsRadioTab &&
+        _cachedRendererOverridable == rendererOverridable &&
         _cachedGroups != null) {
       return _cachedGroups!;
     }
@@ -161,6 +166,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       androidAudio: Platform.isAndroid,
       builtInPlayer: builtInPlayer,
       showsRadioTab: settings.showsRadioTab,
+      rendererOverridable: rendererOverridable,
     );
 
     final appearance = _Destination(
@@ -281,6 +287,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
     _cachedLocalizations = l10n;
     _cachedBuiltInPlayer = builtInPlayer;
     _cachedShowsRadioTab = settings.showsRadioTab;
+    _cachedRendererOverridable = rendererOverridable;
     _cachedGroups = groups;
     return groups;
   }
@@ -407,6 +414,9 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
     // another app plays the music.
 
     ref.watch(settingsProvider.select((s) => s.showsRadioTab));
+    // Search lists the Liquid Glass renderer switch only where the
+    // Appearance page shows it.
+    ref.watch(rendererStateProvider.select((s) => s.value?.overridable));
     // Settings keeps the desktop scrollbar: without a wheel, a mouse has no
     // other way to reach the lower categories and rows.
     return _buildList(context);

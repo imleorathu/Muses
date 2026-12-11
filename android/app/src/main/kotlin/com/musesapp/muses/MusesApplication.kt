@@ -2,16 +2,23 @@ package com.musesapp.muses
 
 import android.app.Application
 import android.content.ComponentCallbacks2
+import android.os.Build
 import com.ryanheise.audioservice.AudioServicePlugin
 
 class MusesApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        // RestartActivity's short-lived process needs none of the app's setup.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+            getProcessName().endsWith(":restart")
+        ) {
+            return
+        }
         AppCrashReporter.initialize(this)
         MainThreadWatchdog.start()
         // audio_service creates the cached engine before a FlutterFragment can
         // supply shell args, including when playback starts without an Activity.
-        AudioServicePlugin.setFlutterEngineArguments(flutterRendererShellArgs())
+        AudioServicePlugin.setFlutterEngineArguments(flutterRendererShellArgs(this))
         AudioServicePlugin.setFlutterEngineConfigurator(SharedEngineChannels::configure)
         AudioServicePlugin.setQueueArtResolver(CoverContentProvider.queueArtResolver(this))
         AudioServicePlugin.setResourceResolver { resource ->

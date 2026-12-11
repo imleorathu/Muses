@@ -1,0 +1,60 @@
+# Local Liquid Glass shader patch
+
+Based on liquid_glass_widgets 1.23.0 (license retained in LICENSE).
+
+The root `pubspec.yaml` overrides the hosted package with this copy
+(`dependency_overrides: liquid_glass_widgets: path:
+third_party/liquid_glass_widgets`). The version is the one in this folder's
+`pubspec.yaml` (1.23.0, unchanged). `example/` and `skills/` from the
+published package are left out.
+
+## Patches
+
+### Blended geometry shader compile time
+
+`shaders/liquid_glass_geometry_blended.frag` calls `sceneSDF` five times (the
+centre and four finite-difference taps), and upstream `sceneSDF` in
+`shaders/sdf.glsl` wrote out one gradient call per shape slot. impellerc
+inlines all of it, so the GLES 3 source in the compiled bundle was 930 KB
+(14,671 lines). On an Adreno 610 (Redmi 23129RA5FL, driver V@0615.91) the
+driver's compiler then held its global lock for about a minute on every
+launch. `LiquidGlassWidgets.initialize` precompiles this program on the IO
+thread, and HWUI's RenderThread and the main thread waited behind the same
+lock, which MIUI reported as a hang and then as an ANR. The compiled program
+exceeds the 64 KB per-entry limit of Android's single-file EGL blob cache,
+so it was never stored and the compile repeated at every launch.
+
+- `sceneSDF` walks slots 1 to `SCENE_SDF_SLOTS - 1` in a loop, with the same
+  `TRACK_NEAR2` fold in the same order and the same early stop at `n`
+  shapes. `SCENE_SDF_SLOTS` is 8 under `LGR_OPENGLES_CAP_SHAPES` and 16
+  otherwise, matching upstream's slot caps. Indices are built from the loop
+  counter, which GLSL ES 1.0 Appendix A allows for uniform arrays, and SkSL
+  and glslang accept.
+- The four taps in `main` share one loop body. `fragCoord + vec2(-d, 0.0)`
+  equals upstream's `fragCoord - vec2(d, 0.0)` exactly in IEEE arithmetic.
+
+The GLES 3 source is now 116 KB (2,022 lines) and the bundle 329 KB instead
+of 2.85 MB. On the Redmi the IO thread no longer runs the compiler for
+seconds at launch, and a screenshot of the glass tab bar matches one taken
+with the upstream shader pixel for pixel.
+
+## Changed Files
+
+Compared against the pub.dev 1.23.0 package in the local pub cache:
+
+- `shaders/sdf.glsl`
+- `shaders/liquid_glass_geometry_blended.frag`
+
+## Upgrading
+
+1. Record the local patch:
+   `diff -ru ~/.pub-cache/hosted/pub.dev/liquid_glass_widgets-1.23.0/shaders third_party/liquid_glass_widgets/shaders`.
+2. Replace the sources with the new upstream files and re-apply both changes
+   if upstream still writes `sceneSDF` and the taps out per slot.
+3. Compile the shader with the engine's `impellerc` (the flags are in
+   flutter_tools' `shader_compiler.dart`) and check the size of the
+   `#version 300 es` source in the bundle.
+4. On an Adreno 6xx phone with Impeller, check that the `1.io` thread is not
+   busy for seconds after launch and that the glass matches the upstream
+   shader.
+5. Run `flutter pub get` and update this file.

@@ -8,6 +8,8 @@ import 'package:muses/models/settings.dart';
 import 'package:muses/providers/runtime_profile_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/theme_provider.dart';
+import 'package:muses/services/renderer_preference.dart';
+import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:muses/screens/settings/home_layout_page.dart';
 import 'package:muses/models/theme_settings.dart';
 import 'package:muses/theme/app_tokens.dart';
@@ -27,6 +29,26 @@ import 'package:muses/widgets/custom_font_setting.dart';
 
 part 'appearance_settings_page_widgets.dart';
 
+/// Saves the renderer choice and offers the restart that applies it.
+Future<void> _setLiquidGlassRenderer(
+  BuildContext context,
+  WidgetRef ref,
+  bool enabled,
+) async {
+  final stored = await RendererPreference.setLiquidGlass(enabled);
+  ref.invalidate(rendererStateProvider);
+  if (!stored || !context.mounted) return;
+  final l10n = context.l10n;
+  final restart = await showAppConfirmDialog(
+    context,
+    title: l10n.appearanceRestartTitle,
+    message: l10n.appearanceRestartMessage,
+    confirmLabel: l10n.appearanceRestartNow,
+    cancelLabel: l10n.appearanceRestartLater,
+  );
+  if (restart) await RendererPreference.restart();
+}
+
 class AppearanceSettingsPage extends ConsumerWidget {
   const AppearanceSettingsPage({super.key});
 
@@ -34,6 +56,8 @@ class AppearanceSettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeSettings = ref.watch(themeProvider);
     final settings = ref.watch(settingsProvider);
+    final rendererState =
+        ref.watch(rendererStateProvider).value ?? RendererState.none;
 
     return PopScope(
       canPop: true,
@@ -135,8 +159,21 @@ class AppearanceSettingsPage extends ConsumerWidget {
                     onChanged: (value) => ref
                         .read(settingsProvider.notifier)
                         .setForceBackdropBlur(value),
-                    showDivider: false,
+                    showDivider: rendererState.overridable,
                   ),
+                  // Only where the device list put Muses on Skia.
+                  if (rendererState.overridable)
+                    SettingsSwitchItem(
+                      key: const ValueKey('liquid-glass-renderer'),
+                      icon: Icons.water_drop_outlined,
+                      title: context.l10n.appearanceLiquidGlassRenderer,
+                      subtitle:
+                          context.l10n.appearanceLiquidGlassRendererSubtitle,
+                      value: rendererState.liquidGlass,
+                      onChanged: (value) =>
+                          _setLiquidGlassRenderer(context, ref, value),
+                      showDivider: false,
+                    ),
                 ],
               ),
             ),

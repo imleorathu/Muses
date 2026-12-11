@@ -1,6 +1,8 @@
 package com.musesapp.muses
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.CoroutineScope
@@ -26,11 +28,34 @@ internal object SharedEngineChannels {
         engine.plugins.add(LockScreenStatePlugin())
         PlayerWidgetBridge.attach(context, engine)
         registerPlaybackBackend(context, MethodChannel(engine.dartExecutor.binaryMessenger, BACKEND_CHANNEL))
+        registerRendererChannel(context, MethodChannel(engine.dartExecutor.binaryMessenger, RENDERER_CHANNEL))
         MethodChannel(engine.dartExecutor.binaryMessenger, COVERS_CHANNEL).setMethodCallHandler { call, result ->
             if (call.method == "provider") {
                 result.success(CoverContentProvider.describe(context))
             } else {
                 result.notImplemented()
+            }
+        }
+    }
+
+    /**
+     * The Liquid Glass renderer choice. The engine reads it only when it
+     * starts, so "restart" relaunches the app in a new process.
+     */
+    private fun registerRendererChannel(context: Context, channel: MethodChannel) {
+        val app = context.applicationContext
+        channel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "state" -> result.success(rendererState(app))
+                "setLiquidGlass" -> result.success(
+                    setLiquidGlassOptIn(app, call.arguments as? Boolean ?: false),
+                )
+                "restart" -> {
+                    result.success(true)
+                    // Let the reply go out before the process is replaced.
+                    Handler(Looper.getMainLooper()).post { RestartActivity.restart(app) }
+                }
+                else -> result.notImplemented()
             }
         }
     }
@@ -61,4 +86,5 @@ internal object SharedEngineChannels {
 
     private const val BACKEND_CHANNEL = "com.musesapp.muses/backend"
     private const val COVERS_CHANNEL = "com.musesapp.muses/covers"
+    private const val RENDERER_CHANNEL = "com.musesapp.muses/renderer"
 }

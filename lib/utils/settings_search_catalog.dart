@@ -60,6 +60,7 @@ class SettingsSearchCatalog {
     bool androidAudio = false,
     bool builtInPlayer = true,
     bool showsRadioTab = false,
+    bool rendererOverridable = false,
   }) : extensions = [
          SettingsSearchEntry(
            icon: Icons.low_priority,
@@ -162,6 +163,18 @@ class SettingsSearchCatalog {
              subtitle: l10n.appearanceForceBlurSubtitle,
              keywords: const ['backdrop blur', 'performance'],
            ),
+           if (rendererOverridable)
+             SettingsSearchEntry(
+               icon: Icons.water_drop_outlined,
+               title: l10n.appearanceLiquidGlassRenderer,
+               subtitle: l10n.appearanceLiquidGlassRendererSubtitle,
+               keywords: const [
+                 'liquid glass',
+                 'renderer',
+                 'impeller',
+                 'glass',
+               ],
+             ),
            SettingsSearchEntry(
              icon: Icons.format_size,
              title: l10n.appearanceInterfaceSize,

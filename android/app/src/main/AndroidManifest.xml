@@ -167,6 +167,13 @@
             android:authorities="${applicationId}.covers"
             android:exported="true"
             android:grantUriPermissions="false" />
+    <activity
+            android:name=".RestartActivity"
+            android:exported="false"
+            android:process=":restart"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 
     <queries>

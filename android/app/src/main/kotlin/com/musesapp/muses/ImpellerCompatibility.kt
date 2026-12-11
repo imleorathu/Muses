@@ -1,5 +1,6 @@
 package com.musesapp.muses
 
+import android.content.Context
 import android.os.Build
 import java.util.Locale
 
@@ -65,10 +66,49 @@ internal fun hasKnownImpellerRasterCrash(sdk: Int, manufacturer: String, model: 
         (sdk == 33 && manufacturer.equals("sony", ignoreCase = true) &&
             model.equals("SOG04", ignoreCase = true))
 
-internal fun flutterRendererShellArgs(): Array<String> =
-    if (shouldDisableImpeller()) arrayOf("--enable-impeller=false") else emptyArray()
+// The user's choice to draw Liquid Glass with Impeller on a device that the
+// list above sends to Skia. Read before the engine starts, so it is kept in
+// plain SharedPreferences rather than Flutter's.
+private const val RENDERER_PREFS = "muses_renderer"
+private const val LIQUID_GLASS_OPT_IN = "liquid_glass_impeller"
 
-internal fun shouldDisableImpeller(): Boolean {
+internal fun liquidGlassOptIn(context: Context): Boolean =
+    context.getSharedPreferences(RENDERER_PREFS, Context.MODE_PRIVATE)
+        .getBoolean(LIQUID_GLASS_OPT_IN, false)
+
+internal fun setLiquidGlassOptIn(context: Context, enabled: Boolean): Boolean =
+    context.getSharedPreferences(RENDERER_PREFS, Context.MODE_PRIVATE)
+        .edit()
+        .putBoolean(LIQUID_GLASS_OPT_IN, enabled)
+        .commit()
+
+/** Whether only the known-device list, which the user may override, picks Skia. */
+internal fun deviceListForcesSkia(): Boolean =
+    hasKnownImpellerRasterCrash(
+        Build.VERSION.SDK_INT,
+        Build.MANUFACTURER.lowercase(Locale.ROOT),
+        Build.MODEL.lowercase(Locale.ROOT),
+    ) && !shouldDisableImpeller(ignoreDeviceList = true)
+
+/** What Settings shows about the renderer, and what the next start will use. */
+internal fun rendererState(context: Context): Map<String, Any> = mapOf(
+    "overridable" to deviceListForcesSkia(),
+    "liquidGlassOptIn" to liquidGlassOptIn(context),
+)
+
+internal fun flutterRendererShellArgs(context: Context): Array<String> {
+    val ignoreDeviceList = liquidGlassOptIn(context)
+    if (ignoreDeviceList && deviceListForcesSkia()) {
+        android.util.Log.i("Muses", "Using Impeller: Liquid Glass chosen in Settings on ${Build.MODEL}")
+    }
+    return if (shouldDisableImpeller(ignoreDeviceList)) {
+        arrayOf("--enable-impeller=false")
+    } else {
+        emptyArray()
+    }
+}
+
+internal fun shouldDisableImpeller(ignoreDeviceList: Boolean = false): Boolean {
     val hardware = Build.HARDWARE.lowercase(Locale.ROOT)
     val board = Build.BOARD.lowercase(Locale.ROOT)
     val model = Build.MODEL.lowercase(Locale.ROOT)
@@ -77,7 +117,7 @@ internal fun shouldDisableImpeller(): Boolean {
 
     // Reported Impeller crashes in SaveLayer, Vulkan submission and GLES snapshots.
     // Keep these workarounds scoped to the reported device and Android version.
-    if (hasKnownImpellerRasterCrash(Build.VERSION.SDK_INT, manufacturer, model)) {
+    if (!ignoreDeviceList && hasKnownImpellerRasterCrash(Build.VERSION.SDK_INT, manufacturer, model)) {
         android.util.Log.i("Muses", "Using Skia for a known Impeller raster crash on $model")
         return true
     }

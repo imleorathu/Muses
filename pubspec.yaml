@@ -104,6 +104,10 @@ dependency_overrides:
   # Preserve the existing Android audio conversion plugin and native fixes.
   ffmpeg_kit_flutter_new_audio:
     path: third_party/ffmpeg_kit_flutter_new_audio
+  # 1.23.0 with sceneSDF and the geometry taps written as loops, so GLES
+  # drivers compile the blended geometry shader in seconds, not a minute.
+  liquid_glass_widgets:
+    path: third_party/liquid_glass_widgets
 
 hooks:
   user_defines:

@@ -36,7 +36,11 @@ class MusesGlassPreparation extends ConsumerWidget {
             Future<void>.delayed(
               const Duration(milliseconds: 400),
               () => MusesGlassWarmup.prepare(view),
-            ),
+            ).whenComplete(() {
+              // The warmup skips itself while the surface is not yet shown
+              // or the app is away; let a later build schedule it again.
+              if (!MusesGlassWarmup.isReady) _scheduled = false;
+            }),
           );
         });
       }

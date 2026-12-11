@@ -3806,6 +3806,30 @@
   "@appearanceForceBlurSubtitle": {
     "description": "Subtitle for the force-blur toggle"
   },
+  "appearanceLiquidGlassRenderer": "Liquid Glass refraction",
+  "@appearanceLiquidGlassRenderer": {
+    "description": "Toggle that switches a device Muses runs on its compatibility renderer to the renderer that draws refractive Liquid Glass"
+  },
+  "appearanceLiquidGlassRendererSubtitle": "This device uses a compatibility renderer without refraction. Turning this on draws full Liquid Glass, but scrolling and animations run at a lower frame rate on this device. Takes effect after a restart.",
+  "@appearanceLiquidGlassRendererSubtitle": {
+    "description": "Subtitle for the Liquid Glass renderer toggle"
+  },
+  "appearanceRestartTitle": "Restart Muses?",
+  "@appearanceRestartTitle": {
+    "description": "Title of the dialog shown after changing the renderer"
+  },
+  "appearanceRestartMessage": "The change takes effect after Muses restarts. Playback stops while it restarts.",
+  "@appearanceRestartMessage": {
+    "description": "Body of the dialog shown after changing the renderer"
+  },
+  "appearanceRestartNow": "Restart now",
+  "@appearanceRestartNow": {
+    "description": "Button that restarts the app"
+  },
+  "appearanceRestartLater": "Later",
+  "@appearanceRestartLater": {
+    "description": "Button that closes the restart dialog without restarting"
+  },
   "appearanceHideStatusBar": "Hide status bar",
   "@appearanceHideStatusBar": {
     "description": "Toggle on phones and tablets that hides the system status bar (clock, battery, signal) in every screen of the app"

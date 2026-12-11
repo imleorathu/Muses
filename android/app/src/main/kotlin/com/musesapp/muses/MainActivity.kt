@@ -209,7 +209,7 @@ class MainActivity: FlutterFragmentActivity() {
         @Suppress("DEPRECATION")
         override fun getFlutterShellArgs(): FlutterShellArgs {
             val args = super.getFlutterShellArgs()
-            for (argument in flutterRendererShellArgs()) {
+            for (argument in flutterRendererShellArgs(requireContext())) {
                 args.add(argument)
             }
             return args
