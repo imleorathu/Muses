@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
+import 'package:muses/features/podcasts/application/podcast_lock_screen_captions.dart';
 import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
@@ -250,6 +251,7 @@ class _MainShellState extends ConsumerState<MainShell>
       unknownArtist: l10n.unknownArtist,
     );
     final settings = ref.read(settingsProvider);
+    PodcastLockScreenCaptions.configure(settings);
     playback.configure(settings);
     unawaited(
       DiscordPresenceService.instance.setEnabled(
@@ -789,6 +791,8 @@ class _MainShellState extends ConsumerState<MainShell>
       )),
     );
     ref.listen(settingsProvider, (_, settings) {
+      // Before the runtime: see PodcastLockScreenCaptions.configure.
+      PodcastLockScreenCaptions.configure(settings);
       ref.read(musicPlayerRuntimeProvider).configure(settings);
     });
     ref.listen(activeRemotePlaybackProvider, (_, remote) {

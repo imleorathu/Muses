@@ -554,6 +554,9 @@ object PodcastyPlatformPlugin {
             "status" to event.status,
             "errorMessage" to event.errorMessage,
             "resultPayload" to event.resultPayload,
+            "state" to event.state,
+            "track" to event.track,
+            "trackFraction" to event.trackFraction,
         )
         mainHandler.post {
             runCatching { eventSink?.success(map) }

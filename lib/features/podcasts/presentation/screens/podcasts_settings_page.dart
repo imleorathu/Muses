@@ -144,6 +144,13 @@ class PodcastsSettingsPage extends ConsumerWidget {
                 subtitle: l10n.settingsPodcastNoticeSubtitle,
                 value: settings.podcastNewEpisodeNotice,
                 onChanged: (value) => _setNotice(context, ref, value),
+              ),
+              SettingsSwitchItem(
+                icon: Icons.lock_outline,
+                title: l10n.settingsPodcastLockScreenCaptions,
+                subtitle: l10n.settingsPodcastLockScreenCaptionsSubtitle,
+                value: settings.podcastLockScreenCaptions,
+                onChanged: notifier.setPodcastLockScreenCaptions,
                 showDivider: false,
               ),
             ],

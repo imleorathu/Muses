@@ -17,31 +17,24 @@ import 'package:muses/widgets/app_progress_indicator.dart';
 import 'package:muses/widgets/cover_caption.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/features/podcasts/presentation/widgets/podcast_common.dart';
+import 'package:muses/features/podcasts/presentation/widgets/podcast_import_wording.dart';
 import 'package:muses/features/podcasts/presentation/widgets/podcast_shelves.dart';
 import 'package:muses/features/podcasts/presentation/widgets/podcast_show_tiles.dart'
     show podcastCoverRadius;
 import 'package:muses/widgets/shelf_tile_ink.dart';
 import 'package:muses/widgets/track_card.dart';
 
-/// Maps internal import stages to clean, user-friendly Muses status labels.
-/// Uses the same stages as the Add Podcast sheet.
+/// The processing row's line: the podcast-only wording of the import.
 String friendlyImportStatusLabel(PodcastImportJobState job) {
-  if (job.isFailed) {
-    return job.errorMessage?.trim().isNotEmpty == true
-        ? job.errorMessage!.trim()
-        : 'Could not prepare podcast';
+  if (job.isFailed) return podcastImportFailure(job);
+  if (job.audioReady) {
+    return podcastImportCaptionLine(job) ?? podcastImportHeadline(job);
   }
-  return switch (job.stageIndex) {
-    1 => 'Checking YouTube URL...',
-    2 => 'Getting Video Information...',
-    3 => 'Selecting Audio Quality...',
-    4 => 'Downloading MP3...',
-    5 => 'Downloading Captions...',
-    6 => 'Preparing Podcast...',
-    7 => 'Saving to Your Podcasts...',
-    8 || 9 => 'Ready to Play...',
-    _ => 'Preparing Podcast...',
-  };
+  if (job.technicalState == PodcastImportStates.preparingAudio ||
+      podcastImportAudioFraction(job) != null) {
+    return podcastImportAudioLine(job);
+  }
+  return podcastImportHeadline(job);
 }
 
 /// Native Muses "Your Podcasts" section and active processing rows, built
@@ -99,9 +92,6 @@ class _ProcessingPodcastRow extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final notifier = ref.read(podcastyImportProvider.notifier);
     final statusLabel = friendlyImportStatusLabel(job);
-    final pct = job.stageIndex == 4 && job.totalBytes > 0
-        ? ' · ${(job.downloadedBytes / job.totalBytes * 100).clamp(0, 100).round()}%'
-        : '';
 
     return TrackCard(
       style: collectionTrackCardStyle(context),
@@ -129,7 +119,7 @@ class _ProcessingPodcastRow extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            job.isFailed ? statusLabel : '$statusLabel$pct',
+            statusLabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -139,9 +129,7 @@ class _ProcessingPodcastRow extends ConsumerWidget {
           if (job.isActive) ...[
             const SizedBox(height: 6),
             AppProgressIndicator.linear(
-              value: job.stageIndex == 4 && job.totalBytes > 0
-                  ? (job.downloadedBytes / job.totalBytes).clamp(0.0, 1.0)
-                  : null,
+              value: job.audioReady ? null : podcastImportAudioFraction(job),
               wavy: false,
               minHeight: 2.5,
               semanticsLabel: statusLabel,

@@ -285,7 +285,19 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     if (current == null) return;
 
     final status = (event['status'] ?? 'running').toString();
+    final technicalState = event['state']?.toString();
+    final track = event['track']?.toString() ?? 'job';
+    final trackFraction = (event['trackFraction'] as num?)?.toDouble();
     final updatedJob = current.copyWith(
+      // Each track keeps its own state, so captions finishing first never
+      // hide the audio's progress, nor the audio the captions'.
+      technicalState: track == 'job' || track == 'audio'
+          ? technicalState
+          : null,
+      audioFraction: track == 'audio' ? trackFraction : null,
+      audioReady: status == 'audio_ready' ? true : null,
+      captionState: track == 'captions' ? technicalState : null,
+      artworkState: track == 'artwork' ? technicalState : null,
       stageIndex: (event['stageIndex'] as num?)?.toInt() ?? current.stageIndex,
       stageName: (event['stageName'] ?? current.stageName).toString(),
       downloadedBytes:
@@ -301,6 +313,15 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     );
 
     if (status == 'completed' || status == 'audio_ready') {
+      // The job stays while captions are still on their way after the audio.
+      if (status == 'audio_ready') {
+        state = state.copyWith(
+          jobs: {
+            ...state.jobs,
+            jobId: updatedJob.copyWith(status: 'running'),
+          },
+        );
+      }
       final payload = event['resultPayload'];
       if (payload is Map) {
         final previous = _persistence[jobId] ?? Future<void>.value();
@@ -414,7 +435,9 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     title: ep.title,
     artist: ep.channelName,
     album: ep.channelName,
-    artUri: ep.artworkPath,
+    // A raw file path is not a URI the media session can load: hand it
+    // over as file:// so the notification and lock screen show the art.
+    artUri: ep.artworkPath == null ? null : normalizeArtUri(ep.artworkPath!),
     duration: ep.durationMs > 0 ? Duration(milliseconds: ep.durationMs) : null,
     kind: MediaKind.episode,
     collectionId: ep.podcastId,

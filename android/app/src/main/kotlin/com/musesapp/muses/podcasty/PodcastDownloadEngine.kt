@@ -22,6 +22,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -46,7 +47,27 @@ data class PodcastImportProgressEvent(
     val status: String = "running", // running, completed, failed, cancelled
     val errorMessage: String? = null,
     val resultPayload: Map<String, Any?>? = null,
+    /// What the import is doing, as one of [PodcastImportState]; the app words it.
+    val state: String? = null,
+    /// Which part of the import the event is about: job, audio, captions or artwork.
+    val track: String = "job",
+    /// Measured progress of [track] from 0 to 1, or null when it is not known.
+    val trackFraction: Double? = null,
 )
+
+/// The technical states of a podcast import, sent with progress events.
+object PodcastImportState {
+    const val ANALYZING = "ANALYZING"
+    const val PREPARING_AUDIO = "PREPARING_AUDIO"
+    const val EXTRACTING_CAPTIONS = "EXTRACTING_CAPTIONS"
+    const val CAPTIONS_READY = "CAPTIONS_READY"
+    const val CAPTIONS_UNAVAILABLE = "CAPTIONS_UNAVAILABLE"
+    const val PROCESSING_ARTWORK = "PROCESSING_ARTWORK"
+    const val ARTWORK_READY = "ARTWORK_READY"
+    const val SAVING_EPISODE = "SAVING_EPISODE"
+    const val VERIFYING_FILES = "VERIFYING_FILES"
+    const val READY_FOR_OFFLINE_PLAYBACK = "READY_FOR_OFFLINE_PLAYBACK"
+}
 
 /// Category of import error for user-friendly messaging.
 enum class ImportErrorCategory {
@@ -152,6 +173,11 @@ class PodcastDownloadEngine(
     // Bounded concurrency: at most 2 simultaneous podcast imports
     private val concurrencySemaphore = Semaphore(2)
 
+    /// Four connections at once: enough to fill a phone's line against
+    /// YouTube's per-connection rate, few enough to leave the rest of the app
+    /// and the network responsive.
+    private val rangeDownload = ParallelRangeDownload(httpClient, workers = 4)
+
     private val rootDir: File by lazy {
         File(context.filesDir, "muses_podcasts").apply { mkdirs() }
     }
@@ -172,51 +198,85 @@ class PodcastDownloadEngine(
             ensureMinimumFreeSpace()
             val videoId = YouTubeUrlParser.extractVideoId(urlOrVideoId)
             val canonicalUrl = "https://www.youtube.com/watch?v=$videoId"
+            val importStarted = System.currentTimeMillis()
+            fun log(message: String) = android.util.Log.i(
+                "MusesPodcastImport",
+                "$jobId +${System.currentTimeMillis() - importStarted} ms $message",
+            )
+            fun emit(
+                stageIndex: Int,
+                stageName: String,
+                state: String,
+                track: String = "job",
+                trackFraction: Double? = null,
+                downloadedBytes: Long = 0L,
+                totalBytes: Long = 0L,
+                speedBytesPerSec: Long = 0L,
+                status: String = "running",
+                resultPayload: Map<String, Any?>? = null,
+            ) = onProgress(
+                PodcastImportProgressEvent(
+                    jobId = jobId,
+                    stageIndex = stageIndex,
+                    stageName = stageName,
+                    downloadedBytes = downloadedBytes,
+                    totalBytes = totalBytes,
+                    speedBytesPerSec = speedBytesPerSec,
+                    status = status,
+                    resultPayload = resultPayload,
+                    state = state,
+                    track = track,
+                    trackFraction = trackFraction,
+                ),
+            )
 
-            // Stage 1: Check URL
-            onProgress(PodcastImportProgressEvent(jobId, 1, "Checking YouTube URL...", fraction = 0.02))
-
-            // Stage 2: Extract metadata
-            onProgress(PodcastImportProgressEvent(jobId, 2, "Getting Video Information...", fraction = 0.08))
-            val inspected = runCatching { captionExtractor.inspectVideo(videoId) }.getOrNull()
-
-            // Stage 3: Select audio source
-            onProgress(PodcastImportProgressEvent(jobId, 3, "Selecting Audio Quality...", fraction = 0.14))
-
+            emit(1, "Checking YouTube URL...", PodcastImportState.ANALYZING)
             coroutineScope {
+                // Metadata, the audio stream and the caption track list come from
+                // the same player response, which analysing the URL already read
+                // and cached; none of them waits for another here.
+                val inspectedDeferred = async { runCatching { captionExtractor.inspectVideo(videoId) }.getOrNull() }
                 var captionDurationMs = 0L
-                val streamResult = async {
-                    streamResolver.resolve(
-                        videoId = videoId,
-                        preferredAudioTrackId = preferredAudioTrackId,
-                        audioTrackHints = inspected?.audioTrackHints.orEmpty(),
-                    )
-                }
                 val captionDeferred = async {
                     if (!extractCaptions) {
                         null to null
                     } else {
+                        // The caption track list comes from the same metadata read.
+                        inspectedDeferred.await()
                         val captionStarted = System.currentTimeMillis()
-                        android.util.Log.i("MusesPodcastImport", "$jobId captions started at $captionStarted")
+                        log("captions started")
+                        emit(5, "Extracting captions", PodcastImportState.EXTRACTING_CAPTIONS, track = "captions")
                         runCatching {
                             captionExtractor.extractCaptions(videoId, preferredCaptionLanguage)
                         }.also {
                             captionDurationMs = System.currentTimeMillis() - captionStarted
-                            android.util.Log.i("MusesPodcastImport", "$jobId captions finished in $captionDurationMs ms")
+                            log("captions finished in $captionDurationMs ms")
                         }.fold(
                             onSuccess = { it to if (it == null) "Captions were empty. Retry captions from the episode menu." else null },
                             onFailure = {
                                 if (it is CancellationException) throw it
                                 null to "Captions could not be downloaded. Retry captions from the episode menu."
                             },
-                        )
+                        ).also { (captions, _) ->
+                            emit(
+                                5,
+                                "Captions extracted",
+                                if (captions != null) PodcastImportState.CAPTIONS_READY else PodcastImportState.CAPTIONS_UNAVAILABLE,
+                                track = "captions",
+                            )
+                        }
                     }
                 }
-
-                val stream = streamResult.await().getOrElse { error ->
+                val inspected = inspectedDeferred.await()
+                val stream = streamResolver.resolve(
+                    videoId = videoId,
+                    preferredAudioTrackId = preferredAudioTrackId,
+                    audioTrackHints = inspected?.audioTrackHints.orEmpty(),
+                ).getOrElse { error ->
                     val detail = error.message ?: error.javaClass.simpleName
                     throw IllegalStateException("Audio stream resolution failed: $detail")
                 }
+                log("audio stream resolved: ${stream.codec} ${stream.mimeType}")
                 val title = inspected?.title?.takeIf { it.isNotBlank() } ?: stream.title
                 val channel = inspected?.channelName?.takeIf { it.isNotBlank() } ?: stream.channelName
                 val description = inspected?.description?.takeIf { it.isNotBlank() } ?: stream.description
@@ -233,116 +293,143 @@ class PodcastDownloadEngine(
                 val partAudioFile = File(tmpDir, "$safeBase.$ext.part")
 
                 val artworkDeferred = async {
-                    downloadArtwork(safeBase, thumbUrl)
+                    emit(6, "Processing artwork", PodcastImportState.PROCESSING_ARTWORK, track = "artwork")
+                    downloadArtwork(safeBase, thumbUrl).also {
+                        log("artwork ready: ${it != null}")
+                        emit(6, "Artwork processed", PodcastImportState.ARTWORK_READY, track = "artwork")
+                    }
                 }
 
-                // Stage 4: Download audio with URL re-resolution retry
-                // YouTube streaming URLs expire quickly; on 403/429/connection
-                // failure we re-resolve the URL and retry.
+                // Stage 4: download the audio-only stream, and encode it to MP3
+                // while it downloads when its container can be read front to back.
                 val audioStarted = System.currentTimeMillis()
-                android.util.Log.i("MusesPodcastImport", "$jobId audio started at $audioStarted")
-                var downloadError: Throwable? = null
+                log("audio started")
+                val needsEncode = !stream.codec.equals("mp3", ignoreCase = true)
+                val pendingMp3 = File(tmpDir, "${finalAudioFile.name}.encoding.mp3")
+                var downloadFraction = 0.0
+                var encodedFraction = 0.0
+                fun emitAudio(downloaded: Long, total: Long, speed: Long) {
+                    // The audio is ready as far as both steps have reached.
+                    val ready = if (needsEncode) minOf(downloadFraction, encodedFraction) else downloadFraction
+                    emit(
+                        4, "Preparing audio", PodcastImportState.PREPARING_AUDIO,
+                        track = "audio", trackFraction = ready,
+                        downloadedBytes = downloaded, totalBytes = total, speedBytesPerSec = speed,
+                    )
+                }
+                val streaming = if (needsEncode) {
+                    StreamingMp3Encode(
+                        context = context,
+                        output = pendingMp3,
+                        title = title,
+                        artist = channel,
+                        expectedDurationMs = durationMs,
+                        sourceFiles = { listOf(partAudioFile, sourceAudioFile) },
+                        onEncodedFraction = { encodedFraction = it },
+                    ).also { it.start(this) }
+                } else {
+                    null
+                }
+
                 var downloadAttempt = 0
                 val maxDownloadAttempts = 3
                 var currentStream = stream
-
-                while (downloadAttempt < maxDownloadAttempts) {
-                    downloadAttempt++
-                    onProgress(
-                        PodcastImportProgressEvent(
-                            jobId = jobId,
-                            stageIndex = 4,
-                            stageName = "Downloading audio (attempt $downloadAttempt/$maxDownloadAttempts)",
-                            downloadedBytes = 0L,
-                            totalBytes = 0L,
-                            fraction = 0.18 + (0.37 * (downloadAttempt - 1).toDouble() / maxDownloadAttempts),
-                            status = "running",
-                        ),
-                    )
-                    try {
-                        downloadYouTubeAudio(
-                            jobId = jobId,
-                            url = currentStream.url,
-                            partFile = partAudioFile,
-                            finalFile = sourceAudioFile,
-                            userAgent = currentStream.userAgent ?: MobileDownloadUserAgent,
-                            httpHeaders = currentStream.httpHeaders,
-                            onProgress = { event ->
-                                // Scale progress within stage 4 (0.18 to 0.55)
-                                val attemptOffset = 0.18 + (0.37 * (downloadAttempt - 1).toDouble() / maxDownloadAttempts)
-                                val attemptSpan = 0.37 / maxDownloadAttempts
-                                val scaledFraction = attemptOffset + (event.fraction * attemptSpan)
-                                onProgress(
-                                    PodcastImportProgressEvent(
-                                        jobId = event.jobId,
-                                        stageIndex = 4,
-                                        stageName = "Downloading MP3...",
-                                        downloadedBytes = event.downloadedBytes,
-                                        totalBytes = event.totalBytes,
-                                        speedBytesPerSec = event.speedBytesPerSec,
-                                        fraction = event.fraction,
-                                        status = event.status,
-                                        errorMessage = event.errorMessage,
-                                    ),
-                                )
-                            },
-                        )
-                        // Download succeeded
-                        downloadError = null
-                        break
-                    } catch (e: Exception) {
-                        if (e is CancellationException) throw e
-                        downloadError = e
-                        val code = when (e) {
-                            is IllegalStateException -> e.message?.let { m ->
-                                when {
-                                    m.contains("HTTP 403") -> 403
-                                    m.contains("HTTP 429") -> 429
-                                    m.contains("HTTP 400") -> 400
-                                    else -> -1
-                                }
-                            } else -> -1
-                        }
-                        if (code == 403 || code == 429 || code == 400) {
-                            // YouTube URL expired or blocked; re-resolve and retry
-                            onProgress(
-                                PodcastImportProgressEvent(
-                                    jobId = jobId,
-                                    stageIndex = 3,
-                                    stageName = "Re-resolving audio source (attempt $downloadAttempt)",
-                                    downloadedBytes = 0L,
-                                    totalBytes = 0L,
-                                    fraction = 0.14,
-                                    status = "running",
-                                ),
+                var lastEmit = 0L
+                try {
+                    while (true) {
+                        downloadAttempt++
+                        try {
+                            downloadYouTubeAudio(
+                                jobId = jobId,
+                                url = currentStream.url,
+                                partFile = partAudioFile,
+                                finalFile = sourceAudioFile,
+                                userAgent = currentStream.userAgent ?: MobileDownloadUserAgent,
+                                httpHeaders = currentStream.httpHeaders,
+                                onBytes = { downloaded, total, contiguous ->
+                                    streaming?.offer(contiguous)
+                                    val now = System.currentTimeMillis()
+                                    if (total > 0L) downloadFraction = downloaded.toDouble() / total
+                                    if (now - lastEmit >= 250L || downloaded == total) {
+                                        lastEmit = now
+                                        val elapsed = (now - audioStarted).coerceAtLeast(1L)
+                                        emitAudio(downloaded, total, downloaded * 1000L / elapsed)
+                                    }
+                                },
+                                onProgress = onProgress,
                             )
-                            val retryResult = streamResolver.resolve(
+                            break
+                        } catch (e: Exception) {
+                            if (e is CancellationException) throw e
+                            val message = e.message.orEmpty()
+                            val refused = message.contains("HTTP 403") || message.contains("HTTP 429") ||
+                                message.contains("HTTP 400")
+                            if (!refused || downloadAttempt >= maxDownloadAttempts) throw e
+                            // YouTube stream URLs expire; resolve again and fetch only
+                            // the ranges still missing.
+                            log("audio URL refused ($message); resolving again")
+                            currentStream = streamResolver.resolve(
                                 forceRefresh = true,
                                 videoId = videoId,
                                 preferredAudioTrackId = preferredAudioTrackId,
                                 audioTrackHints = inspected?.audioTrackHints.orEmpty(),
-                            )
-                            currentStream = retryResult.getOrElse { resolveErr ->
+                            ).getOrElse { resolveErr ->
                                 throw IllegalStateException(
                                     "Audio download failed and re-resolution also failed: " +
-                                        (resolveErr.message ?: resolveErr.javaClass.simpleName)
+                                        (resolveErr.message ?: resolveErr.javaClass.simpleName),
                                 )
                             }
-                            continue
+                            log("audio URL resolved again (length known: ${currentStream.url.contains("clen=")})")
                         }
-                        // Non-retryable error
-                        throw e
                     }
+                } catch (e: Throwable) {
+                    streaming?.abandon()
+                    throw e
                 }
-
-                if (downloadError != null) {
-                    throw downloadError
-                }
-
                 val audioDownloadDurationMs = System.currentTimeMillis() - audioStarted
-                android.util.Log.i("MusesPodcastImport", "$jobId audio finished in $audioDownloadDurationMs ms")
-                onProgress(PodcastImportProgressEvent(jobId, 6, "Preparing Podcast..."))
-                val bitrate = prepareMp3(sourceAudioFile, finalAudioFile, currentStream.codec, title, channel)
+                log("audio download finished in $audioDownloadDurationMs ms (${sourceAudioFile.length()} bytes)")
+                streaming?.sourceComplete(sourceAudioFile.length())
+
+                val bitrate = if (streaming != null) {
+                    // Report the encode's progress until it catches up.
+                    val progressJob = launch {
+                        while (true) {
+                            delay(250L)
+                            emitAudio(sourceAudioFile.length(), sourceAudioFile.length(), 0L)
+                        }
+                    }
+                    val streamed = try {
+                        streaming.await()
+                    } finally {
+                        progressJob.cancel()
+                    }
+                    val streamedBitrate = if (streamed) {
+                        runCatching { verifyMp3(pendingMp3, durationMs) }
+                            .onFailure { log("streamed MP3 rejected: ${it.message}") }
+                            .getOrNull()
+                    } else {
+                        null
+                    }
+                    log("streamed encode ${if (streamedBitrate != null) "finished" else "failed"} at +${System.currentTimeMillis() - audioStarted} ms after audio start")
+                    if (streamedBitrate != null) {
+                        finishMp3(pendingMp3, finalAudioFile, sourceAudioFile)
+                        streamedBitrate
+                    } else {
+                        encodedFraction = 0.0
+                        prepareMp3(sourceAudioFile, finalAudioFile, currentStream.codec, title, channel, durationMs) {
+                            encodedFraction = it
+                            emitAudio(sourceAudioFile.length(), sourceAudioFile.length(), 0L)
+                        }
+                    }
+                } else {
+                    prepareMp3(sourceAudioFile, finalAudioFile, currentStream.codec, title, channel, durationMs) {}
+                }
+                val audioReadyMs = System.currentTimeMillis() - audioStarted
+                log("audio ready in $audioReadyMs ms")
+                emit(8, "Verifying files", PodcastImportState.VERIFYING_FILES)
+                check(finalAudioFile.isFile && finalAudioFile.length() > 0L) {
+                    "Downloaded audio file is invalid or too small."
+                }
                 val artworkFile = artworkDeferred.await()
                 val readyResult = PodcastImportResult(
                     episodeId = "yt_$videoId",
@@ -354,108 +441,43 @@ class PodcastDownloadEngine(
                     audioLanguage = stream.audioLanguageCode, captionLanguage = preferredCaptionLanguage,
                     captionPath = null, captionFormat = null, captionCueCount = 0, captionWarning = null,
                     fileSizeBytes = finalAudioFile.length(), sourceAudioCodec = currentStream.codec,
-                    finalMp3Bitrate = bitrate, audioDownloadDurationMs = audioDownloadDurationMs,
+                    finalMp3Bitrate = bitrate, audioDownloadDurationMs = audioReadyMs,
                 )
-                // Save and start the existing player without waiting for the caption request.
-                onProgress(PodcastImportProgressEvent(jobId, 7, "Saving to Your Podcasts...",
-                    status = "audio_ready", resultPayload = readyResult.toMap()))
-                onProgress(PodcastImportProgressEvent(jobId, 5, "Downloading Captions..."))
+                // Save and start the player without waiting for captions still on the way.
+                emit(
+                    7, "Saving episode", PodcastImportState.SAVING_EPISODE,
+                    track = "audio", trackFraction = 1.0,
+                    status = "audio_ready", resultPayload = readyResult.toMap(),
+                )
                 val (captions, captionError) = captionDeferred.await()
 
-                // Write sidecar .lrc next to audio AND in captions/ so Muses's lyrics engine loads it immediately
+                // The timestamped JSON is the authoritative caption record; the
+                // .lrc next to the MP3 is what the player's lyrics engine reads.
                 var captionFile: File? = null
                 if (captions != null && captions.lrcContent.isNotBlank()) {
                     val sidecar = File(audioDir, "$safeBase.lrc")
                     sidecar.writeText(captions.lrcContent, Charsets.UTF_8)
-                    val backup = File(captionsDir, "$safeBase.lrc")
-                    backup.writeText(captions.lrcContent, Charsets.UTF_8)
+                    File(captionsDir, "$safeBase.lrc").writeText(captions.lrcContent, Charsets.UTF_8)
                     captions.timestampedJson?.let { File(captionsDir, "$safeBase.json").writeText(it, Charsets.UTF_8) }
                     captionFile = sidecar
                 }
+                emit(7, "Saving episode", PodcastImportState.SAVING_EPISODE)
 
-                // Stage 7: Save podcast metadata to database
-                onProgress(
-                    PodcastImportProgressEvent(
-                        jobId = jobId,
-                        stageIndex = 7,
-                        stageName = "Saving to Your Podcasts...",
-                        downloadedBytes = finalAudioFile.length(),
-                        totalBytes = finalAudioFile.length(),
-                        fraction = 0.84,
-                        status = "running",
-                    ),
-                )
-
-                // Stage 8-10: Verify files
-                onProgress(
-                    PodcastImportProgressEvent(
-                        jobId = jobId,
-                        stageIndex = 8,
-                        stageName = "Preparing Podcast...",
-                        downloadedBytes = finalAudioFile.length(),
-                        totalBytes = finalAudioFile.length(),
-                        fraction = 0.90,
-                        status = "running",
-                    ),
-                )
-
-                // Verify audio file is valid and playable
-                if (!finalAudioFile.exists() || finalAudioFile.length() == 0L) {
-                    throw IllegalStateException("Downloaded audio file is invalid or too small.")
-                }
-
-                onProgress(
-                    PodcastImportProgressEvent(
-                        jobId = jobId,
-                        stageIndex = 9,
-                        stageName = "Ready to Play...",
-                        downloadedBytes = finalAudioFile.length(),
-                        totalBytes = finalAudioFile.length(),
-                        fraction = 0.95,
-                        status = "running",
-                    ),
-                )
-
-                val result = PodcastImportResult(
-                    episodeId = "yt_$videoId",
-                    podcastId = "yt_channel_${sanitizeFileName(channel).take(40)}",
-                    title = title,
-                    channelName = channel,
-                    description = description,
-                    sourceUrl = canonicalUrl,
-                    sourceType = "youtube",
-                    videoId = videoId,
-                    localAudioPath = finalAudioFile.absolutePath,
-                    artworkPath = artworkFile?.absolutePath,
-                    durationMs = durationMs,
-                    publishedAtMs = stream.publishedAtMs ?: System.currentTimeMillis(),
+                val result = readyResult.copy(
                     audioLanguage = stream.audioLanguageCode ?: stream.audioTrackDisplayName,
                     captionLanguage = captions?.languageCode ?: preferredCaptionLanguage,
                     captionPath = captionFile?.absolutePath,
                     captionFormat = captions?.format,
                     captionCueCount = captions?.cueCount ?: 0,
                     captionWarning = captionError,
-                    sourceAudioCodec = currentStream.codec,
-                    finalMp3Bitrate = bitrate,
-                    audioDownloadDurationMs = audioDownloadDurationMs,
                     captionExtractionDurationMs = captionDurationMs,
-                    fileSizeBytes = finalAudioFile.length(),
                 )
-
-                // Stage 10: Complete
-                onProgress(
-                    PodcastImportProgressEvent(
-                        jobId = jobId,
-                        stageIndex = 10,
-                        stageName = "Import complete",
-                        downloadedBytes = finalAudioFile.length(),
-                        totalBytes = finalAudioFile.length(),
-                        fraction = 1.0,
-                        status = "running",
-                        resultPayload = result.toMap(),
-                    ),
+                log("ready for offline playback")
+                emit(
+                    10, "Ready for offline playback", PodcastImportState.READY_FOR_OFFLINE_PLAYBACK,
+                    downloadedBytes = finalAudioFile.length(), totalBytes = finalAudioFile.length(),
+                    resultPayload = result.toMap(),
                 )
-
                 result
             }
         }
@@ -992,85 +1014,29 @@ class PodcastDownloadEngine(
     private suspend fun downloadYouTubeAudio(
         jobId: String, url: String, partFile: File, finalFile: File,
         userAgent: String, httpHeaders: Map<String, String>,
+        onBytes: (downloaded: Long, total: Long, contiguous: Long) -> Unit,
         onProgress: (PodcastImportProgressEvent) -> Unit,
     ) {
         val parsed = url.toHttpUrlOrNull() ?: error("Invalid audio stream URL")
         val total = parsed.queryParameter("clen")?.toLongOrNull()
         if (total == null || total <= 0L) {
+            // Without a length the stream comes in one request, so nothing is
+            // whole until it ends.
             downloadChunkedStream(jobId, url, partFile, finalFile, userAgent, httpHeaders, false, onProgress)
+            val length = finalFile.length()
+            onBytes(length, length, length)
             return
         }
         check(StatFs(rootDir.absolutePath).availableBytes > total + 160L * 1024L * 1024L) {
             "Insufficient storage for the source audio and MP3. Free some space and retry."
         }
-        if (finalFile.isFile && finalFile.length() == total) return
-        val chunkSize = 1024L * 1024L
-        val identity = "${parsed.queryParameter("itag")}:$total"
-        val resumeInfo = File("${partFile.absolutePath}.source")
-        if (!resumeInfo.isFile || resumeInfo.readText() != identity || partFile.length() > total) partFile.delete()
-        resumeInfo.writeText(identity)
-        var written = if (partFile.isFile) partFile.length() else 0L
-        val started = System.currentTimeMillis()
-        RandomAccessFile(partFile, "rw").use { output ->
-            while (written < total) {
-                currentCoroutineContext().ensureActive()
-                val end = minOf(written + chunkSize - 1L, total - 1L)
-                val expected = end - written + 1L
-                val chunkUrl = parsed.newBuilder().setQueryParameter("range", "$written-$end").build()
-                val request = Request.Builder().url(chunkUrl).header("User-Agent", userAgent)
-                    .header("Accept-Encoding", "identity")
-                httpHeaders.forEach { (name, value) ->
-                    if (!name.equals("Range", true)) request.header(name, value)
-                }
-                var succeeded = false
-                var lastError: Exception? = null
-                for (attempt in 0..2) {
-                    currentCoroutineContext().ensureActive()
-                    try {
-                        httpClient.newCall(request.build()).execute().use { response ->
-                            check(response.isSuccessful) { "Audio download failed (HTTP ${response.code})" }
-                            val body = response.body ?: error("Empty audio response")
-                            check(body.contentLength() == expected || body.contentLength() < 0) {
-                                "Audio server ignored the requested byte range. Please retry."
-                            }
-                            val range = response.header("Content-Range")
-                            if (range != null) check(range.startsWith("bytes $written-")) { "Unexpected audio byte range" }
-                            val bytes = body.byteStream().use { input ->
-                                val chunk = ByteArray(expected.toInt())
-                                var count = 0
-                                while (count < chunk.size) {
-                                    currentCoroutineContext().ensureActive()
-                                    val read = input.read(chunk, count, chunk.size - count)
-                                    check(read > 0) { "Incomplete audio chunk. Please retry." }
-                                    count += read
-                                }
-                                check(input.read() == -1) { "Audio server ignored the requested byte range" }
-                                chunk
-                            }
-                            output.seek(written)
-                            output.write(bytes)
-                            written += bytes.size
-                            succeeded = true
-                        }
-                        break
-                    } catch (error: Exception) {
-                        if (error is CancellationException) throw error
-                        lastError = error
-                        if (attempt < 2) delay(400L * (attempt + 1))
-                    }
-                }
-                if (!succeeded) throw lastError ?: IllegalStateException("Audio download failed")
-                val elapsed = (System.currentTimeMillis() - started).coerceAtLeast(1)
-                onProgress(PodcastImportProgressEvent(jobId, 4, "Downloading MP3...",
-                    downloadedBytes = written, totalBytes = total,
-                    speedBytesPerSec = written * 1000L / elapsed,
-                    fraction = written.toDouble() / total))
-            }
-            output.setLength(total)
+        if (finalFile.isFile && finalFile.length() == total) {
+            onBytes(total, total, total)
+            return
         }
-        check(partFile.length() == total) { "Incomplete audio download" }
-        check(partFile.renameTo(finalFile)) { "Unable to save downloaded audio" }
-        resumeInfo.delete()
+        rangeDownload.download(parsed, total, partFile, finalFile, userAgent, httpHeaders) { downloaded, contiguous ->
+            onBytes(downloaded, total, contiguous)
+        }
     }
 
     /**
@@ -1357,40 +1323,69 @@ class PodcastDownloadEngine(
         }
     }
 
-    private suspend fun prepareMp3(source: File, target: File, codec: String, title: String, artist: String): Int {
+    /// Encodes [source] to MP3 at [target] after it has downloaded; an MP3
+    /// source is kept as it is. [onEncodedFraction] gets FFmpeg's measured
+    /// position in the audio.
+    private suspend fun prepareMp3(
+        source: File,
+        target: File,
+        codec: String,
+        title: String,
+        artist: String,
+        expectedDurationMs: Long = 0L,
+        onEncodedFraction: (Double) -> Unit,
+    ): Int {
         val pending = File(tmpDir, "${target.name}.encoding.mp3")
         if (codec.equals("mp3", ignoreCase = true)) {
             source.copyTo(pending, overwrite = true)
         } else {
             suspendCancellableCoroutine<Unit> { continuation ->
-                val session = FFmpegKit.executeWithArgumentsAsync(arrayOf(
-                    "-y", "-nostdin", "-i", source.absolutePath, "-map", "0:a:0", "-vn",
-                    "-c:a", "libmp3lame", "-b:a", "320k", "-threads", "2",
-                    "-metadata", "title=$title", "-metadata", "artist=$artist",
-                    "-id3v2_version", "3", pending.absolutePath,
-                )) { finished ->
-                    if (continuation.isActive) {
-                        if (ReturnCode.isSuccess(finished.returnCode)) continuation.resume(Unit)
-                        else continuation.resumeWithException(IllegalStateException("MP3 conversion failed. Retry the import."))
-                    }
-                }
+                val session = FFmpegKit.executeWithArgumentsAsync(
+                    mp3EncodeArguments(source.absolutePath, pending, title, artist),
+                    { finished ->
+                        if (continuation.isActive) {
+                            if (ReturnCode.isSuccess(finished.returnCode)) continuation.resume(Unit)
+                            else continuation.resumeWithException(IllegalStateException("MP3 conversion failed. Retry the import."))
+                        }
+                    },
+                    null,
+                    { statistics ->
+                        if (expectedDurationMs > 0L) {
+                            onEncodedFraction((statistics.time / expectedDurationMs).coerceIn(0.0, 1.0))
+                        }
+                    },
+                )
                 continuation.invokeOnCancellation { FFmpegKit.cancel(session.sessionId) }
             }
         }
         currentCoroutineContext().ensureActive()
+        val bitrate = verifyMp3(pending, 0L)
+        finishMp3(pending, target, source)
+        return bitrate
+    }
+
+    /// Checks that [mp3] is an MP3 the player can read, and, given the
+    /// source's length, that none of it is missing. Returns its bitrate.
+    private fun verifyMp3(mp3: File, expectedDurationMs: Long): Int {
         val retriever = MediaMetadataRetriever()
-        val bitrate: Int
         try {
-            retriever.setDataSource(pending.absolutePath)
+            retriever.setDataSource(mp3.absolutePath)
             val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
             check(duration > 0L && retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIMETYPE) == "audio/mpeg") {
                 "The MP3 could not be verified for playback."
             }
-            bitrate = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toIntOrNull() ?: 0
-        } finally { retriever.release() }
+            check(expectedDurationMs <= 0L || duration >= expectedDurationMs - maxOf(2_000L, expectedDurationMs / 100L)) {
+                "The MP3 is shorter than the source (${duration} of ${expectedDurationMs} ms)."
+            }
+            return retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toIntOrNull() ?: 0
+        } finally {
+            retriever.release()
+        }
+    }
+
+    private fun finishMp3(pending: File, target: File, source: File) {
         check(pending.renameTo(target)) { "Unable to save MP3. Check available storage." }
         source.delete()
-        return bitrate
     }
 
     private fun downloadArtwork(baseName: String, artworkUrl: String?): File? {

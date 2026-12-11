@@ -94,6 +94,7 @@ AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => AppSettings(
   showRadioTab: json['showRadioTab'] as bool? ?? true,
   podcastAutoRefresh: json['podcastAutoRefresh'] as bool? ?? true,
   podcastNewEpisodeNotice: json['podcastNewEpisodeNotice'] as bool? ?? false,
+  podcastLockScreenCaptions: json['podcastLockScreenCaptions'] as bool? ?? true,
   podcastAutoDownload: json['podcastAutoDownload'] as bool? ?? false,
   podcastRemovePlayedDownloads:
       json['podcastRemovePlayedDownloads'] as bool? ?? true,
@@ -375,6 +376,7 @@ Map<String, dynamic> _$AppSettingsToJson(
   'showRadioTab': instance.showRadioTab,
   'podcastAutoRefresh': instance.podcastAutoRefresh,
   'podcastNewEpisodeNotice': instance.podcastNewEpisodeNotice,
+  'podcastLockScreenCaptions': instance.podcastLockScreenCaptions,
   'podcastAutoDownload': instance.podcastAutoDownload,
   'podcastRemovePlayedDownloads': instance.podcastRemovePlayedDownloads,
   'podcastFolder': instance.podcastFolder,

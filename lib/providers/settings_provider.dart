@@ -778,6 +778,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setPodcastNewEpisodeNotice(bool enabled) =>
       _commit(state.copyWith(podcastNewEpisodeNotice: enabled));
 
+  void setPodcastLockScreenCaptions(bool enabled) =>
+      _commit(state.copyWith(podcastLockScreenCaptions: enabled));
+
   void setPodcastAutoDownload(bool enabled) =>
       _commit(state.copyWith(podcastAutoDownload: enabled));
 

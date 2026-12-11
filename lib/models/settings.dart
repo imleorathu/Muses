@@ -291,6 +291,10 @@ class AppSettings {
   /// Post a notification when a followed show has a new episode.
   final bool podcastNewEpisodeNotice;
 
+  /// Show an imported podcast's caption line on the lock screen while it
+  /// plays. Separate from [lockScreenLyrics], which is the songs' setting.
+  final bool podcastLockScreenCaptions;
+
   /// Download new episodes of followed shows as they appear.
   final bool podcastAutoDownload;
 
@@ -735,6 +739,7 @@ class AppSettings {
     this.showRadioTab = true,
     this.podcastAutoRefresh = true,
     this.podcastNewEpisodeNotice = false,
+    this.podcastLockScreenCaptions = true,
     this.podcastAutoDownload = false,
     this.podcastRemovePlayedDownloads = true,
     this.podcastFolder = '',
@@ -982,6 +987,7 @@ class AppSettings {
     bool? showRadioTab,
     bool? podcastAutoRefresh,
     bool? podcastNewEpisodeNotice,
+    bool? podcastLockScreenCaptions,
     bool? podcastAutoDownload,
     bool? podcastRemovePlayedDownloads,
     String? podcastFolder,
@@ -1195,6 +1201,8 @@ class AppSettings {
       podcastAutoRefresh: podcastAutoRefresh ?? this.podcastAutoRefresh,
       podcastNewEpisodeNotice:
           podcastNewEpisodeNotice ?? this.podcastNewEpisodeNotice,
+      podcastLockScreenCaptions:
+          podcastLockScreenCaptions ?? this.podcastLockScreenCaptions,
       podcastAutoDownload: podcastAutoDownload ?? this.podcastAutoDownload,
       podcastRemovePlayedDownloads:
           podcastRemovePlayedDownloads ?? this.podcastRemovePlayedDownloads,

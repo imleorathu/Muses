@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:muses/features/podcasts/application/podcast_lock_screen_captions.dart';
 import 'package:muses/services/audio_file_open_service.dart';
 import 'package:audio_service/audio_service.dart' show AudioService;
 import 'package:device_info_plus/device_info_plus.dart';
@@ -170,6 +171,8 @@ void main() {
 
       final prefs = await preferences;
       final bootstrapSettings = loadBootstrapSettings(prefs);
+      // Beneath the songs' lock-screen lyrics, before the session starts.
+      PodcastLockScreenCaptions.install(bootstrapSettings);
       musicPlayerRuntime.configure(bootstrapSettings);
       if (Platform.isAndroid) {
         AudioService.setAndroidBrowserStartHandler(_startBrowserPlayback);
@@ -254,6 +257,7 @@ Future<void> _startBackgroundPlayback() async {
     // An Activity that attached meanwhile runs the full startup instead.
     if (isActivityAttached(WidgetsBinding.instance)) return;
     final settings = loadBootstrapSettings(prefs);
+    PodcastLockScreenCaptions.install(settings);
     final runtime = musicPlayerRuntime
       ..configure(settings)
       ..prepareCovers();

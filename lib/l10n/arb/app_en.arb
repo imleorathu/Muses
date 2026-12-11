@@ -898,6 +898,14 @@
   "@settingsPodcastAutoRefreshSubtitle": {
     "description": "Explanation under the Check for new episodes switch"
   },
+  "settingsPodcastLockScreenCaptions": "Captions on the lock screen",
+  "@settingsPodcastLockScreenCaptions": {
+    "description": "Podcast setting: show the current caption line of an imported podcast on the lock screen."
+  },
+  "settingsPodcastLockScreenCaptionsSubtitle": "Show the line being spoken in place of the channel name while a podcast with captions plays. Where the lock screen shows it depends on the phone.",
+  "@settingsPodcastLockScreenCaptionsSubtitle": {
+    "description": "Subtitle of the podcast lock screen captions setting."
+  },
   "settingsPodcastNotice": "Notify about new episodes",
   "@settingsPodcastNotice": {
     "description": "Podcast switch: show a notification when a followed show has a new episode"
@@ -8173,7 +8181,7 @@
   "@podcastExportEmpty": {
     "description": "Message when OPML export is chosen with no followed shows"
   },
-  "podcastDownloads": "Downloads",
+  "podcastDownloads": "Offline",
   "@podcastDownloads": {
     "description": "Podcasts menu item and page title: downloaded and downloading episodes"
   },
@@ -8186,15 +8194,15 @@
       }
     }
   },
-  "podcastDownloading": "Downloading",
+  "podcastDownloading": "Preparing for offline playback",
   "@podcastDownloading": {
     "description": "Downloads page: section of episodes downloading or waiting to"
   },
-  "podcastDownloadsEmptyTitle": "No downloaded episodes",
+  "podcastDownloadsEmptyTitle": "No episodes ready offline",
   "@podcastDownloadsEmptyTitle": {
     "description": "Empty state title of the downloads page and of the downloaded filter"
   },
-  "podcastDownloadsEmptyMessage": "Download an episode to listen without a connection.",
+  "podcastDownloadsEmptyMessage": "Save an episode offline to listen without a connection.",
   "@podcastDownloadsEmptyMessage": {
     "description": "Empty state message of the downloads page and of the downloaded filter"
   },
@@ -8219,7 +8227,7 @@
       }
     }
   },
-  "podcastUnfollowMessage": "Its downloaded episodes and listening progress will be removed.",
+  "podcastUnfollowMessage": "Its offline episodes and listening progress will be removed.",
   "@podcastUnfollowMessage": {
     "description": "Message of the dialog confirming to stop following a show"
   },
@@ -8251,7 +8259,7 @@
   "@podcastFilterUnplayed": {
     "description": "Episode filter: episodes not played to the end"
   },
-  "podcastFilterDownloaded": "Downloaded",
+  "podcastFilterDownloaded": "Ready offline",
   "@podcastFilterDownloaded": {
     "description": "Episode filter: downloaded episodes"
   },
@@ -8330,19 +8338,19 @@
       }
     }
   },
-  "podcastDownloadEpisode": "Download",
+  "podcastDownloadEpisode": "Save offline",
   "@podcastDownloadEpisode": {
     "description": "Episode row and menu: download the episode"
   },
-  "podcastDownloadNeedsFollow": "Follow the show to download",
+  "podcastDownloadNeedsFollow": "Follow the show to save offline",
   "@podcastDownloadNeedsFollow": {
     "description": "Disabled download control of an episode of a show not followed"
   },
-  "podcastDownloadCancel": "Cancel download",
+  "podcastDownloadCancel": "Stop preparing",
   "@podcastDownloadCancel": {
     "description": "Episode row: stop a download in progress"
   },
-  "podcastDownloadQueued": "Waiting to download",
+  "podcastDownloadQueued": "Waiting to prepare for offline playback",
   "@podcastDownloadQueued": {
     "description": "Episode row: the download waits its turn"
   },
@@ -8350,7 +8358,7 @@
   "@podcastDownloadWaitingWifi": {
     "description": "Episode row: the download waits for Wi-Fi as the download settings ask"
   },
-  "podcastDownloadProgress": "Downloading, {percent}%",
+  "podcastDownloadProgress": "Preparing for offline playback, {percent}%",
   "@podcastDownloadProgress": {
     "description": "Episode row: download progress",
     "placeholders": {
@@ -8359,15 +8367,15 @@
       }
     }
   },
-  "podcastDownloaded": "Downloaded",
+  "podcastDownloaded": "Ready offline",
   "@podcastDownloaded": {
     "description": "Episode row: the episode is downloaded"
   },
-  "podcastRemoveDownload": "Remove download",
+  "podcastRemoveDownload": "Remove offline copy",
   "@podcastRemoveDownload": {
     "description": "Episode menu and downloads page: delete the downloaded file"
   },
-  "podcastRemoveDownloadMessage": "Remove the downloaded file of \"{title}\"?",
+  "podcastRemoveDownloadMessage": "Remove the offline copy of \"{title}\"?",
   "@podcastRemoveDownloadMessage": {
     "description": "Dialog confirming to delete an episode's downloaded file",
     "placeholders": {
@@ -8392,7 +8400,7 @@
   "@podcastSelectionAllSelected": {
     "description": "Selection toolbar of a show page with every episode selected"
   },
-  "podcastSelectionDownloadCount": "Download ({count})",
+  "podcastSelectionDownloadCount": "Save offline ({count})",
   "@podcastSelectionDownloadCount": {
     "description": "Selection toolbar of a show page: download the selected episodes not downloaded yet",
     "placeholders": {
@@ -8401,7 +8409,7 @@
       }
     }
   },
-  "podcastSelectionRemoveDownloadCount": "Remove download ({count})",
+  "podcastSelectionRemoveDownloadCount": "Remove offline copies ({count})",
   "@podcastSelectionRemoveDownloadCount": {
     "description": "Selection toolbar of a show page: delete the files of the selected downloaded episodes",
     "placeholders": {
@@ -8410,7 +8418,7 @@
       }
     }
   },
-  "podcastSelectionDownloadStarted": "{count, plural, =1{Downloading 1 episode} other{Downloading {count} episodes}}",
+  "podcastSelectionDownloadStarted": "{count, plural, =1{Preparing 1 episode for offline playback} other{Preparing {count} episodes for offline playback}}",
   "@podcastSelectionDownloadStarted": {
     "description": "Message after queueing the selected episodes to download",
     "placeholders": {
@@ -8419,7 +8427,7 @@
       }
     }
   },
-  "podcastSelectionRemoveDownloadMessage": "{count, plural, =1{Remove the downloaded file of 1 episode?} other{Remove the downloaded files of {count} episodes?}}",
+  "podcastSelectionRemoveDownloadMessage": "{count, plural, =1{Remove the offline copy of 1 episode?} other{Remove the offline copies of {count} episodes?}}",
   "@podcastSelectionRemoveDownloadMessage": {
     "description": "Dialog confirming to delete the files of the selected downloaded episodes",
     "placeholders": {
@@ -8428,7 +8436,7 @@
       }
     }
   },
-  "podcastDownloadFailed": "Download failed",
+  "podcastDownloadFailed": "Couldn't prepare for offline playback",
   "@podcastDownloadFailed": {
     "description": "Episode row: the download stopped with an error"
   },

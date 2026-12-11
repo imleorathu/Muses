@@ -899,6 +899,12 @@ class SettingsSearchCatalog {
            keywords: const ['podcast', 'notification', 'alert'],
          ),
          SettingsSearchEntry(
+           icon: Icons.lock_outline,
+           title: l10n.settingsPodcastLockScreenCaptions,
+           subtitle: l10n.settingsPodcastLockScreenCaptionsSubtitle,
+           keywords: const ['podcast', 'captions', 'lock screen', 'lyrics'],
+         ),
+         SettingsSearchEntry(
            icon: Icons.download_outlined,
            title: l10n.settingsPodcastAutoDownload,
            subtitle: l10n.settingsPodcastAutoDownloadSubtitle,

@@ -12,6 +12,7 @@ import 'package:muses/widgets/app_progress_indicator.dart';
 import 'package:muses/widgets/app_text_field.dart';
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/features/podcasts/presentation/widgets/podcast_common.dart';
+import 'package:muses/features/podcasts/presentation/widgets/podcast_import_wording.dart';
 import 'package:muses/widgets/settings_group.dart';
 import 'package:muses/widgets/track_card.dart';
 
@@ -40,8 +41,6 @@ enum _ImportStage {
   processingArtwork,
   savingPodcast,
   verifyingFiles,
-  readyToPlay,
-  playing,
 }
 
 class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
@@ -361,33 +360,6 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
     return text.replaceFirst('Exception: ', '').trim();
   }
 
-  String _stageLabel(_ImportStage stage) {
-    switch (stage) {
-      case _ImportStage.idle:
-        return '';
-      case _ImportStage.checkingUrl:
-        return 'Checking YouTube URL...';
-      case _ImportStage.extractingMetadata:
-        return 'Getting Video Information...';
-      case _ImportStage.selectingAudio:
-        return 'Ready to Play...';
-      case _ImportStage.downloadingAudio:
-        return 'Downloading MP3...';
-      case _ImportStage.extractingCaptions:
-        return 'Downloading Captions...';
-      case _ImportStage.processingArtwork:
-        return 'Processing artwork';
-      case _ImportStage.savingPodcast:
-        return 'Saving podcast';
-      case _ImportStage.verifyingFiles:
-        return 'Verifying files';
-      case _ImportStage.readyToPlay:
-        return 'Ready to Play...';
-      case _ImportStage.playing:
-        return 'Playing...';
-    }
-  }
-
   bool get _busy =>
       _stage == _ImportStage.checkingUrl ||
       _stage == _ImportStage.downloadingAudio ||
@@ -436,7 +408,9 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
     } else {
       primary = Text(
         _busy
-            ? (job?.stageName ?? 'Getting Video Information...')
+            ? (job != null
+                  ? podcastImportHeadline(job)
+                  : 'Getting podcast details...')
             : 'Paste a video URL to get started.',
         textAlign: TextAlign.center,
       );
@@ -542,31 +516,7 @@ class _AddPodcastFormState extends ConsumerState<AddPodcastForm> {
             SizedBox(height: tokens.gapLg),
             Padding(
               padding: pad,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    job.stageName,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  AppProgressIndicator.linear(
-                    value: job.stageIndex == 4 && job.totalBytes > 0
-                        ? (job.downloadedBytes / job.totalBytes).clamp(0.0, 1.0)
-                        : null,
-                    wavy: false,
-                    minHeight: 2.5,
-                    semanticsLabel: _stageLabel(_stage),
-                  ),
-                  if (job.errorMessage != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      job.errorMessage!,
-                      style: TextStyle(color: colors.error, fontSize: 12),
-                    ),
-                  ],
-                ],
-              ),
+              child: _ImportProgress(job: job),
             ),
           ],
           SizedBox(height: tokens.gapLg),
@@ -751,4 +701,59 @@ class AddPodcastForm extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<AddPodcastForm> createState() => _AddPodcastFormState();
+}
+
+/// Audio and captions are prepared side by side, so each shows its own line;
+/// only the audio, which the engine measures, shows how far it has come.
+class _ImportProgress extends StatelessWidget {
+  const _ImportProgress({required this.job});
+
+  final PodcastImportJobState job;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final captionLine = podcastImportCaptionLine(job);
+    final captionsWorking =
+        job.captionState == PodcastImportStates.extractingCaptions;
+    final secondary = theme.textTheme.bodySmall?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(podcastImportHeadline(job), style: theme.textTheme.bodyMedium),
+        if (job.isFailed) ...[
+          const SizedBox(height: 8),
+          Text(
+            podcastImportFailure(job),
+            style: TextStyle(color: colors.error, fontSize: 12),
+          ),
+        ] else ...[
+          const SizedBox(height: 10),
+          Text(podcastImportAudioLine(job), style: secondary),
+          const SizedBox(height: 6),
+          AppProgressIndicator.linear(
+            value: podcastImportAudioFraction(job),
+            wavy: false,
+            minHeight: 2.5,
+            semanticsLabel: podcastImportAudioLine(job),
+          ),
+          if (captionLine != null) ...[
+            const SizedBox(height: 10),
+            Text(captionLine, style: secondary),
+            if (captionsWorking) ...[
+              const SizedBox(height: 6),
+              const AppProgressIndicator.linear(
+                wavy: false,
+                minHeight: 2.5,
+                semanticsLabel: 'Preparing podcast captions',
+              ),
+            ],
+          ],
+        ],
+      ],
+    );
+  }
 }

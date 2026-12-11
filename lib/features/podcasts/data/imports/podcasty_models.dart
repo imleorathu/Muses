@@ -357,6 +357,11 @@ class PodcastImportJobState {
     this.status = 'running', // running, completed, failed, cancelled
     this.errorMessage,
     this.captionWarning,
+    this.technicalState,
+    this.audioFraction,
+    this.audioReady = false,
+    this.captionState,
+    this.artworkState,
   });
 
   final String jobId;
@@ -373,6 +378,24 @@ class PodcastImportJobState {
   final String? errorMessage;
   final String? captionWarning;
 
+  /// The import's technical state ([PodcastImportStates]), when the engine
+  /// reports one.
+  final String? technicalState;
+
+  /// Measured share of the audio that is ready for offline playback, or null
+  /// while it cannot be measured.
+  final double? audioFraction;
+
+  /// Whether the audio is ready and the episode saved, captions or not.
+  final bool audioReady;
+
+  /// The caption track's own state: EXTRACTING_CAPTIONS, CAPTIONS_READY or
+  /// CAPTIONS_UNAVAILABLE; null before captions start or without them.
+  final String? captionState;
+
+  /// PROCESSING_ARTWORK or ARTWORK_READY.
+  final String? artworkState;
+
   bool get isActive => status == 'running';
   bool get isFailed => status == 'failed';
 
@@ -386,6 +409,11 @@ class PodcastImportJobState {
     String? status,
     String? errorMessage,
     String? captionWarning,
+    String? technicalState,
+    double? audioFraction,
+    bool? audioReady,
+    String? captionState,
+    String? artworkState,
   }) => PodcastImportJobState(
     jobId: jobId,
     title: title,
@@ -400,5 +428,26 @@ class PodcastImportJobState {
     status: status ?? this.status,
     errorMessage: errorMessage ?? this.errorMessage,
     captionWarning: captionWarning ?? this.captionWarning,
+    technicalState: technicalState ?? this.technicalState,
+    audioFraction: audioFraction ?? this.audioFraction,
+    audioReady: audioReady ?? this.audioReady,
+    captionState: captionState ?? this.captionState,
+    artworkState: artworkState ?? this.artworkState,
   );
+}
+
+/// The technical states of a podcast import, as the Android engine sends
+/// them; the app shows its own words for each (see `podcast_import_wording`).
+abstract final class PodcastImportStates {
+  static const analyzing = 'ANALYZING';
+  static const preparingAudio = 'PREPARING_AUDIO';
+  static const extractingCaptions = 'EXTRACTING_CAPTIONS';
+  static const captionsReady = 'CAPTIONS_READY';
+  static const captionsUnavailable = 'CAPTIONS_UNAVAILABLE';
+  static const processingArtwork = 'PROCESSING_ARTWORK';
+  static const artworkReady = 'ARTWORK_READY';
+  static const savingEpisode = 'SAVING_EPISODE';
+  static const verifyingFiles = 'VERIFYING_FILES';
+  static const readyForOfflinePlayback = 'READY_FOR_OFFLINE_PLAYBACK';
+  static const playing = 'PLAYING';
 }
