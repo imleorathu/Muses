@@ -92,12 +92,14 @@ void main() {
           final preview = PlaybackSeekPreview();
           addTearDown(metadata.dispose);
           addTearDown(preview.dispose);
-          await metadata.load(
-            MediaItem(
-              id: 'song',
-              title: 'Song',
-              artist: 'Artist',
-              extras: const {'source': '/music/song.flac'},
+          await tester.runAsync(
+            () => metadata.load(
+              MediaItem(
+                id: 'song',
+                title: 'Song',
+                artist: 'Artist',
+                extras: const {'source': '/music/song.flac'},
+              ),
             ),
           );
           await tester.pumpWidget(

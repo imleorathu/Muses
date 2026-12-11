@@ -131,7 +131,7 @@ extension _TrackMetadataMenu on _TrackMetadataScreenState {
         dividerAbove: _fileExists,
         onTap: () => _copyToClipboard(screenContext, cleanFilePath),
       ),
-      
+
       _MetadataOption(
         icon: Icons.copy_all_rounded,
         label: l10n.trackOptionCopyTrackAndArtist,

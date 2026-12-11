@@ -14,20 +14,8 @@ export 'package:muses/services/library_shadow_sql.dart';
 
 final _log = AppLogger('AppSqlite');
 
-/// Routes sqflite through FFI and the bundled SQLite on Windows and Linux,
-/// which have no sqflite platform plugin. Mobile and macOS keep the plugin.
-/// Every app database open goes through [openAppDatabase] first, so later
-/// direct `openDatabase` calls also see this factory.
-void ensureAppDatabaseFactory() {
-  return;
-}
-
-/// Directory that holds the app databases. Mobile keeps the documents
-/// directory; desktop uses application support so the files stay out of the
-/// user's Documents folder.
-Future<Directory> appDatabaseDirectory() async {
-  return getApplicationDocumentsDirectory();
-}
+/// Existing Android database location; keep it stable across app updates.
+Future<Directory> appDatabaseDirectory() => getApplicationDocumentsDirectory();
 
 Future<bool>? _trigramFts5Capability;
 const _trigramFts5ProbeTable = 'muses_trigram_fts5_probe';
@@ -95,7 +83,6 @@ Future<Database> openAppDatabase(
   bool foreignKeys = false,
   bool incrementalAutoVacuum = true,
 }) async {
-  ensureAppDatabaseFactory();
   final dbPath = await appDatabaseDirectory();
   final path = join(dbPath.path, fileName);
 

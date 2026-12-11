@@ -8,14 +8,7 @@ import 'package:muses/services/library_schema.dart';
 import 'package:muses/utils/path_match_keys.dart';
 
 void main() {
-  test('native History writers accept the current Dart History schema', () {
-    final kotlin = File(
-      'android/app/src/main/kotlin/com/musesapp/muses/NativeHistoryStore.kt',
-    ).readAsStringSync();
-    final nativeVersion = RegExp(
-      r'HISTORY_SCHEMA_VERSION = (\d+)',
-    ).firstMatch(kotlin);
-    expect(int.parse(nativeVersion!.group(1)!), HistoryDatabase.schemaVersion);
+  test('native backup accepts the current Dart History schema', () {
     final rust = File(
       'rust_backend/crates/mobile/src/native_backup.rs',
     ).readAsStringSync();

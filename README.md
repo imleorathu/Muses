@@ -78,8 +78,10 @@ integration_test/                Existing integration tests and device harnesses
 docs/maintenance/                Source inventory, cleanup evidence and limitations
 ```
 
-Only Android has an application host. Some shared Dart services and vendored
-packages retain platform branches used by existing imports and tests. A
+Only Android has an application host. Desktop playback backends, the Rust
+desktop crate and desktop-only direct dependencies have been removed. Shared
+widgets and vendored packages may retain platform names or compatibility code
+where Android imports or native registration still require them. A
 `desktop` filename alone is not evidence that a file can be deleted. Gradle
 injects `MUSES_MOBILE=true` for Android AOT compilation.
 
@@ -133,7 +135,7 @@ Do not create another downloader or caption engine for a new UI entry point.
 
 ## Persistence
 
-SQLite initialization is shared through `services/sqlite_helpers.dart`, with
+Android SQLite initialization is shared through `services/sqlite_helpers.dart`, with
 single-flight connection owners, WAL, busy timeouts and bounded memory settings.
 Schemas and migrations remain with their database implementations:
 
@@ -152,6 +154,10 @@ rename database files, reset preferences, or clear application data as part of
 an architectural refactor.
 
 ## Dependencies and native builds
+
+Desktop-only direct packages (`dbus`, `desktop_drop`, `ffi`, `media_kit`,
+`path_provider_windows`, `smtc_windows`) have been removed. SQLite FFI is kept
+only in development dependencies for host tests.
 
 Keep `pubspec.lock` committed. `flutter pub get` resolves the current constraints;
 use a targeted upgrade only when required. Path overrides contain native fixes

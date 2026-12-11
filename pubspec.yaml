@@ -60,7 +60,7 @@ dependencies:
 
   # Permissions
   permission_handler: ^13.0.2
-  # Microphone PCM stream for song recognition on all five platforms.
+  # Microphone PCM stream for Android song recognition.
   record: ^7.1.2
 
   # File Picker
@@ -101,8 +101,7 @@ dependency_overrides:
   # Preserve Android proxy descriptors supplied by network document providers.
   audioplayers_android:
     path: third_party/audioplayers_android
-  # Builds the Linux plugin without its native bundle where upstream has
-  # none (arm64); desktop runs the bundled ffmpeg CLI instead.
+  # Preserve the existing Android audio conversion plugin and native fixes.
   ffmpeg_kit_flutter_new_audio:
     path: third_party/ffmpeg_kit_flutter_new_audio
 

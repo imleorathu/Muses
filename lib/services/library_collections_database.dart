@@ -1231,7 +1231,6 @@ class LibraryCollectionsDatabase {
         // after sqflite closes that file; only the database owner publishes
         // into the live database, preserving its WAL and connection caches.
         final stagedPath = '${temporary.path}/$_dbFileName';
-        sqlite.ensureAppDatabaseFactory();
         // Staging holds only the collection tables: the live database's
         // triggers record the published rows.
         final stagedDatabase = await openDatabase(

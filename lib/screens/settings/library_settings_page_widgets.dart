@@ -93,7 +93,7 @@ class _LibrarySourceSettingsItem extends StatelessWidget {
                   subtitle: Text(context.l10n.libraryUnreadableFilesAction),
                   onTap: () => Navigator.pop(context, 'failures'),
                 ),
-              
+
               AppSheetOption(
                 leading: AppIcon(
                   Icons.delete_outline,
