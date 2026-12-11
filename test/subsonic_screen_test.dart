@@ -5,7 +5,6 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/screens/network_storage_screen.dart';
 import 'package:muses/services/network_storage_service.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_action_button.dart';
 import 'package:muses/widgets/app_search_field.dart';
 import 'package:muses/widgets/desktop/desktop_push_button.dart';
@@ -61,8 +60,6 @@ void main() {
             addTearDown(tester.view.resetPhysicalSize);
             addTearDown(tester.view.resetDevicePixelRatio);
             final service = _Server();
-            debugDesktopPlatformOverride = !mobile;
-            addTearDown(() => debugDesktopPlatformOverride = null);
             addTearDown(service.dispose);
             final theme =
                 (muses

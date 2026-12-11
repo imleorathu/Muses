@@ -8,7 +8,6 @@ import 'package:material_3_expressive/material_3_expressive.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/theme/material_expressive.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 
 /// A switch between the views of a Library page, such as Albums | Singles:
@@ -36,12 +35,10 @@ class LibraryViewToggle extends StatelessWidget {
             selectedIndex: selected,
             onChanged: onChanged,
             samplesBackdrop: false,
-            compact: isDesktopPlatform,
+            compact: false,
           );
           if (constraints.hasBoundedWidth) return control;
-          final textStyle = isDesktopPlatform
-              ? Theme.of(context).textTheme.bodyMedium
-              : Theme.of(context).textTheme.labelLarge;
+          final textStyle = Theme.of(context).textTheme.labelLarge;
           final scaler = MediaQuery.textScalerOf(context);
           var widest = 0.0;
           for (final label in labels) {
@@ -54,10 +51,7 @@ class LibraryViewToggle extends StatelessWidget {
             if (painter.width > widest) widest = painter.width;
             painter.dispose();
           }
-          final segmentWidth = (widest + (isDesktopPlatform ? 24 : 28)).clamp(
-            isDesktopPlatform ? 64.0 : 72.0,
-            180.0,
-          );
+          final segmentWidth = (widest + (28)).clamp(72.0, 180.0);
           return SizedBox(
             width: segmentWidth * labels.length + 8,
             child: control,

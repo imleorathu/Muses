@@ -4,7 +4,6 @@ import 'package:muses/controllers/player_metadata_controller.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/isrc_utils.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/muses_player_details_sheet.dart';
@@ -52,8 +51,8 @@ Future<void> showPlayerDetailsSheet(
     musesGlass: false,
     // As tall as its rows; the desktop dialog brings its own cap.
     builder: (context) => AppScrollableSheet(
-      initialSize: isDesktopPlatform ? 1 : 0.75,
-      maxSize: isDesktopPlatform ? 1 : 0.9,
+      initialSize: 0.75,
+      maxSize: 0.9,
       builder: (context, scrollController) => details(scrollController),
     ),
   );

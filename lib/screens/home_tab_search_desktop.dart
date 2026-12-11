@@ -32,47 +32,6 @@ extension _HomeTabSearchDesktopUI on _HomeTabState {
     );
   }
 
-  /// [count] tiles from [tile] in one row that scrolls sideways, each as wide
-  /// as a Top Results column, with arrows for a mouse.
-  Widget _buildSearchDesktopTileShelf(
-    int count,
-    Widget Function(BuildContext context, int index) tile, {
-    Key? key,
-  }) {
-    final edge = searchCoverEdge(context);
-    final height = MediaQuery.textScalerOf(
-      context,
-    ).scale(searchDesktopRecentHeight);
-    return SliverPadding(
-      key: key,
-      padding: const EdgeInsets.only(bottom: 8),
-      sliver: SliverToBoxAdapter(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final content = constraints.maxWidth - 2 * edge;
-            final columns = searchTopResultColumns(content);
-            final width = (content - searchCoverGap * (columns - 1)) / columns;
-            return SizedBox(
-              height: height,
-              child: DesktopScrollArrows(
-                builder: (context, controller) => ListView.separated(
-                  controller: controller,
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(horizontal: edge),
-                  itemCount: count,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(width: searchCoverGap),
-                  itemBuilder: (context, index) =>
-                      SizedBox(width: width, child: tile(context, index)),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
   /// An album, playlist or artist as a flat row: a click opens it, the
   /// More button and a right click offer Open and Save Cover Art.
   Widget _searchDesktopCollectionRow(
@@ -548,7 +507,6 @@ class _SearchDesktopTile extends StatefulWidget {
     required this.subtitle,
     required this.onTap,
     required this.onMenu,
-    this.round = false,
     this.explicit = false,
     this.chevron = false,
   });
@@ -562,8 +520,6 @@ class _SearchDesktopTile extends StatefulWidget {
   final VoidCallback onTap;
   final ValueChanged<Rect> onMenu;
 
-  /// Clips the cover round, for artists.
-  final bool round;
   final bool explicit;
 
   /// Ends in a chevron instead of the More dots.
@@ -603,12 +559,10 @@ class _SearchDesktopTileState extends State<_SearchDesktopTile> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final type = theme.textTheme;
-    final cover = widget.round
-        ? ClipOval(child: widget.artwork)
-        : ClipPath(
-            clipper: const ShapeBorderClipper(shape: MusesSquircleBorder(4)),
-            child: widget.artwork,
-          );
+    final cover = ClipPath(
+      clipper: const ShapeBorderClipper(shape: MusesSquircleBorder(4)),
+      child: widget.artwork,
+    );
     // The chevron ends 10 pt from the edge, as the reference app sets it.
     final trailing = widget.chevron
         ? SizedBox(

@@ -15,7 +15,6 @@ import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/widgets/app_slider.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/settings_choice_item.dart';
 import 'package:muses/widgets/settings_form.dart';
@@ -25,7 +24,6 @@ import 'package:muses/widgets/settings_percent_slider.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/custom_font_setting.dart';
-import 'package:muses/widgets/desktop/desktop_window_controls.dart';
 
 part 'appearance_settings_page_widgets.dart';
 
@@ -43,11 +41,6 @@ class AppearanceSettingsPage extends ConsumerWidget {
         body: CustomScrollView(
           slivers: [
             AppSliverHeader.page(title: context.l10n.appearanceTitle),
-
-            if (isDesktopPlatform)
-              const SliverToBoxAdapter(
-                child: SettingsGroup(children: [DesktopWindowModeSetting()]),
-              ),
 
             // The preview draws a phone's tab bar, which the desktop window
             // does not have, so a computer's Settings leaves it out.
@@ -96,8 +89,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
                 ),
                 // Muses phones are black in the dark already; a Muses
                 // computer is graphite unless this is on.
-                if ((themeSettings.style == AppThemeStyle.material ||
-                        isDesktopPlatform) &&
+                if ((themeSettings.style == AppThemeStyle.material) &&
                     Theme.of(context).brightness == Brightness.dark)
                   SettingsSwitchItem(
                     icon: Icons.brightness_2,
@@ -167,17 +159,16 @@ class AppearanceSettingsPage extends ConsumerWidget {
               children: [
                 const _InterfaceSizeSlider(),
                 // A desktop window has no status bar.
-                if (!isDesktopPlatform)
-                  SettingsSwitchItem(
-                    key: const ValueKey('hide-status-bar'),
-                    icon: Icons.fullscreen,
-                    title: context.l10n.appearanceHideStatusBar,
-                    subtitle: context.l10n.appearanceHideStatusBarSubtitle,
-                    value: settings.hideStatusBar,
-                    onChanged: ref
-                        .read(settingsProvider.notifier)
-                        .setHideStatusBar,
-                  ),
+                SettingsSwitchItem(
+                  key: const ValueKey('hide-status-bar'),
+                  icon: Icons.fullscreen,
+                  title: context.l10n.appearanceHideStatusBar,
+                  subtitle: context.l10n.appearanceHideStatusBarSubtitle,
+                  value: settings.hideStatusBar,
+                  onChanged: ref
+                      .read(settingsProvider.notifier)
+                      .setHideStatusBar,
+                ),
                 _HistoryViewSelector(
                   currentMode: settings.historyViewMode,
                   onChanged: (mode) => ref
@@ -185,17 +176,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
                       .setHistoryViewMode(mode),
                 ),
                 // Only Muses on a computer has the striped Songs table.
-                if (isDesktopPlatform && context.isMuses)
-                  SettingsSwitchItem(
-                    key: const ValueKey('desktop-songs-table'),
-                    icon: Icons.table_rows_outlined,
-                    title: context.l10n.appearanceDesktopSongsTable,
-                    subtitle: context.l10n.appearanceDesktopSongsTableSubtitle,
-                    value: settings.desktopSongsTable,
-                    onChanged: ref
-                        .read(settingsProvider.notifier)
-                        .setDesktopSongsTable,
-                  ),
+
                 if (settings.usesBuiltInPlayer)
                   SettingsSwitchItem(
                     key: const ValueKey('home-continue-listening'),

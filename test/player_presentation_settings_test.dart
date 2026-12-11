@@ -12,7 +12,6 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/screens/settings/playback_settings_page.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/settings_search_catalog.dart';
 import 'package:muses/widgets/app_slider.dart';
 import 'package:muses/widgets/material_player_backdrop.dart';
@@ -414,8 +413,6 @@ void main() {
       'automatic fullscreen lyrics is saved and searchable (Muses: $muses)',
       (tester) async {
         SharedPreferences.setMockInitialValues({});
-        debugDesktopPlatformOverride = false;
-        addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -486,8 +483,6 @@ void main() {
     testWidgets('fullscreen lyrics switch reflects accessible navigation '
         '(Muses: $muses)', (tester) async {
       SharedPreferences.setMockInitialValues({});
-      debugDesktopPlatformOverride = false;
-      addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

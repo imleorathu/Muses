@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 int coverCacheWidthForViewport(
   BuildContext context, {
@@ -15,16 +14,8 @@ int coverCacheWidthForViewport(
 /// The largest side of the artwork in a desktop detail page's header.
 const double desktopDetailArtworkMaxSize = 300;
 
-/// A landscape header cover, such as a 16:9 video thumbnail, decoded this
-/// much wider still fills the square header's height.
-const double _widestHeaderCoverAspect = 16 / 9;
-
 /// The decode width of a detail page's header cover. Phones show it across
 /// the screen; desktop decodes it once at its largest header size instead of
 /// again for every pane width.
-int detailHeaderCoverCacheWidth(BuildContext context) => isDesktopPlatform
-    ? (desktopDetailArtworkMaxSize *
-              _widestHeaderCoverAspect *
-              MediaQuery.devicePixelRatioOf(context))
-          .ceil()
-    : coverCacheWidthForViewport(context);
+int detailHeaderCoverCacheWidth(BuildContext context) =>
+    coverCacheWidthForViewport(context);

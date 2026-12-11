@@ -30,7 +30,6 @@ import 'package:muses/services/library_database.dart';
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/library_artist_name.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_icon.dart';
@@ -40,10 +39,8 @@ import 'package:muses/widgets/tv_navigation.dart';
 import 'package:muses/widgets/app_refresh_indicator.dart';
 import 'package:muses/widgets/app_search_field.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
-import 'package:muses/widgets/desktop/desktop_album_grid.dart';
 import 'package:muses/widgets/desktop/desktop_window.dart'
     show desktopTitleBarHeightFor;
 import 'package:muses/widgets/desktop/hover_play_button.dart';
@@ -116,8 +113,6 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
   Timer? _debounce;
   bool _showSearch = false;
 
-  /// The desktop toolbar's search field, as wide as a Mac toolbar's.
-  static const _toolbarSearchWidth = 220.0;
   String? _completeness;
   String _query = '';
   late String _sort;
@@ -128,20 +123,8 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
   /// The desktop album a press selected, ringed in the accent color.
   String? _selectedAlbum;
 
-  /// Desktop shows Artists as a list beside the chosen artist's page, as
-  /// the reference app does.
-  bool get _artistSplit =>
-      _artists && isDesktopPlatform && widget.artist == null;
-
-  /// Width of the split's artist list.
-  static const _artistListWidth = 300.0;
-
   /// The artist a click chose in the split list.
   String? _selectedArtist;
-
-  /// Keeps the split's field, and its focus, when the detail pane changes
-  /// artist under it.
-  final _splitSearchKey = GlobalKey();
 
   /// Held by the split list after a click on a row: its shown row is then
   /// filled in the accent and the arrow keys move it, else in gray.
@@ -152,26 +135,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
 
   /// Muses's split list starts with All Artists, which shows every
   /// artist's albums in turn until a click chooses one artist.
-  bool _hasAllArtists(BuildContext context) => _artistSplit && context.isMuses;
-
-  /// The artist the split's detail pane shows: the chosen one, else the
-  /// first; null on All Artists.
-  String? _shownArtist(BuildContext context) =>
-      _selectedArtist ??
-      (_hasAllArtists(context) ? null : _rows.firstOrNull?.artist);
-
-  /// Chooses the list's row for [name], an artist as its albums credit it.
-  void _showArtist(String name) {
-    final key = libraryArtistKey(name);
-    setState(
-      () => _selectedArtist =
-          _rows
-              .where((row) => libraryArtistKey(row.artist) == key)
-              .firstOrNull
-              ?.artist ??
-          name,
-    );
-  }
+  bool _hasAllArtists(BuildContext context) => false;
 
   bool get _overview => widget.page == MusesLibraryPage.overview;
   bool get _artists => widget.page == MusesLibraryPage.artists;
@@ -186,7 +150,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
 
   /// The overview on phones and tablets, whose rows can be edited. Desktop
   /// lists its sections in the sidebar and keeps the plain overview.
-  bool get _phoneOverview => _overview && !isDesktopPlatform;
+  bool get _phoneOverview => _overview;
 
   /// Whether the edit rows show, including on their way in or out.
   bool get _editShown => _editing || _edit.value > 0;
@@ -205,11 +169,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(
-      onStateChange: (_) {
-        if (_artistSplit && _artistListFocus.hasFocus) setState(() {});
-      },
-    );
+    _lifecycle = AppLifecycleListener(onStateChange: (_) {});
     _sort = _overview || _recent
         ? 'latest'
         : _artists || _genres
@@ -540,39 +500,6 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
         ],
       );
 
-  /// Up and down move the split list's shown row while it has the keyboard,
-  /// keeping the row in view.
-  KeyEventResult _onArtistListKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    final step = switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowDown => 1,
-      LogicalKeyboardKey.arrowUp => -1,
-      _ => 0,
-    };
-    if (step == 0) return KeyEventResult.ignored;
-    final names = [
-      if (_hasAllArtists(context)) null,
-      for (final row in _rows) row.artist,
-    ];
-    final at = names.indexOf(_shownArtist(context));
-    final next = (at + step).clamp(0, names.length - 1);
-    if (names.isEmpty || next == at) return KeyEventResult.handled;
-    setState(() => _selectedArtist = names[next]);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final row = _shownRowKey.currentContext;
-      if (row == null || !row.mounted) return;
-      Scrollable.ensureVisible(
-        row,
-        alignmentPolicy: step > 0
-            ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
-            : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-      );
-    });
-    return KeyEventResult.handled;
-  }
-
   /// The split list's first row: a microphone glyph where the artists'
   /// pictures sit, in the artist rows' 54pt.
   Widget _buildAllArtistsRow(BuildContext context, ColorScheme colors) {
@@ -666,29 +593,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
     List<(String, String, IconData)> options,
     String current,
   ) {
-    final position = isDesktopPlatform
-        ? contextMenuPositionBelow(buttonContext)
-        : null;
-    if (position == null) return null;
-    final chosen = Completer<String?>();
-    showContextMenu(
-      buttonContext,
-      position: position,
-      groups: [
-        [
-          for (final option in options)
-            ContextMenuAction(
-              icon: option.$3,
-              label: option.$2,
-              checked: option.$1 == current,
-              onSelected: () => chosen.complete(option.$1),
-            ),
-        ],
-      ],
-    ).whenComplete(() {
-      if (!chosen.isCompleted) chosen.complete(null);
-    });
-    return chosen.future;
+    return null;
   }
 
   Future<void> _chooseSort(BuildContext buttonContext) async {
@@ -857,23 +762,6 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
     return periods;
   }
 
-  /// The toolbar field names the page it searches, as the reference's.
-  String _toolbarSearchHint(BuildContext context) {
-    final l10n = context.l10n;
-    final section = widget.artist != null || _overview
-        ? null
-        : _recent
-        ? l10n.libraryRecentlyAdded
-        : _artists
-        ? l10n.searchArtists
-        : _genres
-        ? l10n.libraryGenres
-        : l10n.searchAlbums;
-    return section == null
-        ? l10n.librarySearchHint
-        : l10n.libraryFindIn(section);
-  }
-
   /// A period's name over its covers, 17pt bold as the reference's.
   /// Measured: its capitals 290.5pt under the covers above, 51pt over the
   /// next covers.
@@ -910,14 +798,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
     double listInset, {
     double top = 30,
   }) => SliverPadding(
-    padding: isDesktopPlatform
-        ? EdgeInsets.fromLTRB(
-            DesktopAlbumGrid.edge + listInset,
-            top,
-            DesktopAlbumGrid.edge + listInset,
-            0,
-          )
-        : EdgeInsets.symmetric(horizontal: musesPageMargin() + listInset),
+    padding: EdgeInsets.symmetric(horizontal: musesPageMargin() + listInset),
     sliver: SliverLayoutInfoBuilder(
       select: (constraints) => constraints.crossAxisExtent,
       builder: (context, crossAxisExtent) {
@@ -930,14 +811,12 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
         final width = (crossAxisExtent - spacing * (columns - 1)) / columns;
         final scaler = MediaQuery.textScalerOf(context);
         return SliverGrid.builder(
-          gridDelegate: isDesktopPlatform
-              ? DesktopAlbumGrid.delegate(context, crossAxisExtent)
-              : SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  crossAxisSpacing: spacing,
-                  mainAxisSpacing: 16,
-                  mainAxisExtent: width + scaler.scale(16) * 3.2 + 24,
-                ),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: spacing,
+            mainAxisSpacing: 16,
+            mainAxisExtent: width + scaler.scale(16) * 3.2 + 24,
+          ),
           itemCount: rows.length,
           itemBuilder: (context, index) {
             final entry = rows[index];
@@ -961,7 +840,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
     Widget rest(Widget sliver) => _phoneOverview
         ? SliverFadeTransition(opacity: _restShown, sliver: sliver)
         : sliver;
-    final listInset = _artistSplit ? 0.0 : wideListInset(context);
+    final listInset = wideListInset(context);
     final result = searchingLibrary
         ? const AsyncData(LibraryBrowseState([], hasMore: false))
         : _genres
@@ -988,42 +867,16 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
             : _genres
             ? context.l10n.libraryGenres
             : context.l10n.searchAlbums);
-    final toolbarHint = _toolbarSearchHint(context);
     final actions = <Widget>[
       if (_overview) const OpenAudioButton(),
       // Desktop has the room for the field itself, ready to type in. It
       // never takes focus on its own: Space must keep playing and pausing.
       // The artist split hands its field to the detail pane's toolbar.
-      if (isDesktopPlatform && (widget.embedded || _artistSplit))
-        ...[]
-      else if (isDesktopPlatform)
-        Padding(
-          padding: _overview
-              ? const EdgeInsetsDirectional.only(start: 8, end: 4)
-              : EdgeInsets.zero,
-          child: SizedBox(
-            width: _toolbarSearchWidth,
-            child: AppSearchField(
-              key: const ValueKey('library-toolbar-search'),
-              controller: _search,
-              compact: true,
-              hintText: toolbarHint,
-              clearTooltip: context.l10n.dialogClear,
-              samplesBackdrop: false,
-              onChanged: _searchChanged,
-              onClear: () {
-                _search.clear();
-                _searchChanged('');
-              },
-            ),
-          ),
-        )
-      else
-        IconButton(
-          tooltip: context.l10n.librarySearchHint,
-          icon: const Icon(Icons.search),
-          onPressed: _toggleSearch,
-        ),
+      IconButton(
+        tooltip: context.l10n.librarySearchHint,
+        icon: const Icon(Icons.search),
+        onPressed: _toggleSearch,
+      ),
       if (_overview)
         Consumer(
           builder: (context, ref, _) {
@@ -1066,9 +919,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
       ],
     ];
     // The desktop toolbar ends with its search field.
-    if (isDesktopPlatform && !_overview && !widget.embedded && !_artistSplit) {
-      actions.add(actions.removeAt(0));
-    }
+
     final toolbarSearch = widget.toolbarSearch;
     if (toolbarSearch != null) actions.add(toolbarSearch);
     final searchField = Padding(
@@ -1330,8 +1181,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
                               (_) => LibraryMixScreen.genre(genre: entry),
                             )
                           : _openArtist(entry.artist);
-                      final desktop = isDesktopPlatform;
-                      final side = desktop ? 36.0 : 56.0;
+                      final side = 56.0;
                       final artwork = SizedBox.square(
                         dimension: side,
                         // An artist's own picture, over one of their covers.
@@ -1351,21 +1201,11 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
                       );
                       final leading = _genres
                           ? ClipRRect(
-                              borderRadius: BorderRadius.circular(
-                                desktop ? 6 : 8,
-                              ),
+                              borderRadius: BorderRadius.circular(8),
                               child: artwork,
                             )
                           : ClipOval(child: artwork);
                       final name = _genres ? entry.name : entry.artist;
-                      // The split list marks its shown artist in the accent,
-                      // over the hairlines on both sides.
-                      final shown = _shownArtist(context);
-                      final selected = _artistSplit && entry.artist == shown;
-                      final beforeSelected =
-                          _artistSplit &&
-                          index + 1 < _rows.length &&
-                          _rows[index + 1].artist == shown;
                       final rowColumn = Column(
                         children: [
                           DesktopContextMenuRegion(
@@ -1399,79 +1239,30 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
                                   ),
                               ],
                             ),
-                            child: desktop
-                                // The reference app's source rows: 54pt, a
-                                // name only, no hover or press fill.
-                                ? InkWell(
-                                    onTap: _artistSplit
-                                        ? () => _pickArtist(entry.artist)
-                                        : open,
-                                    hoverColor: Colors.transparent,
-                                    highlightColor: Colors.transparent,
-                                    splashFactory: NoSplash.splashFactory,
-                                    child: SizedBox(
-                                      height: 53,
-                                      child: Row(
-                                        children: [
-                                          SizedBox(width: 19 + listInset),
-                                          leading,
-                                          const SizedBox(width: 9),
-                                          Expanded(
-                                            child: Text(
-                                              name,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyMedium
-                                                  ?.copyWith(
-                                                    fontSize: 13,
-                                                    color: selected
-                                                        ? _shownRowText(
-                                                            context,
-                                                            colors,
-                                                          )
-                                                        : colors.onSurface,
-                                                  ),
-                                            ),
-                                          ),
-                                          SizedBox(width: 19 + listInset),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                : ListTile(
-                                    contentPadding: EdgeInsets.symmetric(
-                                      horizontal: musesPageMargin() + listInset,
-                                      vertical: 8,
-                                    ),
-                                    leading: leading,
-                                    title: Text(name),
-                                    subtitle: Text(
-                                      context.l10n.queueTrackCount(
-                                        entry.trackCount,
-                                      ),
-                                    ),
-                                    trailing: const Icon(Icons.chevron_right),
-                                    onTap: open,
-                                  ),
+                            child: ListTile(
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: musesPageMargin() + listInset,
+                                vertical: 8,
+                              ),
+                              leading: leading,
+                              title: Text(name),
+                              subtitle: Text(
+                                context.l10n.queueTrackCount(entry.trackCount),
+                              ),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: open,
+                            ),
                           ),
                           Divider(
                             height: 1,
-                            thickness: desktop ? 1 : null,
-                            color: selected || beforeSelected
-                                ? Colors.transparent
-                                : desktop
-                                ? colors.onSurface.withValues(alpha: 0.13)
-                                : null,
-                            indent: (desktop ? 64 : 96) + listInset,
-                            endIndent:
-                                (desktop ? 19 : musesPageMargin()) + listInset,
+                            thickness: null,
+                            color: null,
+                            indent: (96) + listInset,
+                            endIndent: (musesPageMargin()) + listInset,
                           ),
                         ],
                       );
-                      if (!selected) return rowColumn;
-                      return _shownRowFill(context, colors, rowColumn);
+                      return rowColumn;
                     },
                   )
                 else if (_recent)
@@ -1534,66 +1325,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
         ),
       ),
     );
-    if (_artistSplit) {
-      final shown = _shownArtist(context);
-      final search = SizedBox(
-        key: _splitSearchKey,
-        width: _toolbarSearchWidth,
-        child: AppSearchField(
-          key: const ValueKey('library-toolbar-search'),
-          controller: _search,
-          compact: true,
-          hintText: _toolbarSearchHint(context),
-          clearTooltip: context.l10n.dialogClear,
-          samplesBackdrop: false,
-          onChanged: _searchChanged,
-          onClear: () {
-            _search.clear();
-            _searchChanged('');
-          },
-        ),
-      );
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: _artistListWidth,
-            child: Focus(
-              focusNode: _artistListFocus,
-              onFocusChange: (_) => setState(() {}),
-              onKeyEvent: _onArtistListKey,
-              child: scrollView,
-            ),
-          ),
-          VerticalDivider(
-            width: 1,
-            thickness: 1,
-            color: colors.onSurface.withValues(alpha: 0.13),
-          ),
-          Expanded(
-            child: switch (shown) {
-              final artist? => SidebarRootPage(
-                child: LibraryArtistScreen(
-                  key: ValueKey(artist),
-                  artist: artist,
-                  embedded: true,
-                  toolbarSearch: search,
-                ),
-              ),
-              null when _hasAllArtists(context) && _rows.isNotEmpty =>
-                SidebarRootPage(
-                  child: LibraryMixScreen.allArtists(
-                    key: const ValueKey('library-all-artists'),
-                    toolbarSearch: search,
-                    onOpenArtist: _showArtist,
-                  ),
-                ),
-              null => const SizedBox.shrink(),
-            },
-          ),
-        ],
-      );
-    }
+
     if (!_phoneOverview) return scrollView;
     // Back while editing leaves editing, which has already saved.
     return PopScope(
@@ -1774,19 +1506,6 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
       }
     }
 
-    if (isDesktopPlatform) {
-      return DesktopAlbumTile(
-        cover: LibraryBrowseArtwork(entry: entry),
-        title: entry.name,
-        subtitle: entry.artist,
-        selected: _selectedAlbum == entry.key,
-        badge: entry.completeness == null
-            ? null
-            : _buildCompletenessBadge(entry.completeness!),
-        onTap: open,
-        onLongPressUp: () => setState(() => _selectedAlbum = entry.key),
-      );
-    }
     return MusesZoomSource(
       radius: 8,
       child: Semantics(

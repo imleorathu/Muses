@@ -536,17 +536,7 @@ class LinkDownloadFolderDestination implements OfflineRollbackDestination {
 
   @override
   Future<void> discard(LinkOfflineStored stored) async {
-    IosSecurityScopedAccess? access;
-    try {
-      if (Platform.isIOS && settings.downloadDirectoryBookmark.isNotEmpty) {
-        access = await PlatformBridge.startAccessingIosBookmark(
-          settings.downloadDirectoryBookmark,
-        );
-      }
-      await deleteFile(stored.filePath);
-    } finally {
-      if (access != null) await PlatformBridge.stopAccessingIosBookmark(access);
-    }
+    await deleteFile(stored.filePath);
   }
 
   @override
@@ -581,30 +571,18 @@ class LinkDownloadFolderDestination implements OfflineRollbackDestination {
         fileName: name,
       );
     }
-    IosSecurityScopedAccess? access;
-    try {
-      var root = settings.downloadDirectory.trim();
-      if (Platform.isIOS && settings.downloadDirectoryBookmark.isNotEmpty) {
-        access = await PlatformBridge.startAccessingIosBookmark(
-          settings.downloadDirectoryBookmark,
-        );
-        final resolved = access?.path.trim() ?? '';
-        if (resolved.isEmpty) throw const LinkOfflineNoFolder();
-        root = resolved;
-      }
-      if (root.isEmpty) {
-        root = p.join((await getApplicationDocumentsDirectory()).path, 'Muses');
-      }
-      final directory = Directory(p.joinAll([root, ...relativeDir.split('/')]));
-      await directory.create(recursive: true);
-      final target = await CoverDownloadService.uniqueFilePath(
-        directory.path,
-        fileName,
-      );
-      await file.copy(target);
-      return LinkOfflineStored(filePath: target, storageMode: 'app');
-    } finally {
-      if (access != null) await PlatformBridge.stopAccessingIosBookmark(access);
+    var root = settings.downloadDirectory.trim();
+
+    if (root.isEmpty) {
+      root = p.join((await getApplicationDocumentsDirectory()).path, 'Muses');
     }
+    final directory = Directory(p.joinAll([root, ...relativeDir.split('/')]));
+    await directory.create(recursive: true);
+    final target = await CoverDownloadService.uniqueFilePath(
+      directory.path,
+      fileName,
+    );
+    await file.copy(target);
+    return LinkOfflineStored(filePath: target, storageMode: 'app');
   }
 }

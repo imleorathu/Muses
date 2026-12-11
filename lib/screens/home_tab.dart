@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoIcons;
 import 'package:flutter/foundation.dart';
@@ -9,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/tv_navigation.dart';
 import 'package:muses/theme/app_tokens.dart';
-import 'package:muses/theme/cover_palette.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/widgets/app_content_card.dart';
 import 'package:muses/widgets/app_choice_chip.dart';
@@ -33,7 +31,6 @@ import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/decorative_phase.dart';
 import 'package:muses/widgets/on_screen_listener.dart';
 import 'package:muses/widgets/settings_group.dart';
-import 'package:muses/widgets/library_search_results.dart';
 import 'package:muses/screens/library_artist_screen.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_alert_dialog.dart';
@@ -94,7 +91,6 @@ import 'package:muses/screens/library_tracks_folder_screen.dart';
 import 'package:muses/screens/listening_statistics_screen.dart';
 import 'package:muses/screens/settings/extensions_page.dart';
 import 'package:muses/screens/settings/home_layout_page.dart';
-import 'package:muses/screens/settings/link_desktop_settings_page.dart';
 import 'package:muses/screens/settings/link_settings_page.dart';
 import 'package:muses/screens/music_recognition_screen.dart';
 import 'package:muses/screens/network_storage_screen.dart';
@@ -122,12 +118,7 @@ import 'package:muses/services/cover_download_service.dart';
 import 'package:muses/services/downloaded_embedded_cover_resolver.dart';
 import 'package:muses/services/shell_navigation_service.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
-import 'package:muses/widgets/desktop/desktop_commands.dart'
-    show openDesktopNowPlaying;
-import 'package:muses/widgets/desktop/desktop_window.dart'
-    show desktopTitleBarHeightFor, desktopTitleBarInContentFor;
 import 'package:muses/utils/file_access.dart';
 import 'package:muses/utils/home_greeting.dart';
 import 'package:muses/screens/playlist_screen.dart';
@@ -163,8 +154,6 @@ import 'package:muses/widgets/view_queue_snackbar_action.dart';
 import 'package:muses/widgets/profile_avatar.dart';
 import 'package:muses/widgets/downloadable_cover.dart';
 import 'package:muses/widgets/app_crash_banner.dart';
-import 'package:muses/widgets/desktop/desktop_link_devices_sheet.dart'
-    show showDesktopLinkDevicesSheet;
 import 'package:muses/widgets/link/link_devices_sheet.dart'
     show showLinkDevicesSheet;
 import 'package:muses/models/home_pin.dart';
@@ -229,17 +218,8 @@ class _HomeTabState extends ConsumerState<HomeTab>
   static const int _minSubmitSearchChars = 2;
   static const Duration _liveSearchDelay = Duration(milliseconds: 800);
 
-  /// The Muses desktop Search page can switch between the library and the
-  /// selected online provider.
-  bool get _offersLibraryScope =>
-      widget.mode == HomeTabMode.search && context.isMuses && isDesktopPlatform;
   bool _searchesLibrary = false;
-  String _libraryQuery = '';
   Timer? _libraryQueryDebounce;
-  bool get _searchingLibrary => _searchesLibrary && _offersLibraryScope;
-
-  /// Muses's desktop field uses the compact toolbar size.
-  bool get _compactSearchField => context.isMuses && isDesktopPlatform;
 
   bool _embeddedCoverRefreshScheduled = false;
   List<Extension>? _thumbnailSizesExtensionsCache;
@@ -269,9 +249,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
     // always wider than the 515 that reaches the cap, and one shorter than
     // that takes the height cap below, so desktop skips the size read and
     // width-only resizes do not rebuild Home.
-    final scale = isDesktopPlatform
-        ? 1.32
-        : responsiveScale(context: context, min: 0.82, max: 1.32);
+    final scale = responsiveScale(context: context, min: 0.82, max: 1.32);
     final textScale = effectiveTextScale(context);
     final size = 145 * scale * (1 + (textScale - 1) * 0.12);
     // Landscape tablets are short: one carousel row should not take over a
@@ -285,9 +263,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
   /// less the collapsed rail, or a 1200 window less the expanded rail and
   /// the inspector beside it), so only its height counts there.
   bool _usesTabletSizes(BuildContext context) =>
-      isDesktopPlatform && !context.isMuses
-      ? MediaQuery.heightOf(context) >= 600
-      : MediaQuery.sizeOf(context).shortestSide >= 600;
+      MediaQuery.sizeOf(context).shortestSide >= 600;
 
   /// The square artwork of an explore card. Each card pads 6 on both sides,
   /// so the artwork takes the width that is left rather than the full card.
@@ -490,7 +466,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
     // The Muses desktop Search page shows recent items independently of
     // focus. Let TextField handle its cursor/keyboard without rebuilding the
     // entire results page each time navigation focuses or unfocuses it.
-    if (_offersLibraryScope) return;
+
     if (mounted) {
       setState(() {});
     }
@@ -576,7 +552,6 @@ class _HomeTabState extends ConsumerState<HomeTab>
     if (text.isEmpty) {
       _liveSearchDebounce?.cancel();
       _libraryQueryDebounce?.cancel();
-      _libraryQuery = '';
       _activeSearchInput = null;
       _lastSearchQuery = null;
       if (!_isResettingSearchSurface) {
@@ -587,16 +562,6 @@ class _HomeTabState extends ConsumerState<HomeTab>
 
     // The first character replaces the empty field's actions with Clear.
     if (wasEmpty) setState(() {});
-
-    if (_searchingLibrary) {
-      _libraryQueryDebounce?.cancel();
-      _libraryQueryDebounce = Timer(const Duration(milliseconds: 300), () {
-        if (mounted && _urlController.text.trim() == text) {
-          setState(() => _libraryQuery = text);
-        }
-      });
-      return;
-    }
 
     if (_activeSearchInput != null && _activeSearchInput != text) {
       _activeSearchInput = null;
@@ -708,7 +673,6 @@ class _HomeTabState extends ConsumerState<HomeTab>
 
   void _clearAndRefresh() {
     _resetSearchSurface();
-    if (isDesktopPlatform) _searchFocusNode.requestFocus();
   }
 
   void _resetSearchSurface({bool clearText = true}) {
@@ -719,7 +683,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
       _searchGeneration++;
       _lastSearchQuery = null;
       _activeSearchInput = null;
-      if (!isDesktopPlatform) FocusManager.instance.primaryFocus?.unfocus();
+      FocusManager.instance.primaryFocus?.unfocus();
       if (clearText && _urlController.text.isNotEmpty) {
         _urlController.clear();
       }
@@ -958,12 +922,10 @@ class _HomeTabState extends ConsumerState<HomeTab>
       explicitSearchProvider,
       extensions,
     );
-    final searchToolbar = _offersLibraryScope;
     // Search opens on the feed when one shows or may still arrive. The
     // Muses desktop page turns it into Browse tiles instead.
     final feedExpected =
         _showsSearch &&
-        !searchToolbar &&
         !homeFeedDisabled &&
         (hasExploreContent ||
             isSearchProviderLoading ||
@@ -971,7 +933,6 @@ class _HomeTabState extends ConsumerState<HomeTab>
     // Nothing to search with and nothing to browse: the page says so.
     final nothingToSearch =
         _showsSearch &&
-        !searchToolbar &&
         !isSearchProviderLoading &&
         !hasSearchProvider &&
         !hasHomeFeedExtension &&
@@ -979,7 +940,6 @@ class _HomeTabState extends ConsumerState<HomeTab>
     // Recent searches wait for the field while a feed fills the page; without
     // one, and on the Muses desktop page, they are what Search opens on.
     final recentModeRequested =
-        searchToolbar ||
         isShowingRecentAccess ||
         isSearchFocused ||
         (_showsSearch && !feedExpected && !nothingToSearch);
@@ -1017,15 +977,11 @@ class _HomeTabState extends ConsumerState<HomeTab>
     final showFeedError =
         hasHomeFeedExtension &&
         !homeFeedDisabled &&
-        !searchToolbar &&
         !hasExploreContent &&
         !hasSearchInput &&
         ref.watch(
           exploreProvider.select((s) => s.error != null && !s.isLoading),
         );
-    final showLibraryResults = _searchingLibrary && hasSearchInput;
-    // The library scope waits for input before showing local matches.
-    final showLibraryPrompt = _searchingLibrary && !hasSearchInput;
     // A section opening or closing moves everything below it, as much as a
     // screen at a time, so it stops at its size: Material's standard spatial
     // spring, whose overshoot is a thousandth of the travel, and Muses's
@@ -1047,7 +1003,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
       previous,
       next,
     ) {
-      if (!_showsSearch || _searchingLibrary || previous == next) return;
+      if (!_showsSearch || previous == next) return;
       final selectedSearchFilter = ref.read(
         trackProvider.select((s) => s.selectedSearchFilter),
       );
@@ -1097,24 +1053,19 @@ class _HomeTabState extends ConsumerState<HomeTab>
             scrollCacheExtent: const ScrollCacheExtent.pixels(640),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
-              if (searchToolbar)
-                _buildDesktopSearchToolbarSliver()
-              else
-                _buildHeaderSliver(greeting: greeting),
+              _buildHeaderSliver(greeting: greeting),
               if (_showsHome)
                 const SliverToBoxAdapter(child: _HomeStatusLine()),
               AppRefreshIndicator.sliver(enabled: showExplore || showFeedError),
               if (_showsHome) const SliverToBoxAdapter(child: AppCrashBanner()),
-              if (_showsSearch && !searchToolbar) _buildSearchBarSliver(),
+              if (_showsSearch) _buildSearchBarSliver(),
               _buildHomeIntroSliver(
                 sectionMotion: sectionMotion,
                 colorScheme: colorScheme,
                 screenHeight: screenHeight,
                 showEmptyHomeState: showEmptyHomeState,
               ),
-              if (hasActiveSearchSurface &&
-                  !showRecentAccess &&
-                  !showLibraryResults)
+              if (hasActiveSearchSurface && !showRecentAccess)
                 _buildSearchFilterSliver(
                   colorScheme: colorScheme,
                   defaultSearchTab: defaultSearchTab,
@@ -1136,19 +1087,13 @@ class _HomeTabState extends ConsumerState<HomeTab>
                     ),
                   ),
                 ),
-              if (showRecentAccess && !showLibraryResults && !showLibraryPrompt)
+              if (showRecentAccess)
                 _buildRecentAccessSliver(colorScheme: colorScheme),
-              if (showLibraryResults) _buildLibrarySearchSliver(),
-              if (showLibraryPrompt) _buildLibraryPromptSliver(),
-              if (searchToolbar &&
-                  !hasSearchInput &&
-                  !_searchingLibrary &&
-                  !homeFeedDisabled)
-                _buildBrowseSliver(),
+
               _buildHomeSectionsSliver(sectionMotion),
               if (showExplore) _buildExploreSliver(colorScheme: colorScheme),
               if (showExploreLoading) _buildExploreLoadingSliver(),
-              if (showsResultState && !showLibraryResults)
+              if (showsResultState)
                 _buildSearchResultsSliver(
                   colorScheme: colorScheme,
                   hasActiveSearchSurface: hasActiveSearchSurface,
@@ -1169,7 +1114,6 @@ class _HomeTabState extends ConsumerState<HomeTab>
     _libraryQueryDebounce?.cancel();
     setState(() {
       _searchesLibrary = library;
-      _libraryQuery = library ? text : '';
     });
     if (library) {
       // Online results for the same words would only flash back later.
@@ -1184,156 +1128,6 @@ class _HomeTabState extends ConsumerState<HomeTab>
     }
   }
 
-  /// Centers the search field with the scope control at the trailing edge.
-  Widget _buildDesktopSearchToolbarSliver() {
-    final extensions = ref.watch(extensionProvider.select((s) => s.extensions));
-    final providerId = HomeSearchProviderPolicy.resolveProvider(
-      ref.watch(settingsProvider.select((s) => s.searchProvider)),
-      extensions,
-    );
-    final online =
-        extensions
-            .where((e) => e.id == providerId && e.enabled)
-            .firstOrNull
-            ?.displayName ??
-        context.l10n.librarySourceOnline;
-    // Equal segments, each hugging the longer label.
-    final labelStyle = Theme.of(
-      context,
-    ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
-    double labelWidth(String label) {
-      final painter = TextPainter(
-        text: TextSpan(text: label, style: labelStyle),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-      )..layout();
-      final width = painter.width;
-      painter.dispose();
-      return width;
-    }
-
-    final scopeWidth =
-        (2 *
-                    (math.max(
-                          labelWidth(online),
-                          labelWidth(context.l10n.navLibrary),
-                        ) +
-                        24) +
-                6)
-            .clamp(150.0, 260.0);
-    const gap = 16.0;
-    final scope = SizedBox(
-      width: scopeWidth,
-      child: MusesSegmentedControl(
-        key: const ValueKey('search-scope'),
-        compact: true,
-        labels: [online, context.l10n.navLibrary],
-        selectedIndex: _searchesLibrary ? 1 : 0,
-        onChanged: (index) => _setSearchScope(library: index == 1),
-      ),
-    );
-    // Muses sets the controls in the 52pt toolbar row, as the reference app
-    // does. Material keeps them below the window's title bar row.
-    final muses = context.isMuses;
-    final titleBarInset = !muses && desktopTitleBarInContentFor(context)
-        ? desktopTitleBarHeightFor(context)
-        : 0.0;
-    final side = muses ? 8.0 : 24.0;
-    return SliverAppBar(
-      pinned: true,
-      automaticallyImplyLeading: false,
-      toolbarHeight: muses ? 52 : titleBarInset + 60,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      titleSpacing: 0,
-      title: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth - 2 * side;
-          final centeredField = math.min(
-            muses ? 462.0 : 480.0,
-            width - 2 * (scopeWidth + gap),
-          );
-          return Padding(
-            padding: EdgeInsets.fromLTRB(side, titleBarInset, side, 0),
-            child: centeredField >= 280
-                ? Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      SizedBox(width: centeredField, child: _buildSearchBar()),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: scope,
-                      ),
-                    ],
-                  )
-                // A narrow window has no room to center the field.
-                : Row(
-                    children: [
-                      Expanded(child: _buildSearchBar()),
-                      const SizedBox(width: gap),
-                      scope,
-                    ],
-                  ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildLibraryPromptSliver() {
-    final colorScheme = Theme.of(context).colorScheme;
-    // A computer prompts in a short gray line, without an illustration.
-    if (searchMusesDesktop(context)) {
-      return SliverFillRemaining(
-        hasScrollBody: false,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 96),
-            child: _SearchDesktopNotice(
-              title: context.l10n.searchLibraryPrompt,
-            ),
-          ),
-        ),
-      );
-    }
-    return SliverFillRemaining(
-      hasScrollBody: false,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppIcon(
-                Icons.search,
-                size: 64,
-                color: colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.searchLibraryPrompt,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLibrarySearchSliver() {
-    return LibrarySearchResults(
-      query: _libraryQuery,
-      shelves: true,
-      onOpenArtist: (artist) =>
-          pushPage<void>(context, (_) => LibraryArtistScreen(artist: artist)),
-    );
-  }
-
   Widget _buildHeaderSliver({required String? greeting}) {
     final isSearch = widget.mode == HomeTabMode.search;
     final canPopSearch = isSearch && (ModalRoute.of(context)?.canPop ?? false);
@@ -1341,16 +1135,15 @@ class _HomeTabState extends ConsumerState<HomeTab>
       return AppSliverHeader.page(title: context.l10n.musesSearch);
     }
     final showProfile =
-        !isDesktopPlatform &&
         (context.isMuses ||
-            (_showsHome &&
-                !shellSettingsIsTab(
-                  muses: false,
-                  showRadio: ref.watch(
-                    settingsProvider.select((s) => s.showsRadioTab),
-                  ),
-                )));
-    final showTopSearch = !isDesktopPlatform && !isSearch;
+        (_showsHome &&
+            !shellSettingsIsTab(
+              muses: false,
+              showRadio: ref.watch(
+                settingsProvider.select((s) => s.showsRadioTab),
+              ),
+            )));
+    final showTopSearch = !isSearch;
     Widget? trailing;
     if (showTopSearch && showProfile) {
       trailing = Row(
@@ -1411,7 +1204,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
   }
 
   Widget _buildSearchBarSliver() {
-    final musesPhone = context.isMuses && !isDesktopPlatform;
+    final musesPhone = context.isMuses;
     final side =
         (musesPhone ? musesPageMargin() : 16) + homeContentInset(context);
     return SliverToBoxAdapter(
@@ -1512,10 +1305,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
 
   Widget _buildHomeSectionsSliver(AppMotionSpec sectionMotion) {
     final phoneShelves =
-        _showsHome &&
-        context.isMuses &&
-        !isDesktopPlatform &&
-        !_usesTabletSizes(context);
+        _showsHome && context.isMuses && !_usesTabletSizes(context);
     final sections = !_showsHome
         ? const SizedBox.shrink()
         : _HomeSections(
@@ -1597,8 +1387,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
   ) {
     // Phones keep their rows in landscape too. Read here, since the select
     // below runs during layout.
-    final coverLayoutAllowed =
-        isDesktopPlatform || MediaQuery.sizeOf(context).shortestSide >= 600;
+    final coverLayoutAllowed = MediaQuery.sizeOf(context).shortestSide >= 600;
     final inset = homeContentInset(context);
     // Rebuilds only when the layout crosses the breakpoint, not on every
     // scroll frame.

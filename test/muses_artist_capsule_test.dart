@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/muses_artist_header.dart';
@@ -13,15 +12,12 @@ import 'package:muses/widgets/muses_chrome.dart';
 import 'support/tooltip_finder.dart';
 
 void main() {
-  tearDown(() => debugDesktopPlatformOverride = null);
-
   Future<void> pumpHeader(
     WidgetTester tester, {
     required List<String> log,
     required bool desktop,
     bool showTitle = false,
   }) async {
-    debugDesktopPlatformOverride = desktop;
     await tester.binding.setSurfaceSize(const Size(900, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
@@ -111,7 +107,6 @@ void main() {
   }
 
   testWidgets('selection mode leaves the toolbar empty', (tester) async {
-    debugDesktopPlatformOverride = false;
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(

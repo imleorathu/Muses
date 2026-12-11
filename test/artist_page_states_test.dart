@@ -16,7 +16,6 @@ import 'package:muses/screens/artist_screen.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -385,9 +384,6 @@ void main() {
         albums: const [_album],
         topTracks: _topTracks,
       );
-      // Set after loading: the page's data calls need the phone backend.
-      debugDesktopPlatformOverride = desktop;
-      addTearDown(() => debugDesktopPlatformOverride = null);
       await tester.tap(find.byIcon(CupertinoIcons.arrow_down).first);
       await tester.pumpAndSettle();
 
@@ -399,7 +395,6 @@ void main() {
       expect(title.style?.fontSize, desktop ? 15 : isNot(15));
       await tester.tapAt(const Offset(4, 4));
       await tester.pumpAndSettle();
-      debugDesktopPlatformOverride = null;
       await _disposeArtist(tester);
     });
   }

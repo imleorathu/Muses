@@ -1,6 +1,3 @@
-import 'dart:async';
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,39 +6,10 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/track.dart';
 import 'package:muses/providers/track_provider.dart';
 import 'package:muses/screens/artist_screen.dart';
-import 'package:muses/services/backend/native_backend_transport.dart';
-import 'package:muses/services/backend/rust_ffi_backend.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-class _FakeTransport implements NativeBackendTransport {
-  _FakeTransport(this.handler);
-
-  final Future<Object?> Function(MethodCall) handler;
-  late NativeMessageListener listener;
-
-  @override
-  void init(Uint8List configJson, NativeMessageListener listener) =>
-      this.listener = listener;
-
-  @override
-  void call(int id, String method, Uint8List argsJson, Uint8List? bytes) {
-    unawaited(() async {
-      final args = jsonDecode(utf8.decode(argsJson));
-      final result = await handler(MethodCall(method, args));
-      listener(id, NativeMessageKind.result, utf8.encode(jsonEncode(result)));
-    }());
-  }
-
-  @override
-  void subscribe(int kind) {}
-
-  @override
-  void unsubscribe(int kind) {}
-}
 
 ArtistAlbum _album(String id, String date, {String type = 'album'}) =>
     ArtistAlbum(
@@ -75,34 +43,19 @@ Map<String, dynamic> _metadata(ArtistAlbum album) => {
 
 Future<void> _pumpArtist(
   WidgetTester tester, {
-  required bool desktop,
   required bool muses,
   required String artistId,
   List<ArtistAlbum>? albums,
   Future<Object?> Function(MethodCall)? backend,
 }) async {
-  debugDesktopPlatformOverride = desktop;
   SharedPreferences.setMockInitialValues({});
-  await tester.binding.setSurfaceSize(
-    desktop ? const Size(1200, 1600) : const Size(430, 932),
-  );
+  await tester.binding.setSurfaceSize(const Size(430, 932));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   const channel = MethodChannel('com.musesapp.muses/backend');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(channel, backend ?? (_) async => null);
   addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-  if (desktop) {
-    final transport = _FakeTransport(backend ?? (_) async => null);
-    RustFfiBackend.debugShared = RustFfiBackend(
-      openTransport: () => transport,
-      loadConfig: () async => const DesktopBackendConfig(
-        appSupportDir: '/support',
-        documentsDir: '/documents',
-        tempDir: '/tmp',
-      ),
-    );
-  }
   await PlatformBridge.clearTrackCache();
   await tester.pumpWidget(
     ProviderScope(
@@ -160,123 +113,110 @@ Future<void> _disposeArtist(WidgetTester tester) async {
 }
 
 void main() {
-  tearDown(() {
-    debugDesktopPlatformOverride = null;
-    RustFfiBackend.debugShared = null;
-  });
-
-  for (final desktop in [false, true]) {
-    for (final muses in [false, true]) {
-      final variant =
-          '${desktop ? 'desktop' : 'mobile'} '
-          '${muses ? 'Muses' : 'Material'}';
-      testWidgets('$variant: each artist shelf is newest first', (
+  for (final muses in [false, true]) {
+    final variant =
+        'mobile '
+        '${muses ? 'Muses' : 'Material'}';
+    testWidgets('$variant: each artist shelf is newest first', (tester) async {
+      await _pumpArtist(
         tester,
-      ) async {
-        await _pumpArtist(
-          tester,
-          desktop: desktop,
-          muses: muses,
-          artistId: 'supplied-$desktop-$muses',
-          albums: [
-            _album('old-album', '2010'),
-            _album('new-single', '2026-09', type: 'single'),
-            _album('unknown-album', ''),
-            _album('new-album', '2026-10-27'),
-            _album('old-single', '2019-01-01', type: 'ep'),
-            _album('middle-album', '2023-12-31'),
-            _album('old-compilation', '2005', type: 'compilation'),
-            _album('new-compilation', '2024', type: 'compilation'),
-          ],
-        );
-        expect(_shelfIds(tester, 'albums'), [
-          'new-album',
-          'middle-album',
-          'old-album',
-          'unknown-album',
-        ]);
-        await tester.ensureVisible(
-          find.byKey(const ValueKey('artist-singles')),
-        );
-        await tester.pumpAndSettle();
-        expect(_shelfIds(tester, 'singles'), ['new-single', 'old-single']);
-        await tester.ensureVisible(
-          find.byKey(const ValueKey('artist-compilations')),
-        );
-        await tester.pumpAndSettle();
-        expect(_shelfIds(tester, 'compilations'), [
-          'new-compilation',
-          'old-compilation',
-        ]);
-        await _disposeArtist(tester);
-      });
+        muses: muses,
+        artistId: 'supplied-false-$muses',
+        albums: [
+          _album('old-album', '2010'),
+          _album('new-single', '2026-09', type: 'single'),
+          _album('unknown-album', ''),
+          _album('new-album', '2026-10-27'),
+          _album('old-single', '2019-01-01', type: 'ep'),
+          _album('middle-album', '2023-12-31'),
+          _album('old-compilation', '2005', type: 'compilation'),
+          _album('new-compilation', '2024', type: 'compilation'),
+        ],
+      );
+      expect(_shelfIds(tester, 'albums'), [
+        'new-album',
+        'middle-album',
+        'old-album',
+        'unknown-album',
+      ]);
+      await tester.ensureVisible(find.byKey(const ValueKey('artist-singles')));
+      await tester.pumpAndSettle();
+      expect(_shelfIds(tester, 'singles'), ['new-single', 'old-single']);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('artist-compilations')),
+      );
+      await tester.pumpAndSettle();
+      expect(_shelfIds(tester, 'compilations'), [
+        'new-compilation',
+        'old-compilation',
+      ]);
+      await _disposeArtist(tester);
+    });
 
-      testWidgets('$variant: later pages merge by date without duplicates', (
+    testWidgets('$variant: later pages merge by date without duplicates', (
+      tester,
+    ) async {
+      final artistId = 'fetched-false-$muses';
+      final next = '$artistId-page-2';
+      final calls = <String>[];
+      await _pumpArtist(
         tester,
-      ) async {
-        final artistId = 'fetched-$desktop-$muses';
-        final next = '$artistId-page-2';
-        final calls = <String>[];
-        await _pumpArtist(
-          tester,
-          desktop: desktop,
-          muses: muses,
-          artistId: artistId,
-          backend: (call) async {
-            if (call.method != 'getProviderMetadata') return null;
-            final args = call.arguments as Map<Object?, Object?>;
-            // Muses's newest album card also reads that album's note.
-            if (args['resource_type'] != 'artist') return null;
-            final id = args['resource_id'] as String;
-            calls.add(id);
-            final albums = id == artistId
-                ? [_album('old', '2010'), _album('middle', '2020')]
-                : [_album('new', '2026'), _album('middle', '2020-12-31')];
-            return {
-              'albums': albums.map(_metadata).toList(),
-              'artist_info': {'albums_next': id == artistId ? next : ''},
-              'top_tracks': [
-                {'id': 'example-song', 'name': 'Example Song'},
-              ],
-            };
-          },
+        muses: muses,
+        artistId: artistId,
+        backend: (call) async {
+          if (call.method != 'getProviderMetadata') return null;
+          final args = call.arguments as Map<Object?, Object?>;
+          // Muses's newest album card also reads that album's note.
+          if (args['resource_type'] != 'artist') return null;
+          final id = args['resource_id'] as String;
+          calls.add(id);
+          final albums = id == artistId
+              ? [_album('old', '2010'), _album('middle', '2020')]
+              : [_album('new', '2026'), _album('middle', '2020-12-31')];
+          return {
+            'albums': albums.map(_metadata).toList(),
+            'artist_info': {'albums_next': id == artistId ? next : ''},
+            'top_tracks': [
+              {'id': 'example-song', 'name': 'Example Song'},
+            ],
+          };
+        },
+      );
+      if (calls.length == 1) {
+        expect(_shelfIds(tester, 'albums'), ['middle', 'old']);
+        final shelf = _shelf('albums');
+        final notification = ScrollUpdateNotification(
+          metrics: FixedScrollMetrics(
+            minScrollExtent: 0,
+            maxScrollExtent: 100,
+            pixels: 90,
+            viewportDimension: 430,
+            axisDirection: AxisDirection.right,
+            devicePixelRatio: 1,
+          ),
+          context: tester.element(shelf),
+          scrollDelta: 10,
         );
-        if (calls.length == 1) {
-          expect(_shelfIds(tester, 'albums'), ['middle', 'old']);
-          final shelf = _shelf('albums');
-          final notification = ScrollUpdateNotification(
-            metrics: FixedScrollMetrics(
-              minScrollExtent: 0,
-              maxScrollExtent: 100,
-              pixels: 90,
-              viewportDimension: 430,
-              axisDirection: AxisDirection.right,
-              devicePixelRatio: 1,
-            ),
-            context: tester.element(shelf),
-            scrollDelta: 10,
-          );
-          tester
-              .widget<NotificationListener<ScrollNotification>>(
-                find
-                    .descendant(
-                      of: find.byKey(const ValueKey('artist-albums')),
-                      matching: find.byType(
-                        NotificationListener<ScrollNotification>,
-                      ),
-                    )
-                    .first,
-              )
-              .onNotification!(notification);
-          tester.binding.scheduleFrame();
-          await tester.pump();
-          await tester.pumpAndSettle();
-        }
-        expect(calls, [artistId, next]);
-        expect(_shelfIds(tester, 'albums'), ['new', 'middle', 'old']);
-        await _disposeArtist(tester);
-      });
-    }
+        tester
+            .widget<NotificationListener<ScrollNotification>>(
+              find
+                  .descendant(
+                    of: find.byKey(const ValueKey('artist-albums')),
+                    matching: find.byType(
+                      NotificationListener<ScrollNotification>,
+                    ),
+                  )
+                  .first,
+            )
+            .onNotification!(notification);
+        tester.binding.scheduleFrame();
+        await tester.pump();
+        await tester.pumpAndSettle();
+      }
+      expect(calls, [artistId, next]);
+      expect(_shelfIds(tester, 'albums'), ['new', 'middle', 'old']);
+      await _disposeArtist(tester);
+    });
   }
 
   test('a discography fetch keeps its failure with the outcome', () {

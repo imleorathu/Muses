@@ -412,8 +412,7 @@ class _RewindStoryState extends State<_RewindStory>
 }
 
 /// True where Rewind's chrome follows a Muses computer window.
-bool _desktopChrome(BuildContext context) =>
-    isDesktopPlatform && context.isMuses;
+bool _desktopChrome(BuildContext context) => false;
 
 /// Rewind's top row on a Muses computer: the window's title bar row, which
 /// drags the window, close after the window controls and the story bars

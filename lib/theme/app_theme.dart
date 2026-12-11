@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:muses/models/theme_settings.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/page_transitions.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 class AppTheme {
   static const Color defaultSeedColor = Color(kDefaultSeedColor);
@@ -59,9 +58,7 @@ class AppTheme {
       tabBarTheme: _tabBarTheme(scheme, family),
       dividerTheme: _dividerTheme(scheme),
       tooltipTheme: _tooltipTheme,
-      extensions: <ThemeExtension<dynamic>>[
-        isDesktopPlatform ? AppTokens.desktop : AppTokens.standard,
-      ],
+      extensions: <ThemeExtension<dynamic>>[AppTokens.standard],
       fontFamily: family,
       textTheme: textTheme,
       primaryTextTheme: textTheme,
@@ -112,9 +109,7 @@ class AppTheme {
       tabBarTheme: _tabBarTheme(scheme, family),
       dividerTheme: _dividerTheme(scheme),
       tooltipTheme: _tooltipTheme,
-      extensions: <ThemeExtension<dynamic>>[
-        isDesktopPlatform ? AppTokens.desktop : AppTokens.standard,
-      ],
+      extensions: <ThemeExtension<dynamic>>[AppTokens.standard],
       fontFamily: family,
       textTheme: textTheme,
       primaryTextTheme: textTheme,
@@ -418,7 +413,5 @@ class AppTheme {
   /// Desktop hover waits half a second before a tooltip shows, the initial
   /// tooltip delay of the Windows and Linux toolkits, so sweeping across the
   /// rail or the player bar does not flash a string of labels.
-  static TooltipThemeData? get _tooltipTheme => isDesktopPlatform
-      ? const TooltipThemeData(waitDuration: Duration(milliseconds: 500))
-      : null;
+  static TooltipThemeData? get _tooltipTheme => null;
 }

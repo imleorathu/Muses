@@ -15,10 +15,7 @@ import 'package:muses/providers/download_queue_provider.dart';
 import 'package:muses/providers/extension_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/services/app_state_database.dart';
-import 'package:muses/services/backend/native_backend_transport.dart';
-import 'package:muses/services/backend/rust_ffi_backend.dart';
 import 'package:muses/services/download_keep_awake.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 final _events = <String>[];
 
@@ -84,84 +81,9 @@ class _Queue extends DownloadQueueNotifier {
   }
 }
 
-class _FakeTransport implements NativeBackendTransport {
-  final methods = <String>[];
-  bool fail = false;
-  late NativeMessageListener listener;
-
-  @override
-  void init(Uint8List configJson, NativeMessageListener listener) =>
-      this.listener = listener;
-
-  @override
-  void call(int id, String method, Uint8List argsJson, Uint8List? bytes) {
-    methods.add(method);
-    final kind = fail ? NativeMessageKind.error : NativeMessageKind.result;
-    final payload = fail
-        ? {'code': 'failure', 'message': 'no power management'}
-        : method == 'beginKeepAwake';
-    scheduleMicrotask(
-      () => listener(id, kind, utf8.encode(jsonEncode(payload))),
-    );
-  }
-
-  @override
-  void subscribe(int kind) {}
-
-  @override
-  void unsubscribe(int kind) {}
-}
-
 void main() {
   final messenger =
       TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
-
-  group('backend keep awake', () {
-    final transport = _FakeTransport();
-
-    setUp(() {
-      transport
-        ..methods.clear()
-        ..fail = false;
-      debugDesktopPlatformOverride = true;
-      RustFfiBackend.debugShared = RustFfiBackend(
-        openTransport: () => transport,
-        loadConfig: () async => const DesktopBackendConfig(
-          appSupportDir: '/support',
-          documentsDir: '/documents',
-          tempDir: '/tmp',
-        ),
-      );
-    });
-
-    tearDown(() {
-      debugDesktopPlatformOverride = null;
-      RustFfiBackend.debugShared = null;
-    });
-
-    test('desktop begins and ends the backend sleep inhibitor', () async {
-      const keepAwake = BackendDownloadKeepAwake();
-      await keepAwake.begin();
-      await keepAwake.end();
-      expect(transport.methods, ['beginKeepAwake', 'endKeepAwake']);
-    });
-
-    test('backend failures never reach the queue', () async {
-      transport.fail = true;
-      const keepAwake = BackendDownloadKeepAwake();
-      await keepAwake.begin();
-      await keepAwake.end();
-      expect(transport.methods, ['beginKeepAwake', 'endKeepAwake']);
-    });
-
-    test('mobile has no sleep inhibitor call', () async {
-      debugDesktopPlatformOverride = false;
-      const keepAwake = BackendDownloadKeepAwake();
-      await keepAwake.begin();
-      await keepAwake.end();
-      expect(transport.methods, isEmpty);
-    });
-  });
 
   test('the queue holds the inhibitor from start until it stops', () async {
     final directory = await Directory.systemTemp.createTemp('keep-awake-');

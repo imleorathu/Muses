@@ -11,7 +11,6 @@ import 'package:muses/services/link/sync/link_history_sync_store.dart';
 import 'package:muses/services/link/sync/link_sync_handlers.dart';
 import 'package:muses/services/link/sync/link_sync_protocol.dart';
 import 'package:muses/services/link/sync/link_sync_runner.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 import 'support/link_sync_support.dart';
 
@@ -96,9 +95,7 @@ Map<String, dynamic> _playlistOf(Object? reply) =>
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    debugDesktopPlatformOverride = false;
   });
-  tearDown(() => debugDesktopPlatformOverride = null);
 
   test(
     'Subsonic playlist ops create, read, edit and delete playlists',

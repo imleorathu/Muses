@@ -7,9 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:muses/l10n/supported_locales.dart';
 import 'package:muses/models/settings.dart';
-import 'package:muses/services/alsa_output_devices.dart';
 import 'package:muses/services/app_state_database.dart';
-import 'package:muses/services/exclusive_output_deck.dart';
 import 'package:muses/services/file_access_check.dart';
 import 'package:muses/services/ffmpeg_support.dart' show FFmpegExecution;
 import 'package:muses/services/autoplay_personalization.dart';
@@ -31,12 +29,9 @@ import 'package:muses/services/lock_screen_lyrics.dart';
 import 'package:muses/services/media3_playback_deck.dart';
 import 'package:muses/services/media_chapters.dart';
 import 'package:muses/services/media_kind.dart';
-import 'package:muses/services/media_kit_playback_deck.dart';
-import 'package:muses/services/windows_media_playback_deck.dart';
 import 'package:muses/services/media_library_browser.dart';
 import 'package:muses/services/media_progress.dart';
 import 'package:muses/services/media_session_art_cache.dart';
-import 'package:muses/services/media_session_desktop.dart';
 import 'package:muses/services/media_session_filter.dart';
 import 'package:muses/services/music_playback_deck.dart';
 import 'package:muses/services/music_player_service.dart';
@@ -46,7 +41,6 @@ import 'package:muses/services/network_storage_service.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/playback_deck.dart';
 import 'package:muses/services/playback_notification.dart';
-import 'package:muses/services/playback_output_volume.dart';
 import 'package:muses/services/player_widget_service.dart';
 import 'package:muses/services/remote_media_session.dart';
 import 'package:muses/services/remote_playback.dart';
@@ -57,7 +51,6 @@ import 'package:muses/services/source_metadata_events.dart';
 import 'package:muses/services/stream_gateway.dart';
 import 'package:muses/services/suggestion_outcomes.dart';
 import 'package:muses/services/system_volume_service.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/utils/file_access.dart' show fileExists;
 
@@ -238,14 +231,13 @@ class PlaybackDependencies {
       _sourceMetadataEvents ?? SourceMetadataEvents.instance;
   Stream<double> get volumeChanges =>
       _volumeChanges ?? SystemVolumeService.instance.changes;
-  bool get isIOS => _isIOS ?? Platform.isIOS;
+  bool get isIOS => _isIOS ?? false;
   bool get isAndroid => _isAndroid ?? Platform.isAndroid;
 
   /// The macOS app, which plays through AVPlayer like iOS.
-  bool get isMacOS => _isMacOS ?? (isDesktopPlatform && Platform.isMacOS);
+  bool get isMacOS => _isMacOS ?? false;
 
   static int _media3Decks = 0;
-  static int _windowsMediaDecks = 0;
 
   // Windows and Linux play through libmpv. Without the library they fall
   // back to audioplayers, which has no equalizer there. Windows moves Dolby
@@ -254,25 +246,8 @@ class PlaybackDependencies {
   // (hog mode). Android moves ordinary sources to media3 while its beta
   // engine is on.
   static PlaybackDeck _createDeck(String playerId) {
-    if (!kMusesMobileBuild &&
-        playbackEngine == PlaybackEngine.mediaKit &&
-        MediaKitPlaybackDeck.isAvailable) {
-      final mpv = MediaKitPlaybackDeck(playerId: playerId);
-      if (defaultTargetPlatform != TargetPlatform.windows) return mpv;
-      // Both engines follow the default output; a change tells libmpv to
-      // try exclusive mode on the new device.
-      watchWindowsOutputDevice();
-      return WindowsDolbyEngineDeck(
-        mpv: mpv,
-        // A fresh native id each time, so a player still being released
-        // never shares one with its successor.
-        createWindowsMedia: () => WindowsMediaPlaybackDeck(
-          playerId: '$playerId-dolby-${_windowsMediaDecks++}',
-        ),
-      );
-    }
     final shared = AudioplayersPlaybackDeck(playerId: playerId);
-    if (!isDesktopPlatform && defaultTargetPlatform == TargetPlatform.android) {
+    if (defaultTargetPlatform == TargetPlatform.android) {
       return Media3EngineDeck(
         audioplayers: shared,
         // A fresh native id each time, so a player still being released
@@ -281,14 +256,7 @@ class PlaybackDependencies {
             Media3PlaybackDeck(playerId: '$playerId-media3-${_media3Decks++}'),
       );
     }
-    if (!isDesktopPlatform || defaultTargetPlatform != TargetPlatform.macOS) {
-      return shared;
-    }
-    return ExclusiveOutputDeck(
-      shared: shared,
-      createExclusive: () => MediaKitPlaybackDeck(playerId: playerId),
-      exclusiveAvailable: () => MediaKitPlaybackDeck.isAvailable,
-    );
+    return shared;
   }
 
   static PlaybackDeck _createCastDeck(
@@ -300,9 +268,8 @@ class PlaybackDependencies {
   // playing without the equalizer, and on Android through audioplayers
   // whichever engine the music player uses: they are short streamed clips,
   // and a second media3 player would only add one more output to manage.
-  static PlaybackDeck _createPreviewDeck(String playerId) => isDesktopPlatform
-      ? _createDeck(playerId)
-      : AudioplayersPlaybackDeck(playerId: playerId, equalizerAvailable: false);
+  static PlaybackDeck _createPreviewDeck(String playerId) =>
+      AudioplayersPlaybackDeck(playerId: playerId, equalizerAvailable: false);
   static Future<AudioSession> _getAudioSession() => AudioSession.instance;
   static Future<bool> _convertAudio(List<String> arguments) async =>
       (await FFmpegExecution.arguments(arguments)).success;
@@ -354,9 +321,6 @@ class PlaybackDependencies {
   static Future<MusicPlayerHandler> _initializeAudioHandler(
     MusicPlayerHandler Function() builder,
   ) async {
-    // MPRIS on Linux and SMTC on Windows; other OSes keep the plugin and
-    // send it only the states their sessions cannot advance themselves.
-    installDesktopMediaSession();
     // Under the filter, so lyrics replace the title for the system alone.
     installLockScreenLyrics();
     installMediaSessionFilter();
@@ -503,29 +467,9 @@ class MusicPlayerRuntime {
 
   /// Feeds the exclusive output setting to the decks.
   void _configureExclusiveOutput(AppSettings settings) {
-    final exclusive = settings.exclusiveOutput && isDesktopPlatform;
-    if (!exclusive) {
-      playbackExclusiveStatus.value = ExclusiveOutputStatus.pending;
-    } else if (!playbackExclusiveOutput.value) {
-      // Stop a playing preview before its deck would reopen the output too.
-      unawaited(exclusiveAudioHook?.call());
-    }
-    if (exclusive && defaultTargetPlatform == TargetPlatform.linux) {
-      final device = settings.exclusiveOutputDevice;
-      if (device.isNotEmpty) {
-        playbackExclusiveDevice.value = device;
-      } else {
-        // No choice yet: the first card, as ALSA's own default.
-        unawaited(
-          listAlsaOutputDevices().then((devices) {
-            if (devices.isNotEmpty && _settings.exclusiveOutputDevice.isEmpty) {
-              playbackExclusiveDevice.value = devices.first.id;
-            }
-          }),
-        );
-      }
-    }
-    playbackExclusiveOutput.value = exclusive;
+    playbackExclusiveStatus.value = ExclusiveOutputStatus.pending;
+
+    playbackExclusiveOutput.value = false;
   }
 
   double? _itemSpeed;
@@ -590,8 +534,6 @@ class MusicPlayerRuntime {
         !settings.autoMix &&
         dependencies.isAndroid;
     playbackSpatialAudio.value = settings.spatialAudio;
-    // Windows decks read it as each song loads.
-    playbackWindowsDolbyEngine.value = settings.windowsDolbyEngine;
     playbackSpeed.value = _itemSpeed ?? settings.playbackSpeed;
     playbackPitch.value = _pitchFor(settings);
     configureLockScreenLyrics(
@@ -779,7 +721,7 @@ class MusicPlayerRuntime {
       // Defer even a synchronous test initializer until _initFuture is stored.
       await Future<void>.value();
       // Desktop decks start at the in-app volume the listener left.
-      if (isDesktopPlatform) await PlaybackOutputVolumeStore.ensureRestored();
+
       PlaybackDependencies._skipIntervals = (
         forward: Duration(seconds: _settings.skipForwardSeconds),
         back: Duration(seconds: _settings.skipBackSeconds),
@@ -799,7 +741,7 @@ class MusicPlayerRuntime {
         PlayerWidgetService.instance.bind(handler);
       }
       // Desktop presence goes through the Rust IPC client instead of the SDK.
-      if (dependencies.isAndroid || dependencies.isIOS || isDesktopPlatform) {
+      if (dependencies.isAndroid || dependencies.isIOS) {
         DiscordPresenceService.instance.bind(handler);
       }
       // Every service counts the same listen and keeps its own queue.

@@ -1,15 +1,11 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/album_track_sort_provider.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
-import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
 import 'package:muses/widgets/header_toolbar_actions.dart';
 import 'package:muses/widgets/scaled_drag_proxy.dart';
 import 'package:muses/widgets/settings_group.dart';
@@ -163,49 +159,21 @@ class _CustomOrderListState extends ConsumerState<_CustomOrderList> {
         ),
       ),
     ),
-    itemBuilder: (context, index) => context.isMuses && isDesktopPlatform
-        ? _desktopRow(context, index)
-        : ConnectedGroupRow(
-            key: ValueKey('album-order-${_songs[index].$1}'),
-            index: index,
-            count: _songs.length,
-            child: ListTile(
-              title: Text(
-                _songs[index].$2,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              trailing: ReorderableDragStartListener(
-                index: index,
-                child: const SizedBox.square(
-                  dimension: 44,
-                  child: AppIcon(Icons.drag_handle),
-                ),
-              ),
-            ),
-          ),
-  );
-
-  /// A computer's panel row: 30 pt, ruled, a gray grip at the end.
-  Widget _desktopRow(BuildContext context, int index) => Padding(
-    key: ValueKey('album-order-${_songs[index].$1}'),
-    padding: const EdgeInsets.symmetric(horizontal: 24),
-    child: DesktopSheetChoiceRow.action(
-      label: _songs[index].$2,
-      onTap: null,
-      rule: index < _songs.length - 1,
-      trailing: ReorderableDragStartListener(
-        index: index,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.grab,
-          child: SizedBox(
-            width: 22,
-            height: DesktopSheetChoiceRow.height,
-            child: Icon(
-              CupertinoIcons.line_horizontal_3,
-              size: 15,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+    itemBuilder: (context, index) => ConnectedGroupRow(
+      key: ValueKey('album-order-${_songs[index].$1}'),
+      index: index,
+      count: _songs.length,
+      child: ListTile(
+        title: Text(
+          _songs[index].$2,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: ReorderableDragStartListener(
+          index: index,
+          child: const SizedBox.square(
+            dimension: 44,
+            child: AppIcon(Icons.drag_handle),
           ),
         ),
       ),

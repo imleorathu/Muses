@@ -11,7 +11,6 @@ import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/services/source_metadata_events.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/lyrics_parser.dart';
 import 'package:muses/widgets/desktop/desktop_push_button.dart';
 import 'package:muses/widgets/lyrics_editor_sheet.dart';
@@ -81,8 +80,6 @@ void main() {
         : const Size(400, 860);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    debugDesktopPlatformOverride = desktop;
-    addTearDown(() => debugDesktopPlatformOverride = null);
     final metadata = PlayerMetadataController(
       readMetadata: (path) async => {
         'lyrics': path.contains('next') ? '[00:02.00]Next lyrics' : lyrics,

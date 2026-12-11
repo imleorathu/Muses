@@ -1,9 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/ordered_range_selection.dart';
 
 /// How a desktop click changes a list selection.
@@ -186,23 +183,16 @@ class DesktopListScope extends StatefulWidget {
   static void markCurrent(
     BuildContext context,
     DesktopContextMenuTarget target,
-  ) {
-    context.findAncestorStateOfType<_DesktopListScopeState>()?._current =
-        target;
-  }
+  ) {}
 
   /// Lets [handler] answer Enter before [onActivate], for a list that marks
   /// a row without selecting it. It returns whether it played a row.
-  static void markActivation(BuildContext context, bool Function() handler) {
-    context.findAncestorStateOfType<_DesktopListScopeState>()?._activate =
-        handler;
-  }
+  static void markActivation(BuildContext context, bool Function() handler) {}
 
   /// Whether the list around [context] has focus in an active window, with
   /// no text field being edited. Null on phones, tablets and outside a scope.
   static ValueListenable<bool>? focusOf(BuildContext context) {
-    if (!isDesktopPlatform) return null;
-    return context.findAncestorStateOfType<_DesktopListScopeState>()?._focused;
+    return null;
   }
 
   @override
@@ -213,8 +203,6 @@ class _DesktopListScopeState extends State<DesktopListScope> {
   final _node = FocusScopeNode(debugLabel: 'DesktopListScope');
   final _focused = ValueNotifier(false);
   late final AppLifecycleListener _lifecycle;
-  DesktopContextMenuTarget? _current;
-  bool Function()? _activate;
 
   @override
   void initState() {
@@ -259,92 +247,8 @@ class _DesktopListScopeState extends State<DesktopListScope> {
           ?.findAncestorStateOfType<EditableTextState>() !=
       null;
 
-  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    if (_editingText) return KeyEventResult.ignored;
-    final keyboard = HardwareKeyboard.instance;
-    final key = event.logicalKey;
-    if (isContextMenuKey(event)) {
-      final current = _current;
-      if (current == null || !current.mounted) return KeyEventResult.ignored;
-      current.openContextMenuFromKeyboard();
-      return KeyEventResult.handled;
-    }
-    final onSelectAll = widget.onSelectAll;
-    if (key == LogicalKeyboardKey.keyA &&
-        desktopPrimaryModifierPressed &&
-        !keyboard.isShiftPressed &&
-        !keyboard.isAltPressed &&
-        onSelectAll != null) {
-      onSelectAll();
-      return KeyEventResult.handled;
-    }
-    final onClear = widget.onClearSelection;
-    if (key == LogicalKeyboardKey.escape && onClear != null) {
-      onClear();
-      return KeyEventResult.handled;
-    }
-    // A focused button or row keeps Enter and Delete for itself.
-    if (FocusManager.instance.primaryFocus != _node) {
-      return KeyEventResult.ignored;
-    }
-    final onDelete = widget.onDelete;
-    if ((key == LogicalKeyboardKey.delete ||
-            key == LogicalKeyboardKey.backspace) &&
-        onDelete != null) {
-      onDelete();
-      return KeyEventResult.handled;
-    }
-    final onActivate = widget.onActivate;
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.numpadEnter) {
-      if (_activate?.call() ?? false) return KeyEventResult.handled;
-      if (onActivate != null) {
-        onActivate();
-        return KeyEventResult.handled;
-      }
-    }
-    return KeyEventResult.ignored;
-  }
-
-  void _claimFocus(PointerDownEvent event) {
-    final primary = FocusManager.instance.primaryFocus;
-    if (primary == _node) return;
-    // Clicking inside a focused text field keeps its focus, so text
-    // selection still works.
-    if (_editingText) {
-      final box = primary?.context?.findRenderObject();
-      if (box is RenderBox &&
-          box.attached &&
-          box.hasSize &&
-          (box.localToGlobal(Offset.zero) & box.size).contains(
-            event.position,
-          )) {
-        return;
-      }
-      // A field that lets go on a click outside sends focus above the list,
-      // so the list takes it once that has happened.
-      scheduleMicrotask(() {
-        if (mounted) _node.requestScopeFocus();
-      });
-      return;
-    }
-    _node.requestScopeFocus();
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (!isDesktopPlatform) return widget.child;
-    return FocusScope(
-      node: _node,
-      onKeyEvent: _handleKey,
-      child: Listener(
-        behavior: HitTestBehavior.translucent,
-        onPointerDown: _claimFocus,
-        child: widget.child,
-      ),
-    );
+    return widget.child;
   }
 }

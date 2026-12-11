@@ -10,7 +10,6 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:muses/theme/material_expressive.dart';
 import 'package:muses/theme/muses_icons.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/android_tv.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_menu_button.dart';
@@ -100,30 +99,18 @@ Future<bool> showContextMenu(
           [for (final action in group) row(menuContext, action)],
       ],
     );
-    final chosen = isDesktopPlatform
-        // The compact desktop menu opens with its corner at the pointer.
-        ? await showCompactMenu<ContextMenuAction>(
-            context: context,
-            anchor: position & Size.zero,
-            builder: menu,
-          )
-        : await showMusesContextMenu<ContextMenuAction>(
-            context: context,
-            // The layout aligns the menu's trailing edge with the anchor's,
-            // so a menu-wide anchor puts its leading edge at the pointer.
-            anchor: Rect.fromLTWH(
-              position.dx,
-              position.dy - 8,
-              _musesMenuWidth,
-              0,
-            ),
-            // That anchor is as wide as the menu, so its center is not the
-            // control.
-            origin: origin ?? position,
-            roundControl: roundControl,
-            maxWidth: _musesMenuWidth,
-            builder: menu,
-          );
+    final chosen = await showMusesContextMenu<ContextMenuAction>(
+      context: context,
+      // The layout aligns the menu's trailing edge with the anchor's,
+      // so a menu-wide anchor puts its leading edge at the pointer.
+      anchor: Rect.fromLTWH(position.dx, position.dy - 8, _musesMenuWidth, 0),
+      // That anchor is as wide as the menu, so its center is not the
+      // control.
+      origin: origin ?? position,
+      roundControl: roundControl,
+      maxWidth: _musesMenuWidth,
+      builder: menu,
+    );
     chosen?.onSelected?.call();
     return chosen != null;
   }
@@ -327,7 +314,7 @@ class _DesktopContextMenuRegionState extends State<DesktopContextMenuRegion>
   @override
   Widget build(BuildContext context) {
     final onContextMenu = widget.onContextMenu;
-    if ((!isDesktopPlatform && !isAndroidTv) || onContextMenu == null) {
+    if ((!isAndroidTv) || onContextMenu == null) {
       if (!widget.touch || onContextMenu == null) return widget.child;
       return GestureDetector(
         onLongPressStart: (details) {

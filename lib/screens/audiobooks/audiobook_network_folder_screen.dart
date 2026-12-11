@@ -9,7 +9,6 @@ import 'package:muses/services/network_storage_service.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/app_icon.dart';
@@ -442,7 +441,7 @@ class _AudiobookNetworkFolderScreenState
   }
 }
 
-bool _desktop(BuildContext context) => context.isMuses && isDesktopPlatform;
+bool _desktop(BuildContext context) => false;
 
 /// The small gray chevron at the end of a row that opens a folder.
 class _DesktopChevron extends StatelessWidget {

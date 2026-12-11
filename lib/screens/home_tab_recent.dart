@@ -1,31 +1,11 @@
 part of 'home_tab.dart';
 
 extension _HomeTabRecentUI on _HomeTabState {
-  /// The Muses desktop Search page lays recents out as a horizontal card shelf.
-  bool get _recentAccessAsCards =>
-      context.isMuses && isDesktopPlatform && widget.mode == HomeTabMode.search;
-
   Widget _buildRecentAccess(_RecentAccessView view, ColorScheme colorScheme) {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(child: _buildRecentAccessHeader(view, colorScheme)),
-        if (view.uniqueItems.isNotEmpty && _recentAccessAsCards)
-          _buildSearchDesktopTileShelf(
-            view.uniqueItems.length,
-            key: const ValueKey('recent-access-cards'),
-            (context, index) {
-              final item = view.uniqueItems[index];
-              return KeyedSubtree(
-                key: ValueKey('${item.type.name}:${item.id}'),
-                child: _buildRecentAccessDesktopTile(
-                  item,
-                  colorScheme,
-                  view.downloadFilePathByRecentKey,
-                ),
-              );
-            },
-          )
-        else if (view.uniqueItems.isNotEmpty)
+        if (view.uniqueItems.isNotEmpty)
           SliverPadding(
             padding:
                 const EdgeInsets.fromLTRB(16, 0, 16, 8) +
@@ -58,48 +38,6 @@ extension _HomeTabRecentUI on _HomeTabState {
 
     // The desktop page: a 15 pt heading with Clear All as small accent text,
     // and a gray line while there is nothing yet.
-    if (_recentAccessAsCards) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _SearchDesktopHeading(
-            title: context.l10n.searchRecentlySearched,
-            trailing: uniqueItems.isEmpty
-                ? null
-                : _SearchDesktopTextAction(
-                    label: context.l10n.dialogClearAll,
-                    onPressed: _confirmClearRecentAccess,
-                  ),
-          ),
-          if (uniqueItems.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 12, bottom: 20),
-              child: Column(
-                children: [
-                  Text(
-                    context.l10n.recentEmpty,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontSize: 13,
-                      letterSpacing: 0,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (hasHiddenDownloads) ...[
-                    const SizedBox(height: 6),
-                    _SearchDesktopTextAction(
-                      label: context.l10n.recentShowAllDownloads,
-                      onPressed: () => ref
-                          .read(recentAccessProvider.notifier)
-                          .clearHiddenDownloads(),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-        ],
-      );
-    }
 
     return Padding(
       padding:
@@ -262,65 +200,6 @@ extension _HomeTabRecentUI on _HomeTabState {
         ),
         fallbackIcon: fallbackIcon,
         colorScheme: colorScheme,
-      ),
-    );
-  }
-
-  /// A recent on the Muses desktop Search page: a filled tile whose right
-  /// click, and a song's More dots, offer Remove.
-  Widget _buildRecentAccessDesktopTile(
-    RecentAccessItem item,
-    ColorScheme colorScheme,
-    Map<String, String> downloadFilePathByRecentKey,
-  ) {
-    final (typeIcon, typeLabel) = _recentAccessType(item);
-    const size = _SearchDesktopTile.artworkSize;
-    final downloadedFilePath = item.providerId == 'download'
-        ? downloadFilePathByRecentKey[_recentKey(item)]
-        : null;
-    return _SearchDesktopTile(
-      artwork: DownloadableCover(
-        coverUrl: item.imageUrl,
-        baseName: item.subtitle == null
-            ? item.name
-            : '${item.subtitle} - ${item.name}',
-        child: _DownloadedOrRemoteCover(
-          downloadedFilePath: downloadedFilePath,
-          imageUrl: item.imageUrl,
-          width: size,
-          height: size,
-          borderRadius: BorderRadius.zero,
-          fallbackIcon: typeIcon,
-          colorScheme: colorScheme,
-        ),
-      ),
-      round: item.type == RecentAccessType.artist,
-      chevron: item.type != RecentAccessType.track,
-      title: item.name,
-      subtitle: _recentAccessSubtitle(item, typeLabel),
-      onTap: () => _navigateToRecentItem(
-        item,
-        filePath: downloadFilePathByRecentKey[_recentKey(item)],
-      ),
-      onMenu: (anchor) => showMusesContextMenu<void>(
-        context: context,
-        anchor: anchor,
-        builder: (menuContext) => MusesContextMenu(
-          dense: true,
-          groups: [
-            [
-              MusesMenuAction(
-                icon: null,
-                label: menuContext.l10n.dialogRemove,
-                destructive: true,
-                onPressed: () {
-                  Navigator.pop(menuContext);
-                  _removeRecentAccessItem(item);
-                },
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }

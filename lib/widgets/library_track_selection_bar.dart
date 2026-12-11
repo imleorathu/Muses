@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/destructive_selection_button.dart';
 import 'package:muses/widgets/selection_action_button.dart';
 import 'package:muses/widgets/selection_bottom_bar.dart';
@@ -48,7 +46,6 @@ class LibraryTrackSelectionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final inlineDelete = isDesktopPlatform;
     final hasSelection = selectedCount > 0;
     final deleteLabel = albumDelete
         ? (hasSelection
@@ -80,14 +77,9 @@ class LibraryTrackSelectionBar extends StatelessWidget {
             child: Text(
               context.l10n.trackEditMetadata,
               // A computer's group caption is a small gray line.
-              style: context.isMuses && isDesktopPlatform
-                  ? Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontSize: 11,
-                      color: colorScheme.onSurfaceVariant,
-                    )
-                  : Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         SelectionActionGrid(
@@ -115,26 +107,10 @@ class LibraryTrackSelectionBar extends StatelessWidget {
             // Desktop keeps delete a toolbar button. It shares a row with
             // the other removal, delete first, so neither wraps onto a row
             // of its own.
-            if (inlineDelete)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  SelectionActionButton(
-                    icon: Icons.delete_outline,
-                    label: deleteLabel,
-                    onPressed: hasSelection ? onDelete : null,
-                    colorScheme: colorScheme,
-                    destructive: true,
-                  ),
-                  replayGain(remove: true),
-                ],
-              )
-            else
-              replayGain(remove: true),
+            replayGain(remove: true),
           ],
         ),
-        if (!inlineDelete) ...[
+        ...[
           const SizedBox(height: 8),
           DestructiveSelectionButton(
             count: selectedCount,

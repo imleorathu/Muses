@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:muses/l10n/app_localizations.dart';
 import 'package:muses/providers/extension_provider.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/desktop/desktop_plain_row.dart';
 import 'package:muses/widgets/desktop/desktop_push_button.dart';
 import 'package:muses/widgets/lyrics_provider_picker.dart';
@@ -136,8 +135,6 @@ void main() {
           ? 'a Muses computer panel lists providers as plain rows'
           : 'a Muses phone keeps its grouped provider list',
       (tester) async {
-        debugDesktopPlatformOverride = computer;
-        addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = const Size(1400, 1000);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);

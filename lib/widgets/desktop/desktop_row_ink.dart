@@ -1,6 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// The press feedback of a large desktop Material row: table rows, rail
 /// items and the player bar summary show a press as a 10% state layer of
@@ -11,12 +9,5 @@ import 'package:muses/utils/desktop_platform.dart';
 /// [InkWell] keeps the theme's ink.
 ({InteractiveInkFeatureFactory? splashFactory, Color? highlightColor})
 desktopRowInk(BuildContext context, {Color? content}) {
-  if (!isDesktopPlatform || context.isMuses) {
-    return (splashFactory: null, highlightColor: null);
-  }
-  final layer = content ?? Theme.of(context).colorScheme.onSurface;
-  return (
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: layer.withValues(alpha: 0.1),
-  );
+  return (splashFactory: null, highlightColor: null);
 }

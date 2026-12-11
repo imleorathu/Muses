@@ -34,15 +34,12 @@ import 'package:muses/widgets/link/link_actions.dart';
 import 'package:muses/widgets/motion_header_banner.dart';
 import 'package:muses/widgets/track_card.dart';
 import 'package:muses/widgets/track_list_tile.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/desktop/desktop_selection.dart';
-import 'package:muses/widgets/desktop/track_list_table.dart';
 import 'package:muses/widgets/track_detail_actions.dart';
 import 'package:muses/controllers/collapsing_header_scroll_mixin.dart';
 import 'package:muses/widgets/error_card.dart';
 import 'package:muses/widgets/collection_suggestions_section.dart';
 import 'package:muses/widgets/downloadable_cover.dart';
-import 'package:muses/theme/muses_icons.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/widgets/muses_artist_header.dart';
 
@@ -118,12 +115,7 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen>
       ids: ids,
       bottomPadding: bottomPadding,
       // A Muses computer keeps the capsule at its own width.
-      children: [
-        if (context.isMuses && isDesktopPlatform)
-          SelectionActionGrid(children: [download])
-        else
-          SizedBox(width: double.infinity, child: download),
-      ],
+      children: [SizedBox(width: double.infinity, child: download)],
     );
   }
 
@@ -313,7 +305,7 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen>
           // phone rows stagger in on their own.
           LoadedSliverFadeIn(
             loading: _isLoading,
-            enabled: isDesktopPlatform,
+            enabled: false,
             sliver: _buildTrackList(context, colorScheme),
           ),
           _buildPlaylistFooter(context, colorScheme),
@@ -340,15 +332,11 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen>
     final bgCacheWidth = !context.isMuses && !hasMotion
         ? metadataBackdropCacheExtent(context)
         : cacheWidth;
-    // A Muses computer sets this header as the album pages': the style's
-    // own glyph on an empty cover, a plain song count, and Download as the
-    // one bright capsule.
-    final plain = isDesktopPlatform && context.isMuses;
     Widget playlistPlaceholder({double? size}) {
       return Container(
         color: colorScheme.surfaceContainerHighest,
         child: Icon(
-          plain ? musesIconFor(Icons.queue_music_rounded) : Icons.playlist_play,
+          Icons.playlist_play,
           size: size ?? 80,
           color: colorScheme.onSurfaceVariant,
         ),
@@ -398,53 +386,39 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen>
           if (!_isLoading && _error == null)
             HeaderMetaItem(
               context.l10n.tracksCount(_tracks.length),
-              icon: plain ? null : Icons.playlist_play,
+              icon: Icons.playlist_play,
             ),
         ],
       ),
       appBarActions: [
-        if (isDesktopPlatform)
-          HeaderToolbarActions(
-            actions: (context, ref) => [
-              ?linkDownloadOnDesktopAction(
-                context,
-                ref,
-                _tracks,
-                service: _recommendedDownloadService(),
-                playlistName: _playlistName,
-              ),
-            ],
-          )
-        else
-          // Share stays a button; the playlist's other actions share More.
-          Consumer(
-            builder: (toolbar, ref, _) {
-              final onDesktop = linkDownloadOnDesktopAction(
-                toolbar,
-                ref,
-                _tracks,
-                service: _recommendedDownloadService(),
-                playlistName: _playlistName,
-              );
-              return HeaderShareMore(
-                onShare: _tracks.isEmpty ? null : () => _sharePlaylist(toolbar),
-                onMore: (button) =>
-                    _showPlaylistMenu(button, onDesktop: onDesktop),
-              );
-            },
-          ),
+        Consumer(
+          builder: (toolbar, ref, _) {
+            final onDesktop = linkDownloadOnDesktopAction(
+              toolbar,
+              ref,
+              _tracks,
+              service: _recommendedDownloadService(),
+              playlistName: _playlistName,
+            );
+            return HeaderShareMore(
+              onShare: _tracks.isEmpty ? null : () => _sharePlaylist(toolbar),
+              onMore: (button) =>
+                  _showPlaylistMenu(button, onDesktop: onDesktop),
+            );
+          },
+        ),
       ],
       actions: CollectionHeaderActions(
         tracks: _tracks,
         onLoveAll: () => loveAllTracks(this.context, ref, _tracks),
         downloadIcon: Icons.download_rounded,
-        tonalDownload: !plain,
+        tonalDownload: true,
         onDownloadAll: () => confirmDownloadAllDialog(
           context,
           _tracks.length,
           () => _downloadAll(context),
         ),
-        addToPlaylistIcon: plain ? Icons.add : Icons.playlist_add,
+        addToPlaylistIcon: Icons.playlist_add,
         onAddToPlaylist: () => showAddTracksToPlaylistSheet(
           context,
           ref,
@@ -591,37 +565,7 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen>
     final existingHistoryKeys = ref.watch(
       downloadHistoryVisibleBatchExistsProvider(_historySnapshot.request),
     );
-    if (isDesktopPlatform) {
-      final inHistory = [
-        for (final key in historyKeys) existingHistoryKeys.contains(key),
-      ];
-      final tracks = _tracks;
-      void activate(int index) => TrackListTile.activate(
-        context,
-        ref,
-        tracks[index],
-        isInHistory: inHistory[index],
-        queue: tracks,
-        queueIndex: index,
-        onDownload: ({bool forceQualityPicker = false}) => _downloadTrack(
-          context,
-          tracks[index],
-          playlistPosition: index + 1,
-          forceQualityPicker: forceQualityPicker,
-        ),
-      );
-      _activateDesktopRow = activate;
-      return TrackListTable(
-        tracks: tracks,
-        ids: ids,
-        isInHistory: inHistory,
-        selectedIds: selectedIds,
-        onSelect: applyDesktopClick,
-        onActivate: activate,
-        showArtwork: true,
-        showAlbum: true,
-      );
-    }
+
     return SliverPadding(
       padding: EdgeInsets.symmetric(
         horizontal: wideListInset(context),

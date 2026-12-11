@@ -10,7 +10,7 @@ import 'package:muses/providers/audiobook_provider.dart';
 import 'package:muses/screens/audiobooks/audiobook_network_folder_screen.dart';
 import 'package:muses/services/network_storage_service.dart';
 import 'package:muses/services/platform_bridge.dart';
-import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/utils/directory_picker.dart';
 import 'package:muses/utils/saf_display_path.dart';
 import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
@@ -85,19 +85,8 @@ Future<AudiobookPickedFolder?> pickAudiobookDeviceFolder(
       bookmark: null,
     );
   }
-  if (Platform.isIOS) {
-    // The app's own Documents folder holds the music Library, so books come
-    // from a folder picked in Files, kept open by its bookmark.
-    final picked = await PlatformBridge.pickIosDirectory();
-    if (picked == null) return null;
-    return (
-      kind: AudiobookFolderKind.localPath,
-      location: picked.path,
-      name: null,
-      bookmark: picked.bookmark.isEmpty ? null : picked.bookmark,
-    );
-  }
-  final path = await pickDesktopDirectoryPath();
+
+  final path = await pickDirectoryPath();
   if (path == null) return null;
   return (
     kind: AudiobookFolderKind.localPath,

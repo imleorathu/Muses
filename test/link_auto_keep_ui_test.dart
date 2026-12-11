@@ -14,7 +14,6 @@ import 'package:muses/services/link/features/link_phone_client.dart';
 import 'package:muses/services/link/link_client_api.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -74,7 +73,6 @@ class _Host extends LinkDesktopHost {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => debugDesktopPlatformOverride = null);
 
   Future<void> open(
     WidgetTester tester, {
@@ -82,7 +80,6 @@ void main() {
     required LibraryTracksFolderMode mode,
     LinkClientApi? client,
   }) async {
-    debugDesktopPlatformOverride = false;
     tester.view.physicalSize = const Size(430, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

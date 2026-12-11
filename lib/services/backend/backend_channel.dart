@@ -1,16 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:muses/services/backend/method_channel_backend.dart';
-import 'package:muses/services/backend/rust_ffi_backend.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// Handles a host to Dart call, like [MethodChannel.setMethodCallHandler].
 typedef BackendCallHandler = Future<dynamic> Function(MethodCall call);
 
 /// Transport between Dart and the Rust backend.
 ///
-/// Android and iOS keep the platform channels ([MethodChannelBackend]);
-/// desktop builds call the Rust library directly ([RustFfiBackend]).
+/// Android talks to the Rust backend over platform channels
+/// ([MethodChannelBackend]).
 abstract class BackendChannel {
   const BackendChannel();
 
@@ -41,5 +39,4 @@ abstract class BackendChannel {
   Stream<dynamic> libraryScanProgressEvents();
 }
 
-BackendChannel get backendChannel =>
-    isDesktopPlatform ? RustFfiBackend.shared : MethodChannelBackend.shared;
+BackendChannel get backendChannel => MethodChannelBackend.shared;

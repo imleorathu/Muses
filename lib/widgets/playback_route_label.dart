@@ -11,9 +11,8 @@ import 'package:muses/widgets/audio_output_button.dart';
 /// speaker, on a wire and where the platform lists no devices.
 final wirelessOutputNameProvider = StreamProvider.autoDispose<String?>((ref) {
   final mobile =
-      !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
+      defaultTargetPlatform == TargetPlatform.iOS);
   return mobile ? wirelessOutputNames() : const Stream.empty();
 });
 

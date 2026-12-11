@@ -17,7 +17,6 @@ import 'package:muses/services/library_collections_database.dart';
 import 'package:muses/services/library_database.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/track_card.dart';
 
 import 'support/fixed_settings.dart';
@@ -69,8 +68,6 @@ void main() {
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
-      debugDesktopPlatformOverride = false;
-      addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = const Size(430, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

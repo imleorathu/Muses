@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 const musesLockupAsset = 'assets/images/logo-transparent.png';
 
@@ -136,7 +135,7 @@ class MusesMixBanner extends StatelessWidget {
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
     final logoWidth = width * 0.3;
     // One small size for both lines; pointer layouts go one smaller.
-    final captionSize = isDesktopPlatform ? 12.0 : 13.0;
+    final captionSize = 13.0;
     return RepaintBoundary(
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: 1.2,

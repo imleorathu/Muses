@@ -34,47 +34,18 @@ import 'package:muses/services/app_crash_service.dart';
 import 'package:muses/services/background_favorites.dart';
 import 'package:muses/services/desktop_deep_links.dart';
 import 'package:muses/services/desktop_diagnostics.dart';
-import 'package:muses/services/media_kit_playback_deck.dart';
 import 'package:muses/services/music_player_service.dart';
 import 'package:muses/services/playback_notification.dart';
 import 'package:muses/services/player_widget_service.dart';
 import 'package:muses/screens/now_playing_screen.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/android_tv.dart';
 import 'package:muses/utils/local_library_scan_prefs.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/utils/raster_snapshots.dart';
 import 'package:muses/utils/view_display.dart';
-import 'package:muses/widgets/desktop/desktop_inspector.dart'
-    show bindDesktopFullScreenLyrics;
-import 'package:muses/widgets/desktop/desktop_wheel_smoother.dart';
-import 'package:muses/widgets/desktop/desktop_window.dart'
-    show listenDesktopWindowFullScreen;
 
 final _log = AppLogger('Main');
 _StartupBenchmark? _startupBenchmark;
-
-/// Desktop binding: eases mouse wheel notches before they reach the
-/// scrollables (see [DesktopWheelSmoother]).
-class _DesktopBinding extends WidgetsFlutterBinding {
-  static _DesktopBinding? _instance;
-
-  static WidgetsBinding ensureInitialized() => _instance ??= _DesktopBinding();
-
-  late final _wheel = DesktopWheelSmoother.forBinding(
-    this,
-    dispatch: _handlePointerEvent,
-  );
-
-  void _handlePointerEvent(PointerEvent event) =>
-      super.handlePointerEvent(event);
-
-  @override
-  void handlePointerEvent(PointerEvent event) {
-    if (_wheel.handlePointerEvent(event)) return;
-    super.handlePointerEvent(event);
-  }
-}
 
 void main() {
   if (const bool.fromEnvironment('CORE_BACKEND_STARTUP_BENCHMARK')) {
@@ -84,9 +55,7 @@ void main() {
   // Native backend crashes still can't be caught here.
   runZonedGuarded(
     () async {
-      final binding = isDesktopPlatform && kDesktopWheelSmoothing
-          ? _DesktopBinding.ensureInitialized()
-          : WidgetsFlutterBinding.ensureInitialized();
+      final binding = WidgetsFlutterBinding.ensureInitialized();
       // Route Flutter framework errors and uncaught platform-dispatcher errors
       // into centralized local diagnostics without suppressing error details.
       final previousFlutterErrorHandler = FlutterError.onError;
@@ -141,7 +110,7 @@ void main() {
       // - orientation, install marker, and device runtime profile run async.
       final orientation = _initializeOrientation()..ignore();
       unawaited(orientation);
-      if (isDesktopPlatform) MediaKitPlaybackDeck.releaseOutputsOnExit();
+
       LicenseRegistry.addLicense(() async* {
         yield LicenseEntryWithLineBreaks(
           const [AppInfo.appName],
@@ -240,7 +209,7 @@ void main() {
         ),
       );
       musicPlayerRuntime.prepareCovers();
-      if (Platform.isAndroid || Platform.isIOS) {
+      if (Platform.isAndroid) {
         unawaited(
           PlayerWidgetService.instance.initialize((command) async {
             await restorePersistedPlaybackSession();
@@ -537,11 +506,7 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
       if (!mounted) return;
       _logRefreshRate();
       unawaited(TrackArtworkFolder.instance.initialize());
-      if (isDesktopPlatform) {
-        _desktopDeepLinks = DesktopDeepLinks()..start();
-        listenDesktopWindowFullScreen();
-        bindDesktopFullScreenLyrics();
-      }
+
       _initializeAppServices();
       _initializeDeferredProviders();
     });

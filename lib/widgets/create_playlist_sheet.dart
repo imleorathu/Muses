@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,19 +6,12 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/library_collections_provider.dart';
 import 'package:muses/services/library_database.dart';
 import 'package:muses/services/playlist_sources.dart';
-import 'package:muses/theme/muses_icons.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_folders.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/settings_group.dart';
 import 'package:muses/widgets/app_icon.dart';
-import 'package:muses/widgets/app_loading_indicator.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
-import 'package:muses/widgets/desktop/desktop_plain_row.dart';
-import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
 import 'package:muses/widgets/error_card.dart';
 import 'package:muses/widgets/playlist_picker_sheet.dart';
 
@@ -58,9 +50,6 @@ Future<void> showCreatePlaylistSheet(
     context: context,
     title: l10n.collectionCreatePlaylist,
     builder: (sheetContext, controller) {
-      if (sheetContext.isMuses && isDesktopPlatform) {
-        return _DesktopSourceList(controller: controller, sources: sources);
-      }
       return SingleChildScrollView(
         controller: controller,
         child: Column(
@@ -212,52 +201,6 @@ Future<void> _importFile(BuildContext context, WidgetRef ref) async {
   );
 }
 
-/// The ways to start a playlist for Muses on a computer: plain rows with
-/// hairlines under the sheet's title, then Cancel at the bottom end.
-class _DesktopSourceList extends StatelessWidget {
-  const _DesktopSourceList({required this.controller, required this.sources});
-
-  final ScrollController controller;
-  final List<(_PlaylistSource, IconData, String, String)> sources;
-
-  @override
-  Widget build(BuildContext context) {
-    final chevron = Icon(
-      CupertinoIcons.chevron_forward,
-      size: 12,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
-    return SingleChildScrollView(
-      key: const ValueKey('create-playlist-desktop'),
-      controller: controller,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, (source, icon, title, subtitle)) in sources.indexed)
-            DesktopPlainRow(
-              icon: musesIconFor(icon),
-              title: title,
-              subtitle: subtitle,
-              trailing: chevron,
-              rule: i < sources.length - 1,
-              onTap: () => Navigator.pop(context, source),
-            ),
-          DesktopSheetButtons(
-            children: [
-              DesktopPushButton(
-                label: context.l10n.dialogCancel,
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _FolderList extends StatefulWidget {
   const _FolderList({required this.folders, required this.controller});
 
@@ -269,49 +212,6 @@ class _FolderList extends StatefulWidget {
 }
 
 class _FolderListState extends State<_FolderList> {
-  bool _browsing = false;
-
-  /// Why the last browse added nothing. It shows on the Browse row, as a
-  /// page snackbar would be painted behind this sheet.
-  String? _browseNotice;
-
-  /// Picks any folder with the system dialog and returns it with the tracks
-  /// of all its subfolders.
-  Future<void> _browse() async {
-    final l10n = context.l10n;
-    final String? dir;
-    try {
-      dir = await pickDesktopDirectoryPath();
-    } catch (e) {
-      _log.e('Folder picker failed: $e');
-      if (!mounted) return;
-      setState(() => _browseNotice = l10n.snackbarFolderPickerFailed('$e'));
-      return;
-    }
-    if (dir == null || dir.isEmpty || !mounted) return;
-    setState(() {
-      _browsing = true;
-      _browseNotice = null;
-    });
-    LibraryFolder? folder;
-    try {
-      folder = await libraryFolderTree(dir, LibraryDatabase.instance);
-    } catch (e) {
-      _log.e('Failed to read Library folder $dir: $e');
-    }
-    if (!mounted) return;
-    if (folder != null && folder.ids.isNotEmpty) {
-      Navigator.pop(context, folder);
-      return;
-    }
-    setState(() {
-      _browsing = false;
-      _browseNotice = folder == null
-          ? l10n.libraryFoldersLoadFailed
-          : l10n.playlistBrowseFolderNoTracks;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
@@ -321,9 +221,7 @@ class _FolderListState extends State<_FolderList> {
         final folders = snapshot.hasError
             ? const <LibraryFolder>[]
             : snapshot.data;
-        if (context.isMuses && isDesktopPlatform) {
-          return _buildDesktop(context, folders);
-        }
+
         if (folders == null) {
           // Skeleton rows in the geometry of the folder rows below.
           return SingleChildScrollView(
@@ -359,29 +257,12 @@ class _FolderListState extends State<_FolderList> {
             ),
           );
         }
-        // Desktop can also pick any folder with the system dialog, even
-        // when no Library folder is listed yet.
-        final browse = isDesktopPlatform
-            ? AppSheetOption(
-                leading: const AppIcon(Icons.folder_open),
-                title: Text(context.l10n.playlistBrowseFolder),
-                subtitle: Text(
-                  _browseNotice ?? context.l10n.playlistBrowseFolderSubtitle,
-                ),
-                trailing: _browsing
-                    ? const AppLoadingIndicator(size: 24)
-                    : null,
-                enabled: !_browsing,
-                onTap: _browse,
-              )
-            : null;
         if (folders.isEmpty) {
           return SingleChildScrollView(
             controller: controller,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (browse != null) AppSheetOptions(children: [browse]),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 24),
                   child: EmptyState(
@@ -394,7 +275,7 @@ class _FolderListState extends State<_FolderList> {
             ),
           );
         }
-        final offset = browse == null ? 0 : 1;
+        final offset = 0;
         return ListView.builder(
           controller: controller,
           padding: const EdgeInsets.only(bottom: 16),
@@ -405,7 +286,7 @@ class _FolderListState extends State<_FolderList> {
               count: folders.length + offset,
               child: option,
             );
-            if (browse != null && index == 0) return row(browse);
+
             final folder = folders[index - offset];
             final count = context.l10n.tracksCount(folder.ids.length);
             return row(
@@ -427,75 +308,6 @@ class _FolderListState extends State<_FolderList> {
           },
         );
       },
-    );
-  }
-
-  /// Muses on a computer: Browse and the Library's folders as plain rows,
-  /// a small spinner while they load and a gray line when there are none.
-  Widget _buildDesktop(BuildContext context, List<LibraryFolder>? folders) {
-    final l10n = context.l10n;
-    final colors = Theme.of(context).colorScheme;
-    final rows = <Widget>[
-      DesktopPlainRow(
-        key: const ValueKey('create-playlist-browse'),
-        icon: CupertinoIcons.folder_open,
-        title: l10n.playlistBrowseFolder,
-        subtitle: _browseNotice ?? l10n.playlistBrowseFolderSubtitle,
-        trailing: _browsing
-            ? const AppLoadingIndicator(size: 16, strokeWidth: 2)
-            : null,
-        rule: folders != null && folders.isNotEmpty,
-        onTap: _browsing ? null : _browse,
-      ),
-      for (final (i, folder) in (folders ?? const <LibraryFolder>[]).indexed)
-        if (l10n.tracksCount(folder.ids.length) case final count)
-          DesktopPlainRow(
-            icon: CupertinoIcons.folder,
-            title: folder.name,
-            subtitle: folder.path.isEmpty ? count : '$count · ${folder.path}',
-            rule: i < folders!.length - 1,
-            onTap: () => Navigator.pop(context, folder),
-          ),
-    ];
-    return ListView(
-      key: const ValueKey('create-playlist-folders-desktop'),
-      controller: widget.controller,
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-      children: [
-        ...rows,
-        if (folders == null)
-          const Padding(
-            padding: EdgeInsets.all(18),
-            child: Center(child: AppLoadingIndicator(size: 16, strokeWidth: 2)),
-          )
-        else if (folders.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 18),
-            child: Column(
-              spacing: 3,
-              children: [
-                Text(
-                  l10n.playlistFolderPickerEmptyTitle,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 16 / 13,
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                Text(
-                  l10n.playlistFolderPickerEmpty,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 11,
-                    height: 14 / 11,
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
     );
   }
 }

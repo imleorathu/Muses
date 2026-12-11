@@ -1,13 +1,11 @@
 import 'dart:convert';
 
 import 'package:audio_service/audio_service.dart' show MediaItem;
-import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/app_localizations.dart';
-import 'package:muses/models/home_layout.dart';
 import 'package:muses/models/home_pin.dart';
 import 'package:muses/models/settings.dart';
 import 'package:muses/models/unified_library_item.dart';
@@ -25,12 +23,10 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/weekly_releases_provider.dart';
 import 'package:muses/screens/home_tab.dart';
 import 'package:muses/screens/library_directory_screen.dart';
-import 'package:muses/screens/settings/home_layout_page.dart';
 import 'package:muses/services/library_directory_index.dart';
 import 'package:muses/services/weekly_releases.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -362,110 +358,6 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(_pinsOf(tester).map((pin) => pin.title), ['Second Album']);
       expect(find.text('First Album'), findsNothing);
-    });
-
-    testWidgets('a $style folder menu pins the folder to Home and unpins '
-        'it', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      debugDesktopPlatformOverride = true;
-      addTearDown(() => debugDesktopPlatformOverride = null);
-      tester.view.physicalSize = const Size(1000, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ..._libraryOverrides(),
-            settingsProvider.overrideWith(FixedSettingsNotifier.new),
-          ],
-          child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.light)
-                : AppTheme.light(),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const LibraryDirectoryScreen(),
-          ),
-        ),
-      );
-      await _settle(tester);
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(LibraryDirectoryScreen)),
-      );
-
-      Future<void> openMenu() async {
-        final gesture = await tester.startGesture(
-          tester.getCenter(find.text('First Album')),
-          kind: PointerDeviceKind.mouse,
-          buttons: kSecondaryMouseButton,
-        );
-        await gesture.up();
-        await _settle(tester);
-      }
-
-      await openMenu();
-      await tester.tap(find.text('Pin to Home'));
-      await _settle(tester);
-      final pins = container.read(homePinsProvider);
-      expect(pins, [_folderPin('First Album')]);
-      expect(pins.single.kind, HomePinKind.folder);
-
-      await openMenu();
-      await tester.tap(find.text('Unpin from Home'));
-      await _settle(tester);
-      expect(container.read(homePinsProvider), isEmpty);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('pinning on $style while Pinned is off says so and opens '
-        'Edit Home', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      debugDesktopPlatformOverride = true;
-      addTearDown(() => debugDesktopPlatformOverride = null);
-      tester.view.physicalSize = const Size(1000, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ..._libraryOverrides(),
-            playerUiEnabledProvider.overrideWithValue(true),
-            settingsProvider.overrideWith(
-              () => FixedSettingsNotifier(
-                const AppSettings(homeLayout: HomeLayout(hidden: {'pins'})),
-              ),
-            ),
-          ],
-          child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.light)
-                : AppTheme.light(),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const LibraryDirectoryScreen(),
-          ),
-        ),
-      );
-      await _settle(tester);
-
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('First Album')),
-        kind: PointerDeviceKind.mouse,
-        buttons: kSecondaryMouseButton,
-      );
-      await gesture.up();
-      await _settle(tester);
-      await tester.tap(find.text('Pin to Home'));
-      await _settle(tester);
-      expect(
-        find.text('Pinned, but the Pinned section is turned off on Home.'),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.text('Edit Home'));
-      await _settle(tester);
-      expect(find.byType(HomeLayoutPage), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
   }
 }

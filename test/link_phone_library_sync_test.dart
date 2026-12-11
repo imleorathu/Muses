@@ -12,7 +12,6 @@ import 'package:muses/services/link/features/link_phone_library_sync.dart';
 import 'package:muses/services/link/features/link_phone_options.dart';
 import 'package:muses/services/link/link_client_api.dart';
 import 'package:muses/services/link/link_protocol.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 import 'support/link_fakes.dart';
 
@@ -881,8 +880,6 @@ void main() {
   });
 
   group('wiring', () {
-    tearDown(() => debugDesktopPlatformOverride = null);
-
     ProviderContainer container(
       FakeLibraryRows rows, {
       LinkPhoneOptions options = const LinkPhoneOptions(loaded: true),
@@ -923,18 +920,6 @@ void main() {
       await publisher.idle;
       expect(pages(client).last['total'], 0);
       expect(pages(client).last['songs'], isEmpty);
-    });
-
-    test('stays off without a paired desktop or on a desktop', () async {
-      final rows = FakeLibraryRows();
-      final phone = container(rows);
-      expect(phone.read(linkPhoneLibraryProvider), isNull);
-
-      debugDesktopPlatformOverride = true;
-      final desktop = container(rows);
-      desktop.read(linkActiveClientProvider.notifier).set(FakeLinkClient());
-      expect(desktop.read(linkPhoneLibraryProvider), isNull);
-      expect(rows.queries, isEmpty);
     });
 
     test('publishes with the Local Library switch', () async {

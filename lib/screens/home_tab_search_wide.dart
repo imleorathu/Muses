@@ -759,7 +759,6 @@ class _SearchSongCoverCell extends ConsumerWidget {
       ),
     );
 
-    final desktopMaterial = isDesktopPlatform && !muses;
     return DesktopContextMenuRegion(
       onContextMenu: (position) => showOptions(position: position),
       child: Material(
@@ -784,14 +783,8 @@ class _SearchSongCoverCell extends ConsumerWidget {
               : muses
               ? null
               : colorScheme.onSurface.withValues(alpha: 0.08),
-          highlightColor: desktopMuses
-              ? Colors.transparent
-              : desktopMaterial
-              ? colorScheme.onSurface.withValues(alpha: 0.1)
-              : null,
-          splashFactory: desktopMaterial || desktopMuses
-              ? NoSplash.splashFactory
-              : null,
+          highlightColor: desktopMuses ? Colors.transparent : null,
+          splashFactory: desktopMuses ? NoSplash.splashFactory : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -806,7 +799,7 @@ class _SearchSongCoverCell extends ConsumerWidget {
                       child: PreviewButton(
                         track: track,
                         size: 28,
-                        dense: isDesktopPlatform,
+                        dense: false,
                         overArtwork: true,
                       ),
                     ),
@@ -937,7 +930,6 @@ class _SearchCoverCell extends StatelessWidget {
     );
 
     final textAlign = isArtist ? TextAlign.center : TextAlign.start;
-    final desktopMaterial = isDesktopPlatform && !muses;
     return MusesZoomSource(
       radius: radius.topLeft.x,
       child: DesktopContextMenuRegion(
@@ -972,14 +964,8 @@ class _SearchCoverCell extends StatelessWidget {
                 : muses
                 ? null
                 : colorScheme.onSurface.withValues(alpha: 0.08),
-            highlightColor: desktopMuses
-                ? Colors.transparent
-                : desktopMaterial
-                ? colorScheme.onSurface.withValues(alpha: 0.1)
-                : null,
-            splashFactory: desktopMaterial || desktopMuses
-                ? NoSplash.splashFactory
-                : null,
+            highlightColor: desktopMuses ? Colors.transparent : null,
+            splashFactory: desktopMuses ? NoSplash.splashFactory : null,
             child: Column(
               crossAxisAlignment: isArtist
                   ? CrossAxisAlignment.center

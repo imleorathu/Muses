@@ -5,7 +5,6 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/features/radio/presentation/radio_tab.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/features/radio/presentation/widgets/radio_tab_toolbar.dart';
 
@@ -159,111 +158,6 @@ void main() {
       0,
     );
   });
-
-  testWidgets('on a desktop, Muses pages change only by the segmented '
-      'control', (tester) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    await _pump(tester, muses: true);
-    await tester.fling(find.text('station 2'), const Offset(-300, 0), 1000);
-    await tester.pumpAndSettle();
-    expect(find.text('station 2'), findsOneWidget);
-    expect(radioTabPage.value, RadioTabPage.stations);
-  });
-
-  testWidgets('a Muses computer takes a compact control, centered', (
-    tester,
-  ) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    await _pump(tester, muses: true);
-    tester.view.physicalSize = const Size(1000, 900);
-    await tester.pumpAndSettle();
-    final control = find.byType(MusesSegmentedControl);
-    expect(tester.widget<MusesSegmentedControl>(control).compact, isTrue);
-    final rect = tester.getRect(control);
-    expect(rect.height, 36);
-    // As wide as its labels, not the page.
-    expect(rect.width, lessThanOrEqualTo(480));
-    expect(rect.center.dx, closeTo(500, 0.5));
-  });
-
-  testWidgets('on a Muses computer the title leaves with the page', (
-    tester,
-  ) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    final l10n = await _pump(tester, muses: true);
-    tester.view.physicalSize = const Size(1000, 900);
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.navRadio).hitTestable(), findsOneWidget);
-    final title = tester.getRect(find.text(l10n.navRadio));
-    // Under the toolbar's row.
-    expect(title.top, greaterThanOrEqualTo(52));
-
-    await tester.drag(find.text('station 3'), const Offset(0, -700));
-    await tester.pumpAndSettle();
-    // No bar keeps a small title, as on the reference app's Radio page.
-    expect(find.text(l10n.navRadio).hitTestable(), findsNothing);
-    // The toolbar stays, and with it the switcher.
-    final control = find.byType(MusesSegmentedControl);
-    expect(tester.getRect(control).center.dy, closeTo(26, 0.5));
-    await tester.tap(
-      find.descendant(of: control, matching: find.text(l10n.libraryPodcasts)),
-    );
-    await tester.pumpAndSettle();
-    expect(radioTabPage.value, RadioTabPage.podcasts);
-  });
-
-  testWidgets('a Muses computer sets the page tools in the toolbar, after '
-      'the switcher', (tester) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    const add = Key('add');
-    const search = Key('search');
-    await _pump(
-      tester,
-      muses: true,
-      pages: [
-        _page(
-          'station',
-          buttons: [
-            IconButton(
-              key: add,
-              tooltip: 'Add',
-              icon: const Icon(Icons.add),
-              onPressed: () {},
-            ),
-          ],
-          search: const SizedBox(key: search, height: 36, width: 400),
-        ),
-        _page('show'),
-        _page('book'),
-      ],
-    );
-    tester.view.physicalSize = const Size(1400, 900);
-    await tester.pumpAndSettle();
-    final control = tester.getRect(find.byType(MusesSegmentedControl));
-    final button = tester.getRect(find.byKey(add));
-    final field = tester.getRect(find.byKey(search));
-    expect(control.center.dx, closeTo(700, 0.5));
-    // The toolbar's round button and short field, at its end.
-    expect(button.size, const Size.square(37));
-    expect(field.width, 220);
-    expect(field.right, 1400 - 8);
-    expect(button.right, lessThan(field.left));
-    for (final rect in [control, button, field]) {
-      expect(rect.center.dy, closeTo(26, 0.5));
-    }
-
-    // A narrow window moves the switcher off the tools.
-    tester.view.physicalSize = const Size(640, 900);
-    await tester.pumpAndSettle();
-    final narrow = tester.getRect(find.byType(MusesSegmentedControl));
-    expect(narrow.right, lessThan(tester.getRect(find.byKey(add)).left));
-    expect(tester.takeException(), isNull);
-    // A Mac's density: buttons keep no touch padding.
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('a Muses page left and returned to is not built again', (
     tester,

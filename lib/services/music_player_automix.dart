@@ -106,7 +106,6 @@ class _MusicAutoMix {
     SwitchingPlaybackDeck(:final activeDeck) => _engineName(activeDeck),
     AudioplayersPlaybackDeck() => 'audioplayers',
     Media3PlaybackDeck() => 'media3',
-    MediaKitPlaybackDeck() => 'mpv',
     _ => 'other',
   };
 

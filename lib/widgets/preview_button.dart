@@ -5,9 +5,7 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/track.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/preview_player_provider.dart';
-import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_icon_button.dart';
 import 'package:muses/widgets/app_loading_indicator.dart';
 
@@ -115,11 +113,7 @@ class PreviewButton extends ConsumerWidget {
       );
     }
 
-    // A preview would need the output that exclusive mode holds.
-    final exclusive =
-        isDesktopPlatform &&
-        ref.watch(settingsProvider.select((s) => s.exclusiveOutput));
-    if (!track.hasPreview || exclusive) return const SizedBox.shrink();
+    if (!track.hasPreview) return const SizedBox.shrink();
     // A link that did not play is not offered a second time.
     final unavailable = ref.watch(
       previewUnavailableLinksProvider.select(

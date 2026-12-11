@@ -7,7 +7,6 @@ import 'package:flutter/rendering.dart';
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/muses_icons.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/desktop/compact_menu.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/muses_squircle_border.dart';
@@ -101,14 +100,6 @@ Future<T?> showMusesContextMenu<T>({
   Widget? preview,
   ValueChanged<bool>? onLift,
 }) {
-  if (isDesktopPlatform) {
-    return showCompactMenu<T>(
-      context: context,
-      anchor: anchor ?? musesMenuAnchor(context),
-      preferAbove: preferAbove,
-      builder: builder,
-    );
-  }
   // A short window has no room for both; the menu matters more.
   final held = MediaQuery.sizeOf(context).height >= 520 ? preview : null;
   _PreviewLift? flight;

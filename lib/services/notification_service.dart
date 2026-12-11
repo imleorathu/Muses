@@ -3,12 +3,10 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:muses/constants/app_info.dart';
 import 'package:muses/l10n/app_localizations.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/verification_notification.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/string_utils.dart';
 
 class NotificationService {
@@ -25,7 +23,6 @@ class NotificationService {
   bool _isInitialized = false;
   Future<void>? _initialization;
   final verificationNotifications = VerificationNotificationRouter();
-  bool _notificationPermissionRequested = false;
   AppLocalizations? _l10n;
 
   /// Call this from the widget tree (e.g. didChangeDependencies) whenever the
@@ -53,7 +50,7 @@ class NotificationService {
   /// Keeps user-started work running when the screen turns off (Android
   /// foreground service, iOS background task). Pair with [endBackgroundWork].
   Future<void> beginBackgroundWork(String kind, {required String title}) async {
-    if (!Platform.isAndroid && !Platform.isIOS) return;
+    if (!Platform.isAndroid) return;
     try {
       final started = await PlatformBridge.startBackgroundWork(
         kind,
@@ -66,7 +63,7 @@ class NotificationService {
   }
 
   Future<void> endBackgroundWork(String kind) async {
-    if (!Platform.isAndroid && !Platform.isIOS) return;
+    if (!Platform.isAndroid) return;
     _serviceNotificationKinds.remove(kind);
     try {
       await PlatformBridge.stopBackgroundWork(kind);
@@ -171,11 +168,6 @@ class NotificationService {
   static const String windowsNotificationGuid =
       '1a458cb1-f396-4430-8ee3-23d66b56e12f';
 
-  /// Desktop windows already show live progress, and desktop notification
-  /// servers pop a new banner for each update, so only results are posted.
-  bool get _showsProgressNotifications => !isDesktopPlatform;
-  bool? _macOSPermissionGranted;
-
   Future<void> initialize() {
     if (_isInitialized) return Future.value();
     return _initialization ??= _initialize().whenComplete(() {
@@ -227,7 +219,7 @@ class NotificationService {
       }
     }
 
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    if (defaultTargetPlatform == TargetPlatform.android) {
       final androidImpl = _notifications
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
@@ -280,29 +272,7 @@ class NotificationService {
   }
 
   Future<bool> _ensureNotificationPermission() async {
-    if (isDesktopPlatform && Platform.isMacOS) {
-      return _macOSPermissionGranted ??=
-          await _notifications
-              .resolvePlatformSpecificImplementation<
-                MacOSFlutterLocalNotificationsPlugin
-              >()
-              ?.requestPermissions(alert: true, badge: true, sound: true) ??
-          false;
-    }
-    if (!Platform.isIOS) return true;
-
-    final status = await Permission.notification.status;
-    if (status.isGranted || status.isProvisional) return true;
-
-    if (_notificationPermissionRequested ||
-        status.isPermanentlyDenied ||
-        status.isRestricted) {
-      return false;
-    }
-
-    _notificationPermissionRequested = true;
-    final requested = await Permission.notification.request();
-    return requested.isGranted || requested.isProvisional;
+    return true;
   }
 
   Future<void> _showSafely({
@@ -314,29 +284,13 @@ class NotificationService {
   }) async {
     if (!await _ensureNotificationPermission()) return;
 
-    try {
-      await _notifications.show(
-        id: id,
-        title: title,
-        body: body,
-        notificationDetails: details,
-        payload: payload,
-      );
-    } on PlatformException catch (e) {
-      final isNotificationsNotAllowed =
-          Platform.isIOS &&
-          (e.code == 'Error 1' ||
-              (e.message?.contains('UNErrorDomain error 1') ?? false) ||
-              e.toString().contains('UNErrorDomain error 1'));
-
-      if (isNotificationsNotAllowed) {
-        debugPrint(
-          'iOS notifications not allowed; skipping local notification',
-        );
-        return;
-      }
-      rethrow;
-    }
+    await _notifications.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: details,
+      payload: payload,
+    );
   }
 
   /// Builds [NotificationDetails]. A non-null [progress] switches to the
@@ -405,7 +359,6 @@ class NotificationService {
     required int progress,
     required int total,
   }) async {
-    if (!_showsProgressNotifications) return;
     if (!_isInitialized) await initialize();
 
     final percentage = total > 0 ? (progress * 100 ~/ total) : 0;
@@ -423,7 +376,6 @@ class NotificationService {
     required String trackName,
     required String artistName,
   }) async {
-    if (!_showsProgressNotifications) return;
     if (!_isInitialized) await initialize();
 
     await _showSafely(
@@ -567,7 +519,6 @@ class NotificationService {
     required int totalFiles,
     String? currentFile,
   }) async {
-    if (!_showsProgressNotifications) return;
     if (!_isInitialized) await initialize();
 
     // Network scans read tags while discovering folders, so their total is
@@ -681,7 +632,6 @@ class NotificationService {
     required int received,
     required int total,
   }) async {
-    if (!_showsProgressNotifications) return;
     if (!_isInitialized) await initialize();
 
     final percentage = total > 0 ? (received * 100 ~/ total) : 0;

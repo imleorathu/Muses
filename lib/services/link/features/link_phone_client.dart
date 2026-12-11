@@ -1,11 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/services/link/link_client_api.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
-/// Muses Link's phone features run in the Android and iOS builds, the
-/// builds that are not desktop. Host tests count as a phone unless they set
-/// [debugDesktopPlatformOverride].
-bool get isLinkPhonePlatform => !isDesktopPlatform;
+/// Muses Link's phone features always run: Muses is an Android app.
+bool get isLinkPhonePlatform => true;
 
 /// The paired desktop's name for labels such as "Play on Studio PC".
 String linkDesktopName(LinkClientApi client) {

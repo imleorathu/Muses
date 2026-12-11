@@ -6,7 +6,6 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/audiobook_provider.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_progress_indicator.dart';
@@ -151,7 +150,7 @@ class AudiobookSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    if (context.isMuses && isDesktopPlatform) return _desktop(context);
+
     final start = (context.isMuses ? 20.0 : tokens.gapLg + 4) + inset;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
@@ -178,33 +177,6 @@ class AudiobookSectionTitle extends StatelessWidget {
       ),
     );
   }
-
-  /// A 15 pt heading as the shelves' on a computer.
-  Widget _desktop(BuildContext context) {
-    final theme = Theme.of(context);
-    final start = this.start ?? 20 + inset;
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(start, 26, start, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ),
-          ?trailing,
-        ],
-      ),
-    );
-  }
 }
 
 /// The cell size of the book grid in [width]: covers of up to about 180,
@@ -223,10 +195,7 @@ class AudiobookSectionTitle extends StatelessWidget {
 /// progress line or finished mark.
 double audiobookGridTextHeight(BuildContext context) {
   final scaler = MediaQuery.textScalerOf(context);
-  if (context.isMuses && isDesktopPlatform) {
-    // Two 12 pt caption lines on 15 pt, as under the shelf covers.
-    return 7 + scaler.scale(15) * 2 + 6 + scaler.scale(18);
-  }
+
   return 8 + scaler.scale(24) + scaler.scale(20) + 6 + scaler.scale(18);
 }
 

@@ -13,7 +13,6 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/screens/settings/library_settings_page.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/settings_search_catalog.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/settings_group.dart';
@@ -80,8 +79,6 @@ Future<ProviderContainer> _pumpPage(
 Finder _option(String label) => find.text(label).first;
 
 void main() {
-  tearDown(() => debugDesktopPlatformOverride = null);
-
   for (final muses in [false, true]) {
     testWidgets('album duration choices apply in place and persist ($muses)', (
       tester,
@@ -224,12 +221,6 @@ void main() {
     });
   }
 
-  testWidgets('desktop shows the choice too', (tester) async {
-    debugDesktopPlatformOverride = true;
-    await _pumpPage(tester);
-    expect(find.text(_title), findsOneWidget);
-  });
-
   for (final (name, backup, expected) in [
     (
       'a new backup',
@@ -285,7 +276,6 @@ void main() {
 
   for (final desktop in [false, true]) {
     testWidgets('settings search finds it (desktop: $desktop)', (tester) async {
-      debugDesktopPlatformOverride = desktop;
       await tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,

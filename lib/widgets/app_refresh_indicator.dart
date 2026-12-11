@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:muses/theme/material_expressive.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// Pull-to-refresh with the expressive shape-morphing indicator on Material.
 /// Reduced motion keeps Flutter's [RefreshIndicator].
@@ -123,7 +122,7 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
   @override
   Widget build(BuildContext context) {
     _usesExpressive = materialExpressiveEnabled(context);
-    if (context.isMuses && !isDesktopPlatform && _bounces(context)) {
+    if (context.isMuses && _bounces(context)) {
       return _RefreshScope(onRefresh: widget.onRefresh, child: widget.child);
     }
     if (!_usesExpressive) {

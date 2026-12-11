@@ -15,7 +15,6 @@ import 'package:muses/services/link/sync/link_history_sync_store.dart';
 import 'package:muses/services/link/sync/link_sync_handlers.dart';
 import 'package:muses/services/link/sync/link_sync_runner.dart';
 import 'package:muses/services/listening_statistics.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 import 'support/link_sync_support.dart';
 
@@ -165,9 +164,7 @@ ListeningDelta _listen(String key, int milliseconds) => ListeningDelta(
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    debugDesktopPlatformOverride = false;
   });
-  tearDown(() => debugDesktopPlatformOverride = null);
 
   test('phone and desktop converge both ways and stay quiet after', () async {
     final desk = await _side('desk', desktop: true);

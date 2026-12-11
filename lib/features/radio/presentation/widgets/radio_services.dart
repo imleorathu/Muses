@@ -10,7 +10,6 @@ import 'package:muses/features/radio/application/radio_provider.dart';
 import 'package:muses/services/media_kind.dart';
 import 'package:muses/services/music_player_runtime.dart';
 import 'package:muses/services/streaming/relay_stream_gateway.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:share_plus/share_plus.dart';
 
 export 'package:muses/services/streaming/relay_stream_gateway.dart'
@@ -69,14 +68,7 @@ class RadioStationFiles {
   /// sheet with it as a file. False when the listener cancels a save.
   Future<bool> export(String text, {Rect? origin}) async {
     final bytes = Uint8List.fromList(utf8.encode(text));
-    if (isDesktopPlatform) {
-      return await FilePicker.saveFile(
-            fileName: exportFileName,
-            bytes: bytes,
-            mimeType: 'audio/x-mpegurl',
-          ) !=
-          null;
-    }
+
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile.fromData(bytes, mimeType: 'audio/x-mpegurl')],

@@ -8,7 +8,6 @@ import 'package:muses/services/audiobooks/audiobook_models.dart';
 import 'package:muses/services/audiobooks/audiobook_names.dart';
 import 'package:muses/services/audiobooks/audiobook_probe.dart';
 import 'package:muses/services/media_chapters.dart';
-import 'package:muses/services/platform_bridge.dart';
 
 /// How far a scan of one folder got.
 @immutable
@@ -133,17 +132,6 @@ class AudiobookScanner {
   static Future<AudiobookFolderOpening> defaultOpen(
     AudiobookFolder folder,
   ) async {
-    final bookmark = folder.bookmark;
-    if (Platform.isIOS && bookmark != null && bookmark.isNotEmpty) {
-      final access = await PlatformBridge.startAccessingIosBookmark(bookmark);
-      if (access == null) {
-        throw AudiobookFolderUnavailable(folder.location, 'Bookmark refused');
-      }
-      return (
-        location: access.path,
-        close: () => PlatformBridge.stopAccessingIosBookmark(access),
-      );
-    }
     return (location: folder.location, close: () async {});
   }
 

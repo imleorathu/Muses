@@ -1,16 +1,8 @@
 import 'dart:io';
 
-import 'package:desktop_drop/desktop_drop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:muses/l10n/l10n.dart';
-import 'package:muses/providers/local_library_provider.dart';
-import 'package:muses/providers/settings_provider.dart';
-import 'package:muses/theme/muses_icons.dart';
-import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/audio_format_utils.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/app_snack_bar.dart';
 
 /// The folders a drop adds to the Library: dropped folders, and the folders
 /// that hold dropped music files. Other files are ignored, and a folder
@@ -67,108 +59,8 @@ class DesktopLibraryDropTarget extends ConsumerStatefulWidget {
 
 class _DesktopLibraryDropTargetState
     extends ConsumerState<DesktopLibraryDropTarget> {
-  bool _dragging = false;
-
-  Future<void> _import(List<String> paths) async {
-    final l10n = context.l10n;
-    final trimmed = [for (final raw in paths) _trimSeparator(raw.trim())];
-    final dirFlags = await Future.wait([
-      for (final path in trimmed)
-        path.isEmpty ? Future.value(false) : FileSystemEntity.isDirectory(path),
-    ]);
-    if (!mounted) return;
-    final dirPaths = <String>{
-      for (var i = 0; i < trimmed.length; i++)
-        if (dirFlags[i]) trimmed[i],
-    };
-    // The helper trims each path once more itself, as the checks above did.
-    final folders = libraryFoldersForDrop(
-      paths,
-      isDirectory: dirPaths.contains,
-    );
-    if (folders.isEmpty) {
-      showAppSnackBar(context, content: Text(l10n.desktopDropNothingToImport));
-      return;
-    }
-    if (!ref.read(settingsProvider).localLibraryEnabled) {
-      ref.read(settingsProvider.notifier).setLocalLibraryEnabled(true);
-    }
-    showAppSnackBar(
-      context,
-      content: Text(l10n.desktopDropImported(folders.length)),
-    );
-    final library = ref.read(localLibraryProvider.notifier);
-    final sources = [
-      for (final folder in folders)
-        await library.addSource(path: folder, displayName: folder),
-    ];
-    for (final source in sources) {
-      if (!mounted) return;
-      await library.startSourceScan(source.id);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (!isDesktopPlatform) return widget.child;
-    return DropTarget(
-      onDragEntered: (_) => setState(() => _dragging = true),
-      onDragExited: (_) => setState(() => _dragging = false),
-      onDragDone: (details) {
-        setState(() => _dragging = false);
-        _import([for (final file in details.files) file.path]);
-      },
-      child: Stack(
-        children: [
-          widget.child,
-          if (_dragging) const Positioned.fill(child: _DropOverlay()),
-        ],
-      ),
-    );
-  }
-}
-
-class _DropOverlay extends StatelessWidget {
-  const _DropOverlay();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final muses = context.isMuses;
-    return IgnorePointer(
-      child: ColoredBox(
-        color: colorScheme.surface.withValues(alpha: 0.9),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.primary, width: 2),
-              borderRadius: BorderRadius.circular(muses ? 16 : 28),
-            ),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    muses
-                        ? musesIconFor(Icons.library_add_outlined)
-                        : Icons.library_add_outlined,
-                    size: 48,
-                    color: colorScheme.primary,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    context.l10n.desktopDropToImport,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    return widget.child;
   }
 }

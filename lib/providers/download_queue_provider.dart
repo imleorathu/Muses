@@ -55,8 +55,6 @@ import 'package:muses/services/album_replaygain_readiness.dart';
 import 'package:muses/services/notification_service.dart';
 import 'package:muses/services/verification_notification.dart';
 import 'package:muses/utils/logger.dart';
-import 'package:muses/utils/desktop_folders.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/file_access.dart';
 import 'package:muses/utils/saf_display_path.dart';
 import 'package:muses/utils/string_utils.dart';
@@ -189,8 +187,6 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
   bool _queueStorageReady = true;
   bool? _startupPausedOverride;
   bool _foregroundResumeScheduled = false;
-  bool _iosBackgroundExecutionExpired = false;
-  StreamSubscription<List<String>>? _iosBackgroundExpirationSubscription;
   final Set<String> _ensuredDirs = {};
   final Map<String, Future<void>> _qualityVariantFileLocks = {};
   Future<String>? _appFolderStorageFallback;
@@ -244,16 +240,7 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
         _removeDeletedFile(source);
       }),
     );
-    if (Platform.isIOS) {
-      _iosBackgroundExpirationSubscription ??=
-          PlatformBridge.iosBackgroundDownloadExpirationEvents().listen(
-            _handleIosBackgroundDownloadExpiration,
-          );
-      ref.onDispose(() {
-        _iosBackgroundExpirationSubscription?.cancel();
-        _iosBackgroundExpirationSubscription = null;
-      });
-    }
+
     ref.listen<AppSettings>(settingsProvider, (previous, next) {
       updateSettings(next);
       if (previous?.downloadNetworkMode != next.downloadNetworkMode) {
@@ -351,12 +338,6 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
   /// Restarts a queue that was deliberately left pending because Android did
   /// not allow a foreground service to be launched while the app was hidden.
   void resumePendingDownloadsOnForeground() {
-    if (Platform.isIOS && _iosBackgroundExecutionExpired) {
-      _iosBackgroundExecutionExpired = false;
-      if (state.isPaused) {
-        state = state.copyWith(isPaused: false);
-      }
-    }
     if (_foregroundResumeScheduled ||
         state.isProcessing ||
         state.isPaused ||
@@ -377,62 +358,6 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
   Future<void> handleVerificationNotificationTap(
     VerificationNotification target,
   ) => _handleVerificationNotificationTap(target);
-
-  void _handleIosBackgroundDownloadExpiration(List<String> nativeItemIds) {
-    if (!Platform.isIOS) return;
-    final cancelledItemIds = nativeItemIds.toSet();
-    final requeueItemIds = cancelledItemIds.where((id) {
-      final item = state.lookup.byItemId[id];
-      return item != null && item.status != DownloadStatus.completed;
-    }).toSet();
-    if (!state.isProcessing && requeueItemIds.isEmpty) return;
-
-    final alreadyForeground =
-        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
-    _log.w(
-      'iOS background execution time expired; safely deferring active downloads until foreground',
-    );
-    _iosBackgroundExecutionExpired = true;
-    if (state.isProcessing && !state.isPaused) {
-      pauseQueue(
-        persistAcrossRestarts: false,
-        nativeCancelledItemIds: cancelledItemIds,
-      );
-    }
-
-    if (requeueItemIds.isNotEmpty) {
-      final updatedItems = state.items
-          .map((item) {
-            if (!requeueItemIds.contains(item.id)) {
-              return item;
-            }
-            return item.resetToQueued();
-          })
-          .toList(growable: false);
-      if (state.isProcessing) {
-        _pausePendingItemIds.addAll(requeueItemIds);
-      }
-      state = state.copyWith(
-        items: updatedItems,
-        isPaused: true,
-        currentDownload: null,
-      );
-    } else if (!state.isProcessing) {
-      state = state.copyWith(isPaused: true, currentDownload: null);
-    }
-    unawaited(
-      flushQueuePersistence().catchError((Object error) {
-        _log.e('Failed to flush expired iOS queue: $error');
-      }),
-    );
-    // The native expiration callback cancels the download synchronously before this
-    // asynchronous event reaches Dart. If foregrounding won that race, still
-    // requeue the cancelled item, then immediately let the running queue loop
-    // continue instead of misclassifying it as a skipped download.
-    if (alreadyForeground) {
-      resumePendingDownloadsOnForeground();
-    }
-  }
 
   Future<void> _loadQueueFromStorage() async {
     if (_isLoaded || !ref.mounted) return;
@@ -1699,8 +1624,6 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
       try {
         if (Platform.isAndroid) {
           await PlatformBridge.stopDownloadService();
-        } else if (Platform.isIOS) {
-          await PlatformBridge.endBackgroundDownloadTask();
         }
         await downloadKeepAwake.end();
       } catch (cleanupError, cleanupStack) {
@@ -1744,7 +1667,6 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
       updateSettings(settings);
       isSafMode = _isSafMode(settings);
     }
-    IosSecurityScopedAccess? iosDownloadBookmarkAccess;
 
     // Validate SAF before handing the batch to either queue implementation.
     // Never silently redirect a user-selected SAF destination into private app
@@ -1860,10 +1782,6 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
       }
     }
 
-    if (Platform.isIOS && _totalQueuedAtStart > 0) {
-      await PlatformBridge.beginBackgroundDownloadTask();
-    }
-
     // Desktop: keep the computer from idle sleeping until the queue stops.
     if (_totalQueuedAtStart > 0) await downloadKeepAwake.begin();
 
@@ -1877,7 +1795,7 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
     // check irrelevant (see shouldValidateIosOutputDir).
     if (!networkOnlyQueue &&
         shouldValidateIosOutputDir(
-          isIOS: Platform.isIOS,
+          isIOS: false,
           isSafMode: isSafMode,
           outputDir: state.outputDir,
           downloadDirectoryBookmark: settings.downloadDirectoryBookmark,
@@ -1914,42 +1832,7 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
 
     _log.d('Download storage mode: ${isSafMode ? 'SAF' : 'filesystem'}');
 
-    if (!isSafMode &&
-        !networkOnlyQueue &&
-        Platform.isIOS &&
-        settings.downloadDirectoryBookmark.isNotEmpty) {
-      iosDownloadBookmarkAccess =
-          await PlatformBridge.startAccessingIosBookmark(
-            settings.downloadDirectoryBookmark,
-          );
-      final resolvedPath = iosDownloadBookmarkAccess?.path;
-      if (resolvedPath != null && resolvedPath.isNotEmpty) {
-        if (resolvedPath != state.outputDir) {
-          _log.i('Resolved iOS download bookmark path: $resolvedPath');
-          state = state.copyWith(outputDir: resolvedPath);
-        }
-      } else {
-        _log.e('Failed to access iOS download folder bookmark');
-        _log.w(
-          'The saved download folder may have been moved, deleted, or its access grant lost',
-        );
-        failQueuedDownloads(error: downloadFolderAccessLostErrorMessage);
-        state = state.copyWith(isProcessing: false);
-        await PlatformBridge.endBackgroundDownloadTask();
-        return;
-      }
-    }
-
-    try {
-      await _runQueueLoop();
-    } finally {
-      if (iosDownloadBookmarkAccess != null) {
-        await PlatformBridge.stopAccessingIosBookmark(
-          iosDownloadBookmarkAccess,
-        );
-        iosDownloadBookmarkAccess = null;
-      }
-    }
+    await _runQueueLoop();
     final stoppedWhilePaused = state.isPaused;
     final keepConnectivityMonitoring =
         stoppedWhilePaused && _networkPausedByWifiOnly;
@@ -1967,10 +1850,6 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
       } catch (e) {
         _log.e('Failed to stop foreground service: $e');
       }
-    }
-
-    if (Platform.isIOS) {
-      await PlatformBridge.endBackgroundDownloadTask();
     }
 
     await downloadKeepAwake.end();

@@ -4,9 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:muses/l10n/l10n.dart';
 import 'package:muses/services/shell_navigation_service.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/desktop/desktop_inspector.dart';
 
 export 'package:muses/widgets/desktop/desktop_inspector.dart'
@@ -233,13 +231,7 @@ String desktopTooltip(
   String label,
   DesktopCommand command,
 ) {
-  if (!isDesktopPlatform) return label;
-  final activator = desktopCommandShortcut(command);
-  if (activator == null) return label;
-  return context.l10n.desktopShortcutTooltip(
-    label,
-    desktopShortcutLabel(activator),
-  );
+  return label;
 }
 
 /// The same as [desktopTooltip] for a destination at [position] (1-based).
@@ -248,11 +240,7 @@ String desktopDestinationTooltip(
   String label,
   int position,
 ) {
-  if (!isDesktopPlatform || position > _destinationKeys.length) return label;
-  return context.l10n.desktopShortcutTooltip(
-    label,
-    desktopShortcutLabel(desktopDestinationShortcut(position)),
-  );
+  return label;
 }
 
 /// Desktop destinations in rail or sidebar order. Cmd/Ctrl+1..6 select them

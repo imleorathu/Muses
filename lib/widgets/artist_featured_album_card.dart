@@ -2,7 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/track_provider.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/editorial_notes.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/cached_cover_image.dart';
@@ -145,7 +144,7 @@ class _ArtistFeaturedAlbumCardState extends State<ArtistFeaturedAlbumCard> {
                 const SizedBox(width: 12),
                 HeaderCircleButton(
                   icon: CupertinoIcons.arrow_down,
-                  buttonSize: isDesktopPlatform ? 32 : 44,
+                  buttonSize: 44,
                   iconSize: 16,
                   tonal: true,
                   tooltip: l10n.dialogDownload,

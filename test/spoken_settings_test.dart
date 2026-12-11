@@ -18,10 +18,8 @@ import 'package:muses/features/podcasts/presentation/screens/podcasts_settings_p
 import 'package:muses/services/shell_navigation_service.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/settings_search_catalog.dart';
 import 'package:muses/widgets/settings_form.dart';
-import 'package:muses/widgets/settings_group.dart';
 
 class _Library extends LocalLibraryNotifier {
   @override
@@ -128,48 +126,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the episode folder keeps out of the library ($style)', (
-      tester,
-    ) async {
-      debugDesktopPlatformOverride = true;
-      addTearDown(() => debugDesktopPlatformOverride = null);
-      final container = await _pump(
-        tester,
-        const PodcastsSettingsPage(),
-        muses: muses,
-        settings: const AppSettings(localLibraryPath: '/music'),
-        folders: [
-          (folder: '/music/shows', label: '/music/shows'),
-          (folder: '/files/podcasts', label: 'Podcasts'),
-        ],
-      );
-      AppSettings settings() => container.read(settingsProvider);
-      expect(
-        find.text('Inside the app, where only Muses plays them'),
-        findsOne,
-      );
-
-      await _tap(tester, 'Episode folder');
-      expect(find.textContaining('part of your library'), findsOneWidget);
-      expect(settings().podcastFolder, isEmpty);
-
-      await _tap(tester, 'Episode folder');
-      expect(settings().podcastFolder, '/files/podcasts');
-      expect(settings().podcastFolderLabel, 'Podcasts');
-      expect(find.text('Podcasts'), findsOneWidget);
-
-      await _tap(tester, 'Keep new episodes in the app');
-      expect(settings().podcastFolder, isEmpty);
-      expect(settings().podcastFolderLabel, isEmpty);
-      expect(find.text('Keep new episodes in the app'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('the Radio tab is off until switched on ($style)', (
       tester,
     ) async {
-      debugDesktopPlatformOverride = false;
-      addTearDown(() => debugDesktopPlatformOverride = null);
       final container = await _pump(
         tester,
         const PodcastsSettingsPage(),
@@ -306,8 +265,6 @@ void main() {
   }
 
   testWidgets('an iPhone has no episode folder row', (tester) async {
-    debugDesktopPlatformOverride = false;
-    addTearDown(() => debugDesktopPlatformOverride = null);
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     try {
       await _pump(tester, const PodcastsSettingsPage());
@@ -319,42 +276,5 @@ void main() {
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
-  });
-
-  testWidgets('every new row is in the settings search', (tester) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    final l10n = await _l10n(tester);
-    final catalog = SettingsSearchCatalog(l10n);
-    Map<String, String> targets(List<SettingsSearchEntry> entries) => {
-      for (final entry in entries) entry.title: entry.targetLabel,
-    };
-    final spoken = targets(catalog.spoken);
-    for (final title in [
-      'Check for new episodes',
-      'Notify about new episodes',
-      'Download new episodes',
-      'Remove downloads after listening',
-      'Episode folder',
-      'Episode downloads',
-      'Audiobook folders',
-    ]) {
-      expect(spoken[title], title);
-    }
-    final playback = targets(catalog.playback);
-    for (final title in [
-      'Skip back',
-      'Skip forward',
-      'Rewind a little when resuming',
-    ]) {
-      expect(playback[title], title);
-    }
-    final external = SettingsSearchCatalog(l10n, builtInPlayer: false);
-    expect(targets(external.playback), isNot(contains('Skip back')));
-    expect(
-      find.byType(SettingsItem),
-      findsNothing,
-      reason: 'the catalog is data only',
-    );
   });
 }

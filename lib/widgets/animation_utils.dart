@@ -10,9 +10,7 @@ import 'package:muses/theme/material_expressive.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/theme/page_transitions.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/decorative_phase.dart';
-import 'package:muses/widgets/desktop/track_table.dart';
 import 'package:muses/widgets/loaded_sliver_fade_in.dart';
 import 'package:muses/widgets/repainting_shader_mask.dart';
 import 'package:muses/widgets/settings_group.dart';
@@ -291,9 +289,6 @@ class TrackListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isDesktopPlatform) {
-      return _DesktopTrackListSkeleton(itemCount: itemCount, showArtwork: true);
-    }
     if (context.isMuses) {
       return ShimmerLoading(
         child: SingleChildScrollView(
@@ -464,15 +459,6 @@ class AlbumTrackListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isDesktopPlatform) {
-      return _DesktopTrackListSkeleton(
-        itemCount: itemCount,
-        albumLayout: context.isMuses,
-        showArtistLine: showArtistLine,
-        showQuality: showQuality,
-        showDuration: showDuration,
-      );
-    }
     if (context.isMuses) {
       return ShimmerLoading(
         child: SingleChildScrollView(
@@ -497,218 +483,6 @@ class AlbumTrackListSkeleton extends StatelessWidget {
         width: 32,
         child: Center(
           child: SkeletonBox(width: 16, height: 14, borderRadius: 4),
-        ),
-      ),
-    );
-  }
-}
-
-/// Uses the loaded desktop table's columns and row density. The collection
-/// header is already visible above these rows, including in the Muses style.
-class _DesktopTrackListSkeleton extends StatelessWidget {
-  const _DesktopTrackListSkeleton({
-    required this.itemCount,
-    this.showArtwork = false,
-    this.albumLayout = false,
-    this.showArtistLine = false,
-    this.showQuality = false,
-    this.showDuration = true,
-  });
-
-  final int itemCount;
-  final bool showArtwork;
-  final bool albumLayout;
-  final bool showArtistLine;
-  final bool showQuality;
-  final bool showDuration;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final scaler = MediaQuery.textScalerOf(context);
-    final textTheme = Theme.of(context).textTheme;
-    final lineHeight =
-        scaler.scale(textTheme.bodyMedium?.fontSize ?? 14) *
-        (textTheme.bodyMedium?.height ?? 1.4);
-    // Album rows set their titles at 13 pt; text lines lay out at whole
-    // points.
-    final albumLineHeight =
-        (scaler.scale(13) * (textTheme.bodyMedium?.height ?? 1.4))
-            .roundToDouble();
-    final artistLineHeight =
-        (scaler.scale(textTheme.bodySmall?.fontSize ?? 12) *
-                (textTheme.bodySmall?.height ?? 1.4))
-            .roundToDouble();
-    final columns = [
-      TrackTableColumn.number,
-      TrackTableColumn.title,
-      TrackTableColumn.artist,
-      if (showArtwork) TrackTableColumn.album,
-      if (showQuality) TrackTableColumn.quality,
-      if (showDuration) TrackTableColumn.duration,
-    ];
-
-    Widget bar(double fraction, {bool end = false}) => Align(
-      alignment: end
-          ? AlignmentDirectional.centerEnd
-          : AlignmentDirectional.centerStart,
-      child: FractionallySizedBox(
-        widthFactor: fraction,
-        child: SkeletonBox(
-          width: double.infinity,
-          height: scaler.scale(12),
-          borderRadius: 4,
-        ),
-      ),
-    );
-
-    Widget cell(TrackTableColumn column, int index, {bool header = false}) {
-      final key = ValueKey(
-        'track-table-skeleton-${header ? 'header' : index}-${column.name}',
-      );
-      if (!header && column == TrackTableColumn.title && showArtwork) {
-        return Row(
-          key: key,
-          children: [
-            const SkeletonBox(width: 32, height: 32, borderRadius: 4),
-            const SizedBox(width: 10),
-            Expanded(child: bar(0.6 + (index % 3) * 0.1)),
-          ],
-        );
-      }
-      return KeyedSubtree(
-        key: key,
-        child: bar(
-          column == TrackTableColumn.number ? 0.25 : 0.55 + (index % 3) * 0.1,
-          end: TrackTableLayout.alignEnd(column),
-        ),
-      );
-    }
-
-    Widget row(int index) {
-      if (albumLayout) {
-        return Padding(
-          key: ValueKey('track-table-skeleton-row-$index'),
-          padding: const EdgeInsetsDirectional.only(
-            start: TrackTableLayout.albumListInset,
-            end:
-                TrackTableLayout.albumListInset +
-                TrackTableLayout.albumSeparatorEnd,
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: TrackTableLayout.albumNumber,
-                child: bar(0.4, end: true),
-              ),
-              const SizedBox(
-                width:
-                    TrackTableLayout.albumTitleGap -
-                    TrackTableLayout.albumSeparatorLead,
-              ),
-              Expanded(
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minHeight: TrackTableLayout.albumRowHeight,
-                  ),
-                  // Drawn over the row, as the loaded separator takes no
-                  // height of its own.
-                  foregroundDecoration: index == itemCount - 1
-                      ? null
-                      : BoxDecoration(
-                          border: Border(
-                            bottom: albumSeparatorSide(
-                              Theme.of(context).colorScheme,
-                            ),
-                          ),
-                        ),
-                  child: Row(
-                    children: [
-                      const SizedBox(
-                        width: TrackTableLayout.albumSeparatorLead,
-                      ),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(height: albumLineHeight, child: bar(0.6)),
-                            if (showArtistLine)
-                              SizedBox(
-                                height: artistLineHeight,
-                                child: bar(0.4),
-                              ),
-                          ],
-                        ),
-                      ),
-                      if (showDuration) ...[
-                        const SizedBox(width: 12),
-                        SizedBox(
-                          width: scaler.scale(32),
-                          child: bar(1, end: true),
-                        ),
-                      ],
-                      const SizedBox(
-                        width:
-                            8 +
-                            TrackTableLayout.albumMore +
-                            TrackTableLayout.albumMoreEnd -
-                            TrackTableLayout.albumSeparatorEnd,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      }
-      return Padding(
-        key: ValueKey('track-table-skeleton-row-$index'),
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.gapXs * 2,
-          vertical: 1,
-        ),
-        child: SizedBox(
-          height: lineHeight > TrackTableLayout.rowMinHeightFor(context)
-              ? lineHeight
-              : TrackTableLayout.rowMinHeightFor(context),
-          child: Row(
-            children: TrackTableLayout.layout(
-              columns: columns,
-              hasTrailing: true,
-              cell: (column) => cell(column, index),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return ExcludeSemantics(
-      child: ShimmerLoading(
-        child: SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: wideListInset(context)),
-            child: Column(
-              children: [
-                if (!albumLayout)
-                  SizedBox(
-                    height: TrackTableLayout.headerHeightFor(context),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: tokens.gapSm),
-                      child: Row(
-                        children: TrackTableLayout.layout(
-                          columns: columns,
-                          hasTrailing: true,
-                          cell: (column) => cell(column, 0, header: true),
-                        ),
-                      ),
-                    ),
-                  ),
-                for (var index = 0; index < itemCount; index++) row(index),
-              ],
-            ),
-          ),
         ),
       ),
     );
@@ -823,9 +597,7 @@ class CollectionHeaderSkeletonRows {
   static Widget subtitle(BuildContext context) => ShimmerLoading(
     child: SkeletonBox(
       width: 140,
-      height: MediaQuery.textScalerOf(
-        context,
-      ).scale(isDesktopPlatform ? 24 : 18),
+      height: MediaQuery.textScalerOf(context).scale(18),
       borderRadius: 4,
     ),
   );
@@ -843,39 +615,6 @@ class CollectionHeaderSkeletonRows {
   );
 
   static Widget actions(BuildContext context) {
-    if (isDesktopPlatform) {
-      final target = context.isMuses ? 36.0 : 40.0;
-      return ShimmerLoading(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: context.isMuses ? 10 : 8,
-          children: [
-            if (context.isMuses)
-              SkeletonBox(
-                width: target,
-                height: target,
-                borderRadius: target / 2,
-              ),
-            SkeletonBox(
-              width: context.isMuses ? 130 : 112,
-              height: context.isMuses ? 36 : 40,
-              borderRadius: 20,
-            ),
-            SkeletonBox(
-              width: target,
-              height: target,
-              borderRadius: target / 2,
-            ),
-            if (!context.isMuses)
-              SkeletonBox(
-                width: target,
-                height: target,
-                borderRadius: target / 2,
-              ),
-          ],
-        ),
-      );
-    }
     final target = context.tokens.minTouchTarget;
     return ShimmerLoading(
       child: Row(
@@ -938,7 +677,7 @@ class ArtistScreenSkeleton extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (showCoverHeader && !isDesktopPlatform)
+              if (showCoverHeader)
                 LayoutBuilder(
                   builder: (context, constraints) => Stack(
                     children: [
@@ -1050,7 +789,7 @@ class ArtistScreenSkeleton extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (showCoverHeader && !isDesktopPlatform)
+          if (showCoverHeader)
             ShimmerLoading(
               child: LayoutBuilder(
                 builder: (context, constraints) => SkeletonBox(

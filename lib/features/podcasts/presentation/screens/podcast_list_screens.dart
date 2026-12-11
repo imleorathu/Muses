@@ -3,16 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/features/podcasts/application/podcast_provider.dart';
 import 'package:muses/theme/app_tokens.dart';
-import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_refresh_indicator.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
-import 'package:muses/widgets/desktop/desktop_media_row.dart';
-import 'package:muses/widgets/desktop/network_desktop_list.dart';
 import 'package:muses/widgets/error_card.dart';
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/features/podcasts/presentation/widgets/podcast_common.dart';
@@ -94,12 +90,7 @@ class PodcastEpisodeSliver extends StatelessWidget {
 /// A list's side padding: the wide column, and on a Muses computer the
 /// Downloads page's gutter as well.
 EdgeInsetsGeometry _podcastListPadding(BuildContext context) =>
-    context.isMuses && isDesktopPlatform
-    ? EdgeInsetsDirectional.only(
-        start: desktopMediaListInset(context, detail: false),
-        end: desktopMediaListInset(context, detail: false) - 8,
-      )
-    : EdgeInsets.symmetric(horizontal: wideListInset(context));
+    EdgeInsets.symmetric(horizontal: wideListInset(context));
 
 /// A lazy connected run of shows found by a search or the chart. A
 /// [ranked] chart numbers its rows on a Muses computer.
@@ -143,24 +134,16 @@ class PodcastDirectoryErrorState extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => context.isMuses && isDesktopPlatform
-      ? NetworkDesktopNote(
-          message: podcastDirectoryErrorText(context, error),
-          action: NetworkDesktopCapsule(
-            label: context.l10n.podcastTryAgain,
-            onPressed: onRetry,
-          ),
-        )
-      : EmptyState(
-          icon: Icons.cloud_off_outlined,
-          title: podcastDirectoryErrorText(context, error),
-          action: ExpressiveButton(
-            tonal: true,
-            onPressed: onRetry,
-            icon: const AppIcon(Icons.refresh),
-            child: Text(context.l10n.podcastTryAgain),
-          ),
-        );
+  Widget build(BuildContext context) => EmptyState(
+    icon: Icons.cloud_off_outlined,
+    title: podcastDirectoryErrorText(context, error),
+    action: ExpressiveButton(
+      tonal: true,
+      onPressed: onRetry,
+      icon: const AppIcon(Icons.refresh),
+      child: Text(context.l10n.podcastTryAgain),
+    ),
+  );
 }
 
 /// An empty list: the phone's [EmptyState], or on a Muses computer a
@@ -178,9 +161,8 @@ class PodcastEmptyNote extends StatelessWidget {
   final String? message;
 
   @override
-  Widget build(BuildContext context) => context.isMuses && isDesktopPlatform
-      ? NetworkDesktopNote(message: title, detail: message)
-      : EmptyState(icon: icon, title: title, message: message);
+  Widget build(BuildContext context) =>
+      EmptyState(icon: icon, title: title, message: message);
 }
 
 /// Every followed show as a grid of covers.

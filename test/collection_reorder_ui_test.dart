@@ -13,7 +13,6 @@ import 'package:muses/screens/library_tracks_folder_screen.dart';
 import 'package:muses/services/link/desktop/link_desktop_host.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/collection_reorder_sliver.dart';
 import 'package:muses/widgets/desktop/desktop_push_button.dart';
 import 'package:muses/widgets/expressive_button.dart';
@@ -108,7 +107,6 @@ class _Host extends LinkDesktopHost {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => debugDesktopPlatformOverride = null);
 
   // The header's More button, on a phone and on desktop.
   final more = findByTooltip('Show menu').hitTestable().first;
@@ -120,7 +118,6 @@ void main() {
     LibraryTracksFolderMode mode = LibraryTracksFolderMode.loved,
     bool editOrder = true,
   }) async {
-    debugDesktopPlatformOverride = desktop;
     tester.view.physicalSize = desktop
         ? const Size(1200, 900)
         : const Size(430, 1000);

@@ -9,7 +9,6 @@ import 'package:muses/services/link/desktop/link_phone_host_lifetime.dart';
 import 'package:muses/services/link/link_host_router.dart';
 import 'package:muses/services/link/link_protocol.dart';
 import 'package:muses/services/link/sync/link_sound_sync_protocol.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/link_desktop_fakes.dart';
@@ -105,14 +104,12 @@ void main() {
     late List<String> returned;
 
     setUp(() {
-      debugDesktopPlatformOverride = false;
       backend = FakeLinkBackend()..catalogSongs = 1;
       lent = [];
       returned = [];
     });
 
     tearDown(() {
-      debugDesktopPlatformOverride = null;
       // The binding outlives each test; the next one starts in front.
       WidgetsBinding.instance.handleAppLifecycleStateChanged(
         AppLifecycleState.resumed,

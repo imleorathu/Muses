@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +12,6 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/screens/queue_tab.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:muses/widgets/app_icon_button.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
@@ -114,12 +112,9 @@ List<String> _mockClipboard(WidgetTester tester) {
 }
 
 void main() {
-  tearDown(() => debugDesktopPlatformOverride = null);
-
   for (final muses in [false, true]) {
     testWidgets('a queued row adds album and copy to its menu '
         '(Muses: $muses)', (tester) async {
-      debugDesktopPlatformOverride = false;
       final copied = _mockClipboard(tester);
       final l10n = await _pumpQueue(
         tester,
@@ -155,7 +150,6 @@ void main() {
 
     testWidgets('only the download next in line drops Download next '
         '(Muses: $muses)', (tester) async {
-      debugDesktopPlatformOverride = false;
       final l10n = await _pumpQueue(
         tester,
         _download(DownloadStatus.queued),
@@ -183,7 +177,6 @@ void main() {
 
     testWidgets('a failed row gets album and copy and keeps its dialog '
         '(Muses: $muses)', (tester) async {
-      debugDesktopPlatformOverride = false;
       final copied = _mockClipboard(tester);
       final l10n = await _pumpQueue(
         tester,
@@ -215,33 +208,6 @@ void main() {
       await tester.tap(find.text(l10n.trackOptionCopyTrackAndArtist));
       await tester.pumpAndSettle();
       expect(copied, ['Song - Artist']);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('a downloading row opens album and copy on right-click '
-        '(Muses: $muses)', (tester) async {
-      debugDesktopPlatformOverride = true;
-      final l10n = await _pumpQueue(
-        tester,
-        _download(DownloadStatus.downloading, progress: 0.5),
-        muses: muses,
-        settle: false,
-      );
-
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('Song')),
-        kind: PointerDeviceKind.mouse,
-        buttons: kSecondaryButton,
-      );
-      await gesture.up();
-      // The row's progress keeps animating, so the menu gets fixed frames.
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(find.text(l10n.homeGoToAlbum), findsOneWidget);
-      expect(find.text(l10n.trackOptionCopyTrackAndArtist), findsOneWidget);
-      expect(find.text(l10n.queueMoveUp), findsNothing);
-      expect(find.text(l10n.dialogCancel), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

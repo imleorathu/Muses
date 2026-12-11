@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/android_tv.dart';
 import 'package:muses/widgets/scaled_drag_proxy.dart';
 import 'package:muses/widgets/settings_form.dart';
@@ -73,9 +72,7 @@ double detailHeaderEdgeInset(BuildContext context) {
 /// Simulator shrinks the whole device to fit a desktop display. Desktop
 /// windows keep native density at every size.
 double adaptiveUiScaleForSize(Size size) {
-  if (isDesktopPlatform ||
-      size.shortestSide < 600 ||
-      size.width >= navigationRailBreakpoint) {
+  if (size.shortestSide < 600 || size.width >= navigationRailBreakpoint) {
     return 1;
   }
   return size.shortestSide >= 800 ? 1.2 : 1.1;
@@ -236,13 +233,11 @@ double wideListInset(BuildContext context, {double? contentMaxWidth}) {
 /// windows (the 16dp phone edge plus 8), so its cover shelves reach the
 /// edge; elsewhere Home centers with [wideListInset]. Muses desktop adds 10
 /// for the reference app's 34pt page margin.
-double homeContentInset(BuildContext context) => isDesktopPlatform
-    ? (context.isMuses ? wideListInset(context) + 10 : 8)
-    : wideListInset(context);
+double homeContentInset(BuildContext context) => wideListInset(context);
 
 /// A Muses page's side margin: the reference phone's 20 pt on a phone or
 /// tablet. A computer keeps its own 24.
-double musesPageMargin() => isDesktopPlatform ? 24 : 20;
+double musesPageMargin() => 20;
 
 const double desktopContentMaxWidth = 1600;
 
@@ -288,8 +283,7 @@ int searchTopResultColumns(double width) => width >= 840 ? 3 : 2;
 
 /// Whether Search takes the Muses computer layout: Home's shelf measures,
 /// flat rows and 15 pt headings.
-bool searchMusesDesktop(BuildContext context) =>
-    context.isMuses && isDesktopPlatform;
+bool searchMusesDesktop(BuildContext context) => false;
 
 /// A flat result row on a Muses computer, as an Up Next row measures.
 const double searchDesktopRowHeight = 48;
@@ -319,7 +313,7 @@ double searchShelfExtentFor(
   required bool round,
 }) {
   if (!context.isMuses) return searchCoverShelfExtent;
-  if (isDesktopPlatform) return round ? 160 : 204;
+
   final content = paneWidth - 2 * searchCoverEdge(context);
   final perPane = round ? 5.2 : 4.17;
   return ((content + searchCoverGap) / perPane - searchCoverGap).clamp(

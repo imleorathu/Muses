@@ -2,14 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/extension_provider.dart';
 import 'package:muses/services/batch_metadata_re_enrich.dart';
-import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_icon.dart';
-import 'package:muses/widgets/desktop/desktop_page_controls.dart'
-    show DesktopHairline, DesktopTextAction;
-import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
 import 'package:muses/widgets/metadata_candidate_tile.dart';
 import 'package:muses/widgets/metadata_editor_fields.dart';
 import 'package:muses/widgets/settings_group.dart';
@@ -123,82 +118,10 @@ class _CandidateListState extends State<_CandidateList> {
     ];
   }
 
-  /// The list on a computer panel: 13 pt headings over plain rows set apart
-  /// by hairlines past their covers, and Cancel at the bottom end.
-  Widget _desktop(BuildContext context) {
-    final l10n = context.l10n;
-    final gutter = context.tokens.gapXl;
-    List<Widget> rows(List<Map<String, dynamic>> candidates) => [
-      for (var index = 0; index < candidates.length; index++) ...[
-        if (index > 0) const DesktopHairline(indent: _desktopTextStart),
-        MetadataCandidateTile(
-          candidate: candidates[index],
-          source: reEnrichCandidateSource(
-            context,
-            candidates[index],
-            widget.providerName,
-          ),
-          onTap: () => widget.onPick(candidates[index]),
-        ),
-      ],
-    ];
-    return Column(
-      key: const ValueKey('re-enrich-candidates-desktop'),
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Flexible(
-          child: ListView(
-            shrinkWrap: true,
-            padding: EdgeInsets.symmetric(horizontal: gutter),
-            children: [
-              if (_likely.isNotEmpty) ...[
-                DesktopSheetHeading(l10n.reEnrichBestMatches, top: 4),
-                ...rows(_likely),
-              ],
-              if (_others.isNotEmpty) ...[
-                DesktopSheetHeading(
-                  _likely.isEmpty
-                      ? l10n.reEnrichNoCloseMatch
-                      : l10n.reEnrichOtherResults,
-                  top: _likely.isEmpty ? 4 : 18,
-                ),
-                if (_showOthers)
-                  ...rows(_others)
-                else
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: DesktopTextAction(
-                      label: l10n.reEnrichShowOtherResults(_others.length),
-                      onPressed: () => setState(() => _showOthers = true),
-                    ),
-                  ),
-              ],
-            ],
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: gutter),
-          child: DesktopSheetButtons(
-            children: [
-              DesktopPushButton(
-                label: l10n.dialogCancel,
-                onPressed: () => Navigator.maybePop(context),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Where a row's title starts, past its 48 pt cover.
-  static const double _desktopTextStart = 48 + 12;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (context.isMuses && isDesktopPlatform) return _desktop(context);
+
     return ListView(
       // The sheet is as tall as its results, up to its cap.
       shrinkWrap: true,

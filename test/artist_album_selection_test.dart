@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,13 +8,9 @@ import 'package:muses/providers/track_provider.dart';
 import 'package:muses/screens/artist_screen.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/animation_utils.dart';
-import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
 import 'package:muses/widgets/selection_bottom_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'support/tooltip_finder.dart';
 
 final _albums = [
   for (var i = 0; i < 5; i++)
@@ -73,20 +68,6 @@ Future<void> _pumpArtist(
 
 Finder _card(int index) => find.byKey(ValueKey('album-$index'));
 
-Future<void> _click(
-  WidgetTester tester,
-  int index, {
-  bool secondary = false,
-}) async {
-  final gesture = await tester.startGesture(
-    tester.getCenter(_card(index)),
-    kind: PointerDeviceKind.mouse,
-    buttons: secondary ? kSecondaryButton : kPrimaryButton,
-  );
-  await gesture.up();
-  await tester.pumpAndSettle();
-}
-
 void _expectSelection(WidgetTester tester, Set<int> selected) {
   expect(
     tester
@@ -113,140 +94,12 @@ Future<void> _disposeArtist(WidgetTester tester) async {
 }
 
 void main() {
-  tearDown(() {
-    debugDesktopPlatformOverride = null;
-  });
-
   for (final muses in [false, true]) {
     final style = muses ? 'Muses' : 'Material';
-    for (final platform in [TargetPlatform.windows, TargetPlatform.macOS]) {
-      testWidgets(
-        '$style $platform: modifier clicks select albums and keyboard clears them',
-        (tester) async {
-          debugDesktopPlatformOverride = true;
-          await _pumpArtist(tester, muses: muses);
-          final modifier = platform == TargetPlatform.macOS
-              ? LogicalKeyboardKey.metaLeft
-              : LogicalKeyboardKey.controlLeft;
-          await tester.sendKeyDownEvent(modifier);
-          await _click(tester, 0);
-          await tester.sendKeyUpEvent(modifier);
-          _expectSelection(tester, {0});
-
-          await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-          await _click(tester, 3);
-          await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-          _expectSelection(tester, {0, 2, 3});
-
-          await tester.sendKeyDownEvent(modifier);
-          await _click(tester, 2);
-          await tester.sendKeyUpEvent(modifier);
-          _expectSelection(tester, {0, 3});
-
-          await tester.sendKeyDownEvent(modifier);
-          await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
-          await tester.sendKeyUpEvent(modifier);
-          await tester.pumpAndSettle();
-          _expectSelection(tester, {0, 1, 2, 3, 4});
-
-          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-          await tester.pumpAndSettle();
-          expect(find.byType(SelectionBottomBar), findsNothing);
-          expect(find.byType(AnimatedSelectionCheckbox), findsNothing);
-          await _disposeArtist(tester);
-        },
-        variant: TargetPlatformVariant.only(platform),
-      );
-    }
-
-    testWidgets('$style: context menu starts lasting album selection', (
-      tester,
-    ) async {
-      debugDesktopPlatformOverride = true;
-      await _pumpArtist(tester, muses: muses);
-      await _click(tester, 2, secondary: true);
-      expect(find.byType(SelectionBottomBar), findsNothing);
-      expect(find.byType(AnimatedSelectionCheckbox), findsNothing);
-      expect(find.text('Select Albums...'), findsOneWidget);
-
-      // Dismissing a temporary menu does not leave selection controls behind.
-      await tester.tapAt(const Offset(10, 100));
-      await tester.pumpAndSettle();
-      expect(find.byType(SelectionBottomBar), findsNothing);
-      await _click(tester, 2, secondary: true);
-      await tester.tap(find.text('Select Albums...'));
-      await tester.pumpAndSettle();
-      _expectSelection(tester, {2});
-
-      await _click(tester, 3);
-      _expectSelection(tester, {2, 3});
-      await _click(tester, 2, secondary: true);
-      await tester.tapAt(const Offset(10, 100));
-      await tester.pumpAndSettle();
-      _expectSelection(tester, {2, 3});
-      await _click(tester, 2);
-      _expectSelection(tester, {3});
-      await _disposeArtist(tester);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
-
-    testWidgets('$style: selecting an album keeps the shelf scroll position', (
-      tester,
-    ) async {
-      debugDesktopPlatformOverride = true;
-      final albums = [
-        for (var i = 0; i < 24; i++)
-          ArtistAlbum(
-            id: 'album-$i',
-            name: 'Album $i',
-            releaseDate: '2020',
-            totalTracks: 1,
-            albumType: 'album',
-            artists: 'Example Artist',
-          ),
-      ];
-      await _pumpArtist(tester, muses: muses, albums: albums);
-      // Muses's highlights row scrolls too; the albums are the last shelf.
-      final shelf = find.byType(DesktopScrollArrows).last;
-      final list = find.descendant(of: shelf, matching: find.byType(ListView));
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      addTearDown(mouse.removePointer);
-      await mouse.addPointer(location: Offset.zero);
-      await mouse.moveTo(tester.getCenter(_card(2)));
-      await tester.pumpAndSettle();
-      await tester.tap(findByTooltip('Scroll forward'));
-      await tester.pumpAndSettle();
-      final offset = tester.widget<ListView>(list).controller!.offset;
-      expect(offset, greaterThan(0));
-      // Select a card whose center is within the viewport after paging.
-      final visible = [
-        for (var i = 0; i < albums.length; i++)
-          if (_card(i).evaluate().isNotEmpty &&
-              tester.getRect(shelf).contains(tester.getCenter(_card(i))))
-            i,
-      ];
-      final target = visible[visible.length ~/ 2];
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await _click(tester, target);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      expect(tester.widget<ListView>(list).controller!.offset, offset);
-      expect(_card(target).hitTestable(), findsOneWidget);
-      expect(
-        tester
-            .widget<SelectionBottomBar>(find.byType(SelectionBottomBar))
-            .selectedCount,
-        1,
-      );
-      await _click(tester, target);
-      expect(find.byType(SelectionBottomBar), findsNothing);
-      expect(tester.widget<ListView>(list).controller!.offset, offset);
-      expect(_card(target).hitTestable(), findsOneWidget);
-      await _disposeArtist(tester);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
     testWidgets('$style: touch long press still selects albums', (
       tester,
     ) async {
-      debugDesktopPlatformOverride = false;
       await _pumpArtist(tester, muses: muses);
       await tester.longPress(_card(2));
       await tester.pumpAndSettle();
@@ -260,7 +113,6 @@ void main() {
     testWidgets('$style: select all toggle clears but keeps selection mode', (
       tester,
     ) async {
-      debugDesktopPlatformOverride = false;
       await _pumpArtist(tester, muses: muses);
       await tester.longPress(_card(2));
       await tester.pumpAndSettle();

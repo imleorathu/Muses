@@ -13,8 +13,6 @@ import 'package:muses/models/track.dart';
 import 'package:muses/models/unified_library_item.dart';
 import 'package:muses/models/album_track_order.dart';
 import 'package:muses/providers/album_track_sort_provider.dart';
-import 'package:muses/models/album_track_time.dart';
-import 'package:muses/models/settings.dart';
 import 'package:muses/widgets/album_track_sort_button.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/utils/adaptive_layout.dart';
@@ -23,7 +21,6 @@ import 'package:muses/utils/cover_art_utils.dart';
 import 'package:muses/utils/image_cache_utils.dart';
 import 'package:muses/providers/deleted_library_files.dart';
 import 'package:muses/providers/download_queue_provider.dart';
-import 'package:muses/providers/library_collections_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/playback_provider.dart';
 import 'package:muses/providers/music_player_provider.dart';
@@ -38,13 +35,9 @@ import 'package:muses/services/downloaded_embedded_cover_resolver.dart';
 import 'package:muses/widgets/collection_scaffold.dart';
 import 'package:muses/widgets/collection_suggestions_section.dart';
 import 'package:muses/widgets/album_related_shelves.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/desktop/desktop_selection.dart';
-import 'package:muses/widgets/desktop/detail_header.dart';
 import 'package:muses/widgets/desktop/library_track_menu.dart';
 import 'package:muses/widgets/playlist_picker_sheet.dart';
-import 'package:muses/widgets/desktop/track_table.dart';
 import 'package:muses/widgets/cached_cover_image.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/album_track_tile.dart';
@@ -52,8 +45,6 @@ import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/library_track_selection_bar.dart';
 import 'package:muses/widgets/library_selection_playback_actions.dart';
 import 'package:muses/widgets/link/link_actions.dart';
-import 'package:muses/widgets/network_offline_actions.dart';
-import 'package:muses/widgets/network_upload_actions.dart';
 import 'package:muses/widgets/disc_separator_chip.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/header_toolbar_actions.dart';
@@ -464,7 +455,7 @@ class _DownloadedAlbumScreenState extends ConsumerState<DownloadedAlbumScreen>
         (motion != null ||
             embeddedCoverPath != null ||
             widget.coverUrl != null);
-    _centeredCover = context.isMuses && !immersive && !isDesktopPlatform;
+    _centeredCover = context.isMuses && !immersive;
     return AlbumDetailHeader(
       title: widget.albumName,
       immersive: immersive,
@@ -489,17 +480,13 @@ class _DownloadedAlbumScreenState extends ConsumerState<DownloadedAlbumScreen>
       subtitle: Builder(
         builder: (header) => Text(
           widget.artistName,
-          style: isDesktopPlatform
-              ? desktopDetailSubtitleStyle(header)
-              : TextStyle(
-                  color: context.isMuses
-                      ? colorScheme.primary
-                      : HeaderPalette.of(context).onSurfaceVariant,
-                  fontSize: context.tokens.headerSubtitleSize,
-                  fontWeight: context.isMuses
-                      ? FontWeight.w400
-                      : FontWeight.w600,
-                ),
+          style: TextStyle(
+            color: context.isMuses
+                ? colorScheme.primary
+                : HeaderPalette.of(context).onSurfaceVariant,
+            fontSize: context.tokens.headerSubtitleSize,
+            fontWeight: context.isMuses ? FontWeight.w400 : FontWeight.w600,
+          ),
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -509,24 +496,7 @@ class _DownloadedAlbumScreenState extends ConsumerState<DownloadedAlbumScreen>
           ? _buildDownloadedHeaderMeta(context, tracks, commonQuality)
           : null,
       appBarActions: [
-        if (isDesktopPlatform)
-          HeaderToolbarActions(
-            sort: tracks.isNotEmpty
-                ? AlbumTrackSortButton(
-                    albumKey: _sortKey,
-                    songs: [for (final track in tracks) track.trackName],
-                  )
-                : null,
-            actions: (context, ref) {
-              final items = albumItems();
-              return [
-                ?networkOfflineItemsAction(context, ref, items),
-                ?networkUploadAction(context, ref, items),
-                ...linkTransferActions(context, ref, items),
-              ];
-            },
-          )
-        else if (tracks.isNotEmpty)
+        if (tracks.isNotEmpty)
           // Share stays a button; Sort and the album's other actions share
           // More.
           Consumer(
@@ -650,13 +620,7 @@ class _DownloadedAlbumScreenState extends ConsumerState<DownloadedAlbumScreen>
     String? commonQuality,
   ) {
     // Muses desktop lists the counts under the songs instead.
-    if (isDesktopPlatform && context.isMuses) {
-      return libraryAlbumDetailsMeta(
-        genre: tracks.map((t) => t.genre).nonNulls.firstOrNull,
-        releaseDate: tracks.map((t) => t.releaseDate).nonNulls.firstOrNull,
-        quality: commonQuality,
-      );
-    }
+
     final totalSeconds = tracks.fold<int>(
       0,
       (sum, t) => sum + ((t.duration ?? 0) > 0 ? t.duration! : 0),
@@ -742,7 +706,6 @@ class _DownloadedAlbumScreenState extends ConsumerState<DownloadedAlbumScreen>
     final tracks = order.tracks;
     final discMap = order.discGroups;
 
-    if (isDesktopPlatform) return _buildDesktopTable(context, tracks);
     if (discMap.length <= 1) {
       return SliverPadding(
         padding: EdgeInsets.symmetric(
@@ -809,136 +772,6 @@ class _DownloadedAlbumScreenState extends ConsumerState<DownloadedAlbumScreen>
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: wideListInset(context)),
       sliver: SliverMainAxisGroup(slivers: slivers),
-    );
-  }
-
-  /// The desktop song table: a click plays (in Muses a click marks the row
-  /// and a double click plays it), right-click opens the selection's
-  /// actions.
-  Widget _buildDesktopTable(
-    BuildContext context,
-    List<DownloadHistoryItem> tracks,
-  ) {
-    final (mode, showFormat, time) = ref.watch(
-      settingsProvider.select(
-        (s) => (
-          s.libraryQualityLabelMode,
-          s.showAlbumTrackFormat,
-          s.albumTrackTime,
-        ),
-      ),
-    );
-    final indexById = {
-      for (var index = 0; index < tracks.length; index++)
-        tracks[index].id: index,
-    };
-    return SliverPadding(
-      padding: EdgeInsets.symmetric(horizontal: wideListInset(context)),
-      sliver: SliverTrackTable(
-        rows: tracks
-            .map((track) {
-              final format = libraryTrackFileFormat(
-                track.format,
-                track.filePath,
-                fileName: track.safFileName,
-              );
-              final duration = time.label(track.duration);
-              final item = UnifiedLibraryItem.fromDownloadHistory(track);
-              return TrackTableRow(
-                id: track.id,
-                favorite: libraryCollectionsProvider.select(
-                  (state) => state.containsLovedKey(item.collectionKey),
-                ),
-                onToggleFavorite: () => ref
-                    .read(libraryCollectionsProvider.notifier)
-                    .toggleLoved(item.toTrack()),
-                number: track.trackNumber,
-                disc: track.discNumber,
-                title: track.trackName,
-                artist: track.artistName,
-                explicit: track.explicit,
-                fileFormat: showFormat ? format : null,
-                album: track.albumName,
-                quality: albumTrackQuality(
-                  buildLibraryAudioQualityLabel(
-                    mode: mode,
-                    format: track.format,
-                    filePath: track.filePath,
-                    fileName: track.safFileName,
-                    bitrateKbps: track.bitrate,
-                    bitDepth: track.bitDepth,
-                    sampleRate: track.sampleRate,
-                    storedQuality: track.quality,
-                  ),
-                  format,
-                ),
-                duration: duration == null
-                    ? null
-                    : Duration(seconds: track.duration!),
-                durationText: duration,
-                playback: mediaItemPlaybackUiProvider(_playbackKey(track)),
-                trailing: _TrackPlaybackBuilder(
-                  playbackKey: _playbackKey(track),
-                  builder: (context, _, playback, toggle) =>
-                      AlbumTrackPlayButton(
-                        isPlaying: playback.isPlaying,
-                        onPlay: playback.isCurrent
-                            ? toggle
-                            : () => _openFile(track, queueItems: tracks),
-                        dense: true,
-                      ),
-                ),
-              );
-            })
-            .toList(growable: false),
-        columns: [
-          TrackTableColumn.number,
-          TrackTableColumn.title,
-          TrackTableColumn.artist,
-          if (mode != AppSettings.libraryQualityLabelFileFormat)
-            TrackTableColumn.quality,
-          if (time != AlbumTrackTime.hidden) TrackTableColumn.duration,
-        ],
-        selectedIds: selectedIds,
-        albumLayout: context.isMuses,
-        albumArtist: widget.artistName,
-        onSelect: applyDesktopClick,
-        onActivate: (id) {
-          final index = indexById[id];
-          if (index != null) _openFile(tracks[index], queueItems: tracks);
-        },
-        onContextMenu: (id, position) {
-          final index = indexById[id];
-          if (index == null) return;
-          showSelectionMenu(id, () {
-            final items = _selectedUnifiedItems(tracks);
-            return showContextMenu(
-              context,
-              position: position,
-              groups: libraryTrackMenuGroups(
-                context,
-                ref,
-                items: items,
-                onPlay: () => _openFile(tracks[index], queueItems: tracks),
-                onOpenDetails: () => _navigateToMetadataScreen(
-                  tracks[index],
-                  navigationItems: tracks,
-                  navigationIndex: index,
-                ),
-                onDone: exitSelectionMode,
-                onReEnrich: () => _reEnrichSelected(tracks),
-                onConvert: () => showBatchConvertSheet(
-                  this.context,
-                  ref,
-                  items,
-                  onExitSelectionMode: exitSelectionMode,
-                ),
-                onDelete: () => _deleteSelected(tracks),
-              ),
-            );
-          });
-        },
-      ),
     );
   }
 

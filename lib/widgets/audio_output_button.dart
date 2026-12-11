@@ -206,7 +206,6 @@ class _AudioOutputButtonState extends State<AudioOutputButton> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) return const SizedBox.shrink();
     return switch (defaultTargetPlatform) {
       TargetPlatform.android || TargetPlatform.iOS => ListenableBuilder(
         listenable: _output,

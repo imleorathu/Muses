@@ -21,7 +21,6 @@ import 'package:muses/services/library_database.dart';
 import 'package:muses/services/playable_media.dart' show PlayableMedia;
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:material_3_expressive/material_3_expressive.dart'
     show M3EButton;
 import 'package:muses/widgets/app_search_field.dart';
@@ -149,7 +148,6 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(sqlite, null));
   });
-  tearDown(() => debugDesktopPlatformOverride = null);
 
   Future<void> settle(WidgetTester tester, [int frames = 20]) async {
     // A loading indicator spins while the database page is pending, so the
@@ -170,7 +168,6 @@ void main() {
     String? librarySection,
     List<Override> overrides = const [],
   }) async {
-    debugDesktopPlatformOverride = desktop;
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

@@ -11,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/theme/page_transitions.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// A card whose tap opens a page with [pushCardPage]. In the Muses style on
 /// phones and tablets that page zooms out of this card.
@@ -80,7 +79,6 @@ PageRoute<T> cardPageRoute<T>(
 }) {
   final source = (card ?? takeTappedCard())._source;
   if (source == null ||
-      isDesktopPlatform ||
       source.bounds == null ||
       !source.context.isMuses ||
       !identical(Navigator.maybeOf(source.context), navigator)) {

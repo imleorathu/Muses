@@ -1,6 +1,5 @@
 import 'package:audio_service/audio_service.dart';
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoButton, CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,16 +10,12 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/features/radio/presentation/screens/radio_screen.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/app_search_field.dart';
-import 'package:muses/widgets/desktop/desktop_push_button.dart';
 import 'package:muses/widgets/browse_widgets.dart';
 import 'package:muses/widgets/error_card.dart';
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/widgets/now_playing_indicator.dart';
 import 'package:muses/features/radio/presentation/widgets/radio_common.dart';
 import 'package:muses/features/radio/presentation/widgets/radio_services.dart';
-import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/features/radio/presentation/widgets/radio_station_cards.dart';
 import 'package:muses/features/radio/presentation/widgets/radio_tab_toolbar.dart';
 import 'package:muses/features/radio/presentation/widgets/radio_view.dart';
@@ -738,134 +733,4 @@ void main() {
       });
     });
   }
-
-  group('Muses computer', () {
-    setUp(() => debugDesktopPlatformOverride = true);
-    tearDown(() => debugDesktopPlatformOverride = null);
-
-    testWidgets('sets the popular stations in three rows with a genre '
-        'pull-down', (tester) async {
-      final directory = _Directory(stations: [_a, _b, _c]);
-      await _pump(
-        tester,
-        muses: true,
-        radio: _Radio(),
-        directory: directory,
-        width: 1200,
-      );
-      expect(find.byType(ChoiceChipRow), findsNothing);
-      // The search is a short toolbar field, not a bar across the page.
-      final search = tester.getSize(find.byType(AppSearchField));
-      expect(search.height, AppSearchField.compactHeight);
-      expect(search.width, lessThanOrEqualTo(320));
-      // Section titles take Home's size on a computer.
-      expect(
-        tester.widget<Text>(find.text('Popular near you')).style?.fontSize,
-        15,
-      );
-      final grid = find.byType(RadioStationGrid);
-      Finder inGrid(Finder finder) =>
-          find.descendant(of: grid, matching: finder);
-      expect(inGrid(find.byType(RadioStationGridCell)), findsNWidgets(3));
-      // Genres over the name, then the country and how it streams.
-      expect(inGrid(find.text('JAZZ, BLUES')), findsNWidgets(3));
-      expect(inGrid(find.text('Germany · MP3 128 kbps')), findsNWidgets(3));
-      // The rows stack in one column.
-      final first = tester.getTopLeft(inGrid(find.text('Station A')));
-      final third = tester.getTopLeft(inGrid(find.text('Station C')));
-      expect(third.dx, first.dx);
-      expect(third.dy, greaterThan(first.dy));
-
-      // The genre and country pull-downs are small capsule push buttons.
-      expect(find.byType(DesktopPushButton), findsNWidgets(2));
-      expect(find.widgetWithText(DesktopPushButton, 'Genres'), findsOneWidget);
-      await tester.tap(find.text('Genres'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Jazz').last);
-      await tester.pumpAndSettle();
-      expect(directory.queries.single.tag, 'jazz');
-      // The pull-down names the genre it shows.
-      expect(find.text('Genres'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('in the Radio tab, the search and buttons join the '
-        'toolbar', (tester) async {
-      await _pump(
-        tester,
-        muses: true,
-        radio: _Radio(),
-        width: 1200,
-        inTab: true,
-      );
-      for (final part in [
-        find.byType(MusesSegmentedControl),
-        find.byType(AppSearchField),
-        findByTooltip('Add a station'),
-        findByTooltip('More'),
-      ]) {
-        expect(tester.getCenter(part).dy, closeTo(26, 0.5));
-      }
-      expect(tester.getSize(find.byType(AppSearchField)).width, 220);
-      // The first heading sits under the large title, with no search row.
-      final title = tester.getRect(find.text('Radio'));
-      final heading = tester.getRect(find.text('Your stations'));
-      expect(heading.top - title.bottom, lessThan(40));
-
-      await tester.tap(findByTooltip('More'));
-      await tester.pumpAndSettle();
-      expect(find.text('Import stations'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('a station\'s More button opens its menu', (tester) async {
-      final radio = _Radio();
-      await _pump(tester, muses: true, radio: radio, width: 1200);
-      final more = find.descendant(
-        of: find.byType(RadioStationGridCell).first,
-        matching: findByTooltip('Show menu'),
-      );
-      await tester.tap(more);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Add to your stations'));
-      await tester.pumpAndSettle();
-      expect(radio.state.favorites.single.id, _a.id);
-      // Saved stations make a shelf of tiles, as the world's.
-      expect(find.byType(RadioPresetGrid), findsNothing);
-      expect(find.byType(RadioStationShelf), findsNWidgets(2));
-      // A computer captions a cover in 12pt type on a 15pt line.
-      final caption = tester.widget<Text>(
-        find
-            .descendant(
-              of: find.byType(RadioStationShelf).first,
-              matching: find.text('Station A'),
-            )
-            .first,
-      );
-      expect(caption.style?.fontSize, 12);
-      expect(caption.style?.height, 1.25);
-    });
-
-    testWidgets('the genres to browse are filled buttons', (tester) async {
-      await _pump(tester, muses: true, radio: _Radio(), width: 1200);
-      await tester.scrollUntilVisible(
-        find.text('By country'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      final browse = find.byType(BrowseTileGrid);
-      expect(
-        find.descendant(of: browse, matching: find.byType(CupertinoButton)),
-        findsNWidgets(22),
-      );
-      expect(
-        find.descendant(of: browse, matching: find.byType(Divider)),
-        findsNothing,
-      );
-      expect(
-        find.descendant(of: browse, matching: find.text('By genre')),
-        findsOneWidget,
-      );
-    });
-  });
 }

@@ -9,7 +9,6 @@ import 'package:muses/models/extension.dart';
 import 'package:muses/models/settings.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/extension_storage_service.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/file_access.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/providers/repo_provider.dart';
@@ -219,7 +218,7 @@ class ExtensionNotifier extends Notifier<ExtensionState> {
         loadProviderPriority(),
         loadMetadataProviderPriority(),
       ]);
-      if (Platform.isAndroid || isDesktopPlatform) {
+      if (Platform.isAndroid) {
         // Exchange a cold-start browser callback before restored downloads can
         // bootstrap a replacement challenge and invalidate its original state.
         // Desktop queues a launch URL in the backend before this point.

@@ -1,12 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/shelf_tile_ink.dart';
 
 Future<InkWell> _ink(WidgetTester tester, {required bool desktop}) async {
-  debugDesktopPlatformOverride = desktop;
-  addTearDown(() => debugDesktopPlatformOverride = null);
   await tester.pumpWidget(
     MaterialApp(
       theme: MusesTheme.build(Brightness.dark),

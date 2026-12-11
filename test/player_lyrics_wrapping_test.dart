@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/lyrics_parser.dart';
 import 'package:muses/widgets/player_lyrics.dart';
 
@@ -29,7 +28,6 @@ TextPainter _timedParagraph(WidgetTester tester, Finder paint) {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => debugDesktopPlatformOverride = null);
 
   for (final desktop in [false, true]) {
     for (final muses in [false, true]) {
@@ -40,7 +38,6 @@ void main() {
         testWidgets('$platform $style $format preserves active line wrapping', (
           tester,
         ) async {
-          debugDesktopPlatformOverride = desktop;
           tester.view.physicalSize = const Size(900, 1200);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.resetPhysicalSize);

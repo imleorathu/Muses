@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,12 +10,8 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/settings.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
-import 'package:muses/services/playback_deck.dart';
-import 'package:muses/services/playback_output_volume.dart';
 import 'package:muses/services/remote_playback.dart';
-import 'package:muses/services/system_volume_service.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_slider.dart';
 import 'package:muses/widgets/player_volume_control.dart';
 
@@ -50,34 +44,6 @@ void main() {
     await container.read(systemVolumeWriterProvider)(0.7);
     expect(calls.single.method, 'setVolume');
     expect(calls.single.arguments, {'volume': 0.7, 'showSystemUI': false});
-  });
-
-  test('Desktop volume writes set the in-app gain, never the system', () async {
-    const channel = MethodChannel('com.kurenai7968.volume_controller.method');
-    final calls = <MethodCall>[];
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(
-      channel,
-      (call) async => calls.add(call),
-    );
-    debugDesktopPlatformOverride = true;
-    addTearDown(() {
-      messenger.setMockMethodCallHandler(channel, null);
-      debugDesktopPlatformOverride = null;
-      playbackOutputVolume.value = 1;
-    });
-    final volume = SystemVolumeService();
-    final values = <double>[];
-    final subscription = volume.changes.listen(values.add);
-    addTearDown(subscription.cancel);
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await container.read(systemVolumeWriterProvider)(0.4);
-    await Future<void>.delayed(Duration.zero);
-    expect(playbackOutputVolume.value, 0.4);
-    expect(values, [1, 0.4]);
-    expect(calls, isEmpty);
   });
 
   testWidgets('the compact Muses capsule fits 35 pt and draws a knob', (
@@ -191,79 +157,6 @@ void main() {
     expect(slider().value, 0.3);
     expect(tester.takeException(), isNull);
   });
-
-  for (final muses in [false, true]) {
-    testWidgets(
-      'Desktop wheel adjusts volume without scrolling the page ($muses)',
-      (tester) async {
-        PlaybackOutputVolumeStore.debugReset();
-        debugDesktopPlatformOverride = true;
-        playbackOutputVolume.value = 0.5;
-        addTearDown(() {
-          PlaybackOutputVolumeStore.debugReset();
-          debugDesktopPlatformOverride = null;
-          playbackOutputVolume.value = 1;
-        });
-        final scroll = ScrollController();
-        addTearDown(scroll.dispose);
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              systemVolumeProvider.overrideWith(
-                (ref) => playbackOutputVolumeChanges(),
-              ),
-            ],
-            child: MaterialApp(
-              theme: muses ? MusesTheme.build(Brightness.dark) : ThemeData(),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(
-                body: ListView(
-                  controller: scroll,
-                  children: const [
-                    PlayerVolumeControl(),
-                    SizedBox(height: 2000),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        final icon = find.byIcon(
-          muses ? CupertinoIcons.speaker_3_fill : Icons.volume_up_rounded,
-        );
-        final position = tester.getCenter(icon);
-        void wheel(Offset delta) => tester.binding.handlePointerEvent(
-          PointerScrollEvent(position: position, scrollDelta: delta),
-        );
-
-        // Repeated events before a rebuild still use the latest app gain.
-        for (var i = 0; i < 3; i++) {
-          wheel(const Offset(0, -20));
-        }
-        expect(playbackOutputVolume.value, closeTo(0.65, 0.000001));
-        wheel(const Offset(0, 20));
-        expect(playbackOutputVolume.value, closeTo(0.6, 0.000001));
-        wheel(const Offset(20, 0));
-        expect(playbackOutputVolume.value, closeTo(0.6, 0.000001));
-        await tester.pumpAndSettle();
-        expect(scroll.offset, 0);
-
-        for (var i = 0; i < 30; i++) {
-          wheel(const Offset(0, 20));
-        }
-        expect(playbackOutputVolume.value, 0);
-        for (var i = 0; i < 30; i++) {
-          wheel(const Offset(0, -20));
-        }
-        expect(playbackOutputVolume.value, 1);
-        await tester.pumpAndSettle();
-        expect(scroll.offset, 0);
-        expect(tester.takeException(), isNull);
-      },
-    );
-  }
 
   for (final beside in [false, true]) {
     testWidgets('with another device shown, the slider sets '

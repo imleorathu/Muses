@@ -10,7 +10,6 @@ import 'package:muses/services/audio_analysis_jobs.dart';
 import 'package:muses/services/ffmpeg_support.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/song_features.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/file_access.dart' show isContentUri;
 import 'package:muses/utils/logger.dart';
 
@@ -49,9 +48,7 @@ class SongFeatureAnalyzer {
     List<String> arguments,
   ) async {
     final inputIndex = arguments.indexOf('-i') + 1;
-    if (!isDesktopPlatform &&
-        inputIndex > 0 &&
-        isContentUri(arguments[inputIndex])) {
+    if (inputIndex > 0 && isContentUri(arguments[inputIndex])) {
       // As haptics does: FFmpegKit opens and closes its own descriptor of the
       // document, so a Library sweep never copies the file.
       final input = await FFmpegKitConfig.getSafParameterForRead(

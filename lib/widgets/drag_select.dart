@@ -5,7 +5,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// Lets a finger that long pressed one row slide over others to select them,
 /// as in a photo gallery, scrolling the list while it rests near an edge.
@@ -44,7 +43,7 @@ class DragSelectController {
   /// until it lifts. Does nothing without a finger on a row, as for a long
   /// press from a screen reader, and on desktop.
   void begin(Object id) {
-    if (isDesktopPlatform || _pointer == null || _anchor != null) return;
+    if (_pointer == null || _anchor != null) return;
     _anchor = id;
     _current = id;
     _lastTick = Duration.zero;

@@ -21,7 +21,6 @@ import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/cover_palette.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/theme/page_transitions.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/widget_capture.dart';
 import 'package:muses/widgets/app_action_button.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
@@ -79,31 +78,18 @@ Future<void> showListeningRewind(BuildContext context) async {
     builder: (sheetContext) => Padding(
       padding: EdgeInsets.only(bottom: sheetContext.tokens.gapLg),
       // A computer's panel lists the windows as its small option rows.
-      child: sheetContext.isMuses && isDesktopPlatform
-          ? AppSheetOptions(
-              children: [
-                for (final period in ListeningRewindPeriod.values)
-                  AppSheetOption(
-                    leading: Icon(icons[period]),
-                    title: Text(
-                      listeningRewindPeriodLabel(sheetContext, period),
-                    ),
-                    onTap: () => Navigator.pop(sheetContext, period),
-                  ),
-              ],
-            )
-          : SettingsGroup(
-              children: [
-                for (final period in ListeningRewindPeriod.values)
-                  SettingsItem(
-                    icon: icons[period],
-                    showIconInMuses: true,
-                    title: listeningRewindPeriodLabel(sheetContext, period),
-                    showDivider: period != ListeningRewindPeriod.values.last,
-                    onTap: () => Navigator.pop(sheetContext, period),
-                  ),
-              ],
+      child: SettingsGroup(
+        children: [
+          for (final period in ListeningRewindPeriod.values)
+            SettingsItem(
+              icon: icons[period],
+              showIconInMuses: true,
+              title: listeningRewindPeriodLabel(sheetContext, period),
+              showDivider: period != ListeningRewindPeriod.values.last,
+              onTap: () => Navigator.pop(sheetContext, period),
             ),
+        ],
+      ),
     ),
   );
   if (period == null || !context.mounted) return;

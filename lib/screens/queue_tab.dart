@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' show Random;
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:muses/widgets/open_audio_button.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:flutter/foundation.dart'
@@ -54,7 +53,6 @@ import 'package:muses/providers/library_genres_provider.dart';
 import 'package:muses/providers/library_counts_provider.dart';
 import 'package:muses/providers/library_directory_provider.dart';
 import 'package:muses/providers/library_search_provider.dart';
-import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/widgets/app_shape.dart';
 import 'package:muses/widgets/library_fast_scroller.dart';
 import 'package:muses/widgets/player_artwork.dart';
@@ -116,20 +114,10 @@ import 'package:muses/widgets/smoothed_progress.dart';
 import 'package:muses/widgets/song_row_tap.dart';
 import 'package:muses/widgets/track_collection_quick_actions.dart';
 import 'package:muses/widgets/two_finger_pinch_listener.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/desktop/compact_menu.dart' show CompactMenuPress;
 import 'package:muses/widgets/desktop/context_menu.dart';
-import 'package:muses/widgets/desktop/desktop_album_grid.dart';
 import 'package:muses/widgets/home_pin_action.dart';
-import 'package:muses/widgets/desktop/desktop_download_row.dart';
-import 'package:muses/widgets/desktop/desktop_info_section.dart'
-    show desktopInfoLabelGap, desktopInfoLabelWidth, desktopInfoNoteStyle;
-import 'package:muses/widgets/desktop/desktop_push_button.dart';
 import 'package:muses/widgets/desktop/desktop_selection.dart';
-import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
-    show DesktopSheetButtons;
-import 'package:muses/widgets/settings_form_choice.dart' show SettingsFormPopUp;
-import 'package:muses/widgets/desktop/desktop_table_columns.dart';
 import 'package:muses/widgets/desktop/hover_play_button.dart';
 import 'package:muses/widgets/desktop/library_track_menu.dart';
 import 'package:muses/widgets/desktop/track_table.dart';
@@ -170,9 +158,9 @@ class _QueueTabState extends ConsumerState<QueueTab> {
   late final CompletionBridgePlayableProbeCache _completionBridgePlayableProbe;
   // Desktop windows are much wider than a phone, so covers start larger
   // there; pinching (or a trackpad pinch) resizes within the range.
-  static double get _libraryGridMinExtent => isDesktopPlatform ? 140 : 92;
-  static double get _libraryGridDefaultExtent => isDesktopPlatform ? 180 : 126;
-  static double get _libraryGridMaxExtent => isDesktopPlatform ? 260 : 190;
+  static double get _libraryGridMinExtent => 92;
+  static double get _libraryGridDefaultExtent => 126;
+  static double get _libraryGridMaxExtent => 190;
   bool _embeddedCoverRefreshScheduled = false;
   // One extracted embedded cover rebuilds only the rows showing that file,
   // not every visible cover in the tab.
@@ -184,8 +172,6 @@ class _QueueTabState extends ConsumerState<QueueTab> {
   bool _hasMoreSelectableTracks = false;
   Object? _pendingSelectAll;
   bool _isDraggingLibraryTrack = false;
-  // Watched in build: the pager builds its pages after build returns.
-  bool _desktopSongsTable = true;
   final Set<String> _selectedIds = {};
   String? _selectionAnchorId;
 
@@ -344,7 +330,6 @@ class _QueueTabState extends ConsumerState<QueueTab> {
     (List<UnifiedLibraryItem>, List<DownloadHistoryItem>, _LibraryNavigation)
   >
   _navigationByMode = {};
-  final Map<String, _LibrarySongTableRows> _songTableByMode = {};
 
   final QueueLibraryPager<
     LibraryCountsRequest,
@@ -359,9 +344,10 @@ class _QueueTabState extends ConsumerState<QueueTab> {
   double _queueCoverSize() {
     // A desktop pane's shortest side is always past 390, so desktop skips
     // the size read and resizes do not rebuild Library through it.
-    final scale = isDesktopPlatform
-        ? 1.0
-        : (MediaQuery.sizeOf(context).shortestSide / 390).clamp(0.82, 1.0);
+    final scale = (MediaQuery.sizeOf(context).shortestSide / 390).clamp(
+      0.82,
+      1.0,
+    );
     final textScale = effectiveTextScale(context);
     return (56 * scale * (1 + ((textScale - 1) * 0.12))).clamp(46.0, 56.0);
   }
@@ -597,12 +583,7 @@ class _QueueTabState extends ConsumerState<QueueTab> {
   /// Muses on a computer lists Songs in a desktop music library app's
   /// striped table, with the page's tools in the toolbar, unless the
   /// earlier list was chosen in Appearance.
-  bool _songsTableLayout(BuildContext context, String filterMode) =>
-      context.isMuses &&
-      isDesktopPlatform &&
-      widget.librarySection != null &&
-      (filterMode == 'all' || filterMode == 'singles') &&
-      _desktopSongsTable;
+  bool _songsTableLayout(BuildContext context, String filterMode) => false;
 
   /// The Songs table's toolbar: More with Shuffle and Create playlist, then
   /// Filters and the library search field.
@@ -923,9 +904,7 @@ class _QueueTabState extends ConsumerState<QueueTab> {
       return MusesLibraryScreen(
         // The desktop sidebar lists the sections, so its root is Recently
         // Added, as in the reference app.
-        page: isDesktopPlatform
-            ? MusesLibraryPage.recent
-            : MusesLibraryPage.overview,
+        page: MusesLibraryPage.overview,
         onOpenSection: (section) => pushPage<void>(
           context,
           (_) => Scaffold(body: QueueTab(librarySection: section)),
@@ -935,9 +914,6 @@ class _QueueTabState extends ConsumerState<QueueTab> {
     _initializePageController();
     _applyDefaultLibraryViewOnTabVisible();
     ref.watch(settingsProvider.select((s) => s.historySortMode));
-    _desktopSongsTable = ref.watch(
-      settingsProvider.select((s) => s.desktopSongsTable),
-    );
     final localLibraryEnabled = ref.watch(
       settingsProvider.select((s) => s.localLibraryEnabled),
     );
@@ -981,15 +957,11 @@ class _QueueTabState extends ConsumerState<QueueTab> {
         downloadQueueLookupProvider.select((s) => s.notCompletedItemIds),
       );
       final colors = Theme.of(context).colorScheme;
-      // Muses on a computer keeps the queue's tools in the page toolbar.
-      final desktopList = context.isMuses && isDesktopPlatform;
       return CustomScrollView(
         slivers: [
           AppSliverHeader.page(
             title: context.l10n.libraryDownloads,
-            actions: desktopList && ids.isNotEmpty
-                ? _buildDesktopQueueToolbar(context)
-                : null,
+            actions: null,
           ),
           _buildQueueHeaderSliver(context, colors),
           // The rows share the header's centered column on wide windows.
@@ -1013,12 +985,7 @@ class _QueueTabState extends ConsumerState<QueueTab> {
             SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
-                child: Text(
-                  context.l10n.libraryNoActiveDownloads,
-                  style: desktopList
-                      ? TextStyle(fontSize: 13, color: colors.onSurfaceVariant)
-                      : null,
-                ),
+                child: Text(context.l10n.libraryNoActiveDownloads, style: null),
               ),
             ),
           const NavBarSliverSpacer(),
@@ -1256,12 +1223,6 @@ class _QueueTabState extends ConsumerState<QueueTab> {
         hasActiveSearch;
     final showSearchField = shouldShowLibraryControls || hasQueueItems;
     final songsTable = _songsTableLayout(context, historyFilterMode);
-    // A computer's other section pages keep the search in the toolbar too.
-    final toolbarSearch =
-        context.isMuses &&
-        isDesktopPlatform &&
-        widget.librarySection != null &&
-        !songsTable;
     final listInset = wideListInset(context);
     if (!searchingLibrary) {
       _scheduleBlankLibraryRepair(
@@ -1347,28 +1308,12 @@ class _QueueTabState extends ConsumerState<QueueTab> {
                         : context.l10n.searchSongs,
                     actions: [
                       // A computer makes playlists from the toolbar.
-                      if (toolbarSearch &&
-                          widget.librarySection == 'playlists' &&
-                          !_isPlaylistSelectionMode)
-                        IconButton(
-                          key: const ValueKey('playlists-toolbar-create'),
-                          tooltip: context.l10n.collectionCreatePlaylist,
-                          icon: const AppIcon.adaptive(Icons.add),
-                          onPressed: () => _showCreatePlaylistDialog(context),
-                        ),
-                      if (showSearchField && toolbarSearch)
-                        _toolbarSearchField(
-                          const ValueKey('library-toolbar-search'),
-                          widget.librarySection == 'playlists'
-                              ? context.l10n.searchPlaylists
-                              : context.l10n.searchSongs,
-                        )
-                      else if (showSearchField)
-                        _buildSearchAction(),
+
+                      if (showSearchField) _buildSearchAction(),
                     ],
                   ),
 
-                if (showSearchField && !songsTable && !toolbarSearch)
+                if (showSearchField && !songsTable)
                   SliverToBoxAdapter(
                     key: _searchFieldKey,
                     child: Padding(
@@ -1556,54 +1501,6 @@ class _QueueTabState extends ConsumerState<QueueTab> {
     );
   }
 
-  /// The Muses desktop Downloads toolbar: Retry all while failed downloads
-  /// wait, Pause or Resume, then Clear All, as round toolbar buttons.
-  List<Widget> _buildDesktopQueueToolbar(BuildContext context) => [
-    Consumer(
-      builder: (context, ref, _) {
-        final l10n = context.l10n;
-        final failedCount = ref.watch(
-          downloadQueueProvider.select((state) => state.failedCount),
-        );
-        final isProcessing = ref.watch(
-          downloadQueueProvider.select((state) => state.isProcessing),
-        );
-        final isPaused = ref.watch(
-          downloadQueueProvider.select((state) => state.isPaused),
-        );
-        final notifier = ref.read(downloadQueueProvider.notifier);
-        final colorScheme = Theme.of(context).colorScheme;
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 9,
-          children: [
-            if (failedCount > 0 && !isProcessing)
-              IconButton(
-                key: const ValueKey('downloads-retry-all'),
-                tooltip: l10n.queueRetryAllFailed(failedCount),
-                icon: const Icon(CupertinoIcons.arrow_clockwise),
-                onPressed: notifier.retryAllFailed,
-              ),
-            IconButton(
-              key: const ValueKey('downloads-pause'),
-              tooltip: isPaused ? l10n.actionResume : l10n.actionPause,
-              icon: Icon(
-                isPaused ? CupertinoIcons.play_fill : CupertinoIcons.pause_fill,
-              ),
-              onPressed: notifier.togglePause,
-            ),
-            IconButton(
-              key: const ValueKey('downloads-clear-all'),
-              tooltip: l10n.queueClearAll,
-              icon: const Icon(CupertinoIcons.trash),
-              onPressed: () => _showClearAllDialog(context, ref, colorScheme),
-            ),
-          ],
-        );
-      },
-    ),
-  ];
-
   Widget _buildQueueHeaderSliver(
     BuildContext context,
     ColorScheme colorScheme,
@@ -1673,35 +1570,6 @@ class _QueueTabState extends ConsumerState<QueueTab> {
               exitCurve: fade.leaving,
               child: queueCount == 0
                   ? const SizedBox(width: double.infinity)
-                  : context.isMuses && isDesktopPlatform
-                  // A section heading, as Home's; the tools sit in the toolbar.
-                  ? Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        DesktopDownloadLayout.gutter + wideListInset(context),
-                        10,
-                        DesktopDownloadLayout.gutter + wideListInset(context),
-                        6,
-                      ),
-                      // Full width, so the switcher does not center it.
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            title,
-                            key: const ValueKey('downloads-desktop-heading'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: colorScheme.onSurface,
-                                ),
-                          ),
-                        ),
-                      ),
-                    )
                   : Padding(
                       padding: EdgeInsetsDirectional.fromSTEB(
                         16 + wideListInset(context),

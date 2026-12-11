@@ -121,7 +121,7 @@ extension _TrackMetadataLyricsAndSaving on _TrackMetadataScreenState {
                       fadeContent: true,
                       child: Scrollbar(
                         controller: _lyricsScrollController,
-                        thumbVisibility: isDesktopPlatform,
+                        thumbVisibility: false,
                         child: SingleChildScrollView(
                           controller: _lyricsScrollController,
                           child: Text(
@@ -784,7 +784,7 @@ extension _TrackMetadataLyricsAndSaving on _TrackMetadataScreenState {
         if (picked == null) return null;
         return (treeUri: null, path: picked.path, bookmark: picked.bookmark);
       default:
-        final path = await pickDesktopDirectoryPath();
+        final path = await pickDirectoryPath();
         if (path == null) return null;
         return (treeUri: null, path: path, bookmark: null);
     }

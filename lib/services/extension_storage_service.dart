@@ -7,7 +7,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:muses/services/secure_storage_options.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/logger.dart';
 
 const _extensionMasterKeyName = 'extension_storage_master_key_v2';
@@ -62,8 +61,7 @@ class ExtensionStorageService {
   static Future<ExtensionStoragePaths>? _preparing;
   static Future<void>? _changingMode;
 
-  static bool get supportsUnsecuredStorage =>
-      isDesktopPlatform && defaultTargetPlatform == TargetPlatform.linux;
+  static bool get supportsUnsecuredStorage => false;
 
   @visibleForTesting
   static void resetForTesting() {
@@ -212,19 +210,17 @@ class ExtensionStorageService {
     // Mobile builds once kept extensions in the app's private Documents
     // folder. On desktop that folder is the user's own Documents, which never
     // held app storage, so nothing there may be moved.
-    if (!isDesktopPlatform) {
-      final documentsDir = await getApplicationDocumentsDirectory();
-      await Future.wait([
-        _migrateDirectory(
-          Directory(p.join(documentsDir.path, 'extensions')),
-          extensionsDir,
-        ),
-        _migrateDirectory(
-          Directory(p.join(documentsDir.path, 'extension_data')),
-          dataDir,
-        ),
-      ]);
-    }
+    final documentsDir = await getApplicationDocumentsDirectory();
+    await Future.wait([
+      _migrateDirectory(
+        Directory(p.join(documentsDir.path, 'extensions')),
+        extensionsDir,
+      ),
+      _migrateDirectory(
+        Directory(p.join(documentsDir.path, 'extension_data')),
+        dataDir,
+      ),
+    ]);
     await Future.wait([
       extensionsDir.create(recursive: true),
       dataDir.create(recursive: true),
@@ -442,15 +438,7 @@ class ExtensionStorageService {
     try {
       // Set owner-only access before writing any key bytes. Phones keep app
       // files private to the app, and Windows to the user's profile.
-      if (Platform.isLinux || Platform.isMacOS) {
-        final permission = await Process.run('chmod', ['600', file.path]);
-        if (permission.exitCode != 0) {
-          throw FileSystemException(
-            'Could not protect the local extension key',
-            file.path,
-          );
-        }
-      }
+
       await file.writeAsString(key, flush: true);
     } catch (_) {
       await file.delete();

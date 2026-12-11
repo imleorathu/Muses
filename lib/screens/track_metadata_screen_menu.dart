@@ -131,12 +131,7 @@ extension _TrackMetadataMenu on _TrackMetadataScreenState {
         dividerAbove: _fileExists,
         onTap: () => _copyToClipboard(screenContext, cleanFilePath),
       ),
-      if (_fileExists && canRevealInFileManager(cleanFilePath))
-        _MetadataOption(
-          icon: revealInFileManagerIcon,
-          label: revealInFileManagerLabel(l10n),
-          onTap: () => revealWithFeedback(screenContext, cleanFilePath),
-        ),
+      
       _MetadataOption(
         icon: Icons.copy_all_rounded,
         label: l10n.trackOptionCopyTrackAndArtist,
@@ -274,10 +269,6 @@ extension _TrackMetadataMenu on _TrackMetadataScreenState {
     ColorScheme colorScheme, {
     Rect? anchor,
   }) {
-    if (isDesktopPlatform && !screenContext.isMuses) {
-      _showDesktopOptionsMenu(screenContext, ref, colorScheme, anchor: anchor);
-      return;
-    }
     Widget buildMenu(
       BuildContext sheetContext, [
       ScrollController? controller,
@@ -422,24 +413,6 @@ extension _TrackMetadataMenu on _TrackMetadataScreenState {
       isScrollControlled: true,
       // The sheet owns the scrolling, so a pull down at the top closes it.
       builder: (_) => AppScrollableSheet(builder: buildMenu),
-    );
-  }
-
-  /// Material desktop opens the items as a menu anchored under the More
-  /// button, like the Library's right-click menus, instead of a phone sheet.
-  void _showDesktopOptionsMenu(
-    BuildContext screenContext,
-    WidgetRef ref,
-    ColorScheme colorScheme, {
-    Rect? anchor,
-  }) {
-    showContextMenu(
-      screenContext,
-      position:
-          anchor?.bottomLeft ??
-          contextMenuOriginOf(screenContext) ??
-          MediaQuery.sizeOf(screenContext).center(Offset.zero),
-      groups: _desktopMenuGroups(screenContext, ref, colorScheme),
     );
   }
 

@@ -19,7 +19,6 @@ import 'package:muses/services/library_directory_index.dart';
 import 'package:muses/services/playable_media.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/desktop/hover_play_button.dart';
 import 'package:muses/widgets/desktop/track_table.dart';
@@ -84,8 +83,6 @@ Future<_Playback> _pump(
   bool muses = false,
   bool desktop = false,
 }) async {
-  debugDesktopPlatformOverride = desktop;
-  addTearDown(() => debugDesktopPlatformOverride = null);
   tester.view.physicalSize = const Size(1000, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

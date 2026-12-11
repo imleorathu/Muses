@@ -242,9 +242,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
           ),
       ],
       // Centered so the tight leading slot of Material cannot stretch it.
-      leading: context.isMuses || isDesktopPlatform
-          ? back
-          : Center(child: back),
+      leading: context.isMuses ? back : Center(child: back),
     ).buildSlivers(context);
   }
 
@@ -258,8 +256,6 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
         ? desktopDetailSubtitleStyle(
             header,
           ).copyWith(fontSize: 17, height: 1.25)
-        : isDesktopPlatform
-        ? desktopDetailSubtitleStyle(header)
         : Theme.of(header).textTheme.titleMedium?.copyWith(
             color: muses
                 ? Theme.of(header).colorScheme.primary
@@ -272,13 +268,11 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
       style: style,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      textAlign: isDesktopPlatform ? TextAlign.start : TextAlign.center,
+      textAlign: TextAlign.center,
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: isDesktopPlatform
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         line(artistName, style: artistStyle),
         if (album.isNotEmpty)
@@ -334,14 +328,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
             onPressed: () => _enqueueThis(ref, playNext: false),
           )
         : null;
-    if (isDesktopPlatform) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        // The album pages' gap between the Play capsule and its circles.
-        spacing: desktopInfoLayout(header) ? 12 : tokens.gapSm,
-        children: [play, ?edit, ?queue],
-      );
-    }
+
     if (header.isMuses) {
       return Row(
         spacing: tokens.gapMd,

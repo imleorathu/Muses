@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:muses/models/library_database_models.dart';
 import 'package:muses/services/library_row_mapper.dart';
@@ -523,19 +520,10 @@ abstract final class LibrarySchema {
       await _createVisibleView(db);
     }
     await migrateIosContainerPaths(db);
-    if (Platform.isWindows) {
-      await sqlite.repairWindowsPathKeysOnOpen(
-        db,
-        'library',
-        'library_path_keys',
-      );
-    }
   }
 
   static Future<void> migrateIosContainerPaths(Database db) async {
-    if (!Platform.isIOS) return;
-    final documents = await getApplicationDocumentsDirectory();
-    await rebaseContainerPaths(db, documents.path);
+    return;
   }
 
   /// Rebases app-owned paths after iOS moves the app container, then stores

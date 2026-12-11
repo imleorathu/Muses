@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -10,7 +9,6 @@ import 'package:muses/theme/cover_palette.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/services/shell_navigation_service.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/image_cache_utils.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/cached_cover_image.dart';
@@ -61,7 +59,7 @@ class _MusesArtistSurfaceState extends State<MusesArtistSurface> {
   /// its entrance waits for the colour and the header's picture.
   void _awaitCover() {
     final source = widget.imageSource;
-    if (!widget.neutralActions || isDesktopPlatform) return;
+    if (!widget.neutralActions) return;
     // Only a cover in a file is sure to be read in time.
     if (isHttpCoverUrl(source) || coverFilePath(source) == null) return;
     final Object? route = ModalRoute.of(context);
@@ -86,23 +84,11 @@ class _MusesArtistSurfaceState extends State<MusesArtistSurface> {
     super.dispose();
   }
 
-  /// The sidebar's artwork scrolls with the hero it continues.
-  bool _onPageScroll(ScrollNotification notification) {
-    final metrics = notification.metrics;
-    if (notification.depth == 0 && metrics.axis == Axis.vertical) {
-      ShellNavigationService.setChromeBackdropOffset(
-        this,
-        math.max(metrics.pixels, 0),
-      );
-    }
-    return false;
-  }
-
   @override
   Widget build(BuildContext context) {
     // Desktop album and playlist pages keep the plain pane background and
     // app accent; artist pages keep their artwork tint.
-    if (isDesktopPlatform && widget.neutralActions) return widget.child;
+
     final baseTheme = Theme.of(context);
     if (!identical(baseTheme, _baseTheme) ||
         defaultTargetPlatform != _basePlatform) {
@@ -157,7 +143,7 @@ class _MusesArtistSurfaceState extends State<MusesArtistSurface> {
           route: route,
           brightness: Brightness.dark,
           surface: surface,
-          backdrop: isDesktopPlatform && !widget.neutralActions ? source : null,
+          backdrop: null,
         );
       }
       Widget finish(BuildContext context) {
@@ -211,15 +197,7 @@ class _MusesArtistSurfaceState extends State<MusesArtistSurface> {
           scheme: _innerTheme.colorScheme,
           child: widget.child,
         );
-        return Theme(
-          data: _innerTheme,
-          child: isDesktopPlatform && !widget.neutralActions
-              ? NotificationListener<ScrollNotification>(
-                  onNotification: _onPageScroll,
-                  child: page,
-                )
-              : page,
-        );
+        return Theme(data: _innerTheme, child: page);
       }
 
       if (widget.neutralActions) return finish(context);
@@ -297,7 +275,7 @@ class MusesArtistHeader extends StatelessWidget {
       const AppMotionSpec(Duration(milliseconds: 180), Curves.linear),
     );
     final back = Padding(
-      padding: EdgeInsetsDirectional.only(start: isDesktopPlatform ? 8 : 12),
+      padding: EdgeInsetsDirectional.only(start: 12),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         widthFactor: 1,
@@ -312,10 +290,7 @@ class MusesArtistHeader extends StatelessWidget {
       // Keep safe-area dependencies inside this sliver: folding the shell
       // navigation must not rebuild the artist's entire discography.
       SliverLayoutInfoBuilder(
-        select: (constraints) => (
-          constraints.crossAxisExtent,
-          isDesktopPlatform ? constraints.viewportMainAxisExtent : 0.0,
-        ),
+        select: (constraints) => (constraints.crossAxisExtent, 0.0),
         builder: (context, extents) {
           final (width, viewportHeight) = extents;
           final textWidth = (width - 48).clamp(0.0, double.infinity);
@@ -353,12 +328,7 @@ class MusesArtistHeader extends StatelessWidget {
               (actions.isEmpty ? 0 : 94) +
               32;
           // The desktop portrait fills most of the content pane.
-          final expandedHeight = isDesktopPlatform
-              ? math.max(
-                  contentHeight + 160,
-                  (viewportHeight * 0.82).clamp(420.0, 820.0),
-                )
-              : photoHeight + contentHeight;
+          final expandedHeight = photoHeight + contentHeight;
           return SliverAppBar(
             pinned: true,
             stretch: !MediaQuery.disableAnimationsOf(context),
@@ -370,30 +340,26 @@ class MusesArtistHeader extends StatelessWidget {
             actions: toolbarActions.isEmpty
                 ? null
                 : [MusesActionCapsule(children: toolbarActions)],
-            actionsPadding: EdgeInsetsDirectional.only(
-              end: isDesktopPlatform ? 8 : 12,
-            ),
+            actionsPadding: EdgeInsetsDirectional.only(end: 12),
             // The desktop hero already displays the artist's name.
-            title: isDesktopPlatform
-                ? null
-                : headerToolbarTitle(
-                    showTitleListenable,
-                    showTitle,
-                    (showTitle) => AnimatedOpacity(
-                      opacity: showTitle ? 1 : 0,
-                      duration: titleFade.duration,
-                      curve: titleFade.curve,
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+            title: headerToolbarTitle(
+              showTitleListenable,
+              showTitle,
+              (showTitle) => AnimatedOpacity(
+                opacity: showTitle ? 1 : 0,
+                duration: titleFade.duration,
+                curve: titleFade.curve,
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
                   ),
+                ),
+              ),
+            ),
             flexibleSpace: FlexibleSpaceBar(
               collapseMode: CollapseMode.pin,
               stretchModes: const [StretchMode.zoomBackground],
@@ -460,9 +426,8 @@ class MusesArtistHeader extends StatelessWidget {
   }
 
   /// The name and logo are larger over the wide desktop portrait.
-  static double get _nameSize => isDesktopPlatform ? 44 : 30;
-  static Size get _logoSize =>
-      isDesktopPlatform ? const Size(440, 128) : const Size(320, 96);
+  static double get _nameSize => 30;
+  static Size get _logoSize => const Size(320, 96);
 
   Widget _buildIdentity(BuildContext context) {
     final fallback = Text(

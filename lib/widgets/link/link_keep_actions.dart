@@ -6,7 +6,6 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/services/link/features/link_auto_keep.dart';
 import 'package:muses/services/link/features/link_phone_client.dart';
 import 'package:muses/theme/app_motion.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 
@@ -22,7 +21,6 @@ ContextMenuAction? linkKeepAction(
   WidgetRef ref,
   String collection,
 ) {
-  if (isDesktopPlatform) return null;
   final kept =
       ref.read(linkKeptCollectionsProvider).value?.contains(collection) ??
       false;
@@ -68,7 +66,7 @@ class _LinkKeptMetaRowState extends ConsumerState<LinkKeptMetaRow> {
   Widget build(BuildContext context) {
     final collection = widget.collection;
     // Null until the marks have loaded.
-    final stored = collection == null || isDesktopPlatform
+    final stored = collection == null
         ? false
         : ref.watch(
             linkKeptCollectionsProvider.select(

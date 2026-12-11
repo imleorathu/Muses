@@ -19,11 +19,6 @@ import 'package:muses/screens/artist_screen.dart';
 import 'package:muses/services/artist_snapshot_store.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/app_sliver_header.dart';
-import 'package:muses/widgets/desktop/desktop_page_controls.dart'
-    show DesktopTextAction;
-import 'package:muses/widgets/desktop/detail_header.dart';
 import 'package:muses/utils/string_utils.dart';
 import 'package:muses/utils/editorial_notes.dart';
 import 'package:muses/screens/playlist_screen.dart';
@@ -71,7 +66,7 @@ class _LoadingOrErrorScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      if (context.isMuses && collectionHeader && !isDesktopPlatform) {
+      if (context.isMuses && collectionHeader) {
         return MusesArtistSurface(
           imageSource: coverUrl,
           neutralActions: true,
@@ -104,7 +99,7 @@ class _LoadingOrErrorScaffold extends StatelessWidget {
         );
       }
       // Desktop shows its compact header in both styles.
-      if ((isDesktopPlatform || !context.isMuses) && collectionHeader) {
+      if ((!context.isMuses) && collectionHeader) {
         // The real header with the title and cover already known; only the
         // rows that wait for the tracks are skeletons.
         final cover = coverUrl;
@@ -173,48 +168,6 @@ class _LoadingOrErrorScaffold extends StatelessWidget {
       );
     }
 
-    if (context.isMuses && isDesktopPlatform) {
-      // A short gray line with a Retry text button, under the page toolbar.
-      final theme = Theme.of(context);
-      return Scaffold(
-        body: CustomScrollView(
-          slivers: [
-            AppSliverHeader.page(title: title),
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(32, 0, 32, 64),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          error ?? '',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
-                            fontSize: 13,
-                            height: 18 / 13,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        DesktopTextAction(
-                          label: context.l10n.dialogRetry,
-                          onPressed: onRetry,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: Center(
@@ -286,36 +239,7 @@ class _ArtistLoadingScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Muses keeps its full-pane hero on desktop too.
-    if (isDesktopPlatform && !context.isMuses) {
-      final url = coverUrl;
-      return Scaffold(
-        body: CustomScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          slivers: [
-            ...desktopDetailHeaderSlivers(
-              context,
-              title: artistName,
-              circularArtwork: true,
-              artwork: (context, size) => url != null && url.isNotEmpty
-                  ? CachedCoverImage(imageUrl: url, fit: BoxFit.cover)
-                  : ShimmerLoading(
-                      child: SkeletonBox(
-                        width: size,
-                        height: size,
-                        borderRadius: 0,
-                      ),
-                    ),
-            ),
-            SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: wideListInset(context)),
-              sliver: const SliverToBoxAdapter(
-                child: ArtistScreenSkeleton(showCoverHeader: false),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+
     if (context.isMuses) {
       return MusesArtistSurface(
         imageSource: coverUrl,
@@ -331,7 +255,7 @@ class _ArtistLoadingScaffold extends StatelessWidget {
                           imageUrl: coverUrl!,
                           fit: BoxFit.cover,
                           alignment: Alignment.topCenter,
-                          memCacheWidth: isDesktopPlatform ? 1600 : 800,
+                          memCacheWidth: 800,
                         )
                       : const ShimmerLoading(
                           child: SkeletonBox(

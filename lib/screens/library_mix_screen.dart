@@ -28,7 +28,6 @@ import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/cover_palette.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/file_access.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/album_related_shelves.dart' show openLibraryAlbum;
@@ -39,7 +38,6 @@ import 'package:muses/widgets/collection_scaffold.dart';
 import 'package:muses/widgets/desktop/artist_album_sections.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/desktop/desktop_selection.dart';
-import 'package:muses/widgets/desktop/detail_header.dart';
 import 'package:muses/widgets/desktop/library_track_menu.dart';
 import 'package:muses/widgets/desktop/track_table.dart';
 import 'package:muses/widgets/error_card.dart';
@@ -414,8 +412,6 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
           else if (sectioned)
             for (final section in _sections)
               _buildAlbumSection(context, section, ids)
-          else if (isDesktopPlatform)
-            _buildDesktopTable(context, ids)
           else
             _buildTrackList(context),
         ],
@@ -553,17 +549,15 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
           : Builder(
               builder: (header) => Text(
                 libraryMixSubtitle(l10n, mix),
-                style: isDesktopPlatform
-                    ? desktopDetailSubtitleStyle(header)
-                    : TextStyle(
-                        color: context.isMuses
-                            ? colorScheme.primary
-                            : HeaderPalette.of(header).onSurfaceVariant,
-                        fontSize: context.tokens.headerSubtitleSize,
-                        fontWeight: context.isMuses
-                            ? FontWeight.w400
-                            : FontWeight.w600,
-                      ),
+                style: TextStyle(
+                  color: context.isMuses
+                      ? colorScheme.primary
+                      : HeaderPalette.of(header).onSurfaceVariant,
+                  fontSize: context.tokens.headerSubtitleSize,
+                  fontWeight: context.isMuses
+                      ? FontWeight.w400
+                      : FontWeight.w600,
+                ),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -577,7 +571,7 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
         ],
       ),
       // Phones save from the toolbar; the desktop header has its own "+".
-      appBarActions: isDesktopPlatform || empty
+      appBarActions: empty
           ? null
           : [
               HeaderCircleButton(
@@ -982,64 +976,6 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
                     queueSwipe: libraryItemQueueSwipe(ref, item),
                   );
                 },
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  /// The desktop song table: a click selects, a double click plays from
-  /// the song, a right click opens the Library song menu.
-  Widget _buildDesktopTable(BuildContext context, List<String> ids) {
-    return SliverPadding(
-      padding: EdgeInsets.symmetric(horizontal: wideListInset(context)),
-      sliver: SliverTrackTable(
-        rows: _desktopRows[_items] ??= [
-          for (final (index, item) in _items.indexed)
-            TrackTableRow(
-              id: item.id,
-              number: index + 1,
-              title: item.trackName,
-              artist: item.artistName,
-              album: item.albumName,
-              duration: switch (_durationSeconds(item)) {
-                final seconds? when seconds > 0 => Duration(seconds: seconds),
-                _ => null,
-              },
-              leading: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LibraryItemArtwork(item: item, size: 32, iconSize: 16),
-              ),
-              playback: mediaItemPlaybackUiProvider(_rowKey(item)),
-            ),
-        ],
-        columns: const [
-          TrackTableColumn.number,
-          TrackTableColumn.title,
-          TrackTableColumn.artist,
-          TrackTableColumn.album,
-          TrackTableColumn.duration,
-        ],
-        selectedIds: selectedIds,
-        onSelect: applyDesktopClick,
-        onActivate: (id) => _play(ids.indexOf(id)),
-        onContextMenu: (id, position) {
-          showSelectionMenu(
-            id,
-            () => showContextMenu(
-              context,
-              position: position,
-              groups: libraryTrackMenuGroups(
-                context,
-                ref,
-                items: _selectedItems,
-                onPlay: () => _play(ids.indexOf(id)),
-                onDone: exitSelectionMode,
-                onReEnrich: _reEnrichSelected,
-                onConvert: () => _convertSelected(this.context),
-                onDelete: _deleteSelected,
               ),
             ),
           );

@@ -37,8 +37,6 @@ import 'package:muses/services/cover_store.dart';
 import 'package:muses/services/music_player_runtime.dart';
 import 'package:muses/services/media3_playback_deck.dart'
     show Media3EngineDeck, Media3PlaybackDeck;
-import 'package:muses/services/media_kit_playback_deck.dart'
-    show MediaKitPlaybackDeck;
 import 'package:muses/services/music_playback_deck.dart';
 import 'package:muses/services/network_playback_cache.dart';
 import 'package:muses/services/network_storage_service.dart'
@@ -57,7 +55,6 @@ import 'package:muses/models/settings.dart';
 import 'package:muses/services/automix_effect_renderer.dart';
 import 'package:muses/services/automix_status.dart';
 import 'package:muses/services/music_haptics.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/int_utils.dart';
 import 'package:muses/utils/playback_artwork.dart';
 import 'package:muses/services/track_artwork_folder.dart';
@@ -382,8 +379,7 @@ class MusicPlayerHandler extends BaseAudioHandler
     // A prepared or queued next song must not keep the engine it was
     // prepared on; it prepares again on the new one.
     final engineChanged =
-        previous.media3Engine != settings.media3Engine ||
-        previous.windowsDolbyEngine != settings.windowsDolbyEngine;
+        previous.media3Engine != settings.media3Engine;
     if (previous.autoMix != settings.autoMix ||
         previous.autoMixOptions != settings.autoMixOptions ||
         previous.usbBitPerfect != settings.usbBitPerfect ||
@@ -462,10 +458,7 @@ class MusicPlayerHandler extends BaseAudioHandler
     _player = _createDeck('music-player');
     _cast = _MusicCast(
       this,
-      castOutput ??
-          (Platform.isAndroid || Platform.isIOS || isDesktopPlatform
-              ? CastOutput.instance
-              : null),
+      castOutput ?? (Platform.isAndroid ? CastOutput.instance : null),
     );
     _normalizationCache = PlaybackNormalizationCache(
       readMetadata: _dependencies.readMetadata,
@@ -692,7 +685,6 @@ class MusicPlayerHandler extends BaseAudioHandler
     final path = document ? source : (resolved.isNotEmpty ? resolved : source);
     // Desktop has no vibration motor. A CUE track has no file of its own.
     final local =
-        !isDesktopPlatform &&
         mediaKindOf(mediaItem.value).isSong &&
         path.isNotEmpty &&
         !isCueVirtualPath(path) &&
@@ -778,14 +770,8 @@ class MusicPlayerHandler extends BaseAudioHandler
   void refreshPlaybackOutput() {
     if (_disposed) return;
     final usb = usbAudioStatus.value;
-    final exclusive = isDesktopPlatform && _settings.exclusiveOutput;
     // Each new song reports pending before it opens the device again.
-    _exclusiveHeld = switch (playbackExclusiveStatus.value) {
-      _ when !exclusive => false,
-      ExclusiveOutputStatus.active => true,
-      ExclusiveOutputStatus.unavailable => false,
-      ExclusiveOutputStatus.pending => _exclusiveHeld,
-    };
+    _exclusiveHeld = false;
     _runtime.personalization.output = playbackOutputKind(
       devices: _outputDevices,
       dac:
@@ -1015,7 +1001,7 @@ class MusicPlayerHandler extends BaseAudioHandler
   /// stuck on "playing".
   Future<void> _configureAudioSession() async {
     // audio_session models mobile audio focus; desktop has no equivalent.
-    if (isDesktopPlatform) return;
+
     try {
       final session = await _dependencies.audioSession();
       _audioSession = session;
@@ -1104,16 +1090,12 @@ class MusicPlayerHandler extends BaseAudioHandler
     // desktop does not use.
     final pauseOnMute =
         !_cast.active &&
-        !isDesktopPlatform &&
         _settings.playerMode == 'internal' &&
         _settings.pauseOnMute &&
         !_settings.usbBitPerfect;
     // Android and iOS, Android TV included: TVs pair Bluetooth or USB
     // headphones too.
-    final headphoneResume =
-        !_cast.active &&
-            !isDesktopPlatform &&
-            _settings.playerMode == 'internal'
+    final headphoneResume = !_cast.active && _settings.playerMode == 'internal'
         ? _settings.headphoneResume
         : 'off';
     final playOnHeadphonesConnected = headphoneResume == 'always';
@@ -1392,7 +1374,7 @@ class MusicPlayerHandler extends BaseAudioHandler
 
   Future<bool> _activateAudioSession(int generation) async {
     if (_cast.active) return true;
-    if (isDesktopPlatform) return true;
+
     try {
       // Android 15+ rejects background focus requests without an active
       // foreground service. Publishing Dart state alone does not await it.

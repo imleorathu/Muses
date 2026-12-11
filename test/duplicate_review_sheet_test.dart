@@ -6,9 +6,7 @@ import 'package:muses/providers/local_library_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/song_leftovers_provider.dart';
 import 'package:muses/services/library_database.dart';
-import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/audio_quality_badges.dart';
 import 'package:muses/widgets/desktop/desktop_page_controls.dart';
 import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
@@ -83,8 +81,6 @@ void main() {
           ? 'a Muses computer lists copies as plain rows'
           : 'a Muses phone keeps its grouped cards',
       (tester) async {
-        debugDesktopPlatformOverride = computer;
-        addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = const Size(1400, 1000);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -160,123 +156,6 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
-  }
-
-  for (final platform in [TargetPlatform.windows, TargetPlatform.linux]) {
-    testWidgets('duplicate query can retry on $platform', (tester) async {
-      debugDesktopPlatformOverride = true;
-      addTearDown(() => debugDesktopPlatformOverride = null);
-      final previousDebugPrint = debugPrint;
-      final logs = <String>[];
-      debugPrint = (message, {wrapWidth}) {
-        if (message != null) logs.add(message);
-      };
-      addTearDown(() => debugPrint = previousDebugPrint);
-      var attempts = 0;
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            settingsProvider.overrideWith(FixedSettingsNotifier.new),
-            localLibraryProvider.overrideWith(_Library.new),
-            duplicateReviewGroupsLoaderProvider.overrideWithValue(() async {
-              if (++attempts == 1) throw StateError('Duplicate query failed');
-              return _groups(platform);
-            }),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.dark().copyWith(platform: platform),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const Scaffold(body: DuplicateReviewSheet()),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('No duplicate tracks found.'), findsNothing);
-      await tester.tap(find.text('Retry'));
-      await tester.pumpAndSettle();
-      expect(attempts, 2);
-      expect(
-        logs.any((line) => line.contains('Could not load duplicate copies')),
-        isTrue,
-      );
-      expect(find.text('Track 0').hitTestable(), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      debugPrint = previousDebugPrint;
-    });
-
-    for (final muses in [false, true]) {
-      for (final brightness in Brightness.values) {
-        testWidgets(
-          'duplicate rows with percent paths render on $platform ($muses, $brightness)',
-          (tester) async {
-            debugDesktopPlatformOverride = true;
-            addTearDown(() => debugDesktopPlatformOverride = null);
-            tester.view.physicalSize = const Size(1280, 720);
-            tester.view.devicePixelRatio = 1;
-            addTearDown(tester.view.reset);
-            final theme = muses
-                ? MusesTheme.build(brightness)
-                : brightness == Brightness.dark
-                ? AppTheme.dark()
-                : AppTheme.light();
-            final count = brightness == Brightness.dark ? 10 : 24;
-            await tester.pumpWidget(
-              ProviderScope(
-                overrides: [
-                  settingsProvider.overrideWith(FixedSettingsNotifier.new),
-                  localLibraryProvider.overrideWith(_Library.new),
-                  duplicateReviewGroupsLoaderProvider.overrideWithValue(
-                    () async => _groups(platform, count: count),
-                  ),
-                ],
-                child: MaterialApp(
-                  theme: theme.copyWith(platform: platform),
-                  localizationsDelegates:
-                      AppLocalizations.localizationsDelegates,
-                  supportedLocales: AppLocalizations.supportedLocales,
-                  home: Scaffold(
-                    body: Builder(
-                      builder: (context) => TextButton(
-                        onPressed: () => DuplicateReviewSheet.show(context),
-                        child: const Text('Review'),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-            await tester.tap(find.text('Review'));
-            await tester.pumpAndSettle();
-            expect(tester.takeException(), isNull);
-            expect(find.text('Track 0').hitTestable(), findsOneWidget);
-            if (count > 12) {
-              await tester.scrollUntilVisible(
-                find.text('Track ${count - 1}'),
-                300,
-              );
-              await tester.pumpAndSettle();
-              expect(
-                find.text('Track ${count - 1}').hitTestable(),
-                findsOneWidget,
-              );
-              tester
-                  .state<ScrollableState>(find.byType(Scrollable).last)
-                  .position
-                  .jumpTo(0);
-              await tester.pumpAndSettle();
-            }
-            await tester.tap(find.text('Keep best for all'));
-            await tester.pump(const Duration(milliseconds: 400));
-            expect(find.textContaining('$count tracks'), findsOneWidget);
-            expect(tester.takeException(), isNull);
-            await tester.tap(find.text('Cancel'));
-            await tester.pumpAndSettle();
-            expect(find.text('Track 0').hitTestable(), findsOneWidget);
-          },
-        );
-      }
-    }
   }
 }
 

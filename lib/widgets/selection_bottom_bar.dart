@@ -8,11 +8,6 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/desktop/desktop_page_controls.dart'
-    show DesktopGlyphButton, DesktopTextAction;
-import 'package:muses/widgets/desktop/detail_header.dart'
-    show desktopDetailBottomInset;
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/expressive_button.dart';
@@ -313,145 +308,105 @@ class SelectionBottomBar extends StatelessWidget {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
 
-    final desktopMuses = context.isMuses && isDesktopPlatform;
-    final Widget header = desktopMuses
-        // A computer's toolbar head: a small close glyph, the count in
-        // 13 pt and Select All as a text action.
-        ? Row(
-            children: [
-              Tooltip(
-                message: MaterialLocalizations.of(context).closeButtonTooltip,
-                child: DesktopGlyphButton(
-                  icon: CupertinoIcons.xmark,
-                  label: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: onClose,
+    final Widget header = LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          if (context.isMuses)
+            Tooltip(
+              message: MaterialLocalizations.of(context).closeButtonTooltip,
+              child: CupertinoButton(
+                color: MusesTheme.controlFill(context),
+                borderRadius: BorderRadius.circular(28),
+                padding: const EdgeInsets.all(12),
+                onPressed: onClose,
+                child: Icon(
+                  CupertinoIcons.xmark,
+                  color: colorScheme.onSurface,
+                  size: 24,
                 ),
               ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  context.l10n.selectionSelected(selectedCount),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-              DesktopTextAction(
-                label: allSelected
-                    ? context.l10n.actionDeselect
-                    : context.l10n.actionSelectAll,
-                onPressed: onToggleSelectAll,
-              ),
-            ],
-          )
-        : LayoutBuilder(
-            builder: (context, constraints) => Row(
+            )
+          else
+            ExpressiveIconButton(
+              onPressed: onClose,
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              icon: const Icon(Icons.close),
+              foregroundColor: colorScheme.onSecondaryContainer,
+              backgroundColor: colorScheme.surfaceContainerHighest,
+            ),
+          const SizedBox(width: 12),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (context.isMuses)
-                  Tooltip(
-                    message: MaterialLocalizations.of(
-                      context,
-                    ).closeButtonTooltip,
-                    child: CupertinoButton(
-                      color: MusesTheme.controlFill(context),
-                      borderRadius: BorderRadius.circular(28),
-                      padding: const EdgeInsets.all(12),
-                      onPressed: onClose,
-                      child: Icon(
-                        CupertinoIcons.xmark,
-                        color: colorScheme.onSurface,
-                        size: 24,
-                      ),
-                    ),
-                  )
-                else
-                  ExpressiveIconButton(
-                    onPressed: onClose,
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).closeButtonTooltip,
-                    icon: const Icon(Icons.close),
-                    foregroundColor: colorScheme.onSecondaryContainer,
-                    backgroundColor: colorScheme.surfaceContainerHighest,
-                  ),
-                const SizedBox(width: 12),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.selectionSelected(selectedCount),
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      // The tap hint describes touch selection; desktop rows select
-                      // with the pointer and modifiers, and the toolbar stays short.
-                      if (!isDesktopPlatform)
-                        Text(
-                          allSelected
-                              ? allSelectedLabel ??
-                                    context.l10n.selectionAllSelected
-                              : tapToSelectLabel ??
-                                    context.l10n.downloadedAlbumTapToSelect,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colorScheme.onSurfaceVariant),
-                        ),
-                    ],
+                Text(
+                  context.l10n.selectionSelected(selectedCount),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: constraints.maxWidth * 0.4,
+                // The tap hint describes touch selection; desktop rows select
+                // with the pointer and modifiers, and the toolbar stays short.
+                Text(
+                  allSelected
+                      ? allSelectedLabel ?? context.l10n.selectionAllSelected
+                      : tapToSelectLabel ??
+                            context.l10n.downloadedAlbumTapToSelect,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
-                  child: context.isMuses
-                      ? CupertinoButton(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          onPressed: onToggleSelectAll,
-                          child: Text(
-                            allSelected
-                                ? context.l10n.actionDeselect
-                                : context.l10n.actionSelectAll,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: colorScheme.primary),
-                          ),
-                        )
-                      : ExpressiveButton(
-                          text: true,
-                          onPressed: onToggleSelectAll,
-                          icon: Icon(
-                            allSelected ? Icons.deselect : Icons.select_all,
-                            size: 20,
-                          ),
-                          style: TextButton.styleFrom(
-                            foregroundColor: colorScheme.primary,
-                          ),
-                          child: Text(
-                            allSelected
-                                ? context.l10n.actionDeselect
-                                : context.l10n.actionSelectAll,
-                          ),
-                        ),
                 ),
               ],
             ),
-          );
+          ),
+
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.4),
+            child: context.isMuses
+                ? CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    onPressed: onToggleSelectAll,
+                    child: Text(
+                      allSelected
+                          ? context.l10n.actionDeselect
+                          : context.l10n.actionSelectAll,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  )
+                : ExpressiveButton(
+                    text: true,
+                    onPressed: onToggleSelectAll,
+                    icon: Icon(
+                      allSelected ? Icons.deselect : Icons.select_all,
+                      size: 20,
+                    ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: colorScheme.primary,
+                    ),
+                    child: Text(
+                      allSelected
+                          ? context.l10n.actionDeselect
+                          : context.l10n.actionSelectAll,
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
     const floatingMargin = 12.0;
     Widget surface(Widget content) {
       if (context.isMuses) {
         final glass = MusesGlassPanel.overlay(
           child: MediaQuery.removePadding(
             context: context,
-            removeBottom: !isDesktopPlatform,
+            removeBottom: true,
             child: content,
           ),
         );
-        if (isDesktopPlatform) return glass;
+
         return Padding(
           padding: EdgeInsets.fromLTRB(
             floatingMargin,
@@ -479,14 +434,7 @@ class SelectionBottomBar extends StatelessWidget {
           child: content,
         ),
       );
-      if (isDesktopPlatform) {
-        // No navigation bar sits under a desktop page, so the toolbar
-        // floats on its own without the backdrop.
-        return Padding(
-          padding: const EdgeInsets.all(floatingMargin),
-          child: toolbar,
-        );
-      }
+
       // Expressive floating toolbar: detached from the screen edges and
       // fully rounded. The faded backdrop hides and blocks the navigation
       // bar underneath, so a tap beside the toolbar cannot switch tabs.
@@ -515,57 +463,18 @@ class SelectionBottomBar extends StatelessWidget {
       );
     }
 
-    if (!isDesktopPlatform) {
-      return _SelectionPanelDrag(
-        onClose: onClose,
-        header: header,
-        bottomPadding: bottomPadding,
-        floatingMargin: floatingMargin,
-        surfaceBuilder: surface,
-        children: children,
-      );
-    }
+    return _SelectionPanelDrag(
+      onClose: onClose,
+      header: header,
+      bottomPadding: bottomPadding,
+      floatingMargin: floatingMargin,
+      surfaceBuilder: surface,
+      children: children,
+    );
     // Desktop: a bounded toolbar over the page, clear of Muses's floating
     // player, rather than a sheet across the whole pane. There is no drag
     // handle, since pointer input has no gesture to tuck the actions away;
     // the close button ends the selection.
-    return Align(
-      alignment: Alignment.bottomCenter,
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: Padding(
-          padding: EdgeInsets.only(
-            bottom: context.isMuses ? desktopDetailBottomInset : 0,
-          ),
-          child: surface(
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    header,
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [const SizedBox(height: 12), ...children],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

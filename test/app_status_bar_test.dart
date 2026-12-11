@@ -10,7 +10,6 @@ import 'package:muses/screens/settings/appearance_settings_page.dart';
 import 'package:muses/services/app_status_bar.dart';
 import 'package:muses/theme/dynamic_color_wrapper.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -116,15 +115,5 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('app_settings'), contains('"hideStatusBar":true'));
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('a desktop window offers no status bar switch', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    await openAppearance(tester);
-
-    expect(find.text('Hide status bar', skipOffstage: false), findsNothing);
-    expect(find.text('Interface size', skipOffstage: false), findsOneWidget);
   });
 }

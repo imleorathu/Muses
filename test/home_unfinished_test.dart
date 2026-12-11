@@ -38,9 +38,7 @@ import 'package:muses/services/music_recognition_library.dart';
 import 'package:muses/services/weekly_releases.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/album_detail_header.dart';
-import 'package:muses/widgets/desktop/desktop_album_grid.dart';
 import 'package:muses/widgets/error_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -434,67 +432,6 @@ void main() {
       expect(row.width, lessThanOrEqualTo(720));
     });
   }
-
-  testWidgets('a Muses computer sets incomplete albums as the Library grid', (
-    tester,
-  ) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    final harness = _Harness(
-      muses: true,
-      incompleteAlbums: 1,
-      albums: [
-        const LibraryBrowseEntry(
-          source: 'downloaded',
-          key: 'album-key',
-          name: 'Gapped Album',
-          artist: 'Artist',
-          samplePath: '',
-          trackCount: 7,
-          completeness: AlbumCompleteness(
-            status: 'incomplete',
-            present: 7,
-            expected: 12,
-          ),
-        ),
-      ],
-    );
-    await _open(tester, harness, size: const Size(1400, 1600));
-    await tester.tap(find.text('1 album is missing songs'));
-    await _settle(tester);
-    expect(find.byType(DesktopAlbumTile), findsOneWidget);
-    expect(find.byType(ListTile), findsNothing);
-    expect(find.text('Artist · 7 of 12 songs'), findsOneWidget);
-    final cover = tester.getSize(
-      find.ancestor(
-        of: find.text('Gapped Album'),
-        matching: find.byType(DesktopAlbumTile),
-      ),
-    );
-    expect(cover.width, inInclusiveRange(195, 215));
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('a Muses computer says a failed incomplete albums page in a '
-      'gray line with Retry', (tester) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    final harness = _Harness(
-      muses: true,
-      incompleteAlbums: 1,
-      albumsFail: true,
-    );
-    await _open(tester, harness, size: const Size(1400, 1600));
-    await tester.tap(find.text('1 album is missing songs'));
-    await _settle(tester);
-    expect(find.byType(ErrorCard), findsNothing);
-    harness.albumsFail = false;
-    await tester.tap(find.text('Retry'));
-    await _settle(tester);
-    expect(find.text('No album is missing songs'), findsOneWidget);
-    expect(find.byType(EmptyState), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
 }
 
 Future<void> _settle(WidgetTester tester) async {

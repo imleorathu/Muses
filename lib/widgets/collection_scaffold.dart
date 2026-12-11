@@ -2,9 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show GlassBackdropGroup;
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
-import 'package:muses/widgets/desktop/detail_header.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/selection_bottom_bar.dart';
 
@@ -120,8 +118,6 @@ class _CollectionScaffoldState extends State<CollectionScaffold> {
                   height: widget.isSelectionMode
                       ? _selectionBarHeight
                       // Desktop pages scroll under the floating player.
-                      : isDesktopPlatform
-                      ? desktopDetailBottomInset
                       : 32,
                 ),
               ),

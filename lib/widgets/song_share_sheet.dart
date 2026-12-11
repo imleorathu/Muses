@@ -3,14 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/track.dart';
 import 'package:muses/providers/extension_provider.dart';
-import 'package:muses/theme/muses_icons.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/cross_extension_share_sheet.dart';
-import 'package:muses/widgets/desktop/desktop_plain_row.dart';
-import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// The text a song is shared as: its title, then its artist when it has one.
@@ -77,7 +72,6 @@ Future<void> showSongShare(
     title: context.l10n.trackMetadataShare,
     subtitle: text,
     builder: (sheetContext) {
-      final desktop = sheetContext.isMuses && isDesktopPlatform;
       void shareName(BuildContext rowContext) {
         final origin = shareOriginOf(rowContext);
         Navigator.pop(sheetContext);
@@ -102,19 +96,12 @@ Future<void> showSongShare(
       }
 
       final nameRow = Builder(
-        builder: (rowContext) => desktop
-            ? DesktopPlainRow(
-                key: const ValueKey('song-share-name'),
-                icon: musesIconFor(Icons.short_text_rounded),
-                title: rowContext.l10n.shareSongName,
-                onTap: () => shareName(rowContext),
-              )
-            : AppSheetOption(
-                key: const ValueKey('song-share-name'),
-                leading: const AppIcon(Icons.short_text_rounded),
-                title: Text(rowContext.l10n.shareSongName),
-                onTap: () => shareName(rowContext),
-              ),
+        builder: (rowContext) => AppSheetOption(
+          key: const ValueKey('song-share-name'),
+          leading: const AppIcon(Icons.short_text_rounded),
+          title: Text(rowContext.l10n.shareSongName),
+          onTap: () => shareName(rowContext),
+        ),
       );
       final linkRow = Consumer(
         builder: (rowContext, ref, _) {
@@ -133,19 +120,7 @@ Future<void> showSongShare(
               : album
               ? rowContext.l10n.shareAlbumLinkSubtitle
               : rowContext.l10n.shareSongLinkSubtitle;
-          if (desktop) {
-            return Opacity(
-              opacity: canLookUp ? 1 : 0.45,
-              child: DesktopPlainRow(
-                key: const ValueKey('song-share-link'),
-                icon: musesIconFor(Icons.link_rounded),
-                title: rowContext.l10n.shareSongLink,
-                subtitle: subtitle,
-                rule: false,
-                onTap: canLookUp ? shareLink : null,
-              ),
-            );
-          }
+
           return AppSheetOption(
             key: const ValueKey('song-share-link'),
             leading: const AppIcon(Icons.link_rounded),
@@ -156,28 +131,7 @@ Future<void> showSongShare(
           );
         },
       );
-      if (desktop) {
-        return Padding(
-          key: const ValueKey('song-share-desktop'),
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              nameRow,
-              linkRow,
-              DesktopSheetButtons(
-                children: [
-                  DesktopPushButton(
-                    label: sheetContext.l10n.dialogCancel,
-                    onPressed: () => Navigator.pop(sheetContext),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      }
+
       return Padding(
         padding: const EdgeInsets.only(bottom: 16),
         child: AppSheetOptions(children: [nameRow, linkRow]),

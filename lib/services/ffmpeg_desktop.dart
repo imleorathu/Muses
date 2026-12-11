@@ -230,7 +230,7 @@ class DesktopFFmpegRunner {
     final process = _processes[id];
     if (process == null) return;
     process.kill();
-    if (Platform.isWindows) return;
+
     unawaited(
       process.exitCode.timeout(
         killGrace,

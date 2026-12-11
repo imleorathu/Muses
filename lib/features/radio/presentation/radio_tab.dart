@@ -3,14 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/audiobooks/audiobook_widgets.dart';
 import 'package:muses/widgets/audiobooks/audiobooks_view.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/features/podcasts/presentation/widgets/podcasts_view.dart';
 import 'package:muses/widgets/profile_avatar.dart';
-import 'package:muses/features/radio/presentation/widgets/radio_tab_toolbar.dart';
 import 'package:muses/features/radio/presentation/widgets/radio_view.dart';
 
 /// The pages of the Radio tab, in the order its switcher lists them.
@@ -128,17 +126,7 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
         ];
     // A Muses computer's pages each lead with one toolbar: the switcher,
     // then the page's own buttons and search, as a Library section's.
-    if (muses && isDesktopPlatform) {
-      return Scaffold(
-        body: RadioTabScope(
-          labels: labels,
-          selected: controller.index,
-          onSelected: (index) =>
-              radioTabPage.value = RadioTabPage.values[index],
-          child: _DesktopPages(index: controller.index, pages: pages),
-        ),
-      );
-    }
+
     return Scaffold(
       // Stretch overscroll throws inside a NestedScrollView, as in Library.
       body: ScrollConfiguration(
@@ -149,9 +137,7 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
               title: l10n.navRadio,
               alignToContent: true,
               // The desktop sidebar's account row already opens the profile.
-              titleTrailing: muses && !isDesktopPlatform
-                  ? const HomeProfileButton()
-                  : null,
+              titleTrailing: muses ? const HomeProfileButton() : null,
             ),
             SliverToBoxAdapter(
               child: Padding(

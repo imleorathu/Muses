@@ -2,9 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/services/music_playback_deck.dart';
-import 'package:muses/services/playback_deck.dart';
 import 'package:muses/services/system_volume_service.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:volume_controller/volume_controller.dart';
 
 final usbVolumeProvider = StreamProvider.autoDispose<UsbVolumeState?>((ref) {
@@ -30,10 +28,6 @@ final systemVolumeWriterProvider = Provider<Future<void> Function(double)>((
   ref,
 ) {
   return (value) {
-    if (isDesktopPlatform) {
-      playbackOutputVolume.value = value.clamp(0, 1).toDouble();
-      return Future.value();
-    }
     if (usbHardwareVolume.value != null) return setUsbHardwareVolume(value);
     final volume = VolumeController.instance;
     volume.showSystemUI = false;

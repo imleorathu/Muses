@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muses/services/extension_storage_service.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -69,7 +68,6 @@ void main() {
   tearDown(() async {
     ExtensionStorageService.resetForTesting();
     debugDefaultTargetPlatformOverride = null;
-    debugDesktopPlatformOverride = null;
     messenger.setMockMethodCallHandler(paths, null);
     messenger.setMockMethodCallHandler(secure, null);
     await root.delete(recursive: true);
@@ -84,7 +82,6 @@ void main() {
 
   void linux() {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-    debugDesktopPlatformOverride = true;
   }
 
   File localKey() =>
@@ -406,23 +403,6 @@ void main() {
       }
     },
   );
-
-  test('desktop never moves folders out of the user Documents', () async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    final userFile = await seed('documents/extensions/notes.txt', [1, 2]);
-    final userData = await seed('documents/extension_data/a/b.json', [3]);
-    final storage = await ExtensionStorageService.prepare();
-    expect(await userFile.readAsBytes(), [1, 2]);
-    expect(await userData.readAsBytes(), [3]);
-    expect(await Directory(storage.extensionsDir).list().toList(), isEmpty);
-    expect(
-      await Directory(
-        storage.dataDir,
-      ).list().map((entry) => entry.uri.pathSegments.last).toList(),
-      ['.key_record'],
-    );
-  });
 
   test('a missing key no longer stops extensions from starting', () async {
     final file = await seed(

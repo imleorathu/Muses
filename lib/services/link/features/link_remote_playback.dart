@@ -1,13 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
-import 'package:muses/services/link/client/link_client_controller.dart';
 import 'package:muses/services/link/features/link_desktop_remote.dart';
 import 'package:muses/services/link/features/link_handoff.dart';
-import 'package:muses/services/link/features/link_ios_now_playing.dart';
 import 'package:muses/services/link/features/link_phone_features.dart';
 import 'package:muses/services/link/features/link_phone_options.dart';
 import 'package:muses/services/link/features/link_playback_preferences.dart';
@@ -223,34 +220,7 @@ final linkRemotePlaybackProvider = Provider<LinkRemotePlayback?>((ref) {
       await remote.refresh();
     }),
   );
-  if (Platform.isIOS) {
-    final nowPlaying = IosLinkNowPlaying(
-      remote: playback,
-      server: client.server,
-      client: client,
-      apiKey: () async =>
-          (await ref
-                  .read(linkLibraryBridgeProvider)
-                  .connection(client.server.connectionId))
-              ?.apiKey,
-      track: () => ref.read(linkDesktopRemoteProvider).player?.track,
-    )..start();
-    ref.listen(
-      linkClientControllerProvider.select((state) => state.activeServer),
-      (_, server) {
-        if (server != null) {
-          final origin = client is LinkPublicOriginClient
-              ? client as LinkPublicOriginClient
-              : null;
-          nowPlaying.updateServer(
-            client.server,
-            useSystemTrust: origin?.activeOriginUsesSystemTrust ?? false,
-          );
-        }
-      },
-    );
-    ref.onDispose(nowPlaying.dispose);
-  }
+
   ref.onDispose(playback.dispose);
   return playback;
 });

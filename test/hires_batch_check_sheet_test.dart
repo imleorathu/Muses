@@ -8,7 +8,6 @@ import 'package:muses/models/unified_library_item.dart';
 import 'package:muses/services/hires_check_service.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/desktop/desktop_plain_row.dart';
 import 'package:muses/widgets/hires_batch_check_sheet.dart';
@@ -299,8 +298,6 @@ void main() {
           ? 'a Muses computer lists the songs as plain rows'
           : 'a Muses phone keeps its sheet rows',
       (tester) async {
-        debugDesktopPlatformOverride = desktop;
-        addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = const Size(720, 1600);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);

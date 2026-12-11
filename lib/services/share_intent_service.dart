@@ -42,7 +42,7 @@ class ShareIntentService {
     if (_initialized) return;
     _initialized = true;
 
-    if (!Platform.isAndroid && !Platform.isIOS) {
+    if (!Platform.isAndroid) {
       _log.i('Share intent is not supported on this platform');
       return;
     }

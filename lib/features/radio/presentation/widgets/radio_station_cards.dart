@@ -6,7 +6,6 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/features/radio/application/radio_provider.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/cover_caption.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
@@ -200,23 +199,12 @@ class _PresetSkeleton extends StatelessWidget {
 
 /// The side of a station card in a shelf. A Muses computer takes the
 /// reference app's 204pt station tiles, 20 apart.
-double radioCardSize(BuildContext context) => isDesktopPlatform
-    ? (context.isMuses ? 204 : 168)
-    : (context.isMuses ? 160 : 128);
+double radioCardSize(BuildContext context) => (context.isMuses ? 160 : 128);
 
-double _cardGap(BuildContext context) => !context.isMuses
-    ? 12
-    : isDesktopPlatform
-    ? 20
-    : 16;
+double _cardGap(BuildContext context) => !context.isMuses ? 12 : 16;
 
-BorderRadius _cardRadius(BuildContext context) => BorderRadius.circular(
-  !context.isMuses
-      ? context.tokens.radiusCover
-      : isDesktopPlatform
-      ? 6
-      : 10,
-);
+BorderRadius _cardRadius(BuildContext context) =>
+    BorderRadius.circular(!context.isMuses ? context.tokens.radiusCover : 10);
 
 /// Stations side by side as cards. A null [stations] draws them loading.
 class RadioStationShelf extends StatelessWidget {
@@ -502,12 +490,10 @@ class _StationMenuRegion extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => isDesktopPlatform
-      ? DesktopContextMenuRegion(onContextMenu: menu, child: child)
-      : GestureDetector(
-          onSecondaryTapUp: (details) => menu(details.globalPosition),
-          child: child,
-        );
+  Widget build(BuildContext context) => GestureDetector(
+    onSecondaryTapUp: (details) => menu(details.globalPosition),
+    child: child,
+  );
 }
 
 class _CardSkeleton extends StatelessWidget {

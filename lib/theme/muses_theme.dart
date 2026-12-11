@@ -4,9 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muses/models/theme_settings.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/page_transitions.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/desktop/desktop_push_button.dart'
-    show DesktopPushButtonScope;
 import 'package:muses/widgets/muses_page_sheet.dart'
     show MusesPageSheetScope, musesPageSheetColor;
 import 'package:muses/widgets/settings_form.dart' show MusesSettingsForm;
@@ -171,7 +168,7 @@ class MusesTheme extends ThemeExtension<MusesTheme> {
   }) {
     final key = (
       defaultTargetPlatform,
-      isDesktopPlatform,
+      false,
       brightness,
       chromeSurface,
       accent,
@@ -285,23 +282,11 @@ class MusesTheme extends ThemeExtension<MusesTheme> {
     final dark = brightness == Brightness.dark;
     final accent = accentColor(selectedAccent, brightness);
     final foreground = dark ? Colors.white : Colors.black;
-    // Dark desktop windows use the reference app's graphite, not black, so
-    // grouped surfaces step lighter than the page instead of darker. Pure
-    // black keeps the phone's colors, as computers had before 5.5.
-    final desktopDark = dark && isDesktopPlatform && !pureBlack;
     // There, text and glyphs take the system label color, white at 85%
     // (221 on the page); the sidebar's rows stay fully white.
-    final label = desktopDark ? const Color(0xd9ffffff) : foreground;
-    final surface = desktopDark
-        ? const Color(0xff232323)
-        : dark
-        ? Colors.black
-        : Colors.white;
-    final grouped = desktopDark
-        ? const Color(0xff2c2c2c)
-        : dark
-        ? const Color(0xff1c1c1e)
-        : const Color(0xfff2f2f7);
+    final label = foreground;
+    final surface = dark ? Colors.black : Colors.white;
+    final grouped = dark ? const Color(0xff1c1c1e) : const Color(0xfff2f2f7);
     final secondary = dark ? const Color(0xff98989f) : const Color(0xff6c6c70);
     final scheme =
         ColorScheme.fromSeed(
@@ -325,14 +310,8 @@ class MusesTheme extends ThemeExtension<MusesTheme> {
           surfaceContainerLowest: surface,
           surfaceContainerLow: grouped,
           surfaceContainer: grouped,
-          surfaceContainerHigh: desktopDark
-              ? const Color(0xff363636)
-              : dark
-              ? const Color(0xff2c2c2e)
-              : grouped,
-          surfaceContainerHighest: desktopDark
-              ? const Color(0xff404040)
-              : dark
+          surfaceContainerHigh: dark ? const Color(0xff2c2c2e) : grouped,
+          surfaceContainerHighest: dark
               ? const Color(0xff3a3a3c)
               : const Color(0xffe5e5ea),
           onSurfaceVariant: secondary,
@@ -433,9 +412,7 @@ class MusesTheme extends ThemeExtension<MusesTheme> {
       pageTransitionsTheme: musesPageTransitionsTheme,
       // Desktop help tags wait for a deliberate hover, as the sidebar rows
       // already do, instead of flashing while the pointer passes.
-      tooltipTheme: isDesktopPlatform
-          ? const TooltipThemeData(waitDuration: Duration(milliseconds: 800))
-          : null,
+      tooltipTheme: null,
       appBarTheme: AppBarTheme(
         backgroundColor: surface,
         foregroundColor: accent,
@@ -596,7 +573,6 @@ class MusesSettingsTheme extends StatelessWidget {
   // Reusing the derived theme keeps rebuilds from notifying the whole page.
   static final _themes = Expando<ThemeData>();
   static final _sheetThemes = Expando<ThemeData>();
-  static final _desktopThemes = Expando<ThemeData>();
 
   /// Whether Settings draws as a computer's list here: each group a rounded
   /// gray box of rows parted by hairlines, in the desktop's type.
@@ -624,64 +600,12 @@ class MusesSettingsTheme extends StatelessWidget {
     );
   }
 
-  static ThemeData _desktopTheme(ThemeData theme) {
-    final text = theme.textTheme;
-    TextStyle? sized(TextStyle? style, double size, [FontWeight? weight]) =>
-        style?.copyWith(
-          fontSize: size,
-          fontWeight: weight,
-          letterSpacing: 0,
-          height: 1.25,
-        );
-    return theme.copyWith(
-      // Hairlines that read on a group box's gray as well as on the page.
-      colorScheme: theme.colorScheme.copyWith(
-        outlineVariant: theme.colorScheme.onSurface.withValues(alpha: 0.1),
-      ),
-      textTheme: text.copyWith(
-        titleLarge: sized(text.titleLarge, 17, FontWeight.w600),
-        titleMedium: sized(text.titleMedium, 15, FontWeight.w600),
-        titleSmall: sized(text.titleSmall, 13, FontWeight.w600),
-        bodyLarge: sized(text.bodyLarge, 15),
-        bodyMedium: sized(text.bodyMedium, 13),
-        bodySmall: sized(text.bodySmall, 13),
-        labelLarge: sized(text.labelLarge, 14),
-        labelMedium: sized(text.labelMedium, 12),
-      ),
-      extensions: [
-        for (final extension in theme.extensions.values)
-          if (extension is AppTokens)
-            extension.copyWith(
-              rowPaddingH: 14,
-              rowPaddingV: 10,
-              rowPaddingVCompact: 9,
-              rowMinHeight: 26,
-              rowChevronSize: 13,
-              minTouchTarget: 28,
-            )
-          else
-            extension,
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     // The desktop Settings form keeps the window's plain background.
     if (!context.isMuses || MusesSettingsForm.of(context)) return child;
     final theme = Theme.of(context);
-    if (isDesktopPlatform && MusesPageSheetScope.maybeOf(context) == null) {
-      // A page inside Settings is already in the list.
-      if (desktopList(context)) return child;
-      return Theme(
-        data: _desktopThemes[theme] ??= _desktopTheme(theme),
-        child: _DesktopSettingsScope(
-          outside: theme,
-          // The pages' own buttons become capsule push buttons.
-          child: DesktopPushButtonScope(child: child),
-        ),
-      );
-    }
+
     final dark = theme.brightness == Brightness.dark;
     // A page sheet sits one level up, so its groups take the next fill.
     final inSheet = MusesPageSheetScope.maybeOf(context) != null;

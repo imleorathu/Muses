@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/muses_queue_panel_row.dart';
 import 'package:muses/widgets/muses_squircle_border.dart';
 import 'package:muses/widgets/player_kinds/player_kind_state.dart';
@@ -128,10 +127,6 @@ class _MusesPlayerQueueState extends ConsumerState<MusesPlayerQueue> {
     final type = Theme.of(context).textTheme;
     final fg = widget.foreground;
     final panelLook = widget.panel;
-    // Content on a selected mode button, which is filled with [fg].
-    final onFg = ThemeData.estimateBrightnessForColor(fg) == Brightness.light
-        ? Colors.black
-        : Colors.white;
     final repeatLabel = switch (playback.repeat) {
       AudioServiceRepeatMode.one => context.l10n.nowPlayingRepeatOne,
       AudioServiceRepeatMode.none => context.l10n.nowPlayingRepeatOff,
@@ -163,112 +158,19 @@ class _MusesPlayerQueueState extends ConsumerState<MusesPlayerQueue> {
       ),
     );
 
-    // Desktop shuffle and repeat live in the player capsule, so the
-    // panel keeps only the two wide queue modes, drawn as their icons.
-    Widget desktopModeButton({
-      required IconData icon,
-      required String label,
-      required String stateLabel,
-      required bool selected,
-      required VoidCallback onPressed,
-    }) => Expanded(
-      child: Semantics(
-        selected: selected,
-        label: stateLabel,
-        excludeSemantics: true,
-        button: true,
-        child: FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: fg.withValues(alpha: selected ? 0.82 : 0.12),
-            // The panel dims an off mode's glyph and name.
-            foregroundColor: selected
-                ? onFg
-                : fg.withValues(alpha: panelLook ? 0.45 : 1),
-            minimumSize: Size(
-              0,
-              panelLook ? (widget.modeLabels ? 33 : 30) : 36,
-            ),
-            // The panel's buttons keep their 30pt over the compact density.
-            visualDensity: panelLook ? VisualDensity.standard : null,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            shape: const StadiumBorder(),
-            textStyle: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(fontSize: 12),
-          ),
-          onPressed: onPressed,
-          child: widget.modeLabels
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 16),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                )
-              : Icon(icon, semanticLabel: label, size: 20),
-        ),
-      ),
-    );
-
     final list = CustomScrollView(
       key: const PageStorageKey('muses-player-queue'),
       slivers: [
         SliverPadding(
           // The panel insets its rows itself, so its hairline runs edge to
           // edge.
-          padding: EdgeInsets.symmetric(
-            horizontal: panelLook
-                ? 0
-                : isDesktopPlatform
-                ? 16
-                : 28,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: panelLook ? 0 : 28),
           sliver: SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Shuffle, repeat, autoplay and AutoMix are for songs.
-                if (songs && isDesktopPlatform)
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: panelLook ? 10 : 0,
-                    ),
-                    child: Row(
-                      children: [
-                        desktopModeButton(
-                          icon: CupertinoIcons.infinite,
-                          label: context.l10n.queueAutoplay,
-                          stateLabel: autoplay
-                              ? context.l10n.autoplayOn
-                              : context.l10n.autoplayOff,
-                          selected: autoplay,
-                          onPressed: () => ref
-                              .read(settingsProvider.notifier)
-                              .setAutoplay(!autoplay),
-                        ),
-                        SizedBox(width: panelLook ? 8 : 12),
-                        desktopModeButton(
-                          icon: CupertinoIcons.arrow_merge,
-                          label: context.l10n.queueAutoMix,
-                          stateLabel: autoMix
-                              ? context.l10n.autoMixOn
-                              : context.l10n.autoMixOff,
-                          selected: autoMix,
-                          onPressed: () => ref
-                              .read(settingsProvider.notifier)
-                              .setAutoMix(!autoMix),
-                        ),
-                      ],
-                    ),
-                  )
-                else if (songs)
+                if (songs)
                   Row(
                     children: [
                       modeButton(

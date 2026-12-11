@@ -9,7 +9,6 @@ import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/services/lyrics_translation.dart';
 import 'package:muses/services/lyrics_translation_alignment.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/lyrics_parser.dart';
 import 'package:muses/widgets/player_lyrics.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -108,8 +107,6 @@ void main() {
       for (final aiRomaji in [false, true]) {
         testWidgets('translation and pronunciation share pause/seek clock '
             '(desktop=$desktop, muses=$muses, ai=$aiRomaji)', (tester) async {
-          debugDesktopPlatformOverride = desktop;
-          addTearDown(() => debugDesktopPlatformOverride = null);
           tester.view.physicalSize = Size(desktop ? 1200 : 390, 800);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.resetPhysicalSize);

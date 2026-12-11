@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/unified_library_item.dart';
 import 'package:muses/providers/music_player_provider.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/hires_batch_check_sheet.dart';
 import 'package:muses/widgets/link/link_actions.dart';
@@ -119,10 +118,7 @@ class LibrarySelectionPlaybackActions extends ConsumerWidget {
           runSpacing: 8,
           children: [
             for (final action in actions)
-              if (isDesktopPlatform)
-                action
-              else
-                SizedBox(width: (constraints.maxWidth - 8) / 2, child: action),
+              SizedBox(width: (constraints.maxWidth - 8) / 2, child: action),
           ],
         ),
       ),

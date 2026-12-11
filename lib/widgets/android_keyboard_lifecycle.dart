@@ -36,9 +36,7 @@ class _AndroidKeyboardLifecycleState extends State<AndroidKeyboardLifecycle>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (kIsWeb ||
-        defaultTargetPlatform != TargetPlatform.android ||
-        isAndroidTv) {
+    if (defaultTargetPlatform != TargetPlatform.android || isAndroidTv) {
       return;
     }
     if (state == AppLifecycleState.resumed) {

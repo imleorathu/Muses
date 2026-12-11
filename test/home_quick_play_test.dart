@@ -27,7 +27,6 @@ import 'package:muses/services/playable_media.dart';
 import 'package:muses/services/weekly_releases.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -135,10 +134,7 @@ Future<void> _open(
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  if (desktop) {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-  }
+  if (desktop) {}
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

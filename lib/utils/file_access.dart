@@ -3,13 +3,9 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:muses/services/network_storage_service.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/source_deletion_events.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/utils/ios_container_paths.dart';
 import 'package:muses/utils/mime_utils.dart';
 
 /// Returns whether [path] is an absolute local filesystem path (POSIX `/...`
@@ -52,30 +48,10 @@ final _iosContainerRootPattern = RegExp(
   r'^(/private)?/var/mobile/Containers/Data/Application/[A-F0-9\-]+/?$',
   caseSensitive: false,
 );
-final _iosContainerPathWithoutLeadingSlashPattern = RegExp(
-  r'^(private/)?var/mobile/Containers/Data/Application/[A-F0-9\-]+/.+',
-  caseSensitive: false,
-);
-final _iosLegacyRelativeDocumentsPattern = RegExp(
-  r'^Data/Application/[A-F0-9\-]+/Documents(?:/(.*))?$',
-  caseSensitive: false,
-);
 final _iosNestedLegacyDocumentsPattern = RegExp(
   r'/Documents/Data/Application/[A-F0-9\-]+/Documents(?:/(.*))?$',
   caseSensitive: false,
 );
-
-String _normalizeRecoveredIosSuffix(String suffix) {
-  final trimmed = suffix.trim();
-  if (trimmed.isEmpty) return '';
-  return trimmed.startsWith('/') ? trimmed.substring(1) : trimmed;
-}
-
-String _joinRecoveredIosPath(String documentsPath, String suffix) {
-  final normalizedSuffix = _normalizeRecoveredIosSuffix(suffix);
-  if (normalizedSuffix.isEmpty) return documentsPath;
-  return '$documentsPath/$normalizedSuffix';
-}
 
 /// Checks if a path is a valid writable directory on iOS.
 /// Returns false if:
@@ -83,36 +59,6 @@ String _joinRecoveredIosPath(String documentsPath, String suffix) {
 /// - The path is an iCloud Drive path (not accessible by the backend)
 /// - The path is outside the app sandbox
 bool isValidIosWritablePath(String path) {
-  if (!Platform.isIOS) return true;
-  if (path.isEmpty) return false;
-  if (!path.startsWith('/')) return false;
-
-  if (_iosContainerRootPattern.hasMatch(path)) {
-    return false;
-  }
-
-  if (path.contains('Mobile Documents') ||
-      path.contains('CloudDocs') ||
-      path.contains('com~apple~CloudDocs')) {
-    return false;
-  }
-
-  if (_iosNestedLegacyDocumentsPattern.hasMatch(path)) {
-    return false;
-  }
-
-  final containerPattern = RegExp(
-    r'/var/mobile/Containers/Data/Application/[A-F0-9\-]+',
-    caseSensitive: false,
-  );
-  final match = containerPattern.firstMatch(path);
-  if (match != null) {
-    final remainingPath = path.substring(match.end);
-    if (remainingPath.isEmpty || remainingPath == '/') {
-      return false;
-    }
-  }
-
   return true;
 }
 
@@ -122,61 +68,7 @@ Future<String> validateOrFixIosPath(
   String path, {
   String subfolder = 'Muses',
 }) async {
-  if (!Platform.isIOS) return path;
-
-  final docDir = await getApplicationDocumentsDirectory();
-  final trimmed = rebaseIosSandboxPath(path.trim(), docDir.path);
-
-  final nestedLegacyMatch = _iosNestedLegacyDocumentsPattern.firstMatch(
-    trimmed,
-  );
-  if (nestedLegacyMatch != null) {
-    return _joinRecoveredIosPath(docDir.path, nestedLegacyMatch.group(1) ?? '');
-  }
-
-  if (isValidIosWritablePath(trimmed)) {
-    return trimmed;
-  }
-
-  final candidates = <String>[];
-
-  if (trimmed.isNotEmpty) {
-    candidates.add(trimmed);
-  }
-
-  if (_iosContainerPathWithoutLeadingSlashPattern.hasMatch(trimmed)) {
-    candidates.add('/$trimmed');
-  }
-
-  final legacyRelativeMatch = _iosLegacyRelativeDocumentsPattern.firstMatch(
-    trimmed,
-  );
-  if (legacyRelativeMatch != null) {
-    candidates.add(
-      _joinRecoveredIosPath(docDir.path, legacyRelativeMatch.group(1) ?? ''),
-    );
-  }
-
-  if (!trimmed.startsWith('/')) {
-    final documentsMarker = 'Documents/';
-    final index = trimmed.indexOf(documentsMarker);
-    if (index >= 0) {
-      final suffix = trimmed.substring(index + documentsMarker.length).trim();
-      candidates.add(_joinRecoveredIosPath(docDir.path, suffix));
-    }
-  }
-
-  for (final candidate in candidates) {
-    if (isValidIosWritablePath(candidate)) {
-      return candidate;
-    }
-  }
-
-  final musicDir = Directory('${docDir.path}/$subfolder');
-  if (!await musicDir.exists()) {
-    await musicDir.create(recursive: true);
-  }
-  return musicDir.path;
+  return path;
 }
 
 class IosPathValidationResult {
@@ -318,7 +210,7 @@ Future<bool> fileExists(String? path) async {
   if (isContentUri(realPath)) {
     // A phone's content URI can arrive with synced statistics; a computer has
     // no way to open one.
-    if (isDesktopPlatform) return false;
+
     return PlatformBridge.safExists(realPath);
   }
   return File(realPath).exists();
@@ -370,7 +262,7 @@ Future<bool?> storedFileState(String? path) async {
   final realPath = stripCueTrackSuffix(path);
   if (isContentUri(realPath)) {
     // A computer cannot open a phone's content URI; see [fileExists].
-    if (isDesktopPlatform) return false;
+
     try {
       return await PlatformBridge.safExists(realPath);
     } catch (_) {
@@ -393,7 +285,7 @@ Future<bool?> _localFileState(String path) async {
     return true;
   } on FileSystemException catch (error) {
     final code = error.osError?.errorCode;
-    final absent = code == 2 || code == (Platform.isWindows ? 3 : 20);
+    final absent = code == 2 || code == (20);
     if (!absent) return null;
     return await _storageAvailableFor(path) ? false : null;
   } catch (_) {
@@ -474,8 +366,7 @@ bool isSharedTopFolder(String directory, {p.Context? context, String? home}) {
       path.equals(path.dirname(normalized), normalizedHome);
 }
 
-String? _homeFolder() =>
-    Platform.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'];
+String? _homeFolder() => Platform.environment['HOME'];
 
 /// Deletes [path] and reports whether the file is confirmed absent afterward.
 ///
@@ -548,7 +439,7 @@ Future<FileAccessStat?> fileStat(String? path) async {
       return FileAccessStat(size: await File(realPath).length());
     } on FileSystemException catch (error) {
       final code = error.osError?.errorCode;
-      if (code == 2 || code == (Platform.isWindows ? 3 : 20)) return null;
+      if (code == 2 || code == (20)) return null;
       rethrow;
     }
   }
@@ -565,28 +456,17 @@ Future<void> openFile(String path, {NetworkStorageService? storage}) async {
       : path;
   final uri = Uri.tryParse(realPath);
   if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
-    if (!isDesktopPlatform && !Platform.isIOS) {
-      await PlatformBridge.openContentUri(
-        realPath,
-        mimeType: audioMimeTypeForPath(uri.path),
-      );
-    } else if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      throw Exception('No application can open this audio stream');
-    }
+    await PlatformBridge.openContentUri(
+      realPath,
+      mimeType: audioMimeTypeForPath(uri.path),
+    );
     return;
   }
   if (isContentUri(realPath)) {
     await PlatformBridge.openContentUri(realPath, mimeType: '');
     return;
   }
-  if (isDesktopPlatform) {
-    // open_filex has no desktop implementation; the OS opens file URIs with
-    // the user's default application.
-    if (!await launchUrl(Uri.file(realPath))) {
-      throw Exception('No application can open $realPath');
-    }
-    return;
-  }
+
   final mimeType = audioMimeTypeForPath(realPath);
   final result = await OpenFilex.open(realPath, type: mimeType);
   if (result.type != ResultType.done) {

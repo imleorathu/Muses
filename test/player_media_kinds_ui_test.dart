@@ -10,20 +10,15 @@ import 'package:muses/providers/runtime_profile_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/playback_seek_preview.dart';
-import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
-    show DesktopSheetChoiceRow;
 import 'package:muses/widgets/mini_player.dart';
 import 'package:muses/widgets/muses_player_actions_sheet.dart';
 import 'package:muses/widgets/playback_seek_slider.dart';
 import 'package:muses/widgets/playback_tempo_sheet.dart';
-import 'package:muses/widgets/player_kinds/player_chapters_sheet.dart';
 import 'package:muses/widgets/player_kinds/player_kind_state.dart';
 import 'package:muses/widgets/player_kinds/player_kind_widgets.dart';
 import 'package:muses/widgets/player_kinds/player_sleep_timer.dart';
 import 'package:muses/widgets/player_playback_controls.dart';
-import 'package:muses/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/tooltip_finder.dart';
@@ -385,40 +380,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(player.calls, ['chapter:2']);
       expect(find.text(l10n.playerChapters), findsNothing);
-    });
-
-    testWidgets('$style: a computer lists chapters as small rows only in '
-        'Muses', (tester) async {
-      debugDesktopPlatformOverride = true;
-      addTearDown(() => debugDesktopPlatformOverride = null);
-      final player = _Player();
-      await _pump(
-        tester,
-        muses: muses,
-        item: _episode,
-        player: player,
-        chapters: _chapters,
-        child: const PlayerChaptersList(),
-      );
-      final rows = find.byType(DesktopSheetChoiceRow);
-      if (!muses) {
-        expect(rows, findsNothing);
-        expect(find.byType(SettingsItem), findsNWidgets(_chapters.length));
-        return;
-      }
-      expect(find.byType(SettingsItem), findsNothing);
-      expect(rows, findsNWidgets(_chapters.length));
-      expect(tester.getSize(rows.first).height, DesktopSheetChoiceRow.height);
-      // At 1:30 the second chapter plays and carries the check.
-      expect(
-        tester.widgetList<DesktopSheetChoiceRow>(rows).map((r) => r.selected),
-        [false, true, false],
-      );
-      expect(find.text('2:00'), findsOneWidget);
-      await tester.tap(find.text('Opening'));
-      await tester.pump();
-      expect(player.calls, ['chapter:0']);
-      expect(tester.takeException(), isNull);
     });
 
     testWidgets('$style: the speed sheet keeps a show its own speed', (

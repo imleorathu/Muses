@@ -5,9 +5,7 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/services/link/link_transfers.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/cached_cover_image.dart';
-import 'package:muses/widgets/desktop/desktop_download_row.dart';
 import 'package:muses/widgets/error_card.dart' show EmptyState;
 import 'package:muses/widgets/link/link_transfer_tile.dart';
 import 'package:muses/widgets/link/link_transfers_view.dart';
@@ -531,92 +529,5 @@ void main() {
     expect(find.byType(LinkTransfersPage), findsOneWidget);
     expect(find.byKey(const ValueKey('app-sheet-dialog')), findsNothing);
     expect(find.text('Sending 12 songs to Studio'), findsOneWidget);
-  });
-
-  group('desktop', () {
-    setUp(() => debugDesktopPlatformOverride = true);
-    tearDown(() => debugDesktopPlatformOverride = null);
-
-    for (final muses in [false, true]) {
-      final style = muses ? 'Muses' : 'Material';
-
-      testWidgets('$style: opens the list in a dialog', (tester) async {
-        final container = await _pump(
-          tester,
-          muses: muses,
-          transfers: _all,
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                onPressed: () => showLinkTransfers(context),
-                child: const Text('open'),
-              ),
-            ),
-          ),
-        );
-        await tester.tap(find.text('open'));
-        await _settle(tester);
-        final dialog = find.byKey(const ValueKey('app-sheet-dialog'));
-        expect(dialog, findsOneWidget);
-        expect(find.byType(LinkTransfersDialog), findsOneWidget);
-        // The list size class.
-        expect(tester.getSize(find.byType(LinkTransfersDialog)).width, 560);
-        expect(
-          find.descendant(
-            of: dialog,
-            matching: find.text(_l10n.linkTransfersTitle),
-          ),
-          findsOneWidget,
-        );
-        expect(find.text('Sending 12 songs to Studio'), findsOneWidget);
-        if (muses) {
-          // Downloads rows on the panel: no group fill, a 3 pt bar and
-          // small gray glyph buttons.
-          expect(find.byType(DecoratedSliver), findsNothing);
-          expect(find.byType(LinkTransferGlyph), findsNothing);
-          expect(find.byType(DesktopDownloadBar), findsNWidgets(2));
-          expect(
-            tester.getSize(find.byType(DesktopDownloadBar).first).height,
-            DesktopDownloadLayout.barHeight,
-          );
-          expect(
-            find.byWidgetPredicate(
-              (w) =>
-                  w is DesktopDownloadGlyphButton &&
-                  w.key == const ValueKey('link-transfer-stop'),
-            ),
-            findsNWidgets(2),
-          );
-          final title = tester.widget<Text>(
-            find.text('Sending 12 songs to Studio'),
-          );
-          expect(title.style?.fontSize, 13);
-          expect(
-            tester.widget<Text>(find.text('Connection lost')).style?.fontSize,
-            11,
-          );
-          expect(
-            tester.getSize(_tile('12 songs to Studio')).height,
-            DesktopDownloadLayout.rowHeight,
-          );
-        } else {
-          expect(find.byType(DesktopDownloadBar), findsNothing);
-        }
-
-        await tester.tap(find.text('Sending 12 songs to Studio'));
-        await _settle(tester);
-        expect(find.text('Artist · Copying · 45%'), findsOneWidget);
-
-        await tester.tap(find.byKey(const ValueKey('link-transfers-clear')));
-        await _settle(tester);
-        expect(container.read(linkTransfersProvider), hasLength(2));
-        expect(find.text(_l10n.linkTransfersFinished), findsNothing);
-        expect(
-          find.byKey(const ValueKey('link-transfers-clear')),
-          findsNothing,
-        );
-        expect(tester.takeException(), isNull);
-      });
-    }
   });
 }

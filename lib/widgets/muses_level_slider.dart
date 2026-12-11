@@ -2,7 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:muses/utils/android_tv.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// An iOS-style slider: a thin rounded track and a white shadowed knob.
 ///
@@ -66,7 +65,7 @@ class MusesLevelSlider extends StatelessWidget {
     final track = CupertinoColors.systemFill.resolveFrom(context);
     final increment = step ?? (max - min) / 100;
     final rtl = !vertical && Directionality.of(context) == TextDirection.rtl;
-    final keyboardFocusable = isAndroidTv || isDesktopPlatform;
+    final keyboardFocusable = isAndroidTv;
     String format(double v) =>
         semanticFormatterCallback?.call(v) ?? v.toStringAsFixed(1);
     return Semantics(

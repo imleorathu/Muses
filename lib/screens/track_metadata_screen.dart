@@ -66,8 +66,7 @@ import 'package:muses/utils/audio_conversion_utils.dart';
 import 'package:muses/utils/audio_format_utils.dart';
 import 'package:muses/utils/artist_utils.dart';
 import 'package:muses/utils/cover_art_utils.dart';
-import 'package:muses/utils/desktop_folders.dart';
-import 'package:muses/utils/desktop_platform.dart';
+import 'package:muses/utils/directory_picker.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/utils/lyrics_metadata_helper.dart';
 import 'package:muses/utils/mime_utils.dart';
@@ -93,15 +92,8 @@ import 'package:muses/widgets/album_detail_header.dart'
         HeaderFilledButton;
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/desktop/desktop_info_section.dart';
-import 'package:muses/widgets/desktop/desktop_page_controls.dart'
-    show DesktopHairline;
-import 'package:muses/widgets/desktop/desktop_push_button.dart';
-import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
-    show DesktopSheetButtons;
 import 'package:muses/widgets/desktop/track_table.dart' show TrackTableLayout;
 import 'package:muses/widgets/settings_form.dart' show SettingsFormPushButton;
-import 'package:muses/utils/reveal_in_file_manager.dart';
-import 'package:muses/widgets/desktop/reveal_action.dart';
 import 'package:muses/widgets/desktop/detail_header.dart'
     show desktopDetailBottomInset, desktopDetailSubtitleStyle;
 import 'package:muses/widgets/error_card.dart';

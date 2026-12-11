@@ -18,7 +18,6 @@ import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/playback_equalizer.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/int_utils.dart';
 import 'package:muses/utils/string_utils.dart';
 import 'package:muses/utils/usb_output_status_label.dart';
@@ -354,7 +353,7 @@ double _groupInset(BuildContext context) =>
 
 /// Muses on a computer lists the facts as a small info panel: bold 13 pt
 /// headings, 13 pt rows with gray values and hairlines, no filled groups.
-bool _desktop(BuildContext context) => context.isMuses && isDesktopPlatform;
+bool _desktop(BuildContext context) => false;
 
 /// A section's header, on the row text of the group under it.
 class _SectionHeader extends StatelessWidget {

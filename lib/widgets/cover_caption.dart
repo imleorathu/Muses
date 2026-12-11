@@ -1,11 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// Whether the lines under a shelf cover take the reference app's desktop
 /// measure: 12pt lines whose capitals start 10.25pt under the cover.
-bool _desktopCaption(BuildContext context) =>
-    context.isMuses && isDesktopPlatform;
+bool _desktopCaption(BuildContext context) => false;
 
 /// The space between a shelf cover and the first line under it.
 double coverCaptionGap(BuildContext context) =>

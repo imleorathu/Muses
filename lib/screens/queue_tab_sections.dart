@@ -222,37 +222,7 @@ extension _QueueTabSections on _QueueTabState {
   /// The sort modes as a checked menu below the sort button, on desktop.
   /// [anchor] is the button when [context] is not.
   bool _showSortMenu(BuildContext context, {BuildContext? anchor}) {
-    final position = isDesktopPlatform
-        ? contextMenuPositionBelow(anchor ?? context)
-        : null;
-    if (position == null) return false;
-    showContextMenu(
-      context,
-      position: position,
-      groups: [
-        [
-          for (final mode in _availableLibrarySortModes)
-            ContextMenuAction(
-              icon: switch (mode) {
-                'a-z' || 'z-a' => Icons.sort_by_alpha,
-                'artist-asc' || 'artist-desc' => Icons.person_outline,
-                'album-asc' || 'album-desc' => Icons.album_outlined,
-                'year-asc' ||
-                'year-desc' ||
-                'release-newest' ||
-                'release-oldest' => Icons.event_outlined,
-                'genre-asc' || 'genre-desc' => Icons.category_outlined,
-                'size-desc' || 'size-asc' => Icons.storage_outlined,
-                _ => Icons.schedule,
-              },
-              label: _sortLabel(context, mode),
-              checked: mode == _sortMode,
-              onSelected: () => _setSortMode(mode),
-            ),
-        ],
-      ],
-    );
-    return true;
+    return false;
   }
 
   /// Sort, filter and, given a [viewMode], the list/grid switch of a Library
@@ -337,9 +307,7 @@ extension _QueueTabSections on _QueueTabState {
       final edge = 16 + wideListInset(context);
       return Padding(
         padding: EdgeInsets.fromLTRB(edge, 8, edge, 0),
-        child: isDesktopPlatform
-            ? Align(alignment: AlignmentDirectional.centerStart, child: button)
-            : SizedBox(width: double.infinity, child: button),
+        child: SizedBox(width: double.infinity, child: button),
       );
     }
     return AppIconButton(

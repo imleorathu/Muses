@@ -18,7 +18,6 @@ import 'package:muses/screens/library_mix_screen.dart';
 import 'package:muses/services/library_mixes.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/decorative_phase.dart';
 import 'package:muses/widgets/desktop/track_table.dart';
 import 'package:muses/widgets/library_mix_cover.dart';
@@ -90,8 +89,6 @@ void main() {
     for (final muses in [false, true]) {
       testWidgets('Home lists the mixes and opens one '
           '(desktop: $desktop, Muses: $muses)', (tester) async {
-        debugDesktopPlatformOverride = desktop;
-        addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = desktop
             ? const Size(1280, 800)
             : const Size(430, 932);
@@ -141,8 +138,6 @@ void main() {
 
   testWidgets('the Muses Top Picks keep their banners when Home hides and '
       'shows again', (tester) async {
-    debugDesktopPlatformOverride = false;
-    addTearDown(() => debugDesktopPlatformOverride = null);
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -169,8 +164,6 @@ void main() {
   for (final muses in [false, true]) {
     testWidgets('a long press on a phone row selects songs for the Library '
         'actions (Muses: $muses)', (tester) async {
-      debugDesktopPlatformOverride = false;
-      addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = const Size(430, 932);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -222,8 +215,6 @@ void main() {
   for (final muses in [false, true]) {
     testWidgets('a station shows three artists in circles, its name and '
         '"Radio Station", and opens as a mix (Muses: $muses)', (tester) async {
-      debugDesktopPlatformOverride = false;
-      addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -285,8 +276,6 @@ void main() {
     testWidgets('an emptied mix says so without Play (Muses: $muses)', (
       tester,
     ) async {
-      debugDesktopPlatformOverride = false;
-      addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = const Size(430, 932);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -306,8 +295,6 @@ void main() {
     testWidgets('Play on a mix without files says so (Muses: $muses)', (
       tester,
     ) async {
-      debugDesktopPlatformOverride = false;
-      addTearDown(() => debugDesktopPlatformOverride = null);
       tester.view.physicalSize = const Size(430, 932);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

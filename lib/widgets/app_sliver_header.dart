@@ -15,7 +15,6 @@ import 'package:muses/widgets/muses_page_sheet.dart';
 import 'package:muses/widgets/settings_form.dart';
 import 'package:muses/utils/adaptive_layout.dart';
 import 'package:muses/utils/app_bar_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// The fade a Muses phone tab root lays over the status bar's band.
 const statusBarFadeKey = ValueKey('app-sliver-header-status-bar-fade');
@@ -110,10 +109,6 @@ class AppSliverHeader extends StatelessWidget {
 
   /// Air between the Settings tab band and its form, as measured.
   static const double _formTopGap = 20;
-
-  /// How much higher a Muses desktop tab root sets its large title, to sit
-  /// where the reference app's does.
-  static const double _musesDesktopRootLift = 11.5;
 
   static final _titleLineHeightCache = <Object, double>{};
 
@@ -288,23 +283,7 @@ class AppSliverHeader extends StatelessWidget {
       );
     }
     // Muses desktop pages take a 52pt toolbar with a small title.
-    if (_showLeading && context.isMuses && isDesktopPlatform) {
-      return _MusesDesktopToolbar(
-        title: title,
-        actions: actions,
-        band: desktopBand,
-        leading: showLeading
-            ? leading ??
-                  MusesToolbarDisc(
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                    icon: Icons.arrow_back,
-                    onPressed: onBack ?? () => Navigator.pop(context),
-                  )
-            : null,
-      );
-    }
+
     // Short landscape windows give the large title less headroom so content
     // starts higher. Portrait phones, even small ones, keep the full header.
     final screenSize = MediaQuery.sizeOf(context);
@@ -319,20 +298,13 @@ class AppSliverHeader extends StatelessWidget {
       fontSize: tokens.headerExpandedTitleSize,
       fontWeight: FontWeight.bold,
       // A Muses computer spaces the title as the reference app's (+0.4pt).
-      letterSpacing: !context.isMuses
-          ? null
-          : isDesktopPlatform
-          ? 0.4
-          : -0.7,
+      letterSpacing: !context.isMuses ? null : -0.7,
       color: colorScheme.onSurface,
     );
     // A Muses tab root on a phone has nothing in its toolbar row, so the
     // large title starts right under the status bar, as on iOS.
     final titleLed =
-        context.isMuses &&
-        !isDesktopPlatform &&
-        !_showLeading &&
-        (actions?.isEmpty ?? true);
+        context.isMuses && !_showLeading && (actions?.isEmpty ?? true);
     late final lineHeight = _titleLineHeight(
       context,
       title,
@@ -344,34 +316,16 @@ class AppSliverHeader extends StatelessWidget {
         ? math.max(kToolbarHeight, _tabRootTopGap + lineHeight + tokens.gapLg)
         : showLeading
         ? math.max(shortened, AppTokens.standard.headerExpandedHeight)
-        : context.isMuses && isDesktopPlatform
-        ? shortened - _musesDesktopRootLift
         : shortened;
-    // A Muses computer's tab root keeps no bar either: its title leaves
-    // with the page, as on the reference app's Home and Radio.
-    final desktopRoot =
-        context.isMuses &&
-        isDesktopPlatform &&
-        !_showLeading &&
-        (actions?.isEmpty ?? true);
-    // Only its own toolbar row stays, when it has one.
-    final toolbar = desktopRoot ? desktopToolbar : null;
-    final toolbarExtent = toolbar == null ? 0.0 : _MusesDesktopToolbar.height;
-    final maxHeight = toolbar == null
-        ? expandedHeight + (titleLed ? 0 : topPadding)
-        : math.max(
-            expandedHeight + topPadding,
-            toolbarExtent + lineHeight + tokens.gapLg,
-          );
+    final toolbarExtent = 0.0;
+    final maxHeight = expandedHeight + (titleLed ? 0 : topPadding);
     // That title is part of its page: it keeps its size and leaves with the
     // page, and only the status bar's band stays.
-    final scrollsAway =
-        (titleLed || desktopRoot) &&
-        (toolbar != null || !isShortWindow(screenSize));
+    final scrollsAway = (titleLed) && (!isShortWindow(screenSize));
     final edgeInset = detailHeaderEdgeInset(context);
     // A Muses phone's page controls float on glass with plain glyphs, as
     // the system's toolbar buttons do.
-    final barGlass = _showLeading && context.isMuses && !isDesktopPlatform;
+    final barGlass = _showLeading && context.isMuses;
     final contentOffset = alignToContent
         ? contentInset ?? wideListInset(context)
         : 0.0;
@@ -446,20 +400,7 @@ class AppSliverHeader extends StatelessWidget {
             ? _statusIconsOver(colorScheme.surface)
             : null,
         automaticallyImplyLeading: false,
-        flexibleSpace: toolbar != null
-            ? Stack(
-                children: [
-                  Positioned.fill(child: heading),
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: toolbarExtent,
-                    child: toolbar,
-                  ),
-                ],
-              )
-            : !seeThrough
+        flexibleSpace: !seeThrough
             ? heading
             : Stack(
                 children: [
@@ -681,113 +622,6 @@ class SidebarRootPage extends InheritedWidget {
 
   @override
   bool updateShouldNotify(SidebarRootPage oldWidget) => false;
-}
-
-/// The Muses desktop page toolbar, as in the reference app: a pinned 52pt
-/// row, optionally on a band a step lighter than the page with a hairline
-/// under it, a 13pt secondary title and round glass buttons.
-class _MusesDesktopToolbar extends StatelessWidget {
-  const _MusesDesktopToolbar({
-    required this.title,
-    required this.actions,
-    required this.leading,
-    required this.band,
-  });
-
-  static const double height = 52;
-
-  final String title;
-  final List<Widget>? actions;
-  final Widget? leading;
-  final bool band;
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-    valueListenable: desktopWindowActive,
-    builder: (context, active, _) => _build(context, active),
-  );
-
-  Widget _build(BuildContext context, bool active) {
-    final colorScheme = Theme.of(context).colorScheme;
-    // The reference app's toolbar buttons show no tooltip. A hover delay
-    // that never ends hides them and, unlike TooltipVisibility, keeps their
-    // labels for screen readers.
-    return TooltipTheme(
-      data: TooltipTheme.of(
-        context,
-      ).copyWith(waitDuration: const Duration(days: 1)),
-      child: _bar(context, colorScheme, active),
-    );
-  }
-
-  Widget _bar(BuildContext context, ColorScheme colorScheme, bool active) {
-    return SliverAppBar(
-      pinned: true,
-      toolbarHeight: height,
-      backgroundColor: band
-          ? Color.alphaBlend(
-              colorScheme.onSurface.withValues(alpha: 0.035),
-              colorScheme.surface,
-            )
-          : colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      elevation: 0,
-      automaticallyImplyLeading: false,
-      shape: band
-          ? Border(
-              bottom: BorderSide(
-                color: colorScheme.onSurface.withValues(alpha: 0.07),
-                width: 0.5,
-              ),
-            )
-          : null,
-      leadingWidth: leading == null ? 0 : 8 + MusesToolbarDisc.size + 4,
-      leading: leading == null
-          ? null
-          : Padding(
-              padding: const EdgeInsetsDirectional.only(start: 8, end: 4),
-              child: Center(child: leading),
-            ),
-      centerTitle: false,
-      titleSpacing: leading == null ? 17 : 8,
-      title: Semantics(
-        header: true,
-        child: Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: colorScheme.onSurfaceVariant.withValues(
-              alpha: active ? 1 : 0.5,
-            ),
-          ),
-        ),
-      ),
-      actionsPadding: const EdgeInsetsDirectional.only(end: 8),
-      actions: actions == null
-          ? null
-          : [
-              IconButtonTheme(
-                data: IconButtonThemeData(
-                  style: MusesToolbarDisc.style(colorScheme, active: active),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final (index, action) in actions!.indexed) ...[
-                      if (index > 0) const SizedBox(width: 9),
-                      action,
-                    ],
-                  ],
-                ),
-              ),
-            ],
-    );
-  }
 }
 
 /// Toolbar controls of a Muses phone page on one glass shape, round for a

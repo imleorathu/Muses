@@ -1,52 +1,6 @@
 // ignore_for_file: invalid_use_of_protected_member
 part of 'artist_screen.dart';
 
-double get _musesSectionInset => musesPageMargin();
-
-const double _musesHighlightGap = 16;
-
-/// Width of a highlight column: two fit the pane, and the right margin shows
-/// the edge of the next one.
-double _musesHighlightColumn(double paneWidth) => math.max(
-  (paneWidth - _musesSectionInset * 2 - _musesHighlightGap) / 2,
-  260,
-);
-
-class _ColumnSnapPhysics extends ScrollPhysics {
-  const _ColumnSnapPhysics({required this.extent, super.parent});
-
-  final double extent;
-
-  @override
-  _ColumnSnapPhysics applyTo(ScrollPhysics? ancestor) =>
-      _ColumnSnapPhysics(extent: extent, parent: buildParent(ancestor));
-
-  @override
-  Simulation? createBallisticSimulation(
-    ScrollMetrics position,
-    double velocity,
-  ) {
-    if (position.outOfRange) {
-      return super.createBallisticSimulation(position, velocity);
-    }
-    final projected = position.pixels + velocity * 0.18;
-    final target = ((projected / extent).round() * extent).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
-    if ((target - position.pixels).abs() < toleranceFor(position).distance) {
-      return null;
-    }
-    return ScrollSpringSimulation(
-      spring,
-      position.pixels,
-      target,
-      velocity,
-      tolerance: toleranceFor(position),
-    );
-  }
-}
-
 extension _ArtistScreenSections on _ArtistScreenState {
   Widget _concertsButton() => ArtistConcertsButton(
     artistName: widget.artistName,
@@ -104,17 +58,6 @@ extension _ArtistScreenSections on _ArtistScreenState {
     );
 
     // Muses keeps the full-pane hero on desktop.
-    if (isDesktopPlatform && !context.isMuses) {
-      return _buildDesktopHeader(
-        context,
-        colorScheme,
-        albums: albums,
-        hasDiscography: hasDiscography,
-        imageUrl: hasValidImage ? imageUrl : null,
-        listenersText: listenersText,
-        isFavoriteArtist: isFavoriteArtist,
-      );
-    }
 
     if (context.isMuses) {
       final showPlayer = ref.watch(playerUiEnabledProvider);
@@ -127,7 +70,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
                 fit: BoxFit.cover,
                 alignment: Alignment.topCenter,
                 // The desktop hero spans the content pane.
-                memCacheWidth: isDesktopPlatform ? 1600 : 800,
+                memCacheWidth: 800,
                 errorWidget: (_, _, _) =>
                     const Center(child: Icon(CupertinoIcons.person, size: 80)),
               ),
@@ -255,116 +198,6 @@ extension _ArtistScreenSections on _ArtistScreenState {
         ),
       ),
     ];
-  }
-
-  /// Desktop: the round photo beside the name and actions, under a pinned
-  /// toolbar, in the same column as the discography.
-  List<Widget> _buildDesktopHeader(
-    BuildContext context,
-    ColorScheme colorScheme, {
-    required List<ArtistAlbum> albums,
-    required bool hasDiscography,
-    required String? imageUrl,
-    required String? listenersText,
-    required bool isFavoriteArtist,
-  }) {
-    final muses = context.isMuses;
-    final placeholder = ColoredBox(
-      color: colorScheme.surfaceContainerHighest,
-      child: Center(
-        child: Icon(
-          muses ? CupertinoIcons.person : Icons.person,
-          size: 64,
-          color: colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-    return desktopDetailHeaderSlivers(
-      context,
-      title: widget.artistName,
-      circularArtwork: true,
-      paletteSource: imageUrl,
-      artwork: (context, size) => imageUrl == null
-          ? placeholder
-          : DownloadableCover(
-              coverUrl: imageUrl,
-              baseName: widget.artistName,
-              child: CachedCoverImage(
-                imageUrl: imageUrl,
-                fit: BoxFit.cover,
-                alignment: Alignment.topCenter,
-                memCacheWidth: detailHeaderCoverCacheWidth(context),
-                errorWidget: (_, _, _) => placeholder,
-              ),
-            ),
-      // Subtitle and actions are built inside the header, so they read the
-      // artist image's scheme.
-      subtitle: listenersText == null
-          ? null
-          : Builder(
-              builder: (header) => Text(
-                listenersText,
-                style: Theme.of(header).textTheme.bodyMedium?.copyWith(
-                  color: HeaderPalette.of(header).onSurfaceVariant,
-                ),
-              ),
-            ),
-      meta: _concerts.isEmpty || isSelectionMode ? null : _concertsButton(),
-      actions: isSelectionMode
-          ? null
-          : Builder(
-              builder: (header) {
-                final headerScheme = HeaderPalette.of(header);
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 10,
-                  children: [
-                    HeaderCircleButton(
-                      tonal: true,
-                      icon: isFavoriteArtist
-                          ? (muses ? CupertinoIcons.star_fill : Icons.favorite)
-                          : (muses
-                                ? CupertinoIcons.star
-                                : Icons.favorite_border),
-                      selected: isFavoriteArtist,
-                      iconColor: isFavoriteArtist && !muses
-                          ? headerScheme.error
-                          : headerScheme.primary,
-                      tooltip: isFavoriteArtist
-                          ? context.l10n.artistOptionRemoveFromFavorites
-                          : context.l10n.artistOptionAddToFavorites,
-                      onPressed: () => _toggleFavoriteArtist(context),
-                    ),
-                    if (hasDiscography && !_isLoadingDiscography)
-                      HeaderCircleButton(
-                        tonal: true,
-                        icon: muses
-                            ? CupertinoIcons.arrow_down
-                            : Icons.download_rounded,
-                        iconColor: headerScheme.primary,
-                        tooltip: context.l10n.discographyDownload,
-                        onPressed: () => _showDiscographyOptions(
-                          context,
-                          colorScheme,
-                          albums,
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-      appBarActions: isSelectionMode
-          ? const []
-          : [
-              HeaderCircleButton(
-                icon: muses
-                    ? CupertinoIcons.square_arrow_up
-                    : Icons.open_in_new_rounded,
-                tooltip: context.l10n.openInOtherServices,
-                onPressed: () => _showShareSheet(context),
-              ),
-            ],
-    );
   }
 
   Widget _buildArtistAppBar(
@@ -679,171 +512,6 @@ extension _ArtistScreenSections on _ArtistScreenState {
       artists: '',
       type: 'artist',
       sourceExtensionId: _directMetadataProviderId() ?? '',
-    );
-  }
-
-  /// Latest Release and Top Songs share one row of equal
-  /// columns that scroll sideways together, each snapping to the left edge.
-  Widget _buildMusesDesktopHighlights(
-    BuildContext context,
-    ColorScheme colorScheme,
-    ArtistAlbum? latest,
-  ) {
-    const rowsPerColumn = 3;
-    const rowExtent = 56.0;
-    const contentExtent = rowsPerColumn * rowExtent;
-    const headingExtent = 44.0;
-    final tracks = _topTracks ?? const <Track>[];
-    _historySnapshot.update(tracks);
-    final historyKeys = _historySnapshot.lookupKeys;
-    final existingHistoryKeys = ref.watch(
-      downloadHistoryVisibleBatchExistsProvider(_historySnapshot.request),
-    );
-    final titleStyle = Theme.of(
-      context,
-    ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold);
-    Widget column({required String? heading, required Widget child}) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          height: headingExtent,
-          child: heading == null
-              ? null
-              : Text(heading, maxLines: 1, style: titleStyle),
-        ),
-        SizedBox(height: contentExtent, child: child),
-      ],
-    );
-    final columns = [
-      if (latest != null)
-        column(
-          heading: context.l10n.artistLatestRelease,
-          child: _buildMusesLatestRelease(context, latest, contentExtent),
-        ),
-      for (var start = 0; start < tracks.length; start += rowsPerColumn)
-        column(
-          heading: start == 0 ? context.l10n.artistTopSongs : null,
-          child: Column(
-            children: [
-              for (
-                var index = start;
-                index < math.min(start + rowsPerColumn, tracks.length);
-                index++
-              )
-                SizedBox(
-                  height: rowExtent,
-                  child: _buildPopularTrackItem(
-                    index + 1,
-                    tracks[index],
-                    colorScheme,
-                    existingHistoryKeys.contains(historyKeys[index]),
-                    compact: true,
-                    separated:
-                        index <
-                        math.min(start + rowsPerColumn, tracks.length) - 1,
-                  ),
-                ),
-            ],
-          ),
-        ),
-    ];
-    return Padding(
-      padding: const EdgeInsets.only(top: 28),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = _musesHighlightColumn(constraints.maxWidth);
-          return SizedBox(
-            height: headingExtent + contentExtent,
-            child: DesktopScrollArrows(
-              builder: (context, controller) => ListView.separated(
-                key: const ValueKey('artist-highlights'),
-                controller: controller,
-                scrollDirection: Axis.horizontal,
-                physics: _ColumnSnapPhysics(extent: width + _musesHighlightGap),
-                padding: EdgeInsets.symmetric(horizontal: _musesSectionInset),
-                itemCount: columns.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(width: _musesHighlightGap),
-                itemBuilder: (context, index) =>
-                    SizedBox(width: width, child: columns[index]),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildMusesLatestRelease(
-    BuildContext context,
-    ArtistAlbum album,
-    double extent,
-  ) {
-    final textTheme = Theme.of(context).textTheme;
-    final secondary = Theme.of(context).colorScheme.onSurfaceVariant;
-    final released = DateTime.tryParse(album.releaseDate);
-    final date = released == null
-        ? album.releaseDate
-        : DateFormat.yMMMd(
-            Localizations.localeOf(context).toLanguageTag(),
-          ).format(released);
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _navigateToAlbum(album),
-        child: Row(
-          children: [
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox.square(
-                    dimension: extent,
-                    child: album.coverUrl != null
-                        ? CachedCoverImage(
-                            imageUrl: album.coverUrl!,
-                            fit: BoxFit.cover,
-                          )
-                        : const Icon(CupertinoIcons.square_stack, size: 32),
-                  ),
-                ),
-                DesktopCoverHover(borderRadius: BorderRadius.circular(8)),
-              ],
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (date.isNotEmpty)
-                    Text(
-                      date,
-                      maxLines: 1,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: secondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  Text(
-                    album.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodyLarge,
-                  ),
-                  if (album.totalTracks > 0)
-                    Text(
-                      context.l10n.tracksCount(album.totalTracks),
-                      maxLines: 1,
-                      style: textTheme.bodyMedium?.copyWith(color: secondary),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -1251,40 +919,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
         showTypeBadge: showTypeBadge,
       ),
     );
-    if (isDesktopPlatform && context.isMuses) {
-      // Four covers to the pane's width: two line up under each highlight
-      // column above.
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final column = _musesHighlightColumn(constraints.maxWidth);
-          final tile = (column - _musesHighlightGap) / 2;
-          return _albumShelf(
-            context,
-            title,
-            albums,
-            colorScheme,
-            label: title,
-            onShowAll: showAll,
-            showTypeBadge: showTypeBadge,
-            tileSize: tile,
-            sectionHeight:
-                tile +
-                artistAlbumSectionHeight(context) -
-                artistAlbumTileSize(context),
-            headingStyle: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            headingPadding: EdgeInsets.fromLTRB(
-              _musesSectionInset,
-              28,
-              _musesSectionInset,
-              12,
-            ),
-            listPadding: _musesSectionInset - 4,
-          );
-        },
-      );
-    }
+
     return _albumShelf(
       context,
       '$title (${albums.length})',
@@ -1512,19 +1147,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
           : context.l10n.a11yOpenAlbum(album.name),
       child: GestureDetector(
         onTap: () {
-          final kind = isDesktopPlatform
-              ? desktopClickKind()
-              : DesktopClick.replace;
-          if (isDesktopPlatform &&
-              (isSelectionMode || kind != DesktopClick.replace)) {
-            applyDesktopClick(
-              album.id,
-              kind == DesktopClick.replace ? DesktopClick.toggle : kind,
-              kind == DesktopClick.extend
-                  ? sectionAlbums.map((album) => album.id).toList()
-                  : const [],
-            );
-          } else if (isSelectionMode) {
+          if (isSelectionMode) {
             toggleSelection(album.id);
           } else {
             _navigateToAlbum(album);

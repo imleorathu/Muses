@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'dart:ui' show ImageFilter;
 
 import 'package:audio_service/audio_service.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart'
@@ -15,9 +14,7 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/cover_palette.dart';
-import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/theme/page_transitions.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/lyrics_parser.dart';
 import 'package:muses/utils/lyrics_timeline.dart';
 import 'package:muses/utils/text_direction.dart';
@@ -27,12 +24,6 @@ import 'package:muses/widgets/app_icon_button.dart';
 import 'package:muses/widgets/app_shape.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/desktop/desktop_page_controls.dart';
-import 'package:muses/widgets/desktop/desktop_plain_row.dart'
-    show desktopPlainRule;
-import 'package:muses/widgets/desktop/desktop_push_button.dart';
-import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
-    show DesktopSegmentedControl;
-import 'package:muses/widgets/desktop/desktop_window.dart';
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/widgets/player_artwork.dart';
 import 'package:muses/widgets/settings_group.dart';
@@ -237,7 +228,7 @@ Future<void> openLyricsShare(
         initialSelection: {if (selected >= 0) selected},
         style: style,
         // The Linux share target takes text only, never an image file.
-        canShare: !Platform.isLinux,
+        canShare: true,
       ),
     ),
   );
@@ -419,7 +410,6 @@ class _LyricsShareScreenState extends State<LyricsShareScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (isDesktopPlatform && context.isMuses) return _desktopPage(context);
     final theme = Theme.of(context);
     final tokens = context.tokens;
     final l10n = context.l10n;
@@ -584,111 +574,6 @@ class _LyricsShareScreenState extends State<LyricsShareScreen> {
     );
   }
 
-  /// A Muses computer: the card beside one column with the lines, the
-  /// style and the two actions, under the window's title bar row.
-  Widget _desktopPage(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final l10n = context.l10n;
-    final idle = _selected.isNotEmpty && !_sharing;
-    return Scaffold(
-      body: Column(
-        children: [
-          _DesktopShareBar(title: l10n.lyricsShareTitle),
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      desktopPageEdge,
-                      8,
-                      desktopPageEdge,
-                      desktopPageEdge,
-                    ),
-                    child: _card(context),
-                  ),
-                ),
-                SizedBox(
-                  width: 1,
-                  child: ColoredBox(color: desktopPlainRule(colors)),
-                ),
-                SizedBox(
-                  width: _desktopColumnWidth,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                l10n.lyricsSharePaneLines,
-                                style: _desktopHeading(theme),
-                              ),
-                            ),
-                            Text(
-                              '${_selected.length}/$lyricsShareMaxLines',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontSize: 12,
-                                color: colors.onSurfaceVariant,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Expanded(child: _lineList(context.tokens, desktop: true)),
-                      const DesktopHairline(),
-                      _DesktopStylePane(style: _style, onChanged: _restyle),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            DesktopPushButton(
-                              label: l10n.lyricsShareSave,
-                              accent: !widget.canShare,
-                              onPressed: idle ? _save : null,
-                            ),
-                            if (widget.canShare) ...[
-                              const SizedBox(width: 8),
-                              KeyedSubtree(
-                                key: _shareButtonKey,
-                                child: DesktopPushButton(
-                                  label: l10n.lyricsShareAction,
-                                  accent: true,
-                                  onPressed: idle ? _share : null,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static const double _desktopColumnWidth = 340;
-
-  static TextStyle? _desktopHeading(ThemeData theme) =>
-      theme.textTheme.titleMedium?.copyWith(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        color: theme.colorScheme.onSurface,
-      );
-
   Widget _lineList(AppTokens tokens, {bool desktop = false}) => LayoutBuilder(
     builder: (context, constraints) => ListView.builder(
       controller: _list ??= ScrollController(
@@ -725,61 +610,6 @@ class _LyricsShareScreenState extends State<LyricsShareScreen> {
       },
     ),
   );
-}
-
-/// The lyric card page's top row on a Muses computer: it drags the window,
-/// with close after the window controls and the title centered.
-class _DesktopShareBar extends StatelessWidget {
-  const _DesktopShareBar({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final controlsInset = desktopWindowControlsWidthFor(context) + 12;
-    return SizedBox(
-      height: desktopTitleBarHeightFor(context),
-      child: Stack(
-        children: [
-          const Positioned.fill(
-            child: DesktopWindowDragArea(zoomOnDoubleClick: true),
-          ),
-          Center(
-            child: IgnorePointer(
-              child: Text(
-                title,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ),
-          // Close follows the window controls, which hide in full screen.
-          ValueListenableBuilder<bool>(
-            valueListenable: desktopWindowFullScreen,
-            builder: (context, fullScreen, button) => PositionedDirectional(
-              top: 0,
-              bottom: 0,
-              start: desktopTitleBarInContentFor(context) && !fullScreen
-                  ? controlsInset
-                  : 20,
-              child: Center(child: button),
-            ),
-            child: DesktopGlyphButton(
-              icon: CupertinoIcons.xmark,
-              label: MaterialLocalizations.of(context).closeButtonTooltip,
-              size: 28,
-              glyphSize: 15,
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// One lyric line of a Muses computer: a small checkbox, 13 pt text that
@@ -824,171 +654,6 @@ class _DesktopLineChoice extends StatelessWidget {
         const SizedBox(height: 1),
     ],
   );
-}
-
-/// The card's look on a Muses computer: a gray label beside each small
-/// control.
-class _DesktopStylePane extends StatelessWidget {
-  const _DesktopStylePane({required this.style, required this.onChanged});
-
-  final LyricsCardStyle style;
-  final ValueChanged<LyricsCardStyle> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final label = theme.textTheme.bodySmall?.copyWith(
-      fontSize: 12,
-      height: 15 / 12,
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    Widget field(String title, Widget control) => Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 84,
-            child: Text(
-              title,
-              style: label,
-              textAlign: TextAlign.end,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FittedBox(fit: BoxFit.scaleDown, child: control),
-            ),
-          ),
-        ],
-      ),
-    );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.lyricsSharePaneStyle,
-            style: _LyricsShareScreenState._desktopHeading(theme),
-          ),
-          field(
-            l10n.lyricsShareBackground,
-            _DesktopBackgroundSwatches(
-              value: style.background,
-              onChanged: (value) =>
-                  onChanged(style.copyWith(background: value)),
-            ),
-          ),
-          field(
-            l10n.lyricsShareShape,
-            DesktopSegmentedControl<LyricsCardShape>(
-              semanticLabel: l10n.lyricsShareShape,
-              options: [
-                (LyricsCardShape.story, l10n.lyricsShareShapeStory),
-                (LyricsCardShape.square, l10n.lyricsShareShapeSquare),
-                (LyricsCardShape.wide, l10n.lyricsShareShapeWide),
-              ],
-              selected: style.shape,
-              onChanged: (value) => onChanged(style.copyWith(shape: value)),
-            ),
-          ),
-          field(
-            l10n.lyricsShareTextSize,
-            DesktopSegmentedControl<LyricsCardTextSize>(
-              semanticLabel: l10n.lyricsShareTextSize,
-              options: [
-                (LyricsCardTextSize.small, l10n.lyricsShareTextSmall),
-                (LyricsCardTextSize.auto, l10n.lyricsShareTextAuto),
-                (LyricsCardTextSize.large, l10n.lyricsShareTextLarge),
-              ],
-              selected: style.textSize,
-              onChanged: (value) => onChanged(style.copyWith(textSize: value)),
-            ),
-          ),
-          field(
-            l10n.lyricsShareAlign,
-            DesktopSegmentedControl<LyricsCardAlign>(
-              semanticLabel: l10n.lyricsShareAlign,
-              options: [
-                (LyricsCardAlign.start, l10n.lyricsShareAlignSide),
-                (LyricsCardAlign.center, l10n.lyricsShareAlignCenter),
-              ],
-              selected: style.align,
-              onChanged: (value) => onChanged(style.copyWith(align: value)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The card backgrounds as small round swatches; the chosen one is ringed
-/// in the accent.
-class _DesktopBackgroundSwatches extends StatelessWidget {
-  const _DesktopBackgroundSwatches({
-    required this.value,
-    required this.onChanged,
-  });
-
-  final LyricsCardBackground value;
-  final ValueChanged<LyricsCardBackground> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final labels = _backgroundLabels(context.l10n);
-    final swatches = _backgroundSwatches(colors);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final option in LyricsCardBackground.values)
-          Semantics(
-            button: true,
-            selected: option == value,
-            inMutuallyExclusiveGroup: true,
-            label: labels[option],
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onChanged(option),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8),
-                child: Container(
-                  width: 24,
-                  height: 24,
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: option == value
-                          ? colors.primary
-                          : Colors.transparent,
-                      width: 2,
-                    ),
-                  ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: swatches[option],
-                      border: Border.all(
-                        color: colors.onSurface.withValues(alpha: 0.2),
-                        width: 0.5,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
 }
 
 Map<LyricsCardBackground, String> _backgroundLabels(AppLocalizations l10n) => {

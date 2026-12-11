@@ -31,7 +31,6 @@ workspace crate.
 | `crates/providers` | `muses-providers` | core, network |
 | `crates/extensions` | `muses-extensions` | core, network, providers |
 | `crates/mobile` | `muses-mobile` | core, network, extensions |
-| `crates/desktop` | `muses-desktop` | mobile |
 | `crates/bindgen` | `muses-bindgen` | `uniffi` CLI only |
 
 **core.** Shared backend logic, independent of mobile bindings and UI
@@ -64,17 +63,8 @@ It adds native data jobs, the native library, cache, collections, playlists
 and backup, lyrics, ID3 and network tags, `rusqlite`, and USB audio
 (`libusb1-sys`, Android only).
 
-**desktop.** The C ABI for macOS, Linux and Windows, loaded by Flutter
-through `dart:ffi` (`cdylib` `libmuses_desktop`). It exports `muses_init`,
-`muses_call`, `muses_cancel`, `muses_subscribe`, `muses_unsubscribe` and
-`muses_free`, dispatches MethodChannel method names as JSON on a worker
-pool (`src/dispatch.rs` is the single method table), pushes download and
-library scan progress, and runs the bundled `ffmpeg` executable for the
-backend's FFmpeg command queue. It is the only crate that allows unsafe
-code, in `src/ffi.rs`.
-
 **bindgen.** The UniFFI bindgen command line (`uniffi_bindgen_main`), used
-only to generate the Kotlin and Swift bindings. It enables the `cli` and
+only to generate the Kotlin bindings. It enables the `cli` and
 `cargo-metadata` features of `uniffi`; the build script builds the library
 in a separate cargo call so those features do not reach the shipped library.
 

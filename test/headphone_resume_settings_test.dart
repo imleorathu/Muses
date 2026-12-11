@@ -12,7 +12,6 @@ import 'package:muses/screens/settings/playback_settings_page.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/android_tv.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/settings_search_catalog.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/settings_group.dart';
@@ -84,7 +83,6 @@ Future<Set<String>> _searchTitles(WidgetTester tester) async {
 void main() {
   tearDown(() {
     debugAndroidTvOverride = null;
-    debugDesktopPlatformOverride = null;
   });
 
   for (final muses in [false, true]) {
@@ -219,19 +217,6 @@ void main() {
       'after_disconnect',
     );
     expect(await _searchTitles(tester), contains(_title));
-  });
-
-  testWidgets('desktop hides it', (tester) async {
-    debugDesktopPlatformOverride = true;
-    await _pumpPage(tester);
-    // Walk the whole page; rows below the fold are built lazily.
-    for (var page = 0; page < 30; page++) {
-      expect(find.text(_title), findsNothing);
-      expect(find.text('Reconnect'), findsNothing);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
-      await tester.pumpAndSettle();
-    }
-    expect(await _searchTitles(tester), isNot(contains(_title)));
   });
 
   testWidgets('settings search finds it on a phone', (tester) async {

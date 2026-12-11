@@ -1,14 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:muses/utils/android_tv.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 enum ShellTab { home, library, radio, folders, repository, settings, search }
 
 /// Whether Settings is a destination. Desktop and TV always list it, Material
 /// phones while Radio leaves the bar room, Muses phones never.
 bool shellSettingsIsTab({required bool muses, required bool showRadio}) =>
-    isDesktopPlatform || isAndroidTv || (!muses && !showRadio);
+    isAndroidTv || (!muses && !showRadio);
 
 /// The destinations in order: Home, Library, Radio when switched on, the
 /// Store when shown, Folders (replacing Search on mobile bottom nav), Search
@@ -23,7 +22,7 @@ List<ShellTab> shellTabOrder({
   if (showRadio) ShellTab.radio,
   if (showStore) ShellTab.repository,
   ShellTab.folders,
-  if (isDesktopPlatform) ShellTab.search,
+
   if (settingsTab) ShellTab.settings,
 ];
 

@@ -1,6 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// The ink of a tile in a shelf of covers. The reference app's desktop
 /// shelves change nothing under a hover or a held press and open on
@@ -22,14 +20,13 @@ class ShelfTileInk extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final quiet = context.isMuses && isDesktopPlatform;
     return InkWell(
       onTap: onTap,
-      onLongPress: quiet ? null : onLongPress,
+      onLongPress: onLongPress,
       borderRadius: borderRadius,
-      hoverColor: quiet ? Colors.transparent : null,
-      highlightColor: quiet ? Colors.transparent : null,
-      splashFactory: quiet ? NoSplash.splashFactory : null,
+      hoverColor: null,
+      highlightColor: null,
+      splashFactory: null,
       child: child,
     );
   }

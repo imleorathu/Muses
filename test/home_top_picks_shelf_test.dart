@@ -21,7 +21,6 @@ import 'package:muses/screens/home_tab.dart';
 import 'package:muses/services/library_mixes.dart';
 import 'package:muses/services/weekly_releases.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/decorative_phase.dart';
 import 'package:muses/widgets/muses_album_pick.dart';
 import 'package:muses/widgets/muses_mix_banner.dart';
@@ -221,44 +220,6 @@ void main() {
     // The feed's copy of the new release is not a card of its own.
     expect(find.text('Feed new'), findsNothing);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('a computer sets 260pt cards 20pt apart', (tester) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    await _open(tester, _home(), size: const Size(1400, 900));
-    expect(tester.takeException(), isNull);
-    Rect card(String title) => tester.getRect(
-      find
-          .ancestor(of: find.text(title), matching: find.byType(ClipRRect))
-          .first,
-    );
-    expect(card('Rock Mix').size, const Size(260, 260 * 4 / 3));
-    expect(card('Fresh').left - card('Rock Mix').left, 280);
-  });
-
-  testWidgets('a computer sets the Top Picks page in rows, not shelves', (
-    tester,
-  ) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    await _open(tester, _home(), size: const Size(1400, 2400));
-    await tester.tap(find.text('Top Picks for You'));
-    for (var frame = 0; frame < 10; frame++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(tester.takeException(), isNull);
-    Rect card(String title) => tester.getRect(
-      find
-          .ancestor(of: find.text(title), matching: find.byType(ClipRRect))
-          .first,
-    );
-    // Every album shows at once; the fifth starts a second row of 260pt
-    // cards 20pt apart.
-    expect(card('Owned 0').size.width, 260);
-    expect(card('Owned 1').left - card('Owned 0').left, 280);
-    expect(card('Owned 4').left, card('Owned 0').left);
-    expect(card('Owned 4').top - card('Owned 0').bottom, 20);
   });
 
   testWidgets('a card says where its album or playlist is from', (

@@ -5,7 +5,6 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/track.dart';
 import 'package:muses/providers/library_collections_provider.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/expressive_button_group.dart';
 
@@ -70,13 +69,7 @@ class CollectionHeaderActions extends StatelessWidget {
       tooltip: context.l10n.tooltipAddToPlaylist,
       onPressed: enabled ? onAddToPlaylist : null,
     );
-    if (isDesktopPlatform) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: muses ? 12 : 10,
-        children: [love, download, addToPlaylist],
-      );
-    }
+
     if (muses) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,

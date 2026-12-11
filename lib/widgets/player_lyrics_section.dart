@@ -7,15 +7,12 @@ import 'package:muses/providers/lyrics_translation_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/song_lyrics_offset_provider.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/lyrics_parser.dart';
 import 'package:muses/utils/playback_seek_preview.dart';
 import 'package:muses/utils/text_direction.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_loading_indicator.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
-import 'package:muses/widgets/desktop/desktop_push_button.dart'
-    show DesktopPushButtonScope;
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/widgets/lyrics_editor_sheet.dart';
 import 'package:muses/widgets/lyrics_options_activity.dart';
@@ -146,62 +143,7 @@ class PlayerLyricsSection extends ConsumerWidget {
     }
   }
 
-  // A computer says it in one gray line with small capsules under it.
-  Widget _desktopNoLyrics(BuildContext context) {
-    final search = metadata.canSearchOnline && !metadata.instrumental;
-    final write = canEditPlayerLyrics(metadata);
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            _noLyricsText(context),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-              fontSize: 13,
-              height: 16 / 13,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-          if (search || write) ...[
-            const SizedBox(height: 12),
-            // The capsules take the player's colors, not the page's.
-            Theme(
-              data: Theme.of(context).copyWith(colorScheme: colorScheme),
-              child: DesktopPushButtonScope(
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (search)
-                      ExpressiveButton(
-                        tonal: true,
-                        onPressed: () => _searchOnline(context),
-                        child: Text(context.l10n.nowPlayingSearchLyricsOnline),
-                      ),
-                    if (write)
-                      ExpressiveButton(
-                        key: const ValueKey('lyrics-write'),
-                        tonal: true,
-                        onPressed: () => openLyricsEditor(context, metadata),
-                        child: Text(context.l10n.lyricsEditWrite),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _noLyrics(BuildContext context) => context.isMuses && isDesktopPlatform
-      ? _desktopNoLyrics(context)
-      : _phoneNoLyrics(context);
+  Widget _noLyrics(BuildContext context) => _phoneNoLyrics(context);
 
   Widget _phoneNoLyrics(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 16),

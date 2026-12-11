@@ -21,7 +21,6 @@ import 'package:muses/services/listening_statistics.dart';
 import 'package:muses/services/shell_navigation_service.dart';
 import 'package:muses/services/user_profile_store.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/profile_avatar.dart';
 import 'package:muses/widgets/settings_group.dart';
 
@@ -283,49 +282,6 @@ void main() {
     // The two leading types, under the name.
     expect(find.text('Listener'), findsOneWidget);
     expect(find.text('Night owl · Jazz at heart'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('desktop Settings keeps the profile page open after Save', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1400, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    final container = ProviderContainer(
-      overrides: [
-        userProfileStoreProvider.overrideWithValue(store),
-        ..._emptyRecord,
-      ],
-    );
-    addTearDown(container.dispose);
-    await container.read(userProfileProvider.future);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: MusesTheme.build(Brightness.dark),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(body: SettingsTab()),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('settings-category:profile')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit profile'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'Listener');
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-
-    expect(container.read(userProfileProvider).value?.name, 'Listener');
-    // The detail pane is back on the profile, not left empty.
-    expect(find.text('Save'), findsNothing);
-    expect(find.text('Edit profile'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

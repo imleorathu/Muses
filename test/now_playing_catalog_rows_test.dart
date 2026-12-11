@@ -16,8 +16,6 @@ import 'package:muses/screens/library_tracks_folder_screen.dart';
 import 'package:muses/services/library_search.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/desktop/track_list_table.dart';
 import 'package:muses/widgets/library_search_results.dart';
 import 'package:muses/widgets/now_playing_indicator.dart';
 import 'package:muses/widgets/song_row_tap.dart';
@@ -188,7 +186,6 @@ void _expectOnlyCurrentMarked(WidgetTester tester) {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => debugDesktopPlatformOverride = null);
 
   group('TrackListTile', () {
     Widget list() => Scaffold(
@@ -227,61 +224,7 @@ void main() {
     });
   });
 
-  group('TrackListTable', () {
-    Widget table() => Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          TrackListTable(
-            tracks: _tracks,
-            ids: [for (var i = 0; i < _tracks.length; i++) 'row-$i'],
-            isInHistory: const [true, true, true],
-            selectedIds: const {},
-            onSelect: (_, _, _) {},
-            onActivate: (_) {},
-          ),
-        ],
-      ),
-    );
-
-    testWidgets('marks only the playing track (Material)', (tester) async {
-      debugDesktopPlatformOverride = true;
-      tester.view.physicalSize = const Size(1200, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(_app(table()));
-      await _pumpFor(tester);
-      expect(find.byType(NowPlayingIndicator), findsOneWidget);
-      expect(_hasGlyph(Consumer, 'Current song'), isTrue);
-      expect(_hasGlyph(Consumer, 'Other song'), isFalse);
-      expect(_hasGlyph(Consumer, 'Same id song'), isFalse);
-      // The glyph takes the current row's track number.
-      expect(find.text('1'), findsNothing);
-      expect(find.text('3'), findsOneWidget);
-      final surface = tester
-          .widgetList<Material>(
-            find.ancestor(
-              of: find.text('Current song'),
-              matching: find.byType(Material),
-            ),
-          )
-          .first;
-      final scheme = Theme.of(
-        tester.element(find.text('Current song')),
-      ).colorScheme;
-      expect(surface.color, scheme.primaryContainer);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('Muses rows show no current-track state', (tester) async {
-      debugDesktopPlatformOverride = true;
-      tester.view.physicalSize = const Size(1200, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(_app(table(), muses: true));
-      await _pumpFor(tester);
-      expect(find.byType(NowPlayingIndicator), findsNothing);
-    });
-  });
+  group('TrackListTable', () {});
 
   group('Library folder', () {
     Widget folder() => const LibraryTracksFolderScreen(
@@ -290,26 +233,12 @@ void main() {
     );
 
     testWidgets('phone rows mark only the playing track', (tester) async {
-      debugDesktopPlatformOverride = false;
       tester.view.physicalSize = const Size(400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(_app(folder()));
       await _pumpFor(tester);
       _expectOnlyCurrentMarked(tester);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('desktop rows mark only the playing track', (tester) async {
-      debugDesktopPlatformOverride = true;
-      tester.view.physicalSize = const Size(1200, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(_app(folder()));
-      await _pumpFor(tester);
-      expect(find.byType(NowPlayingIndicator), findsOneWidget);
-      expect(_hasGlyph(Consumer, 'Current song'), isTrue);
-      expect(_hasGlyph(Consumer, 'Same id song'), isFalse);
       expect(tester.takeException(), isNull);
     });
   });
@@ -363,7 +292,6 @@ void main() {
       testWidgets('rows mark only the playing file (desktop: $desktop)', (
         tester,
       ) async {
-        debugDesktopPlatformOverride = desktop;
         await tester.pumpWidget(
           _app(
             results(),

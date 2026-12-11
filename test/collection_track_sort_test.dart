@@ -14,7 +14,6 @@ import 'package:muses/screens/library_tracks_folder_screen.dart';
 import 'package:muses/services/link/desktop/link_desktop_host.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/collection_reorder_sliver.dart';
 import 'package:muses/widgets/desktop/track_list_table.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -119,7 +118,6 @@ Future<void> _open(
   bool muses = false,
   LibraryTracksFolderMode mode = LibraryTracksFolderMode.playlist,
 }) async {
-  debugDesktopPlatformOverride = desktop;
   tester.view.physicalSize = desktop
       ? const Size(1200, 900)
       : const Size(430, 1000);
@@ -179,14 +177,10 @@ Future<void> _openMore(WidgetTester tester) async {
 }
 
 Future<void> _pick(WidgetTester tester, String label) async {
-  if (isDesktopPlatform) {
-    await tester.tap(findByTooltip('Sort Songs').hitTestable().first);
-  } else {
-    // A phone keeps Sort as the first row of More.
-    expect(findByTooltip('Sort Songs'), findsNothing);
-    await _openMore(tester);
-    await tester.tap(find.text('Sort Songs'));
-  }
+  // A phone keeps Sort as the first row of More.
+  expect(findByTooltip('Sort Songs'), findsNothing);
+  await _openMore(tester);
+  await tester.tap(find.text('Sort Songs'));
   await tester.pumpAndSettle();
   // The last choices start below the menu's edge.
   await tester.ensureVisible(find.text(label));
@@ -197,7 +191,6 @@ Future<void> _pick(WidgetTester tester, String label) async {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => debugDesktopPlatformOverride = null);
 
   test('each sort orders the songs and ties keep the saved order', () {
     List<String> sorted(CollectionTrackSort sort) =>

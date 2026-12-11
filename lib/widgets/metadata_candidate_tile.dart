@@ -1,17 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoButton, CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/services/metadata_autofill_service.dart';
 import 'package:muses/services/metadata_cover_resources.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/isrc_utils.dart';
 import 'package:muses/utils/string_utils.dart';
 import 'package:muses/widgets/cached_cover_image.dart';
-import 'package:muses/widgets/muses_squircle_border.dart';
 
 class MetadataCandidateTile extends StatelessWidget {
   final Map<String, dynamic> candidate;
@@ -47,19 +42,7 @@ class MetadataCandidateTile extends StatelessWidget {
       if (isrc.isNotEmpty) 'ISRC ${formatIsrcForDisplay(isrc)}',
       ?source?.trim(),
     ].where((value) => value.isNotEmpty).join('\n');
-    if (context.isMuses && isDesktopPlatform) {
-      return _desktopRow(
-        context,
-        title: title,
-        lines: [
-          [artists, album, date].where((value) => value.isNotEmpty).join(' · '),
-          [
-            if (isrc.isNotEmpty) 'ISRC ${formatIsrcForDisplay(isrc)}',
-            ?source?.trim(),
-          ].where((value) => value.isNotEmpty).join(' · '),
-        ],
-      );
-    }
+
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       leading: _MetadataCandidateArtwork(
@@ -73,93 +56,14 @@ class MetadataCandidateTile extends StatelessWidget {
       onTap: onTap,
     );
   }
-
-  /// A Muses computer panel's row: a 48 pt cover, a 13 pt title over 11 pt
-  /// gray lines and a small chevron; a press dims it.
-  Widget _desktopRow(
-    BuildContext context, {
-    required String title,
-    required List<String> lines,
-  }) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final base = theme.textTheme.bodyMedium ?? const TextStyle();
-    final note = base.copyWith(
-      fontSize: 11,
-      height: 14 / 11,
-      color: colors.onSurfaceVariant,
-    );
-    return CupertinoButton(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      minimumSize: Size.zero,
-      pressedOpacity: 0.55,
-      alignment: AlignmentDirectional.centerStart,
-      onPressed: onTap,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(
-            child: _MetadataCandidateArtwork(
-              coverUrl: MetadataAutofillService().coverUrl(candidate),
-              desktop: true,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: base.copyWith(
-                    fontSize: 13,
-                    height: 16 / 13,
-                    color: colors.onSurface,
-                  ),
-                ),
-                for (final line in lines)
-                  if (line.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        line,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: note,
-                      ),
-                    ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          SizedBox(
-            height: _MetadataCandidateArtwork.desktopSize,
-            child: Icon(
-              CupertinoIcons.chevron_right,
-              size: 12,
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _MetadataCandidateArtwork extends StatefulWidget {
   final String? coverUrl;
 
   /// A 48 pt squircle with its size line in 10 pt gray.
-  final bool desktop;
 
-  static const double desktopSize = 48;
-
-  const _MetadataCandidateArtwork({
-    required this.coverUrl,
-    this.desktop = false,
-  });
+  const _MetadataCandidateArtwork({required this.coverUrl});
 
   @override
   State<_MetadataCandidateArtwork> createState() =>
@@ -218,8 +122,7 @@ class _MetadataCandidateArtworkState extends State<_MetadataCandidateArtwork> {
     final colorScheme = Theme.of(context).colorScheme;
     final coverUrl = widget.coverUrl;
     final details = _details;
-    final desktop = widget.desktop;
-    final size = desktop ? _MetadataCandidateArtwork.desktopSize : 56.0;
+    final size = 56.0;
     final image = _coverPath != null
         ? Image.file(
             File(_coverPath!),
@@ -238,52 +141,12 @@ class _MetadataCandidateArtworkState extends State<_MetadataCandidateArtwork> {
             height: size,
             fit: BoxFit.cover,
           )
-        : desktop
-        ? Container(
-            width: size,
-            height: size,
-            color: colorScheme.onSurface.withValues(alpha: 0.08),
-            child: Icon(
-              CupertinoIcons.music_note,
-              size: 20,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          )
         : Container(
             width: 56,
             height: 56,
             color: colorScheme.surfaceContainerHighest,
             child: const Icon(Icons.music_note),
           );
-
-    if (desktop) {
-      return SizedBox(
-        width: size,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ClipPath(
-              clipper: const ShapeBorderClipper(shape: MusesSquircleBorder(5)),
-              child: image,
-            ),
-            if (details != null) ...[
-              const SizedBox(height: 3),
-              Text(
-                '${details.width}×${details.height} · '
-                '${formatBytes(details.bytes)}',
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 10,
-                  height: 12 / 10,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ],
-        ),
-      );
-    }
 
     return SizedBox(
       width: 72,

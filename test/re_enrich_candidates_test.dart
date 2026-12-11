@@ -7,7 +7,6 @@ import 'package:muses/models/settings.dart';
 import 'package:muses/services/batch_metadata_re_enrich.dart';
 import 'package:muses/services/library_database.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_action_button.dart';
 import 'package:muses/widgets/desktop/desktop_page_controls.dart';
 import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
@@ -183,8 +182,6 @@ void main() {
           ? 'a Muses computer panel lists results as plain rows'
           : 'a Muses phone keeps its result tiles',
       (tester) async {
-        debugDesktopPlatformOverride = computer;
-        addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = const Size(1400, 1000);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);

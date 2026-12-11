@@ -9,7 +9,6 @@ import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/cover_palette.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/album_description.dart';
 import 'package:muses/widgets/album_detail_header.dart';
@@ -20,9 +19,6 @@ import 'package:muses/widgets/cached_cover_image.dart';
 import 'package:muses/widgets/collection_scaffold.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/desktop/desktop_selection.dart';
-import 'package:muses/widgets/desktop/desktop_media_row.dart';
-import 'package:muses/widgets/desktop/detail_header.dart';
-import 'package:muses/widgets/desktop/network_desktop_list.dart';
 import 'package:muses/widgets/error_card.dart';
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/widgets/expressive_button_group.dart';
@@ -276,20 +272,16 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
         ),
         slivers: [
           // A Muses computer shows the notes in the header.
-          if (show.description.trim().isNotEmpty &&
-              !(context.isMuses && isDesktopPlatform))
+          if (show.description.trim().isNotEmpty)
             SliverToBoxAdapter(
               child: AlbumDescription(
                 title: show.title,
                 description: show.description,
-                underSheetEdge: !context.isMuses && !isDesktopPlatform,
+                underSheetEdge: !context.isMuses,
               ),
             ),
           ..._episodes(context, show, followed, listed),
-          if (isDesktopPlatform)
-            const SliverToBoxAdapter(
-              child: SizedBox(height: desktopDetailBottomInset),
-            ),
+
           const NavBarSliverSpacer(),
         ],
       ),
@@ -318,17 +310,6 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
       onRemoveDownloads: (views) =>
           ignorePodcastFuture(_removeSelectedDownloads(views)),
       bottomPadding: isSelectionMode ? MediaQuery.paddingOf(context).bottom : 0,
-    );
-  }
-
-  /// A click while selecting on a computer: a plain one toggles the episode,
-  /// Shift selects a range.
-  void _desktopSelectionClick(String id, List<String> ids) {
-    final kind = desktopClickKind();
-    applyDesktopClick(
-      id,
-      kind == DesktopClick.replace ? DesktopClick.toggle : kind,
-      ids,
     );
   }
 
@@ -372,7 +353,6 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
   ) {
     final l10n = context.l10n;
     final views = listed.value;
-    final desktopList = context.isMuses && isDesktopPlatform;
     if (views == null) {
       if (listed.hasError) {
         return [
@@ -386,32 +366,9 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
           ),
         ];
       }
-      return [
-        SliverToBoxAdapter(
-          child: desktopList
-              ? const AlbumTrackListSkeleton(itemCount: 8, showArtistLine: true)
-              : const TrackListSkeleton(itemCount: 8),
-        ),
-      ];
+      return [SliverToBoxAdapter(child: const TrackListSkeleton(itemCount: 8))];
     }
-    if (views.isEmpty && desktopList) {
-      // A short gray line, as the desktop's other empty lists.
-      return [
-        SliverToBoxAdapter(
-          child: NetworkDesktopNote(
-            message: switch (_filter) {
-              PodcastEpisodeFilter.unplayed => l10n.podcastFilterUnplayedEmpty,
-              PodcastEpisodeFilter.downloaded =>
-                l10n.podcastDownloadsEmptyTitle,
-              PodcastEpisodeFilter.all => l10n.podcastShowNoEpisodes,
-            },
-            detail: _filter == PodcastEpisodeFilter.downloaded
-                ? l10n.podcastDownloadsEmptyMessage
-                : null,
-          ),
-        ),
-      ];
-    }
+
     if (views.isEmpty) {
       final (icon, title, message) = switch (_filter) {
         PodcastEpisodeFilter.unplayed => (
@@ -441,14 +398,9 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
     return [
       SliverPadding(
         // A computer lines the rows up with the header's artwork.
-        padding: desktopList
-            ? EdgeInsetsDirectional.only(
-                start: desktopMediaListInset(context, detail: true),
-                end: desktopMediaListInset(context, detail: true) - 8,
-              )
-            : EdgeInsets.symmetric(
-                horizontal: wideListInset(context),
-              ).copyWith(top: collectionRunTopGap(context)),
+        padding: EdgeInsets.symmetric(
+          horizontal: wideListInset(context),
+        ).copyWith(top: collectionRunTopGap(context)),
         sliver: SliverList.builder(
           itemCount: views.length,
           itemBuilder: (context, index) {
@@ -469,9 +421,7 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
                     active: isSelectionMode,
                     selected: selectedIds.contains(id),
                     onStart: () => enterSelectionMode(id),
-                    onTap: () => isDesktopPlatform
-                        ? _desktopSelectionClick(id, ids)
-                        : toggleSelection(id),
+                    onTap: () => toggleSelection(id),
                     onHold: () => holdToSelect(id),
                     onModifierClick: (kind) => applyDesktopClick(id, kind, ids),
                   ),
@@ -528,15 +478,13 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: isDesktopPlatform
-                    ? desktopDetailSubtitleStyle(header)
-                    : TextStyle(
-                        color: HeaderPalette.of(header).primary,
-                        fontSize: context.tokens.headerSubtitleSize,
-                        fontWeight: context.isMuses
-                            ? FontWeight.w400
-                            : FontWeight.w600,
-                      ),
+                style: TextStyle(
+                  color: HeaderPalette.of(header).primary,
+                  fontSize: context.tokens.headerSubtitleSize,
+                  fontWeight: context.isMuses
+                      ? FontWeight.w400
+                      : FontWeight.w600,
+                ),
               ),
             ),
       meta: ConstrainedBox(
@@ -756,26 +704,17 @@ class _FeedError extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => context.isMuses && isDesktopPlatform
-      ? NetworkDesktopNote(
-          message: context.l10n.podcastFeedErrorTitle,
-          detail: podcastFeedErrorText(context, error),
-          action: NetworkDesktopCapsule(
-            label: context.l10n.podcastTryAgain,
-            onPressed: onRetry,
-          ),
-        )
-      : EmptyState(
-          icon: Icons.cloud_off_outlined,
-          title: context.l10n.podcastFeedErrorTitle,
-          message: podcastFeedErrorText(context, error),
-          action: ExpressiveButton(
-            tonal: true,
-            onPressed: onRetry,
-            icon: const AppIcon(Icons.refresh),
-            child: Text(context.l10n.podcastTryAgain),
-          ),
-        );
+  Widget build(BuildContext context) => EmptyState(
+    icon: Icons.cloud_off_outlined,
+    title: context.l10n.podcastFeedErrorTitle,
+    message: podcastFeedErrorText(context, error),
+    action: ExpressiveButton(
+      tonal: true,
+      onPressed: onRetry,
+      icon: const AppIcon(Icons.refresh),
+      child: Text(context.l10n.podcastTryAgain),
+    ),
+  );
 }
 
 /// Play (or Resume) and Follow under a show's title. Play is the one
@@ -813,16 +752,7 @@ class PodcastShowActions extends StatelessWidget {
         tonal: true,
         onPressed: onFollow,
       );
-      if (isDesktopPlatform) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 10,
-          children: [
-            SizedBox(width: 160, child: play),
-            SizedBox(width: 160, child: follow),
-          ],
-        );
-      }
+
       return Row(
         children: [
           Expanded(child: play),
@@ -853,13 +783,7 @@ class PodcastShowActions extends StatelessWidget {
       ),
       child: Text(followLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
-    if (isDesktopPlatform) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [play, follow],
-      );
-    }
+
     return ExpressiveButtonGroup(
       flexible: const {0, 1},
       spacing: tokens.gapMd,

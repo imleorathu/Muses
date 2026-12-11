@@ -11,7 +11,6 @@ import 'package:muses/services/link/desktop/link_transfer_songs.dart';
 import 'package:muses/services/link/link_host_router.dart';
 import 'package:muses/services/link/link_protocol.dart';
 import 'package:muses/services/link/link_transfers.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/link/link_transfers_view.dart';
@@ -19,11 +18,7 @@ import 'package:muses/widgets/link/link_transfers_view.dart';
 /// The phones connected to the desktop's Muses Link server. The app root
 /// starts the host on desktop; a menu never starts it.
 List<LinkClientInfo> _connectedPhones(WidgetRef ref) {
-  if (!isDesktopPlatform || !ref.read(linkDesktopHostProvider.exists)) {
-    return const [];
-  }
-  final host = ref.read(linkDesktopHostProvider);
-  return host.running ? host.clients : const [];
+  return const [];
 }
 
 String _phoneName(LinkClientInfo phone) =>
@@ -31,10 +26,7 @@ String _phoneName(LinkClientInfo phone) =>
 
 /// Whether a desktop page offers Muses Link transfers: a phone is
 /// connected. Rebuilds the page when that changes.
-bool watchDesktopLinkPhones(WidgetRef ref) =>
-    isDesktopPlatform &&
-    ref.read(linkDesktopHostProvider.exists) &&
-    ref.watch(linkDevicesAvailableProvider);
+bool watchDesktopLinkPhones(WidgetRef ref) => false;
 
 /// The Muses Link rows of a desktop song menu acting on [items] (contract
 /// 13.5): "Send to (phone)" for each connected phone while [items] hold

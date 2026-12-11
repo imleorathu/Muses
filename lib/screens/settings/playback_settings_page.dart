@@ -19,24 +19,20 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/services/alsa_output_devices.dart';
 import 'package:muses/services/autoplay_ranker.dart';
 import 'package:muses/services/music_playback_deck.dart';
-import 'package:muses/services/playback_deck.dart';
 import 'package:muses/services/music_player_service.dart'
     show resetAutoplayLearning;
 import 'package:muses/services/song_analysis.dart';
 import 'package:muses/services/spatial_audio.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/track_artwork_folder.dart';
-import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/utils/directory_picker.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/services/suggestion_outcomes.dart';
 import 'package:muses/screens/listening_statistics_screen.dart';
 import 'package:muses/screens/equalizer_screen.dart';
-import 'package:muses/screens/settings/windows_dolby_setting_item.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/android_tv.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/utils/exclusive_output_labels.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/utils/usb_output_status_label.dart';
 import 'package:muses/widgets/animation_utils.dart';
@@ -227,16 +223,8 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
           name: result?['display_name'] as String? ?? uri,
           bookmark: '',
         );
-      } else if (Platform.isIOS) {
-        final picked = await PlatformBridge.pickIosDirectory();
-        if (picked == null) return;
-        folder = (
-          path: picked.path,
-          name: picked.path,
-          bookmark: picked.bookmark,
-        );
       } else {
-        final path = await pickDesktopDirectoryPath();
+        final path = await pickDirectoryPath();
         if (path == null) return;
         folder = (path: path, name: path, bookmark: '');
       }
@@ -302,13 +290,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final accessibleNavigation = MediaQuery.accessibleNavigationOf(context);
-    final autoMixActive =
-        settings.autoMix && !(isDesktopPlatform && settings.exclusiveOutput);
-    // Linux opens a chosen ALSA device; the other desktops use the default.
-    final linuxDevice =
-        settings.exclusiveOutput &&
-        defaultTargetPlatform == TargetPlatform.linux;
-    final macSpatialAudio = spatialAudioPlatform == SpatialAudioPlatform.macos;
+    final autoMixActive = settings.autoMix;
     final colorScheme = Theme.of(context).colorScheme;
     final coverStyle = settings.playerCoverStyleFor(muses: context.isMuses);
     // The charging rule applies to Android's background sweep only.
@@ -428,7 +410,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                         .read(settingsProvider.notifier)
                         .setLoudVolumeLevel,
                   ),
-                if (!isDesktopPlatform) ...[
+                ...[
                   SettingsSwitchItem(
                     icon: Icons.vibration,
                     title: context.l10n.musicHaptics,
@@ -469,14 +451,10 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                   subtitle: [
                     context.l10n.autoMixDescription,
                     if (settings.usbBitPerfect)
-                      context.l10n.playbackOffWhileBitPerfect
-                    else if (isDesktopPlatform && settings.exclusiveOutput)
-                      context.l10n.playbackOffWhileExclusiveOutput,
+                      context.l10n.playbackOffWhileBitPerfect,
                   ].join('\n\n'),
                   value: autoMixActive,
-                  enabled:
-                      !settings.usbBitPerfect &&
-                      !(isDesktopPlatform && settings.exclusiveOutput),
+                  enabled: !settings.usbBitPerfect,
                   onChanged: (value) =>
                       ref.read(settingsProvider.notifier).setAutoMix(value),
                   showDivider: false,
@@ -679,7 +657,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
               title: context.l10n.playbackAutomation,
               children: [
                 // Mute and headphone routes come from mobile system audio.
-                if (!isDesktopPlatform) ...[
+                ...[
                   SettingsSwitchItem(
                     icon: Icons.volume_off_outlined,
                     title: context.l10n.playbackPauseOnMute,
@@ -817,23 +795,22 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                       .read(settingsProvider.notifier)
                       .setLandscapeLyricsArtwork(value),
                 ),
-                if (!isDesktopPlatform)
-                  SettingsSwitchItem(
-                    key: const ValueKey('auto-hide-lyrics-controls'),
-                    icon: Icons.fullscreen,
-                    title: context.l10n.autoHideLyricsControls,
-                    subtitle: accessibleNavigation
-                        ? context
-                              .l10n
-                              .autoHideLyricsControlsAccessibilityDescription
-                        : context.l10n.autoHideLyricsControlsDescription,
-                    value: settings.shouldAutoHideLyricsControls(
-                      accessibleNavigation: accessibleNavigation,
-                    ),
-                    onChanged: ref
-                        .read(settingsProvider.notifier)
-                        .setAutoHideLyricsControls,
+                SettingsSwitchItem(
+                  key: const ValueKey('auto-hide-lyrics-controls'),
+                  icon: Icons.fullscreen,
+                  title: context.l10n.autoHideLyricsControls,
+                  subtitle: accessibleNavigation
+                      ? context
+                            .l10n
+                            .autoHideLyricsControlsAccessibilityDescription
+                      : context.l10n.autoHideLyricsControlsDescription,
+                  value: settings.shouldAutoHideLyricsControls(
+                    accessibleNavigation: accessibleNavigation,
                   ),
+                  onChanged: ref
+                      .read(settingsProvider.notifier)
+                      .setAutoHideLyricsControls,
+                ),
                 SettingsSwitchItem(
                   icon: Icons.short_text,
                   title: context.l10n.compactPlayer,
@@ -884,11 +861,11 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                   onChanged: (value) => ref
                       .read(settingsProvider.notifier)
                       .setMotionArtworkEnabled(value),
-                  showDivider: context.isMuses && !isDesktopPlatform,
+                  showDivider: context.isMuses,
                 ),
                 // The desktop player sits in a side panel, where artwork
                 // has no screen to fill.
-                if (context.isMuses && !isDesktopPlatform) ...[
+                if (context.isMuses) ...[
                   SettingsSwitchItem(
                     icon: Icons.fullscreen,
                     title: context.l10n.motionArtworkFullScreen,
@@ -921,7 +898,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                 ],
               ],
             ),
-            if (Platform.isAndroid || Platform.isIOS || isDesktopPlatform) ...[
+            if (Platform.isAndroid) ...[
               const SliverToBoxAdapter(
                 child: SettingsSectionHeader(title: 'Discord'),
               ),
@@ -952,48 +929,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                 service: ref.read(musicPlayerRuntimeProvider).listenBrainz,
               ),
             ),
-            if (isDesktopPlatform)
-              ...settingsSectionSlivers(
-                title: context.l10n.sectionAudioOutput,
-                children: [
-                  if (defaultTargetPlatform == TargetPlatform.windows)
-                    const WindowsDolbySettingItem(),
-                  ValueListenableBuilder<ExclusiveOutputStatus>(
-                    valueListenable: playbackExclusiveStatus,
-                    builder: (context, status, _) {
-                      final labels = exclusiveOutputLabels(context.l10n);
-                      return SettingsSwitchItem(
-                        icon: Icons.speaker_outlined,
-                        title: labels.title,
-                        subtitle: [
-                          labels.description,
-                          if (settings.exclusiveOutput)
-                            switch (status) {
-                              ExclusiveOutputStatus.pending =>
-                                context.l10n.exclusiveOutputPending,
-                              ExclusiveOutputStatus.active =>
-                                context.l10n.exclusiveOutputActive,
-                              ExclusiveOutputStatus.unavailable =>
-                                labels.unavailable,
-                            },
-                        ].join('\n\n'),
-                        value: settings.exclusiveOutput,
-                        onChanged: (value) => ref
-                            .read(settingsProvider.notifier)
-                            .setExclusiveOutput(value),
-                        showDivider: linuxDevice || macSpatialAudio,
-                      );
-                    },
-                  ),
-                  if (linuxDevice)
-                    _AlsaDeviceItem(device: settings.exclusiveOutputDevice),
-                  if (macSpatialAudio)
-                    const _SpatialAudioItem(
-                      platform: SpatialAudioPlatform.macos,
-                      showDivider: false,
-                    ),
-                ],
-              ),
+
             // iOS has no other audio output setting.
             if (spatialAudioPlatform == SpatialAudioPlatform.ios)
               ...settingsSectionSlivers(

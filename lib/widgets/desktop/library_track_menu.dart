@@ -8,7 +8,6 @@ import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/desktop/desktop_link_transfer_actions.dart';
-import 'package:muses/widgets/desktop/reveal_action.dart';
 import 'package:muses/widgets/hires_batch_check_sheet.dart';
 import 'package:muses/widgets/library_selection_playback_actions.dart';
 import 'package:muses/widgets/playlist_picker_sheet.dart';
@@ -142,7 +141,6 @@ List<List<ContextMenuAction>> libraryTrackMenuGroups(
             copyTrackText(root, trackAndArtistText(items.single.toTrack()));
           },
         ),
-        ?revealMenuAction(context, items.single.filePath, before: onDone),
         // Share and Favorite, as the reference app's song menu has.
         ContextMenuAction(
           icon: Icons.ios_share,

@@ -11,7 +11,6 @@ import 'package:muses/screens/weekly_releases_screen.dart';
 import 'package:muses/services/cover_cache_manager.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/app_icon.dart';
@@ -19,14 +18,9 @@ import 'package:muses/widgets/app_icon_button.dart';
 import 'package:muses/widgets/app_shape.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
-import 'package:muses/widgets/desktop/artist_album_sections.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
-import 'package:muses/widgets/desktop/detail_header.dart';
-import 'package:muses/widgets/desktop/track_table.dart';
 import 'package:muses/widgets/error_card.dart';
 import 'package:muses/widgets/settings_group.dart';
-import 'package:muses/widgets/shelf_tile_ink.dart';
-import 'package:muses/widgets/sliver_layout_info_builder.dart';
 
 class FavoriteArtistsScreen extends ConsumerWidget {
   const FavoriteArtistsScreen({super.key});
@@ -45,50 +39,6 @@ class FavoriteArtistsScreen extends ConsumerWidget {
     };
     final colorScheme = Theme.of(context).colorScheme;
     final muses = context.isMuses;
-    String? providerName(CollectionArtistEntry artist) =>
-        artist.providerId == null || artist.providerId!.isEmpty
-        ? null
-        : extensionNames[artist.providerId] ?? artist.providerId!;
-
-    if (muses && isDesktopPlatform) {
-      return Scaffold(
-        body: CustomScrollView(
-          slivers: [
-            AppSliverHeader.page(title: context.l10n.collectionFavoriteArtists),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: _desktopGridInset + wideListInset(context),
-                ),
-                child: _DesktopReleasesLink(
-                  onTap: () => Navigator.of(context).push(
-                    slidePageRoute<void>(page: const WeeklyReleasesScreen()),
-                  ),
-                ),
-              ),
-            ),
-            if (artists.isEmpty)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: _DesktopEmpty(
-                  title: context.l10n.collectionFavoriteArtistsEmptyTitle,
-                  message: context.l10n.collectionFavoriteArtistsEmptySubtitle,
-                ),
-              )
-            else
-              _DesktopArtistGrid(
-                artists: artists,
-                providerName: providerName,
-                onOpen: (artist) => _openArtist(context, artist),
-                onRemove: (artist) => _removeArtist(context, ref, artist),
-              ),
-            const SliverToBoxAdapter(
-              child: SizedBox(height: desktopDetailBottomInset),
-            ),
-          ],
-        ),
-      );
-    }
 
     return Scaffold(
       body: CustomScrollView(
@@ -212,161 +162,8 @@ class FavoriteArtistsScreen extends ConsumerWidget {
   }
 }
 
-/// The grid's distance from the pane's edge on a computer, as the Library's
-/// album grid.
-const double _desktopGridInset = 33.5;
-
-/// New Releases as a quiet row over the grid: 13 pt title, 11 pt gray note,
-/// a gray chevron and a hairline, with no icon or fill.
-class _DesktopReleasesLink extends StatelessWidget {
-  const _DesktopReleasesLink({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Semantics(
-      button: true,
-      child: ShelfTileInk(
-        onTap: onTap,
-        borderRadius: BorderRadius.zero,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            border: Border(bottom: albumCompactSeparatorSide(scheme)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.weeklyReleases,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontSize: 13,
-                        height: 16 / 13,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    Text(
-                      context.l10n.weeklyReleasesDescription,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: desktopArtistSmallStyle(theme),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Icon(
-                CupertinoIcons.chevron_forward,
-                size: 13,
-                color: scheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A short centered gray line in place of the phone's illustration.
-class _DesktopEmpty extends StatelessWidget {
-  const _DesktopEmpty({required this.title, required this.message});
-
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodyMedium?.copyWith(
-      fontSize: 13,
-      height: 18 / 13,
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: style?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            Text(message, textAlign: TextAlign.center, style: style),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The favorite artists as round photos in the Library album grid's
-/// columns, each with its name and source under it. A right click, or the
-/// star the pointer reveals, removes one.
-class _DesktopArtistGrid extends StatelessWidget {
-  const _DesktopArtistGrid({
-    required this.artists,
-    required this.providerName,
-    required this.onOpen,
-    required this.onRemove,
-  });
-
-  final List<CollectionArtistEntry> artists;
-  final String? Function(CollectionArtistEntry artist) providerName;
-  final ValueChanged<CollectionArtistEntry> onOpen;
-  final ValueChanged<CollectionArtistEntry> onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final inset = wideListInset(context) + _desktopGridInset;
-    return SliverPadding(
-      padding: EdgeInsets.fromLTRB(inset, 24, inset, 0),
-      sliver: SliverLayoutInfoBuilder(
-        select: (constraints) => constraints.crossAxisExtent,
-        builder: (context, crossAxisExtent) {
-          const spacing = 20.0;
-          final columns = ((crossAxisExtent + spacing) / 221).floor().clamp(
-            2,
-            12,
-          );
-          final width = (crossAxisExtent - spacing * (columns - 1)) / columns;
-          final textHeight = MediaQuery.textScalerOf(context).scale(16) * 2 + 9;
-          return SliverGrid.builder(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              crossAxisSpacing: spacing,
-              mainAxisSpacing: 16,
-              mainAxisExtent: width + textHeight,
-            ),
-            itemCount: artists.length,
-            itemBuilder: (context, index) {
-              final artist = artists[index];
-              return _DesktopArtistTile(
-                key: ValueKey(artist.key),
-                artist: artist,
-                provider: providerName(artist),
-                onOpen: () => onOpen(artist),
-                onRemove: () => onRemove(artist),
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _DesktopArtistTile extends StatefulWidget {
   const _DesktopArtistTile({
-    super.key,
     required this.artist,
     required this.provider,
     required this.onOpen,

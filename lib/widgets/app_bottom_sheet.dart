@@ -8,12 +8,8 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:muses/widgets/app_icon.dart';
-import 'package:muses/widgets/app_icon_button.dart';
-import 'package:muses/widgets/desktop/desktop_plain_row.dart'
-    show desktopPlainRule;
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/muses_page_sheet.dart';
 import 'package:muses/widgets/output_waves_glyph.dart';
@@ -37,7 +33,7 @@ class AppSheetHandle extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     // Desktop shows sheets as dialogs, which nothing drags.
-    if (isDesktopPlatform) return SizedBox(height: tokens.gapMd);
+
     return ExcludeSemantics(
       child: Center(
         child: Container(
@@ -92,11 +88,7 @@ class AppBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final theme = Theme.of(context);
-    // Material desktop dialogs end their header with a close button for the
-    // pointer; Esc and a click outside close them too.
-    final closes =
-        titleTrailing == null && isDesktopPlatform && !context.isMuses;
-    final trailing = closes ? const _SheetDialogCloseButton() : titleTrailing;
+    final trailing = titleTrailing;
 
     Widget content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -109,8 +101,8 @@ class AppBottomSheet extends StatelessWidget {
             // its row starts higher to keep the title where it sat before.
             padding: EdgeInsetsDirectional.fromSTEB(
               tokens.gapXl,
-              closes ? tokens.gapXs : tokens.gapLg,
-              closes ? tokens.gapMd : tokens.gapXl,
+              tokens.gapLg,
+              tokens.gapXl,
               subtitle == null ? tokens.gapSm : tokens.gapXs,
             ),
             child: Row(
@@ -119,14 +111,9 @@ class AppBottomSheet extends StatelessWidget {
                   child: Text(
                     title!,
                     // A Muses computer panel's title is 15 pt bold.
-                    style: isDesktopPlatform && context.isMuses
-                        ? theme.textTheme.titleMedium?.copyWith(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          )
-                        : theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 if (trailing != null) ...[
@@ -150,7 +137,7 @@ class AppBottomSheet extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               // A Muses computer panel's note is 12 pt.
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: isDesktopPlatform && context.isMuses ? 12 : null,
+                fontSize: null,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
@@ -176,17 +163,6 @@ class AppBottomSheet extends StatelessWidget {
       child: SafeArea(top: false, child: content),
     );
   }
-}
-
-class _SheetDialogCloseButton extends StatelessWidget {
-  const _SheetDialogCloseButton();
-
-  @override
-  Widget build(BuildContext context) => AppIconButton(
-    icon: const AppIcon(Icons.close_rounded),
-    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-    onPressed: () => Navigator.of(context).maybePop(),
-  );
 }
 
 /// Opens a modal bottom sheet wrapped in [AppBottomSheet].
@@ -508,18 +484,6 @@ Future<T?> showAppModalBottomSheet<T>({
   Color? backgroundColor,
   AppDialogSize dialogSize = AppDialogSize.medium,
 }) {
-  if (isDesktopPlatform) {
-    return showAppSheetDialog<T>(
-      context: context,
-      builder: builder,
-      isScrollControlled: isScrollControlled,
-      isDismissible: isDismissible,
-      topInset: showDragHandle == true,
-      musesGlass: musesGlass,
-      backgroundColor: backgroundColor,
-      dialogSize: dialogSize,
-    );
-  }
   final muses = context.isMuses;
   return showModalBottomSheet<T>(
     context: context,
@@ -649,9 +613,7 @@ class AppSheetDialog extends StatelessWidget {
       ),
     );
     if (muses && musesGlass) {
-      content = isDesktopPlatform
-          ? MusesGlassPanel.desktopPanel(radius: radius, child: content)
-          : MusesGlassPanel.overlay(radius: radius, child: content);
+      content = MusesGlassPanel.overlay(radius: radius, child: content);
     } else if (!muses) {
       // Desktop scrollbars normally fade out when idle. In a dialog the
       // body's bar stays visible, so a cut-off list reads as scrollable.
@@ -698,27 +660,10 @@ class AppSheetOptions extends StatelessWidget {
     if (!context.isMuses) {
       return SettingsGroup(connected: true, children: children);
     }
-    // A computer's panel parts its rows with hairlines.
-    final rule = isDesktopPlatform
-        ? Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: SizedBox(
-              height: 1,
-              child: ColoredBox(
-                color: desktopPlainRule(Theme.of(context).colorScheme),
-              ),
-            ),
-          )
-        : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, child) in children.indexed) ...[
-          if (rule != null && index > 0) rule,
-          child,
-        ],
-      ],
+      children: [...children],
     );
   }
 }
@@ -823,65 +768,6 @@ class AppSheetOption extends StatelessWidget {
         );
       }
       return widget;
-    }
-
-    if (isDesktopPlatform) {
-      // A computer's panel row: 16 pt gray glyph, 13 pt title, 11 pt note.
-      return CupertinoButton(
-        onPressed: enabled ? onTap : null,
-        minimumSize: Size.zero,
-        padding:
-            contentPadding ??
-            const EdgeInsets.symmetric(horizontal: 24, vertical: 7),
-        child: Row(
-          children: [
-            if (leading != null)
-              SizedBox(
-                width: 30,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: adaptedIcon(
-                    leading!,
-                    16,
-                    fallback: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DefaultTextStyle(
-                    style: theme.textTheme.bodyMedium!.copyWith(
-                      fontSize: 13,
-                      height: 16 / 13,
-                      color: enabled ? scheme.onSurface : theme.disabledColor,
-                    ),
-                    child: title,
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 1),
-                    DefaultTextStyle(
-                      style: theme.textTheme.bodySmall!.copyWith(
-                        fontSize: 11,
-                        height: 14 / 11,
-                        color: enabled
-                            ? scheme.onSurfaceVariant
-                            : theme.disabledColor,
-                      ),
-                      child: subtitle!,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (trailing != null) ...[
-              const SizedBox(width: 12),
-              adaptedIcon(trailing, 14, fallback: scheme.onSurfaceVariant),
-            ],
-          ],
-        ),
-      );
     }
 
     return CupertinoButton(

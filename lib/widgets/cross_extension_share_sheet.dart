@@ -1,12 +1,7 @@
 import 'dart:io';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
-import 'package:muses/widgets/desktop/desktop_page_controls.dart'
-    show DesktopGlyphButton;
 import 'package:muses/widgets/app_icon_button.dart';
 import 'package:muses/widgets/app_loading_indicator.dart';
 import 'package:flutter/services.dart';
@@ -171,23 +166,6 @@ class _CrossExtensionShareSheetState
           );
         }
 
-        if (context.isMuses && isDesktopPlatform) {
-          // Plain ruled rows; the option rows inset themselves to the title.
-          return SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: AppSheetOptions(
-              children: [
-                for (final result in results)
-                  _CrossExtensionShareTile(
-                    result: result,
-                    iconPath: _iconPathFor(result.extensionId),
-                    share: widget.share,
-                  ),
-              ],
-            ),
-          );
-        }
-
         return ListView.builder(
           shrinkWrap: true,
           padding: const EdgeInsets.only(bottom: 16, top: 4),
@@ -228,7 +206,6 @@ class _CrossExtensionShareTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final url = result.url;
     final hasUrl = result.found && url != null && url.isNotEmpty;
-    final desktop = context.isMuses && isDesktopPlatform;
     void copyLink() {
       Clipboard.setData(ClipboardData(text: url!));
       ScaffoldMessenger.of(context).showSnackBar(
@@ -236,40 +213,6 @@ class _CrossExtensionShareTile extends StatelessWidget {
           content: Text(context.l10n.shareSheetLinkCopied(result.displayName)),
         ),
       );
-    }
-
-    if (desktop) {
-      // A 20 pt icon, the option row's own 13 and 11 pt text, a gray glyph.
-      final tile = AppSheetOption(
-        leading: ClipRRect(
-          borderRadius: BorderRadius.circular(5),
-          child: SizedBox.square(
-            dimension: 20,
-            child: _buildIcon(context, colorScheme, size: 20),
-          ),
-        ),
-        title: Text(
-          result.displayName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Text(
-          hasUrl
-              ? (result.itemName?.isNotEmpty == true ? result.itemName! : url)
-              : context.l10n.shareSheetNotFound,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: hasUrl
-            ? DesktopGlyphButton(
-                icon: CupertinoIcons.doc_on_doc,
-                label: context.l10n.shareSheetCopyLink,
-                onPressed: copyLink,
-              )
-            : null,
-        onTap: hasUrl ? () => _open(context, url) : null,
-      );
-      return hasUrl ? tile : Opacity(opacity: 0.5, child: tile);
     }
 
     final tile = AppSheetOption(

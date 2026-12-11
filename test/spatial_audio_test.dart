@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,8 +13,6 @@ import 'package:muses/services/spatial_audio.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/android_tv.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/utils/settings_search_catalog.dart';
 import 'package:muses/widgets/settings_group.dart';
 
 const _title = 'Spatial audio';
@@ -103,7 +100,6 @@ void main() {
     debugAndroidAudioSettingsOverride = null;
     debugAndroidTvOverride = null;
     debugSpatialAudioPlatformOverride = null;
-    debugDesktopPlatformOverride = null;
     usbAudioStatus.value = const UsbAudioStatus();
   });
 
@@ -119,44 +115,6 @@ void main() {
   group('platform', () {
     test('mobile hosts are neither platform in tests', () {
       expect(spatialAudioPlatform, SpatialAudioPlatform.none);
-    });
-
-    for (final (platform, expected) in [
-      (TargetPlatform.macOS, SpatialAudioPlatform.macos),
-      (TargetPlatform.windows, SpatialAudioPlatform.none),
-      (TargetPlatform.linux, SpatialAudioPlatform.none),
-    ]) {
-      test('desktop $platform is $expected', () {
-        debugDesktopPlatformOverride = true;
-        debugDefaultTargetPlatformOverride = platform;
-        addTearDown(() => debugDefaultTargetPlatformOverride = null);
-        expect(spatialAudioPlatform, expected);
-      });
-    }
-
-    test('settings search lists it except on Windows, Linux and TV', () {
-      bool listed({bool androidAudio = false}) => SettingsSearchCatalog(
-        _l10n,
-        androidAudio: androidAudio,
-      ).playback.any((entry) => entry.title == _l10n.spatialAudio);
-      expect(listed(androidAudio: true), isTrue);
-      debugAndroidTvOverride = true;
-      expect(listed(androidAudio: true), isFalse);
-      debugAndroidTvOverride = null;
-      expect(listed(), isFalse);
-      debugSpatialAudioPlatformOverride = SpatialAudioPlatform.ios;
-      expect(listed(), isTrue);
-      debugSpatialAudioPlatformOverride = null;
-      debugDesktopPlatformOverride = true;
-      for (final (platform, shown) in [
-        (TargetPlatform.macOS, true),
-        (TargetPlatform.windows, false),
-        (TargetPlatform.linux, false),
-      ]) {
-        debugDefaultTargetPlatformOverride = platform;
-        expect(listed(), shown, reason: '$platform');
-      }
-      debugDefaultTargetPlatformOverride = null;
     });
   });
 
@@ -440,37 +398,4 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
-
-  testWidgets(
-    'macOS names exclusive output in the desktop group',
-    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
-    (tester) async {
-      debugDesktopPlatformOverride = true;
-      await _pumpPage(
-        tester,
-        muses: false,
-        settings: const AppSettings(exclusiveOutput: true),
-      );
-      final item = await _scrollToRow(tester);
-      expect(item.subtitle, endsWith('Not used with exclusive output.'));
-      expect(item.showDivider, isFalse);
-    },
-  );
-
-  testWidgets(
-    'Windows and Linux have no spatial audio row',
-    variant: TargetPlatformVariant({
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
-    (tester) async {
-      debugDesktopPlatformOverride = true;
-      await _pumpPage(tester, muses: false);
-      for (var i = 0; i < 10; i++) {
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
-        await tester.pumpAndSettle();
-        expect(_row, findsNothing);
-      }
-    },
-  );
 }

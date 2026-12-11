@@ -11,12 +11,8 @@ import 'package:muses/features/radio/presentation/screens/radio_screen.dart';
 import 'package:muses/features/radio/presentation/screens/radio_station_list_screen.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/app_search_field.dart';
-import 'package:muses/widgets/desktop/desktop_media_row.dart';
 import 'package:muses/widgets/desktop/desktop_plain_row.dart';
 import 'package:muses/features/radio/presentation/widgets/radio_common.dart';
-import 'package:muses/widgets/track_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -274,45 +270,6 @@ void main() {
         expect(find.text('Drag stations to change their order.'), findsNothing);
       });
 
-      testWidgets('a computer lists genres as plain rows only in Muses', (
-        tester,
-      ) async {
-        debugDesktopPlatformOverride = true;
-        addTearDown(() => debugDesktopPlatformOverride = null);
-        final directory = _Directory(total: 2);
-        await _pump(
-          tester,
-          const RadioGenresScreen(),
-          muses: muses,
-          radio: _Radio(),
-          directory: directory,
-        );
-        final rows = find.byType(DesktopPlainRow);
-        if (!muses) {
-          expect(rows, findsNothing);
-          expect(find.byType(TrackCard), findsNWidgets(2));
-          return;
-        }
-        expect(find.byType(TrackCard), findsNothing);
-        expect(
-          tester.widgetList<DesktopPlainRow>(rows).map((row) => row.rule),
-          [true, false],
-        );
-        expect(find.text('5 stations'), findsOneWidget);
-        // The filter is the short toolbar field.
-        expect(
-          tester.getSize(find.byType(AppSearchField)).height,
-          AppSearchField.compactHeight,
-        );
-        await tester.enterText(find.byType(EditableText), 'ne');
-        await tester.pumpAndSettle();
-        expect(find.text('Jazz'), findsNothing);
-        await tester.tap(find.text('News'));
-        await tester.pumpAndSettle();
-        expect(directory.queries.single.tag, 'news');
-        expect(tester.takeException(), isNull);
-      });
-
       if (muses) {
         testWidgets('a loading genre row has the plain row height', (
           tester,
@@ -334,66 +291,6 @@ void main() {
           expect(tester.takeException(), isNull);
         });
       }
-
-      testWidgets('a computer lists stations as small rows only in Muses', (
-        tester,
-      ) async {
-        debugDesktopPlatformOverride = true;
-        addTearDown(() => debugDesktopPlatformOverride = null);
-        final radio = _Radio(favorites: [_station(1)]);
-        await _pump(
-          tester,
-          const RadioStationListScreen(
-            title: 'Jazz',
-            query: RadioStationQuery(tag: 'jazz'),
-          ),
-          muses: muses,
-          radio: radio,
-          directory: _Directory(total: 3),
-        );
-        final rows = find.byType(DesktopMediaRow);
-        if (!muses) {
-          expect(rows, findsNothing);
-          expect(find.byType(TrackCard), findsNWidgets(3));
-          return;
-        }
-        expect(find.byType(TrackCard), findsNothing);
-        expect(rows, findsNWidgets(3));
-        expect(tester.getSize(rows.first).height, 48);
-        expect(
-          tester.widgetList<DesktopMediaRow>(rows).map((row) => row.rule),
-          [true, true, false],
-        );
-        // The saved station's heart offers to remove it; the others to add.
-        expect(findByTooltip('Remove from your stations'), findsOneWidget);
-        expect(findByTooltip('Add to your stations'), findsNWidgets(2));
-        // A click plays the station with the list as its queue.
-        await tester.tap(find.text('Station 2'));
-        await tester.pumpAndSettle();
-        expect(radio.played.single, hasLength(3));
-        expect(tester.takeException(), isNull);
-      });
-
-      testWidgets('a loading station row has its row height on a computer', (
-        tester,
-      ) async {
-        debugDesktopPlatformOverride = true;
-        addTearDown(() => debugDesktopPlatformOverride = null);
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
-            home: const Scaffold(
-              body: Column(
-                children: [RadioStationSkeleton(index: 0, count: 2)],
-              ),
-            ),
-          ),
-        );
-        final height = tester.getSize(find.byType(RadioStationSkeleton)).height;
-        // Muses matches its 48 pt desktop row; Material keeps its card row.
-        expect(height, muses ? 48 : greaterThan(48));
-        expect(tester.takeException(), isNull);
-      });
     });
   }
 }

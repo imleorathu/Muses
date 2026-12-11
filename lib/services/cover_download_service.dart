@@ -31,7 +31,6 @@ class CoverDownloadService {
         : safeBaseName.trim();
     final tempDir = await Directory.systemTemp.createTemp('save_cover_');
     var tempPath = p.join(tempDir.path, 'cover.image');
-    IosSecurityScopedAccess? iosBookmarkAccess;
 
     try {
       final download = await PlatformBridge.downloadCoverToFile(
@@ -73,16 +72,7 @@ class CoverDownloadService {
       }
 
       var outputDirectory = settings.downloadDirectory.trim();
-      if (Platform.isIOS && settings.downloadDirectoryBookmark.isNotEmpty) {
-        iosBookmarkAccess = await PlatformBridge.startAccessingIosBookmark(
-          settings.downloadDirectoryBookmark,
-        );
-        final resolved = iosBookmarkAccess?.path;
-        if (resolved == null || resolved.trim().isEmpty) {
-          throw const FileSystemException('No storage access');
-        }
-        outputDirectory = resolved.trim();
-      }
+
       if (outputDirectory.isEmpty) {
         final documents = await getApplicationDocumentsDirectory();
         outputDirectory = p.join(documents.path, 'Muses');
@@ -97,9 +87,6 @@ class CoverDownloadService {
       await tempFile.copy(outputPath);
       return SavedCoverResult(fileName: p.basename(outputPath));
     } finally {
-      if (iosBookmarkAccess != null) {
-        await PlatformBridge.stopAccessingIosBookmark(iosBookmarkAccess);
-      }
       try {
         final tempFile = File(tempPath);
         if (await tempFile.exists()) await tempFile.delete();

@@ -9,7 +9,6 @@ import 'package:muses/providers/library_browse_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/screens/settings/home_layout_page.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/home_sections.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
@@ -80,10 +79,7 @@ ContextMenuAction homePinMenuAction(
 /// Material phones and tablets. While that section is off, say so.
 void _sayWhenPinsHidden(BuildContext context, WidgetRef ref) {
   final section =
-      HomeSection.pins.availableIn(
-        muses: context.isMuses,
-        desktop: isDesktopPlatform,
-      )
+      HomeSection.pins.availableIn(muses: context.isMuses, desktop: false)
       ? HomeSection.pins
       : HomeSection.shortcuts;
   if (ref.read(settingsProvider).homeShows(section)) return;

@@ -15,7 +15,6 @@ import 'package:muses/providers/theme_provider.dart';
 import 'package:muses/services/lyrics_translation.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/lyrics_parser.dart';
 import 'package:muses/widgets/app_slider.dart';
 import 'package:muses/widgets/desktop/desktop_page_controls.dart'
@@ -353,8 +352,6 @@ void main() {
           ? 'a Muses computer panel shows the timing as thin sliders'
           : 'a Muses phone keeps the timing group',
       (tester) async {
-        debugDesktopPlatformOverride = computer;
-        addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = const Size(1400, 1000);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);

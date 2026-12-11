@@ -32,7 +32,6 @@ import 'package:muses/services/shell_navigation_service.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/theme/player_artwork_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/desktop/desktop_commands.dart';
 import 'package:muses/widgets/desktop/desktop_navigation.dart';
 import 'package:muses/widgets/desktop/desktop_window.dart';
@@ -62,7 +61,6 @@ void main() {
   tearDown(() {
     SchedulerBinding.instance.schedulingStrategy = schedulingStrategy;
     messenger.setMockMethodCallHandler(backend, null);
-    debugDesktopPlatformOverride = null;
     debugDesktopTitleBarInContentOverride = null;
     desktopSidebarCollapsed.value = false;
     desktopSidebarLink.value = null;
@@ -91,7 +89,6 @@ void main() {
     // Whether the Muses style is on; a test may change it while it runs.
     final musesStyle = style ?? ValueNotifier(muses);
     if (style == null) addTearDown(musesStyle.dispose);
-    debugDesktopPlatformOverride = desktop;
     debugDesktopTitleBarInContentOverride = false;
     tester.view.physicalSize = desktop
         ? const Size(1280, 800)

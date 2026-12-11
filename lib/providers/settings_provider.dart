@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -516,27 +515,13 @@ class SettingsNotifier extends Notifier<AppSettings> {
   }
 
   Future<void> _normalizeIosDownloadDirectoryIfNeeded() async {
-    if (!Platform.isIOS) return;
+    return;
 
     // A security-scoped bookmark is the source of truth for folders picked
     // from Files: its stored path may legitimately point outside the app
     // container, and the download flow re-resolves the real path from the
     // bookmark. "Fixing" the path here would also drop the bookmark and
     // silently revert the user's chosen folder.
-    if (state.downloadDirectoryBookmark.isNotEmpty) return;
-
-    final currentDir = state.downloadDirectory.trim();
-    if (currentDir.isEmpty) return;
-
-    final normalizedDir = await validateOrFixIosPath(currentDir);
-    if (normalizedDir == currentDir) return;
-
-    _log.i('Normalized iOS download directory: $currentDir -> $normalizedDir');
-    state = state.copyWith(
-      downloadDirectory: normalizedDir,
-      downloadDirectoryBookmark: '',
-    );
-    await _saveSettings();
   }
 
   String _normalizeSongLinkRegion(String region) {

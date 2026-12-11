@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/services/link/desktop/link_phone_host_backend.dart';
 import 'package:muses/services/link/link_protocol.dart';
 import 'package:muses/services/platform_bridge.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 String _string(Object? value) => value is String ? value.trim() : '';
 
@@ -376,7 +375,6 @@ Stream<LinkPairingEvent> _mergePairing(
 /// The server calls the host uses: the desktop's own backend, or the phone's
 /// Link channels. Tests override it.
 final linkDesktopBackendProvider = Provider<LinkDesktopBackend>((ref) {
-  if (isDesktopPlatform) return const PlatformLinkDesktopBackend();
   final backend = ChannelLinkHostBackend();
   ref.onDispose(backend.dispose);
   return backend;

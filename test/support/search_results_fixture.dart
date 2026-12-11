@@ -15,7 +15,6 @@ import 'package:muses/providers/track_provider.dart';
 import 'package:muses/screens/home_tab.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixed_settings.dart';
@@ -175,8 +174,6 @@ Future<void> pumpSearchFixture(
   List<Override> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues({});
-  debugDesktopPlatformOverride = desktop;
-  addTearDown(() => debugDesktopPlatformOverride = null);
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

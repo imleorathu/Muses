@@ -776,54 +776,6 @@ class _QuickPicksPageViewState extends State<_QuickPicksPageView> {
                   ),
                 ),
               ),
-              if (isDesktopPlatform && widget.totalPages > 1) ...[
-                AppIconButton(
-                  tooltip: MaterialLocalizations.of(
-                    context,
-                  ).previousPageTooltip,
-                  icon: const AppIcon.adaptive(Icons.chevron_left),
-                  onPressed: _currentPage > 0
-                      ? () => _pageController.previousPage(
-                          duration: AppMotion.spatial(
-                            context,
-                            const AppMotionSpec(
-                              Duration(milliseconds: 250),
-                              Curves.easeOut,
-                            ),
-                          ).duration,
-                          curve: AppMotion.spatial(
-                            context,
-                            const AppMotionSpec(
-                              Duration(milliseconds: 250),
-                              Curves.easeOut,
-                            ),
-                          ).curve,
-                        )
-                      : null,
-                ),
-                AppIconButton(
-                  tooltip: MaterialLocalizations.of(context).nextPageTooltip,
-                  icon: const AppIcon.adaptive(Icons.chevron_right),
-                  onPressed: _currentPage < widget.totalPages - 1
-                      ? () => _pageController.nextPage(
-                          duration: AppMotion.spatial(
-                            context,
-                            const AppMotionSpec(
-                              Duration(milliseconds: 250),
-                              Curves.easeOut,
-                            ),
-                          ).duration,
-                          curve: AppMotion.spatial(
-                            context,
-                            const AppMotionSpec(
-                              Duration(milliseconds: 250),
-                              Curves.easeOut,
-                            ),
-                          ).curve,
-                        )
-                      : null,
-                ),
-              ],
             ],
           ),
         ),

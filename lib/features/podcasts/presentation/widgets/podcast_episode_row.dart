@@ -7,11 +7,9 @@ import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/features/podcasts/application/podcast_provider.dart';
 import 'package:muses/services/playable_media.dart';
 import 'package:muses/theme/app_tokens.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/editorial_notes.dart' show editorialNotesLine;
 import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:muses/widgets/app_icon.dart';
-import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/desktop/desktop_media_row.dart';
 import 'package:muses/widgets/desktop/desktop_row_grid.dart';
@@ -97,44 +95,9 @@ class PodcastEpisodeRow extends ConsumerWidget {
       if (selection == null) return play();
       if (selecting) return selection.onTap();
       // A computer plays on a click and selects on a modifier click.
-      if (!isDesktopPlatform) return play();
-      handleDesktopRowClick(
-        view.id,
-        select: selection.onModifierClick,
-        activate: play,
-      );
+      return play();
     }
 
-    if (context.isMuses && isDesktopPlatform) {
-      return Builder(
-        builder: (rowContext) => _desktopRow(
-          rowContext,
-          ref,
-          isCurrent: isCurrent,
-          isPlaying: isPlaying,
-          selected: selecting && selection!.selected,
-          onTap: tap,
-          onLongPress: selecting
-              ? selection!.onHold
-              : () => showPodcastEpisodeMenu(
-                  rowContext,
-                  ref,
-                  view,
-                  position: contextMenuOriginOf(rowContext) ?? Offset.zero,
-                  canDownload: canDownload,
-                  onSelect: selection?.onStart,
-                ),
-          onMenu: (position) => showPodcastEpisodeMenu(
-            rowContext,
-            ref,
-            view,
-            position: position,
-            canDownload: canDownload,
-            onSelect: selecting ? null : selection?.onStart,
-          ),
-        ),
-      );
-    }
     return Builder(
       builder: (rowContext) => TrackCard(
         style: collectionTrackCardStyle(context),
@@ -175,100 +138,6 @@ class PodcastEpisodeRow extends ConsumerWidget {
           onSelect: selecting ? null : selection?.onStart,
         ),
       ),
-    );
-  }
-
-  /// The row of a Muses computer: a song table's cousin with a mark for
-  /// the current or a new episode, the length or time left at the end and
-  /// the download glyph before More.
-  Widget _desktopRow(
-    BuildContext context,
-    WidgetRef ref, {
-    required bool isCurrent,
-    required bool isPlaying,
-    required bool selected,
-    required VoidCallback onTap,
-    required VoidCallback onLongPress,
-    required ValueChanged<Offset> onMenu,
-  }) {
-    final l10n = context.l10n;
-    final progress = view.progress;
-    final length = view.episode.duration;
-    final fresh = isNew ?? view.isNew;
-    final segment = context
-        .dependOnInheritedWidgetOfExactType<TrackCardSegment>();
-    final content = selected ? Colors.white : null;
-    final date = view.episode.published;
-    final details = [
-      if (showShowTitle) view.show.title,
-      if (date != null) podcastDateLabel(context, date),
-    ].join(' · ');
-    return DesktopMediaRow(
-      title: view.episode.title,
-      semanticLabel: [
-        view.episode.title,
-        if (fresh) l10n.podcastNew,
-        if (view.isPlayed) l10n.podcastPlayed,
-      ].join(', '),
-      selected: selected,
-      rule: !(segment?.last ?? false),
-      mark: isCurrent
-          ? DesktopMediaSpeaker(playing: isPlaying, color: content)
-          : fresh
-          ? DesktopMediaDot(label: l10n.podcastNew)
-          : null,
-      cover: showShowTitle
-          ? PodcastArtwork(
-              url: view.episode.imageUrl ?? view.show.imageUrl,
-              size: DesktopMediaRowLayout.cover,
-              borderRadius: BorderRadius.zero,
-            )
-          : null,
-      subtitle: Text.rich(
-        TextSpan(
-          children: [
-            if (view.isPlayed) ...[
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 3),
-                  child: AppIcon.adaptive(
-                    Icons.check_circle,
-                    size: 11,
-                    color: content ?? Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-              ),
-              TextSpan(text: l10n.podcastPlayed),
-              if (details.isNotEmpty) const TextSpan(text: ' · '),
-            ],
-            TextSpan(text: details),
-          ],
-        ),
-      ),
-      figure: view.isInProgress && progress != null
-          ? progress.duration > Duration.zero
-                ? DesktopMediaProgress(
-                    fraction: progress.fraction,
-                    label: l10n.podcastTimeLeft(
-                      podcastLengthLabel(context, progress.remaining),
-                    ),
-                  )
-                : null
-          : length != null && length > Duration.zero
-          ? Text(podcastLengthLabel(context, length))
-          : null,
-      actions: (hovered) => [
-        PodcastDesktopDownloadGlyph(
-          view: view,
-          canDownload: canDownload,
-          revealed: hovered,
-          color: content,
-        ),
-      ],
-      onTap: onTap,
-      onLongPress: onLongPress,
-      onMenu: onMenu,
     );
   }
 }

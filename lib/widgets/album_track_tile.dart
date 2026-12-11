@@ -6,7 +6,6 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/utils/audio_quality_badge_policy.dart';
 import 'package:muses/theme/app_tokens.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_icon_button.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/queue_swipe.dart';
@@ -81,7 +80,7 @@ class AlbumTrackTile extends ConsumerWidget {
         (s) => (s.showAlbumTrackFormat, s.albumTrackTime),
       ),
     );
-    final onMore = context.isMuses && !isDesktopPlatform ? this.onMore : null;
+    final onMore = context.isMuses ? this.onMore : null;
     final credit = albumTrackCredit(
       onMore != null && albumRowOmitsArtist(context, artist, albumArtist)
           ? ''

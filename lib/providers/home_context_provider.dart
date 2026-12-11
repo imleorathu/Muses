@@ -13,7 +13,6 @@ import 'package:muses/services/link/link_client_api.dart';
 import 'package:muses/services/link/link_protocol.dart';
 import 'package:muses/services/music_playback_deck.dart';
 import 'package:muses/services/playback_deck.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// The Library's own Hi-Res quality filter: 24-bit and up.
 const homeHiResQuality = 'hires';
@@ -102,9 +101,6 @@ class HomeHiResOutput extends Notifier<bool> {
     final usbEnabled = ref.watch(
       settingsProvider.select((s) => s.usbBitPerfect),
     );
-    final exclusiveEnabled =
-        isDesktopPlatform &&
-        ref.watch(settingsProvider.select((s) => s.exclusiveOutput));
     var usb = false;
     var exclusive = false;
     bool read() {
@@ -112,7 +108,7 @@ class HomeHiResOutput extends Notifier<bool> {
       exclusive = homeExclusiveHiResOutput(
         exclusive,
         playbackExclusiveStatus.value,
-        enabled: exclusiveEnabled,
+        enabled: false,
       );
       return usb || exclusive;
     }
@@ -165,7 +161,7 @@ final homeLinkDeviceProvider = Provider.autoDispose<HomeLinkDevice?>((ref) {
       ? null
       : ref.watch(linkConnectionStateProvider).value;
   // The host only runs where the app root already keeps it.
-  final host = isDesktopPlatform || ref.watch(linkClientSupportedProvider)
+  final host = ref.watch(linkClientSupportedProvider)
       ? ref.watch(
           linkDesktopHostProvider.select(
             (state) => (running: state.running, clients: state.clients),

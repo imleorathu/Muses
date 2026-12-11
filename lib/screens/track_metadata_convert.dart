@@ -828,7 +828,6 @@ class CueSplitSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.isMuses && isDesktopPlatform) return _desktop(context);
     final colorScheme = Theme.of(context).colorScheme;
     return SafeArea(
       child: Padding(
@@ -936,108 +935,6 @@ class CueSplitSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// A computer's panel: the album as a note, the tracks as plain ruled rows
-  /// like a song table, and Cancel with an accent Split capsule at the end.
-  Widget _desktop(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final note = desktopInfoNoteStyle(context);
-    final gray = TextStyle(
-      fontSize: 11,
-      height: 14 / 11,
-      color: colors.onSurfaceVariant,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    final edge = context.tokens.gapXl;
-    return AppBottomSheet(
-      title: context.l10n.cueSplitTitle,
-      child: Padding(
-        key: const ValueKey('cue-split-desktop'),
-        padding: EdgeInsets.symmetric(horizontal: edge),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(context.l10n.cueSplitAlbum(album), style: note),
-            Text(context.l10n.cueSplitArtist(artist), style: note),
-            Text(context.l10n.cueSplitTrackCount(tracks.length), style: note),
-            const SizedBox(height: 10),
-            const DesktopHairline(),
-            Flexible(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 280),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  padding: EdgeInsets.zero,
-                  itemCount: tracks.length,
-                  separatorBuilder: (_, _) => const DesktopHairline(),
-                  itemBuilder: (context, index) {
-                    final track = tracks[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 22,
-                            child: Text(
-                              '${track.number}',
-                              textAlign: TextAlign.end,
-                              style: gray,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  track.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    height: 16 / 13,
-                                    color: colors.onSurface,
-                                  ),
-                                ),
-                                if (track.artist.isNotEmpty)
-                                  Text(
-                                    track.artist,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: gray,
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(_duration(track), style: gray),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            const DesktopHairline(),
-            DesktopSheetButtons(
-              children: [
-                DesktopPushButton(
-                  label: context.l10n.dialogCancel,
-                  onPressed: () => Navigator.pop(context),
-                ),
-                DesktopPushButton(
-                  label: context.l10n.cueSplitButton,
-                  onPressed: onSplit,
-                  accent: true,
-                ),
-              ],
-            ),
           ],
         ),
       ),

@@ -15,7 +15,6 @@ import 'package:muses/services/link/link_protocol.dart';
 import 'package:muses/services/link/together/link_together_controller.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_icon_button.dart';
@@ -476,7 +475,7 @@ class LinkPlayingOnText extends ConsumerWidget {
         if (transfer == null)
           AppIcon(
             // The computer follows a phone; a phone, the computer.
-            switch ((isDesktopPlatform, context.isMuses)) {
+            switch ((false, context.isMuses)) {
               (true, true) => CupertinoIcons.device_phone_portrait,
               (true, false) => Icons.phone_android,
               (false, true) => CupertinoIcons.desktopcomputer,

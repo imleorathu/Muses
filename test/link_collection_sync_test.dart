@@ -6,7 +6,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:muses/services/library_collections_database.dart';
 import 'package:muses/services/link/sync/link_collection_sync_store.dart';
 import 'package:muses/services/link/sync/link_sync_protocol.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 import 'support/link_sync_support.dart';
 
@@ -93,9 +92,7 @@ Future<List<String>> _keys(Database db, String table) async => [
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    debugDesktopPlatformOverride = false;
   });
-  tearDown(() => debugDesktopPlatformOverride = null);
 
   test(
     'v2 databases with data migrate to v3 and seed one change per row',

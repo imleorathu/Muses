@@ -17,7 +17,6 @@ import 'package:muses/screens/muses_library_screen.dart';
 import 'package:muses/services/playable_media.dart' show PlayableMedia;
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/desktop/track_table.dart';
 import 'package:muses/widgets/track_card.dart';
 
@@ -95,8 +94,6 @@ Future<_Player> _pump(
   List<LibraryBrowseEntry> genres = const [_rock, _jazz],
   List<UnifiedLibraryItem> albumSongs = const [],
 }) async {
-  debugDesktopPlatformOverride = desktop;
-  addTearDown(() => debugDesktopPlatformOverride = null);
   tester.view.physicalSize = desktop
       ? const Size(1280, 900)
       : const Size(390, 844);

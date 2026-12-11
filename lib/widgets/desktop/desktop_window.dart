@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -7,7 +6,6 @@ import 'package:flutter/rendering.dart' show RenderMouseRegion;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// Overrides [desktopTitleBarInContent] in tests.
 bool? debugDesktopTitleBarInContentOverride;
@@ -17,10 +15,7 @@ bool? debugDesktopTitleBarInContentOverride;
 /// window does this (`macos/Runner/MainFlutterWindow.swift`); Windows and
 /// Linux keep their native frame.
 bool get desktopTitleBarInContent =>
-    debugDesktopTitleBarInContentOverride ??
-    (isDesktopPlatform &&
-        Platform.isMacOS &&
-        desktopWindowMode.value == DesktopWindowMode.windowed);
+    debugDesktopTitleBarInContentOverride ?? false;
 
 class DesktopWindowModeScope
     extends InheritedNotifier<ValueNotifier<DesktopWindowMode>> {
@@ -57,122 +52,19 @@ enum DesktopWindowMode { windowed, fullscreen, borderless }
 final desktopWindowMode = ValueNotifier(DesktopWindowMode.windowed);
 DesktopWindowMode _beforeFullScreen = DesktopWindowMode.windowed;
 bool _changingWindowMode = false;
-int _windowModeRevision = 0;
 
 /// Actual native state, also used by the full screen lyrics presentation.
 final desktopWindowFullScreen = ValueNotifier<bool>(false);
 
-void _receiveWindowMode(DesktopWindowMode mode) {
-  _windowModeRevision++;
-  if (mode == DesktopWindowMode.fullscreen &&
-      desktopWindowMode.value != DesktopWindowMode.fullscreen) {
-    _beforeFullScreen = desktopWindowMode.value;
-  }
-  desktopWindowMode.value = mode;
-  desktopWindowFullScreen.value = mode == DesktopWindowMode.fullscreen;
-}
-
-DesktopWindowMode? _parseWindowMode(Object? value) {
-  for (final mode in DesktopWindowMode.values) {
-    if (value == mode.name) return mode;
-  }
-  return null;
-}
-
 /// Follows the window in and out of full screen. Call once at startup.
 void listenDesktopWindowFullScreen() {
-  if (!isDesktopPlatform) return;
-  final revision = _windowModeRevision;
-  _windowChannel.setMethodCallHandler((call) async {
-    if (call.method == 'windowModeChanged') {
-      final mode = _parseWindowMode(call.arguments);
-      if (mode != null) _receiveWindowMode(mode);
-    } else if (call.method == 'fullScreenChanged') {
-      final fullScreen = call.arguments == true;
-      if (fullScreen || desktopWindowFullScreen.value) {
-        _receiveWindowMode(
-          fullScreen ? DesktopWindowMode.fullscreen : _beforeFullScreen,
-        );
-      }
-    }
-  });
-  unawaited(() async {
-    try {
-      final mode = _parseWindowMode(
-        await _windowChannel.invokeMethod<String>('getWindowMode'),
-      );
-      if (mode != null && revision == _windowModeRevision) {
-        _receiveWindowMode(mode);
-      }
-    } on MissingPluginException {
-      // Older runners only expose the fullscreen query.
-      try {
-        final fullScreen = await _windowChannel.invokeMethod<bool>(
-          'isFullScreen',
-        );
-        if (revision == _windowModeRevision) {
-          _receiveWindowMode(
-            fullScreen == true
-                ? DesktopWindowMode.fullscreen
-                : DesktopWindowMode.windowed,
-          );
-        }
-      } on MissingPluginException {
-        // A runner without window state support.
-      } on PlatformException {
-        // The window may close while the call is in flight.
-      }
-    } on PlatformException {
-      // The window may close while the call is in flight.
-    }
-  }());
+  return;
 }
 
 /// Changes native mode and waits for its acknowledgement, including AppKit
 /// and window-manager transitions. A rejected request never changes UI state.
 Future<bool> setDesktopWindowMode(DesktopWindowMode mode) async {
-  if (!isDesktopPlatform || _changingWindowMode) return false;
-  if (desktopWindowMode.value == mode) return true;
-  _changingWindowMode = true;
-  final changed = Completer<void>();
-  void receive() {
-    if (desktopWindowMode.value == mode && !changed.isCompleted) {
-      changed.complete();
-    }
-  }
-
-  desktopWindowMode.addListener(receive);
-  try {
-    final accepted = await _windowChannel.invokeMethod<bool>('setWindowMode', {
-      'mode': mode.name,
-    });
-    if (accepted != true) return false;
-    receive();
-    await changed.future.timeout(const Duration(seconds: 4));
-    return true;
-  } on MissingPluginException {
-    return false;
-  } on PlatformException {
-    return false;
-  } on TimeoutException {
-    try {
-      final actualMode = _parseWindowMode(
-        await _windowChannel.invokeMethod<String>('getWindowMode'),
-      );
-      if (actualMode != null) {
-        _receiveWindowMode(actualMode);
-        return actualMode == mode;
-      }
-    } on MissingPluginException {
-      // The runner closed during the transition.
-    } on PlatformException {
-      // Keep the last state reported by the runner.
-    }
-    return false;
-  } finally {
-    desktopWindowMode.removeListener(receive);
-    _changingWindowMode = false;
-  }
+  return false;
 }
 
 Future<bool> toggleDesktopFullScreen() => setDesktopWindowMode(
@@ -204,7 +96,7 @@ Future<void> resizeDesktopWindow({required bool fromLeft}) => _invokeWindow(
 /// Whether the window can turn into the mini player. Every desktop runner
 /// implements it: `MainFlutterWindow.swift` on macOS, `flutter_window.cpp`
 /// on Windows and `my_application.cc` on Linux.
-bool get desktopMiniPlayerSupported => isDesktopPlatform;
+bool get desktopMiniPlayerSupported => false;
 
 /// Shrinks the window into the floating mini player panel of [size], or
 /// resizes the panel. Returns false when the window cannot, such as in full
@@ -231,8 +123,7 @@ Future<void> closeDesktopMiniPlayerWindow() => _invokeWindow('closeMiniPlayer');
 /// desktop chrome dims while another app is in front.
 ValueListenable<bool> get desktopWindowActive {
   _windowActivity ??= AppLifecycleListener(
-    onStateChange: (state) => _windowActive.value =
-        !isDesktopPlatform || state == AppLifecycleState.resumed,
+    onStateChange: (state) => _windowActive.value = true,
   );
   return _windowActive;
 }
@@ -257,8 +148,7 @@ bool? debugDesktopNativeTitleBarColoredOverride;
 /// Windows does (`windows/runner/flutter_window.cpp`): left alone, the bar
 /// follows the system theme and parts from the app under it.
 bool get desktopNativeTitleBarColored =>
-    debugDesktopNativeTitleBarColoredOverride ??
-    (isDesktopPlatform && Platform.isWindows);
+    debugDesktopNativeTitleBarColoredOverride ?? false;
 
 /// Gives the native title bar the color of what shows under it, so the
 /// window reads as one piece. The highest [layer] mounted wins, then the

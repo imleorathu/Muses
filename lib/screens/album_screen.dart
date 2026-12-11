@@ -46,10 +46,7 @@ import 'package:muses/widgets/cross_extension_share_sheet.dart';
 import 'package:muses/widgets/link/link_actions.dart';
 import 'package:muses/widgets/track_card.dart';
 import 'package:muses/widgets/track_list_tile.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/desktop/detail_header.dart';
 import 'package:muses/widgets/desktop/desktop_selection.dart';
-import 'package:muses/widgets/desktop/track_list_table.dart';
 import 'package:muses/widgets/audio_quality_badges.dart';
 import 'package:muses/widgets/cached_cover_image.dart';
 import 'package:muses/widgets/motion_header_banner.dart';
@@ -494,12 +491,12 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
       ),
       slivers: [
         // A Muses computer shows the notes in the header.
-        if (_description != null && !(context.isMuses && isDesktopPlatform))
+        if (_description != null)
           SliverToBoxAdapter(
             child: AlbumDescription(
               title: widget.albumName,
               description: _description!,
-              underSheetEdge: !context.isMuses && !isDesktopPlatform,
+              underSheetEdge: !context.isMuses,
             ),
           ),
         if (_isLoading || (_error == null && tracks.isNotEmpty))
@@ -508,7 +505,7 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
           LoadedSliverFadeIn(
             key: const ValueKey('album-tracks'),
             loading: _isLoading,
-            enabled: isDesktopPlatform,
+            enabled: false,
             sliver: _isLoading
                 // The skeleton rows carry the list's own inset.
                 ? const SliverToBoxAdapter(
@@ -623,7 +620,7 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
     final immersive =
         context.isMuses &&
         (hasMotion || (headerBgUrl != null && headerBgUrl.isNotEmpty));
-    _centeredCover = context.isMuses && !immersive && !isDesktopPlatform;
+    _centeredCover = context.isMuses && !immersive;
 
     return AlbumDetailHeader(
       title: widget.albumName,
@@ -683,15 +680,13 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
                 artistId: _artistId,
                 coverUrl: widget.coverUrl,
                 extensionId: widget.extensionId,
-                style: isDesktopPlatform
-                    ? desktopDetailSubtitleStyle(header)
-                    : TextStyle(
-                        color: HeaderPalette.of(header).primary,
-                        fontSize: context.tokens.headerSubtitleSize,
-                        fontWeight: context.isMuses
-                            ? FontWeight.w400
-                            : FontWeight.w600,
-                      ),
+                style: TextStyle(
+                  color: HeaderPalette.of(header).primary,
+                  fontSize: context.tokens.headerSubtitleSize,
+                  fontWeight: context.isMuses
+                      ? FontWeight.w400
+                      : FontWeight.w600,
+                ),
                 textAlign: TextAlign.center,
               ),
             )
@@ -732,44 +727,25 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
       appBarActions: isSelectionMode
           ? const []
           : [
-              if (isDesktopPlatform)
-                HeaderToolbarActions(
-                  actions: (toolbar, ref) => [
-                    ?linkDownloadOnDesktopAction(
-                      toolbar,
-                      ref,
+              Consumer(
+                builder: (toolbar, ref, _) {
+                  final onDesktop = linkDownloadOnDesktopAction(
+                    toolbar,
+                    ref,
+                    tracks,
+                    service: _recommendedDownloadService(),
+                  );
+                  return HeaderShareMore(
+                    onShare: () => _shareAlbum(tracks, artistName),
+                    onMore: (button) => _showAlbumMenu(
+                      button,
                       tracks,
-                      service: _recommendedDownloadService(),
+                      artistName,
+                      onDesktop: onDesktop,
                     ),
-                    ContextMenuAction(
-                      icon: Icons.open_in_new_rounded,
-                      label: context.l10n.openInOtherServices,
-                      onSelected: () =>
-                          _showShareSheet(context, tracks, artistName),
-                    ),
-                  ],
-                )
-              else
-                // Share stays a button; the album's other actions share More.
-                Consumer(
-                  builder: (toolbar, ref, _) {
-                    final onDesktop = linkDownloadOnDesktopAction(
-                      toolbar,
-                      ref,
-                      tracks,
-                      service: _recommendedDownloadService(),
-                    );
-                    return HeaderShareMore(
-                      onShare: () => _shareAlbum(tracks, artistName),
-                      onMore: (button) => _showAlbumMenu(
-                        button,
-                        tracks,
-                        artistName,
-                        onDesktop: onDesktop,
-                      ),
-                    );
-                  },
-                ),
+                  );
+                },
+              ),
             ],
     );
   }
@@ -805,39 +781,7 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
     final hasMultipleDiscs = tracks.any(
       (track) => discNumber(track) > 1 || (track.totalDiscs ?? 1) > 1,
     );
-    if (isDesktopPlatform) {
-      final inHistory = [
-        for (final key in historyKeys) existingHistoryKeys.contains(key),
-      ];
-      void activate(int index) => TrackListTile.activate(
-        context,
-        ref,
-        tracks[index],
-        isInHistory: inHistory[index],
-        queue: tracks,
-        queueIndex: index,
-        onDownload: ({bool forceQualityPicker = false}) => _downloadTrack(
-          context,
-          tracks[index],
-          forceQualityPicker: forceQualityPicker,
-        ),
-      );
-      _activateDesktopRow = activate;
-      return TrackListTable(
-        tracks: tracks,
-        ids: ids,
-        isInHistory: inHistory,
-        selectedIds: selectedIds,
-        onSelect: applyDesktopClick,
-        onActivate: activate,
-        albumLayout: context.isMuses,
-        albumArtist:
-            widget.artistName ??
-            (tracks.isEmpty
-                ? null
-                : (tracks.first.albumArtist ?? tracks.first.artistName)),
-      );
-    }
+
     final hasLosslessTrait = _audioTraits.any(
       (trait) => trait.toLowerCase().contains('lossless'),
     );
@@ -967,15 +911,11 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
       ids: ids,
       bottomPadding: bottomPadding,
       // A Muses computer lays the capsules in one row, as the Library's.
-      children: barContext.isMuses && isDesktopPlatform
-          ? [
-              SelectionActionGrid(children: [addToPlaylist, download]),
-            ]
-          : [
-              SizedBox(width: double.infinity, child: addToPlaylist),
-              const SizedBox(height: 8),
-              SizedBox(width: double.infinity, child: download),
-            ],
+      children: [
+        SizedBox(width: double.infinity, child: addToPlaylist),
+        const SizedBox(height: 8),
+        SizedBox(width: double.infinity, child: download),
+      ],
     );
   }
 

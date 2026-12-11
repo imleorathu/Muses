@@ -6,10 +6,7 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/screens/library_mix_screen.dart';
 import 'package:muses/screens/muses_library_screen.dart';
 import 'package:muses/theme/app_motion.dart';
-import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/widgets/library_view_toggle.dart';
 
@@ -42,10 +39,6 @@ class LibraryArtistScreen extends ConsumerWidget {
       context,
       const AppMotionSpec(Duration(milliseconds: 200), Curves.easeOut),
     );
-    // Beside the Muses desktop artist list, the albums view lists each
-    // album with its songs; the switch and the link move to its More menu.
-    final albumSections = embedded && isDesktopPlatform && context.isMuses;
-    final l10n = context.l10n;
     return AnimatedSwitcher(
       duration: motion.duration,
       switchInCurve: motion.curve,
@@ -55,38 +48,6 @@ class LibraryArtistScreen extends ConsumerWidget {
               key: const ValueKey('library-artist-songs'),
               artist: artist,
               toolbar: toolbar,
-            )
-          : albumSections
-          ? LibraryMixScreen.artist(
-              key: const ValueKey('library-artist-albums'),
-              artist: artist,
-              albumSections: true,
-              toolbarSearch: toolbarSearch,
-              artistActions: [
-                ContextMenuAction(
-                  icon: Icons.album_outlined,
-                  label: l10n.searchAlbums,
-                  checked: true,
-                  onSelected: () {},
-                ),
-                ContextMenuAction(
-                  icon: Icons.music_note_outlined,
-                  label: l10n.searchSongs,
-                  onSelected: () => ref
-                      .read(settingsProvider.notifier)
-                      .setLibraryArtistShowsSongs(true),
-                ),
-                ContextMenuAction(
-                  icon: Icons.person_outline,
-                  label: l10n.libraryArtistPage,
-                  // This page is the offline fallback: it never opens itself.
-                  onSelected: () => navigateToArtist(
-                    context,
-                    artistName: artist,
-                    libraryFallback: false,
-                  ),
-                ),
-              ],
             )
           : Scaffold(
               key: const ValueKey('library-artist-albums'),

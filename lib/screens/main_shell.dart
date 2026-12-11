@@ -19,14 +19,10 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/playback_notification_provider.dart';
 import 'package:muses/providers/runtime_profile_provider.dart';
 import 'package:muses/providers/track_provider.dart';
-import 'package:muses/providers/user_profile_provider.dart';
 import 'package:muses/providers/preview_player_provider.dart';
 import 'package:muses/screens/home_tab.dart';
 import 'package:muses/screens/library_directory_screen.dart';
-import 'package:muses/screens/library_tracks_folder_screen.dart';
-import 'package:muses/screens/muses_library_screen.dart';
 import 'package:muses/screens/queue_tab.dart';
-import 'package:muses/screens/settings/profile_settings_page.dart';
 import 'package:muses/screens/settings/settings_tab.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/shell_navigation_service.dart';
@@ -49,7 +45,6 @@ import 'package:muses/widgets/expressive_navigation_bar.dart';
 import 'package:muses/widgets/muses_bottom_bar.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_loading_indicator.dart';
-import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/material_expressive.dart';
@@ -58,13 +53,10 @@ import 'package:muses/theme/page_transitions.dart';
 import 'package:muses/theme/player_artwork_theme.dart';
 import 'package:muses/widgets/selection_bottom_bar.dart';
 import 'package:muses/widgets/search_moved_hint.dart';
-import 'package:muses/widgets/desktop/desktop_inspector.dart';
-import 'package:muses/widgets/desktop/desktop_link_transfer_actions.dart';
 import 'package:muses/widgets/desktop/desktop_navigation.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/utils/adaptive_layout.dart';
 import 'package:muses/utils/android_tv.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/saf_download_tree.dart';
 
 part 'main_shell_startup_prompts.dart';
@@ -140,7 +132,6 @@ class _MainShellState extends ConsumerState<MainShell>
 
   late final _PreviewStopNavigatorObserver _homePreviewStopObserver;
   late final _PreviewStopNavigatorObserver _libraryPreviewStopObserver;
-  late final _PreviewStopNavigatorObserver _searchPreviewStopObserver;
 
   /// Desktop: whether Library shows its root page, so the Muses sidebar
   /// returns to the Library root's link and the Material rail to Library.
@@ -291,9 +282,6 @@ class _MainShellState extends ConsumerState<MainShell>
       () => ref.read(previewPlayerProvider.notifier).stop(),
     );
     _libraryPreviewStopObserver = _PreviewStopNavigatorObserver(
-      () => ref.read(previewPlayerProvider.notifier).stop(),
-    );
-    _searchPreviewStopObserver = _PreviewStopNavigatorObserver(
       () => ref.read(previewPlayerProvider.notifier).stop(),
     );
     final settings = ref.read(settingsProvider);
@@ -494,7 +482,7 @@ class _MainShellState extends ConsumerState<MainShell>
 
   void _onShellTabRequested(ShellTab tab) {
     // Picking a destination returns from Now Playing to the content pane.
-    if (isDesktopPlatform) desktopNowPlayingOpen.value = false;
+
     if (tab == ShellTab.settings && !_settingsTab) {
       unawaited(_openProfileSettings());
       return;
@@ -666,7 +654,6 @@ class _MainShellState extends ConsumerState<MainShell>
 
   /// Whether scrolling may collapse the Muses tab bar at [width].
   bool _canMinimizeChromeAt(double width, TextScaler textScaler) =>
-      !isDesktopPlatform &&
       context.isMuses &&
       !useNavigationRailForWidth(width) &&
       textScaler.scale(15) <= 20;
@@ -774,230 +761,10 @@ class _MainShellState extends ConsumerState<MainShell>
     }
   }
 
-  List<DesktopDestination> _desktopDestinations({
-    required List<ShellTab> tabs,
-    required int queueCount,
-    required int repoUpdatesCount,
-  }) {
-    final l10n = context.l10n;
-    final muses = context.isMuses;
-    return [
-      for (final tab in tabs)
-        switch (tab) {
-          ShellTab.home => DesktopDestination(
-            tab: tab,
-            icon: muses ? CupertinoIcons.house : Icons.home_outlined,
-            selectedIcon: muses ? CupertinoIcons.house_fill : Icons.home,
-            label: l10n.navHome,
-          ),
-          ShellTab.library => DesktopDestination(
-            tab: tab,
-            icon: muses
-                ? CupertinoIcons.square_stack
-                : Icons.library_music_outlined,
-            selectedIcon: muses
-                ? CupertinoIcons.square_stack_fill
-                : Icons.library_music,
-            label: l10n.navLibrary,
-            badgeCount: queueCount,
-          ),
-          ShellTab.radio => DesktopDestination(
-            tab: tab,
-            icon: muses
-                ? CupertinoIcons.dot_radiowaves_left_right
-                : Icons.radio_outlined,
-            selectedIcon: muses
-                ? CupertinoIcons.dot_radiowaves_left_right
-                : Icons.radio,
-            label: l10n.navRadio,
-          ),
-          ShellTab.folders => DesktopDestination(
-            tab: tab,
-            icon: muses ? CupertinoIcons.folder : Icons.folder_outlined,
-            selectedIcon: muses ? CupertinoIcons.folder_fill : Icons.folder,
-            label: l10n.libraryFolders,
-          ),
-          ShellTab.repository => DesktopDestination(
-            tab: tab,
-            icon: muses
-                ? CupertinoIcons.square_grid_2x2
-                : Icons.extension_outlined,
-            selectedIcon: muses
-                ? CupertinoIcons.square_grid_2x2_fill
-                : Icons.extension,
-            label: l10n.navStore,
-            badgeCount: repoUpdatesCount,
-          ),
-          ShellTab.search => DesktopDestination(
-            tab: tab,
-            icon: muses ? CupertinoIcons.search : Icons.search,
-            selectedIcon: muses ? CupertinoIcons.search : Icons.search,
-            label: l10n.musesSearch,
-          ),
-          ShellTab.settings => DesktopDestination(
-            tab: tab,
-            icon: muses ? CupertinoIcons.gear_alt : Icons.settings_outlined,
-            selectedIcon: muses ? CupertinoIcons.gear_alt_fill : Icons.settings,
-            label: l10n.navSettings,
-          ),
-        },
-    ];
-  }
-
-  /// The pages under the Muses desktop sidebar's Library heading.
-  /// Recently Added is the Library root.
-  List<DesktopSidebarLink> _desktopLibraryLinks({required int queueCount}) {
-    final l10n = context.l10n;
-    return [
-      DesktopSidebarLink(
-        id: 'recent',
-        icon: CupertinoIcons.clock,
-        label: l10n.libraryRecentlyAdded,
-      ),
-      DesktopSidebarLink(
-        id: 'artists',
-        icon: CupertinoIcons.music_mic,
-        label: l10n.searchArtists,
-      ),
-      DesktopSidebarLink(
-        id: 'albums',
-        icon: CupertinoIcons.square_stack,
-        label: l10n.searchAlbums,
-      ),
-      DesktopSidebarLink(
-        id: 'songs',
-        icon: CupertinoIcons.music_note,
-        label: l10n.searchSongs,
-      ),
-      DesktopSidebarLink(
-        id: 'genres',
-        icon: CupertinoIcons.guitars,
-        label: l10n.libraryGenres,
-      ),
-      DesktopSidebarLink(
-        id: 'folders',
-        icon: CupertinoIcons.folder,
-        label: l10n.libraryFolders,
-      ),
-      DesktopSidebarLink(
-        id: 'downloads',
-        icon: CupertinoIcons.arrow_down_circle,
-        label: l10n.libraryDownloads,
-        badgeCount: queueCount,
-      ),
-    ];
-  }
-
-  /// The page a desktop sidebar or rail link opens in the Library tab, or
-  /// null for the Library root.
-  Widget? _desktopLibraryPage(String id) {
-    const playlistPrefix = 'playlist:';
-    if (id.startsWith(playlistPrefix)) {
-      return LibraryTracksFolderScreen(
-        mode: LibraryTracksFolderMode.playlist,
-        playlistId: id.substring(playlistPrefix.length),
-      );
-    }
-    // Only the Library root links to sections from its own page.
-    return switch (id) {
-      'artists' => Scaffold(
-        body: MusesLibraryScreen(
-          page: MusesLibraryPage.artists,
-          onOpenSection: (_) {},
-        ),
-      ),
-      'albums' => Scaffold(
-        body: MusesLibraryScreen(
-          page: MusesLibraryPage.albums,
-          onOpenSection: (_) {},
-        ),
-      ),
-      'songs' => const Scaffold(body: QueueTab(librarySection: 'all')),
-      'genres' => Scaffold(
-        body: MusesLibraryScreen(
-          page: MusesLibraryPage.genres,
-          onOpenSection: (_) {},
-        ),
-      ),
-      'folders' => const LibraryDirectoryScreen(),
-      'downloads' => const Scaffold(
-        body: QueueTab(librarySection: 'downloads'),
-      ),
-      DesktopSidebarLink.allPlaylistsId => const Scaffold(
-        body: QueueTab(librarySection: 'playlists'),
-      ),
-      _ => null,
-    };
-  }
-
-  /// Shows a Library page or playlist picked in the Muses desktop sidebar,
-  /// or a playlist picked in the Material rail, in the Library tab, in place
-  /// of the page it showed.
-  void _openDesktopLibraryLink(String id) {
-    final page = _desktopLibraryPage(id);
-    // A link replaces the Library page at once, as in a source list, so the
-    // Library root never shows on the way from another tab. Material fades
-    // the new page in like a destination change; Muses cuts.
-    void show(NavigatorState navigator) {
-      navigator.popUntil((route) => route.isFirst);
-      if (page != null) {
-        unawaited(
-          navigator.push(
-            PageRouteBuilder<void>(
-              transitionDuration: Duration.zero,
-              reverseTransitionDuration: Duration.zero,
-              pageBuilder: (_, _, _) => SidebarRootPage(child: page),
-            ),
-          ),
-        );
-      }
-      desktopSidebarLink.value = page == null ? null : id;
-      if (!context.isMuses) _playTabFadeThrough();
-    }
-
-    final navigator = _libraryTabNavigatorKey.currentState;
-    if (navigator != null) show(navigator);
-    _onShellTabRequested(ShellTab.library);
-    if (navigator != null) return;
-    // The Library navigator mounts with the tab on its first visit.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final navigator = _libraryTabNavigatorKey.currentState;
-      if (mounted && navigator != null) show(navigator);
-    });
-    WidgetsBinding.instance.ensureVisualUpdate();
-  }
-
   /// Only the Muses desktop sidebar has Library links; Material keeps a
   /// plain Library tab request.
   bool _requestDesktopLibraryLink(String id) {
-    if (!mounted || !isDesktopPlatform || !context.isMuses) return false;
-    _openDesktopLibraryLink(id);
-    return true;
-  }
-
-  /// Opens the profile from the Muses desktop sidebar's account row: in
-  /// the Settings detail pane, or as a page when Settings shows only its
-  /// list.
-  void _openDesktopProfile() {
-    final profile = ref.read(userProfileProvider).value;
-    _onShellTabRequested(ShellTab.settings);
-    if (profile == null) return;
-    // Settings registers its detail pane once it has built.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final navigator =
-          ShellNavigationService.activeBackNavigator() ?? Navigator.of(context);
-      unawaited(
-        navigator.push(
-          SteadyPageRoute<void>(
-            builder: (_) => MusesSettingsTheme(
-              child: ProfileSettingsPage(profile: profile),
-            ),
-          ),
-        ),
-      );
-    });
-    WidgetsBinding.instance.ensureVisualUpdate();
+    return false;
   }
 
   NavigatorState? _navigatorForTab(int index) => switch (_tabAt(index)) {
@@ -1040,7 +807,6 @@ class _MainShellState extends ConsumerState<MainShell>
       settingsProvider.select((s) => s.listeningStatisticsEnabled),
       (_, enabled) => listeningRecorder.setEnabled(enabled),
     );
-    const showStore = false;
     final showRadio = ref.watch(
       settingsProvider.select((s) => s.showsRadioTab),
     );
@@ -1053,7 +819,7 @@ class _MainShellState extends ConsumerState<MainShell>
     );
     final order = shellTabOrder(
       showRadio: showRadio,
-      showStore: showStore,
+      showStore: false,
       settingsTab: settingsTab,
     );
     _followTabOrder(order);
@@ -1075,10 +841,7 @@ class _MainShellState extends ConsumerState<MainShell>
         shown: _currentIndex == 1,
         child: _TabNavigator(
           navigatorKey: _libraryTabNavigatorKey,
-          observers: [
-            _libraryPreviewStopObserver,
-            if (isDesktopPlatform) _libraryDepthObserver,
-          ],
+          observers: [_libraryPreviewStopObserver],
           heroAnimationsEnabled: heroAnimationsEnabled,
           child: const _LibraryTabRoot(),
         ),
@@ -1096,14 +859,7 @@ class _MainShellState extends ConsumerState<MainShell>
         heroAnimationsEnabled: heroAnimationsEnabled,
         child: const LibraryDirectoryScreen(),
       ),
-      if (isDesktopPlatform)
-        _TabNavigator(
-          key: const ValueKey('tab-search'),
-          navigatorKey: _searchTabNavigatorKey,
-          observers: [_searchPreviewStopObserver],
-          heroAnimationsEnabled: heroAnimationsEnabled,
-          child: const HomeTab(mode: HomeTabMode.search),
-        ),
+
       // Phones and tablets open Settings as a page instead.
       if (settingsTab) const SettingsTab(key: ValueKey('tab-settings')),
     ];
@@ -1140,12 +896,10 @@ class _MainShellState extends ConsumerState<MainShell>
       child: context.isMuses || isAndroidTv
           ? LazyTabView(
               index: selectedDestination,
-              preloadKeys: isAndroidTv
-                  ? const {}
-                  : {if (isDesktopPlatform) const ValueKey('tab-search')},
+              preloadKeys: isAndroidTv ? const {} : {},
               // A phone cross-fades its tabs as the platform's music app
               // does, briefly, so the glass bar's backdrop settles soon.
-              fade: context.isMuses && !isDesktopPlatform && !isAndroidTv
+              fade: context.isMuses && !isAndroidTv
                   ? AppMotion.effectsFast(
                       context,
                       const AppMotionSpec(Duration.zero, Curves.linear),
@@ -1221,43 +975,6 @@ class _MainShellState extends ConsumerState<MainShell>
                 onSelected: _onNavTap,
                 child: body!,
               ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (isDesktopPlatform) {
-      // Desktop windows: a rail (Material) or source-list sidebar (Muses)
-      // with a persistent player; no bottom tabs or touch gestures.
-      final muses = context.isMuses;
-      final selectedTab = order[selectedDestination];
-      return DownloadQueueFeedback(
-        child: DesktopLinkTransferNotices(
-          child: Scaffold(
-            body: Consumer(
-              // The selection bar floats over the pages, not the sidebar.
-              child: SelectionOverlayHost(child: pageView),
-              builder: (context, ref, body) {
-                final queuedCount = _watchQueuedCount(ref);
-                return DesktopShellLayout(
-                  destinations: _desktopDestinations(
-                    tabs: order,
-                    // Muses shows the queue on its Downloads link instead.
-                    queueCount: muses ? 0 : queuedCount,
-                    repoUpdatesCount: _watchRepoUpdatesCount(ref),
-                  ),
-                  selected: selectedTab,
-                  onSelected: _onShellTabRequested,
-                  libraryLinks: muses
-                      ? _desktopLibraryLinks(queueCount: queuedCount)
-                      : const [],
-                  // The Material rail opens playlists alone.
-                  onOpenLibraryLink: _openDesktopLibraryLink,
-                  onOpenProfile: muses ? _openDesktopProfile : null,
-                  body: body!,
-                );
-              },
             ),
           ),
         ),
@@ -1677,7 +1394,6 @@ class _TabNavigatorState extends State<_TabNavigator> {
   // Hero widgets on routes pushed inside a tab never fly.
   final HeroController _heroController =
       MaterialApp.createMaterialHeroController();
-  final _nowPlayingCloser = DesktopNowPlayingCloser();
 
   /// The navigator as last built. A [Navigator] that is built again builds
   /// the page of every route on it again, so every tab's pages would follow
@@ -1719,7 +1435,7 @@ class _TabNavigatorState extends State<_TabNavigator> {
       observers: [
         _chromeObserver,
         if (widget.heroAnimationsEnabled) _heroController,
-        if (isDesktopPlatform) _nowPlayingCloser,
+
         ...widget.observers,
       ],
       onGenerateInitialRoutes: (_, _) => [

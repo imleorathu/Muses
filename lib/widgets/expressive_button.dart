@@ -4,9 +4,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/material_expressive.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_icon.dart';
-import 'package:muses/widgets/desktop/desktop_push_button.dart';
 
 /// Under this, a Muses phone or tablet draws the shared button as an accent
 /// text action, as the reference app's empty pages offer their next step.
@@ -66,18 +64,8 @@ class ExpressiveButton extends StatelessWidget {
     if (context.isMuses) {
       // A desktop block that asks for it gets the capsule push button,
       // unless the caller chose the button's colors.
-      if (isDesktopPlatform &&
-          DesktopPushButtonScope.of(context) &&
-          style?.backgroundColor == null &&
-          style?.foregroundColor == null) {
-        return DesktopPushButton(
-          onPressed: onPressed,
-          accent: !(tonal || outlined || text),
-          child: child,
-        );
-      }
-      if (!isDesktopPlatform &&
-          MusesPlainActionScope.of(context) &&
+
+      if (MusesPlainActionScope.of(context) &&
           style?.backgroundColor == null &&
           style?.foregroundColor == null) {
         return _buildMusesPlain(context);

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/models/unified_library_item.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/library_radio_art.dart';
 import 'package:muses/widgets/muses_mix_banner.dart';
 
@@ -41,8 +40,6 @@ class MusesRadioPick extends StatelessWidget {
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
     final logoWidth = width * 0.3;
     final ring = musesBannerFieldColor(seed);
-    // Pointer layouts use a compact caption, as the banners do.
-    final captionSize = isDesktopPlatform ? 12.0 : null;
     return RepaintBoundary(
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: 1.2,
@@ -93,7 +90,7 @@ class MusesRadioPick extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.bodyMedium?.copyWith(
                                 color: Colors.white,
-                                fontSize: captionSize,
+                                fontSize: null,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -103,7 +100,7 @@ class MusesRadioPick extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.bodySmall?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.82),
-                                fontSize: captionSize,
+                                fontSize: null,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),

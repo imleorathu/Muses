@@ -1,6 +1,5 @@
 import 'dart:math' show Random;
 
-import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/models/album_track_order.dart';
@@ -10,10 +9,6 @@ import 'package:muses/providers/library_song_reads.dart';
 import 'package:muses/providers/playback_provider.dart';
 import 'package:muses/services/history_database.dart';
 import 'package:muses/services/library_database.dart';
-import 'package:muses/theme/app_motion.dart';
-import 'package:muses/theme/muses_icons.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// A play button that appears over artwork while the pointer is on it, on
 /// desktop, over the [DesktopCoverHover] feedback. Place it in the
@@ -55,32 +50,11 @@ class DesktopCoverHover extends StatefulWidget {
   final String? playTooltip;
   final VoidCallback? onPlay;
 
-  /// Visible circle; the pointer target is [_target].
-  static const double _diameter = 36;
-  static const double _musesDiameter = 30;
-  static const double _target = 40;
-
-  /// Dims the artwork behind the Muses button, a little more while pressed.
-  static const Color _musesScrim = Color(0x4D333333);
-  static const Color _musesPressedScrim = Color(0x66333333);
-
-  /// Corner radius of the Library grid tiles in each style.
-  static const double _musesRadius = 8;
-  static const double _materialRadius = 12;
-
   @override
   State<DesktopCoverHover> createState() => _DesktopCoverHoverState();
 }
 
 class _DesktopCoverHoverState extends State<DesktopCoverHover> {
-  bool _hovered = false;
-  bool _focused = false;
-  bool _pressed = false;
-
-  /// The Play button is built once the pointer or focus first reaches it,
-  /// then stays so it can fade out. Until then a bare focus stop holds its
-  /// place in the Tab order.
-  bool _buttonBuilt = false;
   final _buttonFocus = FocusNode();
 
   @override
@@ -89,179 +63,9 @@ class _DesktopCoverHoverState extends State<DesktopCoverHover> {
     super.dispose();
   }
 
-  void _setPressed(bool pressed) {
-    if (_pressed != pressed) setState(() => _pressed = pressed);
-  }
-
-  void _buildButtonForFocus(bool focused) {
-    if (!focused || _buttonBuilt) return;
-    setState(() => _buttonBuilt = true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _buttonFocus.requestFocus();
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (!isDesktopPlatform) return const SizedBox.shrink();
-    final colorScheme = Theme.of(context).colorScheme;
-    final muses = context.isMuses;
-    final visible = _hovered || _focused;
-    final pressed = _pressed && _hovered;
-    final radius =
-        widget.borderRadius ??
-        BorderRadius.circular(
-          muses
-              ? DesktopCoverHover._musesRadius
-              : DesktopCoverHover._materialRadius,
-        );
-    // Hover feedback stays quick: the fast effects spring of the style.
-    final fade = AppMotion.effectsFast(
-      context,
-      const AppMotionSpec(Duration(milliseconds: 100), Curves.easeOut),
-    );
-    final Widget layer = muses
-        ? AnimatedOpacity(
-            key: const ValueKey('desktop-hover-scrim'),
-            opacity: visible ? 1 : 0,
-            duration: fade.duration,
-            curve: fade.curve,
-            child: AnimatedContainer(
-              duration: fade.duration,
-              curve: fade.curve,
-              decoration: BoxDecoration(
-                color: pressed
-                    ? DesktopCoverHover._musesPressedScrim
-                    : DesktopCoverHover._musesScrim,
-                borderRadius: radius,
-              ),
-            ),
-          )
-        : AnimatedContainer(
-            key: const ValueKey('desktop-hover-layer'),
-            duration: fade.duration,
-            curve: fade.curve,
-            decoration: BoxDecoration(
-              color: colorScheme.onSurface.withValues(
-                alpha: pressed
-                    ? 0.10
-                    : visible
-                    ? 0.08
-                    : 0,
-              ),
-              borderRadius: radius,
-            ),
-          );
-    return Positioned.fill(
-      child: MouseRegion(
-        opaque: false,
-        cursor: SystemMouseCursors.click,
-        hitTestBehavior: HitTestBehavior.translucent,
-        onEnter: (_) => setState(() {
-          _hovered = true;
-          _buttonBuilt = true;
-        }),
-        onExit: (_) => setState(() {
-          _hovered = false;
-          _pressed = false;
-        }),
-        // A Listener sees the press without joining the gesture arena, so
-        // the tile underneath keeps its tap, long press and context menu.
-        child: Listener(
-          behavior: HitTestBehavior.translucent,
-          onPointerDown: (event) =>
-              _setPressed(event.buttons & kPrimaryButton != 0),
-          onPointerUp: (_) => _setPressed(false),
-          onPointerCancel: (_) => _setPressed(false),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              IgnorePointer(child: layer),
-              if (widget.onPlay != null) _playButton(context, visible),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _playButton(BuildContext context, bool visible) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final muses = context.isMuses;
-    // Muses emphasizes primary actions with accent color; Material uses its
-    // primary container.
-    final background = muses
-        ? colorScheme.primary
-        : colorScheme.primaryContainer;
-    final foreground = muses
-        ? colorScheme.onPrimary
-        : colorScheme.onPrimaryContainer;
-    final diameter = muses
-        ? DesktopCoverHover._musesDiameter
-        : DesktopCoverHover._diameter;
-    final fade = AppMotion.effectsFast(
-      context,
-      const AppMotionSpec(Duration(milliseconds: 120), Curves.linear),
-    );
-    return Align(
-      alignment: AlignmentDirectional.bottomStart,
-      child: Padding(
-        // The visible circle sits 10 from the Muses artwork's corner; the
-        // target around it is larger.
-        padding: EdgeInsets.all(muses ? 5 : 6),
-        child: AnimatedOpacity(
-          opacity: visible ? 1 : 0,
-          duration: fade.duration,
-          curve: fade.curve,
-          child: IgnorePointer(
-            ignoring: !visible,
-            child: Focus(
-              canRequestFocus: false,
-              onFocusChange: (focused) => setState(() => _focused = focused),
-              child: !_buttonBuilt
-                  ? Focus(
-                      onFocusChange: _buildButtonForFocus,
-                      child: const SizedBox.square(
-                        dimension: DesktopCoverHover._target,
-                      ),
-                    )
-                  : IconButton(
-                      focusNode: _buttonFocus,
-                      tooltip: widget.playTooltip,
-                      onPressed: widget.onPlay,
-                      padding: EdgeInsets.zero,
-                      style: IconButton.styleFrom(
-                        fixedSize: const Size.square(DesktopCoverHover._target),
-                        minimumSize: const Size.square(
-                          DesktopCoverHover._target,
-                        ),
-                        shape: const CircleBorder(),
-                        backgroundColor: Colors.transparent,
-                      ),
-                      icon: Container(
-                        width: diameter,
-                        height: diameter,
-                        decoration: BoxDecoration(
-                          color: background,
-                          shape: BoxShape.circle,
-                          boxShadow: const [
-                            BoxShadow(blurRadius: 6, color: Color(0x33000000)),
-                          ],
-                        ),
-                        child: Icon(
-                          muses
-                              ? musesIconFor(Icons.play_arrow)
-                              : Icons.play_arrow_rounded,
-                          size: muses ? 16 : 22,
-                          color: foreground,
-                        ),
-                      ),
-                    ),
-            ),
-          ),
-        ),
-      ),
-    );
+    return const SizedBox.shrink();
   }
 }
 

@@ -19,7 +19,6 @@ import 'package:muses/screens/weekly_releases_screen.dart';
 import 'package:muses/services/playable_media.dart';
 import 'package:muses/services/weekly_releases.dart';
 import 'package:muses/theme/app_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/player_artwork.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -100,8 +99,6 @@ Future<void> _open(
   tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  debugDesktopPlatformOverride = desktop;
-  addTearDown(() => debugDesktopPlatformOverride = null);
   await tester.pumpWidget(_home(saved: saved, card: card, releases: releases));
   await tester.pump();
   await tester.pump();

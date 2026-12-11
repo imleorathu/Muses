@@ -5,7 +5,6 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/features/podcasts/application/podcast_provider.dart';
 import 'package:muses/features/podcasts/presentation/screens/podcast_list_screens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
 import 'package:muses/features/podcasts/presentation/widgets/podcast_common.dart';
@@ -107,14 +106,8 @@ class PodcastTileShelf extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final builder = itemBuilder;
-    // A Muses computer takes the reference app's 204pt tiles, 20 apart.
-    final desktopMuses = isDesktopPlatform && context.isMuses;
-    final size = desktopMuses
-        ? 204.0
-        : isDesktopPlatform
-        ? 168.0
-        : (context.isMuses ? 160.0 : 128.0);
-    final gap = desktopMuses ? 20.0 : (context.isMuses ? 16.0 : 12.0);
+    final size = (context.isMuses ? 160.0 : 128.0);
+    final gap = (context.isMuses ? 16.0 : 12.0);
     final height = size + MediaQuery.textScalerOf(context).scale(52);
     if (builder == null) {
       return SizedBox(
@@ -165,7 +158,7 @@ class PodcastShowGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final muses = context.isMuses;
     final spacing = muses ? 16.0 : 12.0;
-    final maxExtent = isDesktopPlatform ? 200.0 : (muses ? 170.0 : 150.0);
+    final maxExtent = (muses ? 170.0 : 150.0);
     final textHeight = MediaQuery.textScalerOf(context).scale(52);
     final builder = itemBuilder;
     if (builder == null) {

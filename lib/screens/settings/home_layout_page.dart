@@ -7,7 +7,6 @@ import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/home_sections.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/app_alert_dialog.dart';
@@ -87,7 +86,7 @@ class HomeLayoutPage extends ConsumerWidget {
       muses: muses,
       player: player,
       radio: settings.showRadioTab,
-      desktop: isDesktopPlatform,
+      desktop: false,
       ios: defaultTargetPlatform == TargetPlatform.iOS,
     );
     final sections = settings.homeLayout.sections.where(available).toList();

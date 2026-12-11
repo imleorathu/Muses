@@ -11,8 +11,6 @@ import 'package:muses/features/podcasts/presentation/screens/podcast_list_screen
 import 'package:muses/features/podcasts/data/feeds/podcast_opml.dart'
     show PodcastOpmlException;
 import 'package:muses/theme/app_tokens.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/animation_utils.dart';
@@ -24,13 +22,10 @@ import 'package:muses/widgets/app_search_field.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/browse_widgets.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
-import 'package:muses/widgets/desktop/desktop_row_grid.dart';
 import 'package:muses/widgets/header_toolbar_actions.dart';
 import 'package:muses/features/podcasts/presentation/widgets/add_podcast_import_sheet.dart';
 import 'package:muses/features/podcasts/presentation/widgets/imported_podcasts_section.dart';
 import 'package:muses/features/podcasts/presentation/widgets/podcast_common.dart';
-import 'package:muses/features/podcasts/presentation/widgets/podcast_episode_row.dart'
-    show PodcastEpisodeGridCell;
 import 'package:muses/features/podcasts/presentation/widgets/podcast_shelves.dart';
 import 'package:muses/features/podcasts/presentation/widgets/podcast_show_tiles.dart';
 import 'package:muses/features/radio/presentation/widgets/radio_common.dart'
@@ -41,8 +36,6 @@ import 'package:muses/widgets/track_card.dart';
 /// Rows the main view shows of Continue listening and of New episodes.
 const _continueLimit = 3;
 const _latestLimit = 5;
-const _continueGridLimit = 6;
-const _latestGridLimit = 15;
 
 /// Followed shows past which the shelf links to the whole grid.
 const _showsShelfMin = 3;
@@ -253,11 +246,7 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: context.isMuses && isDesktopPlatform
-                              ? 320
-                              : double.infinity,
-                        ),
+                        constraints: BoxConstraints(maxWidth: double.infinity),
                         child: AppSearchField(
                           controller: _search,
                           hintText: l10n.podcastSearchHint,
@@ -266,7 +255,7 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
                           onSubmitted: _onSearchChanged,
                           onClear: _clearSearch,
                           samplesBackdrop: false,
-                          compact: context.isMuses && isDesktopPlatform,
+                          compact: false,
                           // Level with the More button after it.
                           besideToolbar: !widget.showHeader,
                         ),
@@ -312,8 +301,7 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
           ..._searchSlivers(context)
         else
           ..._homeSlivers(context, inset),
-        if (isDesktopPlatform)
-          const SliverToBoxAdapter(child: SizedBox(height: 90)),
+
         const NavBarSliverSpacer(),
       ],
     );
@@ -391,31 +379,12 @@ class _PodcastsViewState extends ConsumerState<PodcastsView> {
     final latest = hasShows
         ? ref.watch(podcastLatestProvider).value ?? const []
         : const <PodcastEpisodeView>[];
-    // A Muses computer sets episodes in the station grid's three rows.
-    final grid = context.isMuses && isDesktopPlatform;
     // No search row parts the first heading from the large title.
     final underTitle = inRadioTabToolbar(context);
-    final continuing = started
-        .take(grid ? _continueGridLimit : _continueLimit)
-        .toList(growable: false);
-    final newest = latest
-        .take(grid ? _latestGridLimit : _latestLimit)
-        .toList(growable: false);
-    Widget episodes(String id, List<PodcastEpisodeView> views) => grid
-        ? SliverToBoxAdapter(
-            child: DesktopRowGrid(
-              storageId: 'podcast:$id',
-              inset: inset,
-              itemCount: views.length,
-              itemBuilder: (context, index) => PodcastEpisodeGridCell(
-                key: ValueKey(views[index].id),
-                view: views[index],
-                queue: views,
-                index: index,
-              ),
-            ),
-          )
-        : PodcastEpisodeSliver(views: views, showShowTitle: true);
+    final continuing = started.take(_continueLimit).toList(growable: false);
+    final newest = latest.take(_latestLimit).toList(growable: false);
+    Widget episodes(String id, List<PodcastEpisodeView> views) =>
+        PodcastEpisodeSliver(views: views, showShowTitle: true);
     return [
       SliverToBoxAdapter(child: ImportedPodcastsSection(inset: inset)),
       if (continuing.isNotEmpty) ...[

@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 class UserProfile {
   const UserProfile({
@@ -34,11 +33,7 @@ class UserProfileStore {
   }) : _preferences = preferences ?? SharedPreferences.getInstance,
        // Desktop Documents is the user's own folder; keep the avatar in the
        // app's support folder there.
-       _documents =
-           documents ??
-           (isDesktopPlatform
-               ? getApplicationSupportDirectory
-               : getApplicationDocumentsDirectory);
+       _documents = documents ?? (getApplicationDocumentsDirectory);
 
   static const _key = 'user_profile_v1';
   final Future<SharedPreferences> Function() _preferences;

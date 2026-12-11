@@ -1,13 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:muses/constants/app_info.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/logger.dart';
 
 /// Desktop crash and log handling (desktop design 6.6), without telemetry:
@@ -35,9 +32,7 @@ class DesktopDiagnostics {
   final Directory? osCrashReportDirectory;
 
   static Directory? _defaultOsCrashReportDirectory() {
-    final home = Platform.environment['HOME'];
-    if (!Platform.isMacOS || home == null) return null;
-    return Directory(p.join(home, 'Library', 'Logs', 'DiagnosticReports'));
+    return null;
   }
 
   static DesktopDiagnostics? _instance;
@@ -84,60 +79,7 @@ class DesktopDiagnostics {
   /// session, mirrors buffered log entries into the log file, and clears the
   /// marker when the app is asked to quit.
   static Future<DesktopDiagnostics?> initialize() {
-    if (!isDesktopPlatform) return Future<DesktopDiagnostics?>.value(null);
-    if (_instance != null) return Future<DesktopDiagnostics?>.value(_instance);
-    return _initializing ??= _initializeImpl();
-  }
-
-  static Future<DesktopDiagnostics?> _initializeImpl() async {
-    try {
-      final support = await getApplicationSupportDirectory();
-      final diagnostics = DesktopDiagnostics(
-        directory: Directory(p.join(support.path, 'logs')),
-      );
-      await diagnostics._beginSessionAsync(device: _deviceDescription());
-      for (final early in LogBuffer().entries) {
-        diagnostics.writeEntry(early);
-      }
-      LogBuffer.fileSink = diagnostics.writeEntry;
-      // `kill`, logout and system shutdown ask the app to quit with SIGTERM;
-      // that is a clean quit, not a crash.
-      if (!Platform.isWindows) {
-        ProcessSignal.sigterm.watch().listen((_) {
-          diagnostics.endSession();
-          exit(0);
-        });
-      }
-      diagnostics._lifecycle = AppLifecycleListener(
-        onExitRequested: () async {
-          diagnostics.endSession();
-          // Another listener may cancel the quit; restore the marker then.
-          diagnostics._markerRestore = Timer(
-            const Duration(seconds: 3),
-            diagnostics._writeMarker,
-          );
-          return AppExitResponse.exit;
-        },
-      );
-      return _instance = diagnostics;
-    } catch (error) {
-      debugPrint('Desktop diagnostics unavailable: $error');
-      return null;
-    }
-  }
-
-  static String _deviceDescription() =>
-      '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
-
-  /// [beginSession] for [initialize]: the OS crash report folder, which can
-  /// be large, is read with async I/O instead of blocking the UI isolate.
-  Future<void> _beginSessionAsync({required String device}) async {
-    await directory.create(recursive: true);
-    final previous = _readJson(_marker);
-    final osCrash = previous != null && previous['pid'] != _pid
-        ? await _osCrashReportSinceAsync(_startedAt(previous))
-        : null;
-    _beginSession(device, previous, (_) => osCrash);
+    return Future<DesktopDiagnostics?>.value(null);
   }
 
   /// Turns a leftover marker from another process into a crash report when
@@ -374,39 +316,6 @@ class DesktopDiagnostics {
     _lifecycle?.dispose();
     await _log?.close();
     _log = null;
-  }
-
-  /// Async variant used during desktop startup so enumerating
-  /// `~/Library/Logs/DiagnosticReports` does not block the UI isolate.
-  Future<File?> _osCrashReportSinceAsync(int startedAt) async {
-    final folder = osCrashReportDirectory;
-    if (folder == null) return null;
-    final executable = p.basenameWithoutExtension(Platform.resolvedExecutable);
-    File? newest;
-    DateTime? newestTime;
-    try {
-      if (!await folder.exists()) return null;
-      await for (final entity in folder.list(followLinks: false)) {
-        if (entity is! File) continue;
-        final name = p.basename(entity.path);
-        final isReport = name.endsWith('.ips') || name.endsWith('.crash');
-        if (!isReport || !name.startsWith('$executable-')) continue;
-        DateTime modified;
-        try {
-          modified = await entity.lastModified();
-        } on FileSystemException {
-          continue;
-        }
-        if (modified.millisecondsSinceEpoch < startedAt) continue;
-        if (newestTime == null || modified.isAfter(newestTime)) {
-          newest = entity;
-          newestTime = modified;
-        }
-      }
-    } on FileSystemException {
-      return null;
-    }
-    return newest;
   }
 
   /// The newest OS crash report for this app written since [startedAt].

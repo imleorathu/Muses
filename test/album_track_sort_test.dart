@@ -5,7 +5,6 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/album_track_order.dart';
 import 'package:muses/providers/album_track_sort_provider.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/album_track_sort_button.dart';
 import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -121,8 +120,6 @@ void main() {
   for (final desktop in [false, true]) {
     testWidgets('Muses custom order rows are 30 pt panel rows only on a '
         'computer (desktop=$desktop)', (tester) async {
-      debugDesktopPlatformOverride = desktop;
-      addTearDown(() => debugDesktopPlatformOverride = null);
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
@@ -149,7 +146,6 @@ void main() {
         expect(tester.getSize(rows.first).height, DesktopSheetChoiceRow.height);
         expect(find.byType(ReorderableDragStartListener), findsNWidgets(3));
       }
-      debugDesktopPlatformOverride = null;
     });
   }
 }

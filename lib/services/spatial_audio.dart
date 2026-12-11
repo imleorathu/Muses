@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:muses/l10n/app_localizations.dart';
 import 'package:muses/services/music_playback_deck.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/logger.dart';
 
 final _log = AppLogger('SpatialAudio');
@@ -21,13 +20,9 @@ SpatialAudioPlatform? debugSpatialAudioPlatformOverride;
 SpatialAudioPlatform get spatialAudioPlatform {
   final override = debugSpatialAudioPlatformOverride;
   if (override != null) return override;
-  if (isDesktopPlatform) {
-    return defaultTargetPlatform == TargetPlatform.macOS
-        ? SpatialAudioPlatform.macos
-        : SpatialAudioPlatform.none;
-  }
+
   if (Platform.isAndroid) return SpatialAudioPlatform.android;
-  if (Platform.isIOS) return SpatialAudioPlatform.ios;
+
   return SpatialAudioPlatform.none;
 }
 

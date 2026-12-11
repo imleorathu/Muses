@@ -6,7 +6,6 @@ import 'package:muses/providers/custom_font_provider.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/models/theme_settings.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 class DynamicColorWrapper extends ConsumerWidget {
   final Widget Function(ThemeData light, ThemeData dark, ThemeMode mode)
@@ -28,7 +27,7 @@ class DynamicColorWrapper extends ConsumerWidget {
   }) {
     // Themes bake in the platform, which tests switch within one run.
     final key = (
-      isDesktopPlatform,
+      false,
       defaultTargetPlatform,
       useDynamicColor,
       useDynamicColor ? lightDynamic : null,

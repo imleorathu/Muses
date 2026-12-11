@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// Height of one row of a [CompactMenu].
 const double compactMenuRowHeight = 24;
@@ -118,31 +117,10 @@ class CompactMenuPress extends StatefulWidget {
 }
 
 class _CompactMenuPressState extends State<CompactMenuPress> {
-  bool _openedOnPress = false;
-
   @override
   Widget build(BuildContext context) {
     final onOpen = widget.onOpen;
-    if (onOpen == null || !isDesktopPlatform || !context.isMuses) {
-      return widget.builder(context, onOpen);
-    }
-    return Listener(
-      onPointerDown: (event) {
-        if (event.kind != PointerDeviceKind.mouse ||
-            event.buttons != kPrimaryMouseButton) {
-          return;
-        }
-        _openedOnPress = true;
-        onOpen();
-      },
-      // The button's click lands after this callback, so clear the mark
-      // once the release has been handled.
-      onPointerUp: (_) => scheduleMicrotask(() => _openedOnPress = false),
-      onPointerCancel: (_) => _openedOnPress = false,
-      child: widget.builder(context, () {
-        if (!_openedOnPress) onOpen();
-      }),
-    );
+    return widget.builder(context, onOpen);
   }
 }
 

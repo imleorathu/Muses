@@ -10,14 +10,9 @@ import 'package:muses/services/audio_compare_dsp.dart';
 import 'package:muses/services/audio_compare_engine.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_content_card.dart';
 import 'package:muses/widgets/audio_analysis_widget.dart';
-import 'package:muses/widgets/desktop/desktop_page_controls.dart';
-import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
-import 'package:muses/widgets/muses_chrome.dart'
-    show MusesGlassPanel, MusesSegmentedControl;
-import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/widgets/muses_chrome.dart' show MusesGlassPanel;
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _reference = AudioCompareFileInfo(
@@ -374,142 +369,6 @@ void main() {
       find.byKey(const ValueKey('audio-analysis-save-spectrogram')),
       findsNothing,
     );
-  });
-
-  group('Muses on a computer', () {
-    setUp(() => debugDesktopPlatformOverride = true);
-    tearDown(() => debugDesktopPlatformOverride = null);
-
-    testWidgets('progress is a thin bar with a gray Cancel capsule', (
-      tester,
-    ) async {
-      var cancelled = false;
-      await tester.pumpWidget(
-        _host(
-          AudioCompareView(
-            stage: AudioCompareStage.measuring,
-            onCancel: () => cancelled = true,
-          ),
-          muses: true,
-        ),
-      );
-      final bar = find.byKey(const ValueKey('audio-compare-desktop-bar'));
-      expect(tester.getSize(bar).height, 4);
-      final cancel = find.byKey(const ValueKey('audio-compare-cancel'));
-      expect(tester.widget<DesktopPushButton>(cancel).accent, isFalse);
-      expect(tester.widget<Text>(find.text('Step 3 of 4')).style?.fontSize, 12);
-      await tester.tap(cancel);
-      expect(cancelled, isTrue);
-    });
-
-    testWidgets('the notice and the failure have no card fill', (tester) async {
-      final result = _result(
-        residualDb: 0,
-        correlation: 0.02,
-        high: false,
-        other: const AudioCompareFileInfo(
-          name: 'Other.flac',
-          codec: 'FLAC',
-          sampleRate: 48000,
-          bitsPerSample: 16,
-          channels: 2,
-          durationSeconds: 75,
-        ),
-      );
-      addTearDown(result.dispose);
-      await tester.pumpWidget(
-        _host(AudioCompareView(result: result), muses: true),
-      );
-      expect(
-        find.byKey(const ValueKey('audio-compare-notice')),
-        findsOneWidget,
-      );
-      expect(find.byType(AppContentCard), findsNothing);
-      expect(
-        tester
-            .widget<Text>(find.text('The figures below are shown as measured.'))
-            .style
-            ?.fontSize,
-        12,
-      );
-
-      var retried = false;
-      await tester.pumpWidget(
-        _host(
-          AudioCompareView(
-            error: const AudioCompareException(
-              AudioCompareFailure.decodeFailed,
-            ),
-            onRetry: () => retried = true,
-          ),
-          muses: true,
-        ),
-      );
-      expect(find.byType(AppContentCard), findsNothing);
-      final retry = find.widgetWithText(DesktopPushButton, 'Retry');
-      expect(tester.widget<DesktopPushButton>(retry).accent, isTrue);
-      await tester.tap(retry);
-      expect(retried, isTrue);
-    });
-
-    testWidgets('the result reads as plain ruled rows and capsules', (
-      tester,
-    ) async {
-      final result = _result();
-      addTearDown(result.dispose);
-      double? seeked;
-      await tester.pumpWidget(
-        _host(
-          AudioCompareView(result: result, onSeek: (s) => seeked = s),
-          muses: true,
-        ),
-      );
-      expect(find.byType(SettingsSectionHeader), findsNothing);
-      expect(find.byType(MusesSegmentedControl), findsNothing);
-      expect(
-        find.byType(DesktopSegmentedControl<AudioCompareChannel>),
-        findsOneWidget,
-      );
-      final heading = tester.widget<Text>(find.text('Difference over time'));
-      expect(heading.style?.fontSize, 13);
-      expect(heading.style?.fontWeight, FontWeight.w700);
-      final label = tester.widget<Text>(find.text('Offset'));
-      expect(label.style?.fontSize, 13);
-      final value = tester.widget<Text>(find.text('1105 samples (25.1 ms)'));
-      expect(value.style?.fontSize, 13);
-      expect(value.style?.color, _scheme(tester).onSurfaceVariant);
-      expect(find.byType(DesktopHairline), findsWidgets);
-
-      final timeline = find.byKey(const ValueKey('audio-compare-timeline'));
-      final box = tester.getRect(timeline);
-      await tester.tapAt(
-        Offset(box.left + 40 + (box.width - 40) / 2, box.center.dy),
-      );
-      await tester.pump();
-      final seek = find.byKey(const ValueKey('audio-compare-seek'));
-      expect(tester.widget<DesktopPushButton>(seek).accent, isTrue);
-      await tester.tap(seek);
-      expect(seeked, closeTo(30, 0.2));
-    });
-
-    testWidgets('the Material style keeps its cards', (tester) async {
-      await tester.pumpWidget(
-        _host(
-          AudioCompareView(
-            error: const AudioCompareException(
-              AudioCompareFailure.decodeFailed,
-            ),
-            onRetry: () {},
-          ),
-          muses: false,
-        ),
-      );
-      expect(
-        _noticeColor(tester, 'audio-compare-error'),
-        _scheme(tester).errorContainer,
-      );
-      expect(find.byType(DesktopPushButton), findsNothing);
-    });
   });
 
   test('the same file is recognised by path or by name and size', () {

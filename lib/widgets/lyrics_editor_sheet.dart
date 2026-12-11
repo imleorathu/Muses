@@ -12,7 +12,6 @@ import 'package:muses/services/network_storage_service.dart';
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/utils/lyrics_draft.dart';
 import 'package:muses/utils/string_utils.dart';
@@ -26,8 +25,6 @@ import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopGlyphButton, DesktopTextAction;
-import 'package:muses/widgets/desktop/desktop_plain_row.dart'
-    show desktopPlainRule;
 import 'package:muses/widgets/desktop/desktop_push_button.dart'
     show DesktopPushButton;
 import 'package:muses/widgets/discard_changes_dialog.dart';
@@ -365,20 +362,18 @@ class _LyricsEditorSheetState extends ConsumerState<LyricsEditorSheet> {
     // On phones the sheet takes most of the screen and rises with the
     // keyboard; isolate viewInsets so keyboard animation frames do not rebuild
     // the lyric line list.
-    if (!isDesktopPlatform) {
-      final inner = body;
-      body = SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.92,
-        child: Builder(
-          builder: (context) => Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: inner,
+    final inner = body;
+    body = SizedBox(
+      height: MediaQuery.sizeOf(context).height * 0.92,
+      child: Builder(
+        builder: (context) => Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
           ),
+          child: inner,
         ),
-      );
-    }
+      ),
+    );
     return PopScope(
       canPop: !_dirty && !_saving,
       onPopInvokedWithResult: (didPop, _) {
@@ -787,8 +782,7 @@ class _LyricsEditorSheetState extends ConsumerState<LyricsEditorSheet> {
     );
   }
 
-  static bool _desktop(BuildContext context) =>
-      context.isMuses && isDesktopPlatform;
+  static bool _desktop(BuildContext context) => false;
 
   /// Muses's seek bar is white for the player: here it takes the sheet's ink.
   Widget _seekInk(BuildContext context, Widget slider) {
@@ -873,138 +867,6 @@ class _LyricsEditorRow extends StatelessWidget {
     final onFill = selected ? scheme.onSecondaryContainer : scheme.onSurface;
     final time = line.time;
     final timeLabel = time == null ? '--:--' : formatLyricsTime(time);
-
-    if (muses && isDesktopPlatform) {
-      // A computer's row: gray time, 13 pt text, a hairline; the chosen
-      // row takes the table's selection fill.
-      final red = theme.brightness == Brightness.dark
-          ? CupertinoColors.systemRed.darkColor
-          : CupertinoColors.systemRed.highContrastColor;
-      final family = theme.textTheme.bodyMedium?.fontFamily;
-      return DesktopContextMenuRegion(
-        onContextMenu: onMenu,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onSelect,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: selected ? scheme.onSurface.withValues(alpha: 0.08) : null,
-              borderRadius: selected ? BorderRadius.circular(5) : null,
-              border: selected || last
-                  ? null
-                  : Border(bottom: BorderSide(color: desktopPlainRule(scheme))),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 30),
-              child: Row(
-                children: [
-                  Tooltip(
-                    message: time == null
-                        ? l10n.lyricsEditNoTime
-                        : outOfOrder
-                        ? l10n.lyricsEditOutOfOrder
-                        : onSeek == null
-                        ? timeLabel
-                        : l10n.lyricsEditPlayFrom(timeLabel),
-                    child: Semantics(
-                      button: time != null,
-                      label: time == null ? l10n.lyricsEditNoTime : null,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: time == null || onSeek == null
-                            ? onSelect
-                            : onSeek,
-                        child: SizedBox(
-                          width: 72,
-                          child: Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 8),
-                            child: ExcludeSemantics(
-                              excluding: time == null,
-                              child: Text(
-                                timeLabel,
-                                style: TextStyle(
-                                  fontFamily: family,
-                                  fontSize: 11,
-                                  fontWeight: playing
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                  color: outOfOrder
-                                      ? red
-                                      : playing
-                                      ? scheme.primary
-                                      : scheme.onSurfaceVariant.withValues(
-                                          alpha: time == null ? 0.6 : 1,
-                                        ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: ValueListenableBuilder<TextDirection?>(
-                      valueListenable: line.direction,
-                      builder: (context, direction, _) => TextField(
-                        controller: line.text,
-                        focusNode: line.focus,
-                        textDirection: direction,
-                        minLines: 1,
-                        maxLines: null,
-                        // As on a phone: the list scrolls, not the field.
-                        scrollPhysics: const NeverScrollableScrollPhysics(),
-                        textInputAction: TextInputAction.done,
-                        style: TextStyle(
-                          fontFamily: family,
-                          fontSize: 13,
-                          height: 16 / 13,
-                          color: scheme.onSurface,
-                        ),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          filled: false,
-                          hintText: l10n.lyricsEditLineHint,
-                          hintStyle: TextStyle(
-                            fontFamily: family,
-                            fontSize: 13,
-                            height: 16 / 13,
-                            color: scheme.onSurface.withValues(alpha: 0.4),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 7,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Builder(
-                    builder: (buttonContext) => Tooltip(
-                      message: l10n.lyricsEditLineActions,
-                      child: DesktopGlyphButton(
-                        icon: CupertinoIcons.ellipsis,
-                        label: l10n.lyricsEditLineActions,
-                        onPressed: () => onMenu(
-                          contextMenuPositionBelow(buttonContext) ??
-                              Offset.zero,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
 
     final timeChip = Tooltip(
       message: time == null

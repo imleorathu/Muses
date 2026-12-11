@@ -2,8 +2,7 @@ part of 'home_tab.dart';
 
 /// Whether Home lays out for the Muses style on a computer, where its own
 /// blocks sit on the window background like the matched shelves.
-bool _homeMusesDesktop(BuildContext context) =>
-    context.isMuses && isDesktopPlatform;
+bool _homeMusesDesktop(BuildContext context) => false;
 
 /// The widest a Muses desktop list of rows grows on a wide pane.
 const _homeDesktopRowsMaxWidth = 560.0;

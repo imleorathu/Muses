@@ -13,7 +13,6 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/screens/extension_collection_screens.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/album_related_shelves.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -148,35 +147,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
-
-  testWidgets('a Muses computer sets the shelf as Home\'s', (tester) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    await pump(
-      tester,
-      catalog,
-      muses: true,
-      overrides: [
-        artistAnswer(
-          () async => {
-            'albums': [
-              _album('album-2', 'Earlier', '2019'),
-              _album('album-3', 'Latest', '2025'),
-            ],
-          },
-        ),
-      ],
-    );
-    final heading = l10n.albumMoreByArtist('Example Artist');
-    expect(tester.widget<Text>(find.text(heading)).style?.fontSize, 15);
-    // 204pt covers 20pt apart, as on the reference app's album page.
-    expect(
-      tester.getTopLeft(find.text('Earlier')).dx -
-          tester.getTopLeft(find.text('Latest')).dx,
-      224,
-    );
-    expect(tester.takeException(), isNull);
-  });
 
   testWidgets('catalog album tap opens the album page', (tester) async {
     final pushes = await pump(

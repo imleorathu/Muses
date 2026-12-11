@@ -13,7 +13,6 @@ import 'package:muses/providers/local_library_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/utils/string_utils.dart';
 import 'package:muses/widgets/download_service_picker.dart';
@@ -369,7 +368,7 @@ Widget buildTrackListFooter(
 
   // A Muses phone writes the platform's album footer: a long date and
   // "12 songs, 53 minutes" in body text.
-  final phone = context.isMuses && !isDesktopPlatform;
+  final phone = context.isMuses;
   final lines = <String>[];
   final hasReleaseDate =
       releaseDate != null &&
@@ -394,13 +393,7 @@ Widget buildTrackListFooter(
   // Lines up with the track list, which centers on tablets, and on desktop
   // with the album layout's disc headings. Under a Muses computer's song
   // table it starts with the song titles.
-  final inset =
-      wideListInset(context) +
-      (isDesktopPlatform && albumLayout
-          ? TrackTableLayout.albumNoteStart
-          : isDesktopPlatform && context.isMuses
-          ? TrackTableLayout.titleStartFor(context)
-          : 20);
+  final inset = wideListInset(context) + (20);
   return SliverToBoxAdapter(
     child: Padding(
       padding: EdgeInsets.fromLTRB(inset, phone ? 16 : 8, inset, 8),

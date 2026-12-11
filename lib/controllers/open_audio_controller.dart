@@ -9,7 +9,7 @@ import 'package:muses/services/audio_file_open_service.dart';
 import 'package:muses/services/playable_media.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/utils/audio_format_utils.dart';
-import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/utils/directory_picker.dart';
 import 'package:path/path.dart' as p;
 
 /// What was picked holds no audio file the app can play.
@@ -77,23 +77,8 @@ class OpenAudioController extends Notifier<bool> {
       await open(files.map(OpenAudioFile.parse).whereType<OpenAudioFile>());
       return;
     }
-    if (Platform.isIOS) {
-      final folder = await PlatformBridge.pickIosDirectory();
-      if (!ref.mounted || folder == null) return;
-      final access = await PlatformBridge.startAccessingIosBookmark(
-        folder.bookmark,
-      );
-      if (access == null) {
-        throw const FileSystemException('Folder access was not granted');
-      }
-      if (!ref.mounted) {
-        await PlatformBridge.stopAccessingIosBookmark(access);
-        return;
-      }
-      await open([OpenAudioFile(access.path)], access: access);
-      return;
-    }
-    final path = await pickDesktopDirectoryPath();
+
+    final path = await pickDirectoryPath();
     if (ref.mounted && path != null) await open([OpenAudioFile(path)]);
   }
 

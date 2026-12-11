@@ -16,7 +16,6 @@ import 'package:muses/services/network_storage_service.dart';
 import 'package:muses/services/playable_media.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:muses/widgets/audiobooks/audiobook_add_folder.dart';
 import 'package:muses/widgets/audiobooks/audiobook_view_data.dart';
@@ -590,8 +589,6 @@ void main() {
     tester,
     muses,
   ) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
     final harness = await _pump(
       tester,
       muses: muses,

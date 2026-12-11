@@ -14,7 +14,6 @@ import 'package:muses/services/link/desktop/link_catalog_exporter.dart';
 import 'package:muses/services/link/desktop/link_catalog_index.dart';
 import 'package:muses/services/link/desktop/link_desktop_backend.dart';
 import 'package:muses/services/link/desktop/link_desktop_ops.dart';
-import 'package:muses/services/link/desktop/link_library_executor.dart';
 import 'package:muses/services/link/desktop/link_library_jobs_host.dart';
 import 'package:muses/services/link/desktop/link_desktop_transfers.dart';
 import 'package:muses/services/link/desktop/link_downloads.dart';
@@ -33,8 +32,6 @@ import 'package:muses/services/link/link_host_router.dart';
 import 'package:muses/services/link/link_lyrics_translations.dart';
 import 'package:muses/services/link/link_protocol.dart';
 import 'package:muses/services/link/link_transfers.dart';
-import 'package:muses/services/link/sync/link_app_settings_sync.dart';
-import 'package:muses/services/link/sync/link_profile_sync.dart';
 import 'package:muses/services/link/sync/link_sound_sync_handlers.dart';
 import 'package:muses/services/link/sync/link_sound_sync_protocol.dart';
 import 'package:muses/services/link/sync/link_sync_handlers.dart';
@@ -45,7 +42,6 @@ import 'package:muses/services/lyrics_translation_sharing.dart';
 import 'package:muses/services/network_storage_service.dart';
 import 'package:muses/services/playable_media.dart';
 import 'package:muses/services/source_deletion_events.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -277,16 +273,12 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
   ProviderSubscription<bool>? _playing;
   bool _phonePartsInstalled = false;
 
-  /// Whether this host shares a phone rather than a computer.
-  bool get _phone => !isDesktopPlatform;
+  String get _enabledKey => linkPhoneHostEnabledKey;
 
-  String get _enabledKey =>
-      _phone ? linkPhoneHostEnabledKey : linkDesktopEnabledKey;
-
-  String get _nameKey => _phone ? linkPhoneHostNameKey : linkDesktopNameKey;
+  String get _nameKey => linkPhoneHostNameKey;
 
   /// A phone host runs only while the app is open or plays.
-  bool get _mayRun => !_phone || (_lifetime?.allowed ?? false);
+  bool get _mayRun => (_lifetime?.allowed ?? false);
 
   /// The phones told of that catalog: the server's push reaches only the
   /// phones connected then, so one that connects later is told itself.
@@ -296,11 +288,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
   LinkDesktopHostState build() {
     _backend = ref.watch(linkDesktopBackendProvider);
     ref.onDispose(_dispose);
-    if (isDesktopPlatform) {
-      _installPhoneSongs();
-      _installWebCovers();
-      Future.microtask(_restore);
-    } else if (ref.read(linkClientSupportedProvider)) {
+    if (ref.read(linkClientSupportedProvider)) {
       Future.microtask(_restore);
     }
     return const LinkDesktopHostState();
@@ -364,7 +352,6 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
   /// The name a new host takes: the computer's host name, or this phone's
   /// own name.
   Future<String> _defaultName() async {
-    if (!_phone) return linkDefaultDeviceName();
     try {
       return _cleanName(await ref.read(linkPhoneHostIdentityProvider).name()) ??
           'Muses';
@@ -485,12 +472,8 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
     if (!ref.mounted) return;
     state = state.copyWith(loaded: true, enabled: enabled, name: name);
     if (enabled) {
-      if (_phone) _watchPhone();
+      _watchPhone();
       await _queue(_start);
-    } else if (!_phone) {
-      // The paired devices are listed while the server is off as well. A
-      // phone lists them only while it shares.
-      await refreshDevices();
     }
   }
 
@@ -521,13 +504,11 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
       state = state.copyWith(name: name);
     }
     await _persist((prefs) => prefs.setBool(_enabledKey, enabled));
-    if (_phone) {
-      if (enabled) {
-        _watchPhone();
-        await _askLocalNetwork();
-      } else {
-        _unwatchPhone();
-      }
+    if (enabled) {
+      _watchPhone();
+      await _askLocalNetwork();
+    } else {
+      _unwatchPhone();
     }
     await _queue(enabled ? _start : () => _stop(reason: 'sharing was off'));
   }
@@ -547,7 +528,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
 
   /// Starts the server again after a failure.
   Future<void> retry() async {
-    if (_phone) await _askLocalNetwork();
+    await _askLocalNetwork();
     await _queue(_start);
   }
 
@@ -557,31 +538,22 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
 
   Future<void> _start() async {
     if (!ref.mounted || !state.enabled || state.running || !_mayRun) return;
-    if (_phone) _installPhoneParts();
+    _installPhoneParts();
     state = state.copyWith(phase: LinkHostPhase.starting, error: null);
     _listenBackend();
     _registerFeatures(ref.read(linkHostRouterProvider));
     try {
       // A phone's server never outlives the app, so there is none to adopt.
-      var server = _phone ? null : await _runningServer();
-      if (server != null && server.name != state.name) {
-        await _backend.stop();
-        server = null;
-      }
-      server ??= await _backend.start(
+      final server = await _backend.start(
         name: state.name,
-        platform: _phone
-            ? ref.read(linkPhoneHostIdentityProvider).platform
-            : Platform.operatingSystem,
-        features: _phone ? const <String>[] : LinkHostFeatures.all,
+        platform: ref.read(linkPhoneHostIdentityProvider).platform,
+        features: const <String>[],
       );
       _serverStarted = true;
       _serverRun++;
       _log.i(
-        _phone
-            ? 'Link: host started on port ${server.port} '
-                  '(${_lifetime?.reason ?? 'sharing is on'})'
-            : 'Link: host started on port ${server.port}',
+        'Link: host started on port ${server.port} '
+        '(${_lifetime?.reason ?? 'sharing is on'})',
       );
       if (!ref.mounted) return;
       state = state.copyWith(phase: LinkHostPhase.running, server: server);
@@ -602,21 +574,6 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
     unawaited(exportCatalog());
   }
 
-  /// A server still running from before (a hot restart keeps the backend),
-  /// with its connected phones.
-  Future<LinkHostServer?> _runningServer() async {
-    try {
-      final status = await _backend.status();
-      if (status.server != null && ref.mounted) {
-        state = state.copyWith(clients: status.clients);
-      }
-      return status.server;
-    } on Object catch (error) {
-      _log.d('No running Muses Link server: $error');
-      return null;
-    }
-  }
-
   /// Stops the server; [reason] goes to the log.
   Future<void> _stop({String reason = 'stopped'}) async {
     _cancelApp();
@@ -634,7 +591,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
     // After the stop, so an export finishing meanwhile fetches nothing.
     _webCovers?.stop();
     // The server that borrowed them is gone.
-    if (_phone && ref.mounted) {
+    if (ref.mounted) {
       unawaited(ref.read(linkHostFilesProvider).closeAll());
     }
     _index = null;
@@ -702,16 +659,12 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
   /// and the Subsonic playlist, star and scrobble ops.
   void _registerFeatures(LinkHostRouter router) {
     (_ops ??= _createOps()).register(router);
-    if (_phone) {
-      // A phone host neither downloads for other phones nor opens their
-      // links, and runs no file changes; it announces so in `features`.
-      router
-        ..unregister(LinkOps.downloads)
-        ..unregister(LinkOps.open);
-      ref.read(linkHostFilesProvider).register(router);
-    } else {
-      _registerLibraryJobs(router);
-    }
+    // A phone host neither downloads for other phones nor opens their
+    // links, and runs no file changes; it announces so in `features`.
+    router
+      ..unregister(LinkOps.downloads)
+      ..unregister(LinkOps.open);
+    ref.read(linkHostFilesProvider).register(router);
     _phoneCatalogs?.register(router);
     _transfers?.register(router);
     (_together ??= _createTogether()).register(router);
@@ -730,59 +683,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
     );
     // A phone shares with phones that may be someone else's: their profile
     // and app settings never replace this phone's.
-    if (_phone) return;
-    void Function() changed(String scope) => () {
-      if (!ref.mounted || !state.running || state.clients.isEmpty) return;
-      unawaited(
-        _send({
-          'type': LinkSoundSyncMessages.preferencesChanged,
-          'scope': scope,
-        }),
-      );
-    };
-    registerLinkProfileSyncHandlers(
-      router,
-      ref,
-      notifyPhones: changed(LinkSyncScopes.profile),
-    );
-    registerLinkAppSettingsSyncHandlers(
-      router,
-      ref,
-      notifyPhones: changed(LinkSyncScopes.app),
-    );
-  }
-
-  void _registerLibraryJobs(LinkHostRouter router) {
-    if (_libraryJobs == null) {
-      final executor = LinkLibraryExecutor(
-        container: ref.container,
-        index: () => _index,
-      );
-      _libraryJobs = LinkLibraryJobsHost(
-        isPaired: (deviceId) async => (await _backend.devices()).any(
-          (device) => device.deviceId == deviceId && !device.isSubsonicApp,
-        ),
-        execute: executor.call,
-        titleFor: (id) => _index?.songById(id)?.title ?? id,
-        notify: (deviceId, job) {
-          if (!ref.mounted) return;
-          state = state.copyWith(libraryJobs: _libraryJobs!.jobs);
-          unawaited(
-            _send({
-              'type': 'library.job',
-              'job': job.toJson(),
-            }, deviceId: deviceId),
-          );
-        },
-        onChanged: () async {
-          if (!ref.mounted) return;
-          await ref.read(downloadHistoryProvider.notifier).reloadFromStorage();
-          await ref.read(localLibraryProvider.notifier).reloadFromStorage();
-          await exportCatalog();
-        },
-      );
-    }
-    _libraryJobs!.register(router);
+    return;
   }
 
   LinkTogetherHost _createTogether() => LinkTogetherHost(
@@ -928,16 +829,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
     });
     // A phone host downloads nothing for other phones, so it sends no
     // download updates either.
-    if (!_phone) {
-      final updates = _downloadUpdates = LinkDownloadUpdates(
-        items: () => ref.read(linkDownloadItemsProvider),
-        send: (message, id) => _send(message, deviceId: id),
-      )..keepConnected(state.clients);
-      unawaited(updates.publish(snapshotsOnly: true));
-      _appSubscriptions.add(
-        ref.listen(linkDownloadItemsProvider, (_, _) => _scheduleDownloads()),
-      );
-    }
+
     _lyricsTranslations = LinkLyricsTranslations(
       sharing: ref.read(lyricsTranslationSharingProvider),
       send: (message, deviceId) async {
@@ -1248,19 +1140,6 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
     final next = ops.state();
     _lastSentState = next;
     await _send({'type': LinkMessageTypes.playerState, 'state': next.toJson()});
-  }
-
-  void _scheduleDownloads() {
-    if (!state.running || state.clients.isEmpty || _downloadsTimer != null) {
-      return;
-    }
-    // Progress ticks arrive many times a second; one message per window.
-    _downloadsTimer = Timer(downloadsDelay, () {
-      _downloadsTimer = null;
-      if (!ref.mounted || !state.running || state.clients.isEmpty) return;
-      final updates = _downloadUpdates;
-      if (updates != null) unawaited(updates.publish());
-    });
   }
 
   Future<int> _send(Map<String, dynamic> message, {String? deviceId}) async {

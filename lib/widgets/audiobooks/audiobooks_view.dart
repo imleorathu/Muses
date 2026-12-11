@@ -12,7 +12,6 @@ import 'package:muses/screens/audiobooks/audiobook_screen.dart';
 import 'package:muses/services/media_kind.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/app_icon.dart';
@@ -26,9 +25,7 @@ import 'package:muses/widgets/audiobooks/audiobook_view_data.dart';
 import 'package:muses/widgets/audiobooks/audiobook_widgets.dart';
 import 'package:muses/widgets/cover_caption.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
-import 'package:muses/widgets/desktop/desktop_media_row.dart';
 import 'package:muses/widgets/desktop/hover_play_button.dart';
-import 'package:muses/widgets/desktop/network_desktop_list.dart';
 import 'package:muses/widgets/error_card.dart';
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/features/radio/presentation/widgets/radio_common.dart'
@@ -165,7 +162,6 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
     final scanning = ref.watch(audiobooksProvider.select((s) => s.isScanning));
     final inset = radioPageInset(context);
     final gutter = (context.isMuses ? 20.0 : context.tokens.gapLg) + inset;
-    final desktop = context.isMuses && isDesktopPlatform;
 
     final List<Widget> body;
     if (!loaded) {
@@ -181,26 +177,16 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
       body = [
         SliverFillRemaining(
           hasScrollBody: false,
-          child: desktop
-              ? NetworkDesktopNote(
-                  message: context.l10n.audiobookEmptyTitle,
-                  detail: context.l10n.audiobookEmptyMessage,
-                  action: NetworkDesktopCapsule(
-                    label: context.l10n.audiobookAddFolder,
-                    prominent: true,
-                    onPressed: _add,
-                  ),
-                )
-              : EmptyState(
-                  icon: audiobookIcon(muses: context.isMuses),
-                  title: context.l10n.audiobookEmptyTitle,
-                  message: context.l10n.audiobookEmptyMessage,
-                  action: ExpressiveButton(
-                    onPressed: _add,
-                    icon: const AppIcon.adaptive(Icons.add),
-                    child: Text(context.l10n.audiobookAddFolder),
-                  ),
-                ),
+          child: EmptyState(
+            icon: audiobookIcon(muses: context.isMuses),
+            title: context.l10n.audiobookEmptyTitle,
+            message: context.l10n.audiobookEmptyMessage,
+            action: ExpressiveButton(
+              onPressed: _add,
+              icon: const AppIcon.adaptive(Icons.add),
+              child: Text(context.l10n.audiobookAddFolder),
+            ),
+          ),
         ),
       ];
     } else if (count == 0) {
@@ -211,26 +197,17 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
         else
           SliverFillRemaining(
             hasScrollBody: false,
-            child: desktop
-                ? NetworkDesktopNote(
-                    message: context.l10n.audiobookNoBooksTitle,
-                    detail: context.l10n.audiobookNoBooksMessage,
-                    action: NetworkDesktopCapsule(
-                      label: context.l10n.audiobookRescan,
-                      onPressed: _rescan,
-                    ),
-                  )
-                : EmptyState(
-                    icon: audiobookIcon(muses: context.isMuses),
-                    title: context.l10n.audiobookNoBooksTitle,
-                    message: context.l10n.audiobookNoBooksMessage,
-                    action: ExpressiveButton(
-                      tonal: true,
-                      onPressed: _rescan,
-                      icon: const AppIcon.adaptive(Icons.refresh),
-                      child: Text(context.l10n.audiobookRescan),
-                    ),
-                  ),
+            child: EmptyState(
+              icon: audiobookIcon(muses: context.isMuses),
+              title: context.l10n.audiobookNoBooksTitle,
+              message: context.l10n.audiobookNoBooksMessage,
+              action: ExpressiveButton(
+                tonal: true,
+                onPressed: _rescan,
+                icon: const AppIcon.adaptive(Icons.refresh),
+                child: Text(context.l10n.audiobookRescan),
+              ),
+            ),
           ),
       ];
     } else {
@@ -304,7 +281,7 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
     hintText: context.l10n.audiobookSearchHint,
     clearTooltip: context.l10n.dialogClear,
     samplesBackdrop: false,
-    compact: context.isMuses && isDesktopPlatform,
+    compact: false,
     onChanged: (value) => setState(() => _query = value),
     onClear: () {
       _search.clear();
@@ -341,11 +318,7 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: context.isMuses && isDesktopPlatform
-                      ? 320
-                      : double.infinity,
-                ),
+                constraints: BoxConstraints(maxWidth: double.infinity),
                 child: _searchInput(context),
               ),
             ),
@@ -360,12 +333,7 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
         ),
         SliverPadding(
           // On a computer the covers line up with the grid's.
-          padding: context.isMuses && isDesktopPlatform
-              ? EdgeInsetsDirectional.only(
-                  start: gutter - DesktopMediaRowLayout.coverMark,
-                  end: gutter - 8,
-                )
-              : EdgeInsets.symmetric(horizontal: inset),
+          padding: EdgeInsets.symmetric(horizontal: inset),
           sliver: SliverList.builder(
             itemCount: shown.length,
             itemBuilder: (context, index) => TrackCardSegment.at(
@@ -624,25 +592,7 @@ class _ContinueRow extends ConsumerWidget {
     Future<void> tap() => current
         ? ref.read(musicPlayerControllerProvider).togglePlayPause(playing)
         : playBook(ref, book);
-    if (context.isMuses && isDesktopPlatform) {
-      final segment = context
-          .dependOnInheritedWidgetOfExactType<TrackCardSegment>();
-      return DesktopMediaRow(
-        title: book.title,
-        mark: current ? DesktopMediaSpeaker(playing: playing) : null,
-        cover: AudiobookCover(
-          book: book,
-          size: DesktopMediaRowLayout.cover,
-          radius: 0,
-        ),
-        subtitle: book.author.isEmpty ? null : Text(book.author),
-        figure: DesktopMediaProgress(fraction: progress.fraction, label: left),
-        rule: !(segment?.last ?? false),
-        onTap: () => unawaited(tap()),
-        onLongPress: () => menu(contextMenuOriginOf(context) ?? Offset.zero),
-        onMenu: menu,
-      );
-    }
+
     return TrackCard(
       style: collectionTrackCardStyle(context),
       leading: AudiobookCover(book: book, size: context.tokens.coverList),

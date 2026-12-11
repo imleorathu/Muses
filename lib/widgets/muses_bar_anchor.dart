@@ -2,7 +2,6 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/routes/muses_zoom_route.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// Holds a Muses phone page's glass toolbar button where it rests while the
 /// page slides in or out, as the platform's bar does: the page moves under
@@ -15,9 +14,7 @@ class MusesBarAnchor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final route = context.isMuses && !isDesktopPlatform
-        ? ModalRoute.of(context)
-        : null;
+    final route = context.isMuses ? ModalRoute.of(context) : null;
     return route is PageRoute ? _BarAnchor(route: route, child: child) : child;
   }
 }

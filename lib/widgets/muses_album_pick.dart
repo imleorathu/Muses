@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/services/cover_store.dart';
 import 'package:muses/theme/app_motion.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/raster_snapshots.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/cached_cover_image.dart';
@@ -241,9 +240,7 @@ class _MusesAlbumPickState extends State<MusesAlbumPick>
       context,
     ).clamp(1.0, 3.0).toDouble();
     final rawWidth = (widget.width * dpr).round().clamp(64, 512);
-    final cacheWidth = isDesktopPlatform
-        ? ((rawWidth + 63) ~/ 64) * 64
-        : rawWidth;
+    final cacheWidth = rawWidth;
     if (cacheWidth == _cacheWidth) return;
     _cacheWidth = cacheWidth;
     _resolve();
@@ -503,7 +500,7 @@ class _MusesAlbumPickState extends State<MusesAlbumPick>
     );
     final textTheme = Theme.of(context).textTheme;
     // One small size for all three lines; pointer layouts go one smaller.
-    final captionSize = isDesktopPlatform ? 12.0 : 13.0;
+    final captionSize = 13.0;
     return RepaintBoundary(
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: 1.2,

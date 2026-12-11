@@ -8,7 +8,6 @@ import 'package:muses/controllers/extension_auth_launcher.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/track_provider.dart';
 import 'package:muses/services/platform_bridge.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 import 'support/fixed_settings.dart';
 
@@ -22,7 +21,6 @@ void main() {
 
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
-    debugDesktopPlatformOverride = null;
     messenger.setMockMethodCallHandler(channel, null);
     messenger.setMockMethodCallHandler(backend, null);
   });
@@ -174,22 +172,6 @@ void main() {
       },
     );
   });
-
-  for (final platform in [
-    TargetPlatform.macOS,
-    TargetPlatform.windows,
-    TargetPlatform.linux,
-  ]) {
-    test('desktop $platform always uses the external browser', () async {
-      debugDesktopPlatformOverride = true;
-      debugDefaultTargetPlatformOverride = platform;
-      final attempts = mockIosLaunches();
-      for (final mode in ['external_first', 'in_app_first']) {
-        expect(await launchExtensionAuthUrl(uri, browserMode: mode), isTrue);
-      }
-      expect(attempts, ['external', 'external']);
-    });
-  }
 
   for (final inAppFirst in [true, false]) {
     final browserMode = inAppFirst ? 'in_app_first' : 'external_first';

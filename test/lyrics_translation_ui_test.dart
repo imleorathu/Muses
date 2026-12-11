@@ -24,7 +24,6 @@ import 'package:muses/services/lyrics_translation_sharing.dart';
 import 'package:muses/services/source_metadata_events.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/lyrics_parser.dart';
 import 'package:muses/utils/playback_seek_preview.dart';
 import 'package:muses/widgets/lyrics_options_button.dart';
@@ -305,8 +304,6 @@ void main() {
     for (final desktop in [false, true]) {
       testWidgets('lyrics options fade and reveal without interrupting a menu '
           '(desktop=$desktop, muses=$muses)', (tester) async {
-        debugDesktopPlatformOverride = desktop;
-        addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = Size(desktop ? 1200 : 420, 900);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);

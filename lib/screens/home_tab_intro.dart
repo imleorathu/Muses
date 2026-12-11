@@ -17,8 +17,7 @@ const _homeDesktopColumnsMinWidth = 720.0;
 
 /// Whether Home lays out for a pointer and a wide pane rather than a phone:
 /// the Material desktop app. The Muses style keeps its own Home.
-bool _homeDesktop(BuildContext context) =>
-    isDesktopPlatform && !context.isMuses;
+bool _homeDesktop(BuildContext context) => false;
 
 double _homeShelfCoverSizeOf(BuildContext context) =>
     _homeDesktop(context) ? _homeDesktopShelfCoverSize : _homeShelfCoverSize;
@@ -28,8 +27,7 @@ double _homeMixCoverSizeOf(BuildContext context) =>
 
 double _homeShelfRadiusOf(BuildContext context) => context.isMuses ? 10 : 20;
 
-bool _homeCompactText(BuildContext context) =>
-    context.isMuses && isDesktopPlatform;
+bool _homeCompactText(BuildContext context) => false;
 
 bool _libraryItemExplicit(UnifiedLibraryItem? item) =>
     item?.localItem?.explicit == true || item?.historyItem?.explicit == true;
@@ -883,16 +881,14 @@ class _HomeSections extends ConsumerWidget {
       );
     }
 
-    // Muses desktop spaces its sections as the reference app does.
-    final desktopMuses = muses && isDesktopPlatform;
     return notice ??
         Padding(
-          padding: EdgeInsets.only(top: desktopMuses ? 2 : 8, bottom: 24),
+          padding: EdgeInsets.only(top: 8, bottom: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (index, section) in sections.values.indexed) ...[
-                if (index > 0) SizedBox(height: desktopMuses ? 23 : 28),
+                if (index > 0) SizedBox(height: 28),
                 section,
               ],
               ...footer,
@@ -1089,9 +1085,7 @@ class _HomeSection extends StatelessWidget {
           Padding(
             padding: EdgeInsets.symmetric(
               // A Muses phone's cards start under the heading.
-              horizontal: context.isMuses && !isDesktopPlatform
-                  ? inset + 8
-                  : inset,
+              horizontal: context.isMuses ? inset + 8 : inset,
             ),
             child: child,
           ),
@@ -1120,14 +1114,10 @@ class _HomeContinueListeningCardState
   bool _resuming = false;
 
   void _openPlayer() {
-    if (isDesktopPlatform) {
-      openDesktopNowPlaying();
-    } else {
-      Navigator.of(
-        context,
-        rootNavigator: true,
-      ).push(NowPlayingRoute(child: const NowPlayingScreen()));
-    }
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(NowPlayingRoute(child: const NowPlayingScreen()));
   }
 
   Future<void> _resume({bool openPlayer = false}) async {
@@ -1552,13 +1542,8 @@ class _HomeShelf extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.symmetric(horizontal: inset),
           itemCount: itemCount,
-          separatorBuilder: (_, _) => SizedBox(
-            width: !context.isMuses
-                ? 12
-                : isDesktopPlatform
-                ? _homeMusesDesktopShelfGap
-                : _homeMusesShelfGap,
-          ),
+          separatorBuilder: (_, _) =>
+              SizedBox(width: !context.isMuses ? 12 : _homeMusesShelfGap),
           itemBuilder: itemBuilder,
         ),
       ),
@@ -1599,8 +1584,7 @@ class _HomeShelfSize extends StatelessWidget {
     if (!context.isMuses) {
       return builder(context, _homeShelfCoverSizeOf(context));
     }
-    if (!isDesktopPlatform) return builder(context, 160);
-    return builder(context, _homeMusesDesktopCoverSize);
+    return builder(context, 160);
   }
 }
 
@@ -1844,7 +1828,7 @@ class _HomeRecommendationTileState
         coverAction: PreviewButton(
           track: track,
           size: 28,
-          dense: isDesktopPlatform,
+          dense: false,
           overArtwork: true,
           onPreview: () => _acted(SuggestionAction.previewed),
         ),
@@ -2704,35 +2688,10 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final inset = widget.inset;
-        final content = constraints.maxWidth - 2 * inset;
-        final musesDesktop = isDesktopPlatform && context.isMuses;
         // Measured on the reference app: 260pt cards 20pt apart.
-        final gap = musesDesktop ? 20.0 : _gap;
-        final width = musesDesktop
-            ? math.min(260.0, content)
-            : isDesktopPlatform
-            ? ((content + _gap) / 4.6 - _gap).clamp(180.0, 320.0)
-            // A phone shows one card and a good part of the next.
-            : math.min(constraints.maxWidth * 0.61, 280.0);
-        if (widget.wrap && musesDesktop) {
-          // Every card is laid out; the page's own visibility gates the clock.
-          final banners = seedOf.any((seed) => seed != null);
-          if (_bannerInView != banners) {
-            _bannerInView = banners;
-            _syncDrift();
-          }
-          return _HomeShelfRows(
-            inset: inset,
-            gap: gap,
-            children: [
-              for (final (index, pick) in order.indexed)
-                SizedBox(
-                  width: width,
-                  child: _pick(context, pick, seedOf[index], width),
-                ),
-            ],
-          );
-        }
+        final gap = _gap;
+        final width = math.min(constraints.maxWidth * 0.61, 280.0);
+
         // ListView keeps neighboring cards in its cache. Start the clock
         // only when some part of an animated card is actually visible.
         void updateBanners(double offset) {
@@ -3026,13 +2985,6 @@ class _HomeShortcuts extends ConsumerWidget {
         label: l10n.weeklyReleases,
         icon: Icons.new_releases_outlined,
         onTap: () => open(const WeeklyReleasesScreen(days: homeReleaseDays)),
-      ),
-      // Pairing opens the other side's settings: the computer from a
-      // phone, the phone from a computer.
-      HomeShortcut.link when isDesktopPlatform => (
-        label: l10n.linkDesktopSettingsTitle,
-        icon: Icons.phone_android,
-        onTap: () => open(const LinkDesktopSettingsPage()),
       ),
       HomeShortcut.link => (
         label: l10n.linkSettingsTitle,

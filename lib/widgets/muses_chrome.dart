@@ -6,9 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/models/theme_settings.dart';
 import 'package:muses/providers/runtime_profile_provider.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/desktop/desktop_push_button.dart'
-    show DesktopScopeCapsule;
 import 'package:muses/widgets/muses_glass_press.dart';
 import 'package:muses/widgets/muses_selection_pill.dart';
 import 'package:muses/widgets/muses_liquid_backdrop.dart';
@@ -72,7 +69,6 @@ class MusesSegmentedControl extends ConsumerWidget {
               // over an opaque toolbar it only refracts a flat fill, so desktop
               // skips it.
               liquidInteraction:
-                  !isDesktopPlatform &&
                   ref.watch(musesLiquidGlassProvider) &&
                   MusesTheme.glassClarityOf(context) > 0.2,
               labels: labels,
@@ -601,23 +597,7 @@ class MusesFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    if (isDesktopPlatform) {
-      // A computer's scope capsule: small and gray, the chosen one darker.
-      return Semantics(
-        selected: selected,
-        child: DesktopScopeCapsule(
-          selected: selected,
-          onPressed: onTap,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[Icon(icon), const SizedBox(width: 5)],
-              Flexible(child: Text(label)),
-            ],
-          ),
-        ),
-      );
-    }
+
     final content = Semantics(
       button: true,
       selected: selected,

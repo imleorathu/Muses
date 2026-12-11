@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 /// Transport state reported by a [PlaybackDeck].
 enum PlaybackDeckState { stopped, playing, paused, completed, disposed }
@@ -25,11 +24,7 @@ PlaybackEngine? debugPlaybackEngineOverride;
 PlaybackEngine get playbackEngine {
   final override = debugPlaybackEngineOverride;
   if (override != null) return override;
-  if (!isDesktopPlatform) return PlaybackEngine.audioplayers;
-  return switch (defaultTargetPlatform) {
-    TargetPlatform.windows || TargetPlatform.linux => PlaybackEngine.mediaKit,
-    _ => PlaybackEngine.audioplayers,
-  };
+  return PlaybackEngine.audioplayers;
 }
 
 /// In-app output gain from 0 to 1 for platforms where the app must not change

@@ -12,7 +12,6 @@ import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/playable_media.dart';
 import 'package:muses/services/song_analysis_store.dart';
 import 'package:muses/services/song_feature_analyzer.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/file_access.dart' show isContentUri;
 import 'package:muses/utils/logger.dart';
 
@@ -115,7 +114,7 @@ class SongAnalysis {
 
   static SongAnalysisSweep _defaultSweep() {
     if (Platform.isAndroid) return SongAnalysisSweep.whileCharging;
-    if (isDesktopPlatform) return SongAnalysisSweep.always;
+
     return SongAnalysisSweep.never;
   }
 

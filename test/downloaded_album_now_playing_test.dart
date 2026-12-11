@@ -17,7 +17,6 @@ import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/widgets/album_track_tile.dart';
 import 'package:muses/widgets/desktop/track_table.dart';
 import 'package:muses/widgets/muses_context_menu.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/now_playing_indicator.dart';
 import 'package:muses/widgets/song_row_tap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -62,8 +61,6 @@ Future<void> _rowsFollowPlayback(
   bool desktop = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
-  debugDesktopPlatformOverride = desktop;
-  addTearDown(() => debugDesktopPlatformOverride = null);
   tester.view.physicalSize = Size(desktop ? 1200 : 430, 1200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

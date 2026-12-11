@@ -14,7 +14,6 @@ import 'package:muses/services/link/link_protocol.dart';
 import 'package:muses/services/suggestion_outcomes.dart' show SuggestionAction;
 import 'package:muses/controllers/clickable_metadata.dart';
 import 'package:muses/controllers/local_playback.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/service_track_link.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/link/link_actions.dart';
@@ -58,24 +57,6 @@ class TrackCollectionQuickActions extends ConsumerWidget {
     bool held = false,
     ValueChanged<SuggestionAction>? onAction,
   }) {
-    if (isDesktopPlatform) {
-      final origin =
-          position ??
-          contextMenuOriginOf(context) ??
-          MediaQuery.sizeOf(context).center(Offset.zero);
-      showContextMenu(
-        context,
-        position: origin,
-        groups: trackOptionMenuGroups(
-          context,
-          ref,
-          track,
-          hasLocalPlaybackCandidate: hasLocalPlaybackCandidate,
-          onAction: onAction,
-        ),
-      );
-      return;
-    }
     if (context.isMuses) {
       showMusesContextMenu<void>(
         context: context,

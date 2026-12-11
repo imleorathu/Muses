@@ -1,12 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/music_player_provider.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
-import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
-import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
 import 'package:muses/widgets/player_kinds/player_kind_state.dart';
 import 'package:muses/widgets/settings_group.dart';
 
@@ -71,63 +67,7 @@ Future<void> showPlayerSleepTimerSheet(
     maxHeightFactor: 0.85,
     builder: (sheetContext) {
       final l10n = sheetContext.l10n;
-      if (sheetContext.isMuses && isDesktopPlatform) {
-        // A computer lists the choices as small ruled rows with gray glyphs.
-        final gray = Theme.of(sheetContext).colorScheme.onSurfaceVariant;
-        Widget glyph(IconData icon) =>
-            AppIcon.adaptive(icon, size: 16, color: gray);
-        void choose(String value) => Navigator.of(sheetContext).pop(value);
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final minutes in durations)
-                DesktopSheetChoiceRow.action(
-                  key: ValueKey('sleep-timer-$minutes'),
-                  label: l10n.nowPlayingSleepTimerMinutes(minutes),
-                  leading: glyph(Icons.timer_outlined),
-                  rule:
-                      offersItemEnd ||
-                      offersChapterEnd ||
-                      active ||
-                      minutes != durations.last,
-                  onTap: () => choose('$minutes'),
-                ),
-              if (offersItemEnd)
-                DesktopSheetChoiceRow(
-                  key: const ValueKey('sleep-timer-item-end'),
-                  label: _endOfItem(l10n, kind),
-                  leading: glyph(
-                    kind.isSong
-                        ? Icons.music_note_outlined
-                        : Icons.bedtime_outlined,
-                  ),
-                  selected: endOfItem,
-                  rule: offersChapterEnd || active,
-                  onTap: () => choose('endOfSong'),
-                ),
-              if (offersChapterEnd)
-                DesktopSheetChoiceRow(
-                  key: const ValueKey('sleep-timer-chapter-end'),
-                  label: l10n.playerSleepEndOfChapter,
-                  leading: glyph(Icons.format_list_numbered),
-                  selected: endOfChapter,
-                  rule: active,
-                  onTap: () => choose('endOfChapter'),
-                ),
-              if (active)
-                DesktopSheetChoiceRow.action(
-                  key: const ValueKey('sleep-timer-off'),
-                  label: l10n.nowPlayingSleepTimerOff,
-                  leading: glyph(Icons.timer_off_outlined),
-                  rule: false,
-                  onTap: () => choose('off'),
-                ),
-            ],
-          ),
-        );
-      }
+
       return SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 16),
         child: SettingsGroup(

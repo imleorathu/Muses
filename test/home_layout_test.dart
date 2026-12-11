@@ -1,5 +1,4 @@
 import 'package:audio_service/audio_service.dart' show MediaItem;
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +26,6 @@ import 'package:muses/screens/settings/home_layout_page.dart';
 import 'package:muses/services/weekly_releases.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_switch.dart';
 import 'package:muses/widgets/audio_quality_badges.dart' show ExplicitCutMark;
 import 'package:muses/widgets/settings_form.dart';
@@ -468,21 +466,6 @@ void main() {
       expect(settings.homeContinueListening, isTrue);
     });
 
-    testWidgets('the Material desktop keeps pins out of Shortcuts\' line', (
-      tester,
-    ) async {
-      debugDesktopPlatformOverride = true;
-      addTearDown(() => debugDesktopPlatformOverride = null);
-      await _open(tester, const HomeLayoutPage());
-      expect(tester.takeException(), isNull);
-      expect(find.text('Pinned'), findsOneWidget);
-      expect(
-        find.text('Quick ways into tools and collections'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('what you pinned'), findsNothing);
-    });
-
     testWidgets('Muses\'s Reset Home promises no shortcuts', (tester) async {
       await _open(tester, const HomeLayoutPage(), muses: true);
       await tester.scrollUntilVisible(find.text('Reset Home'), 200);
@@ -514,27 +497,6 @@ void main() {
       await _open(tester, _home, muses: true, songs: [loud, _song]);
       expect(find.text(title), findsOneWidget);
       expect(find.byType(ExplicitCutMark), findsNothing);
-    });
-
-    testWidgets('keeps its mark on a Muses computer', (tester) async {
-      debugDesktopPlatformOverride = true;
-      addTearDown(() => debugDesktopPlatformOverride = null);
-      await _open(tester, _home, muses: true, songs: [loud, _song]);
-      expect(find.byType(ExplicitCutMark), findsOneWidget);
-      // The title is cut short before the mark, so the mark stays.
-      final paragraph = tester.renderObject<RenderParagraph>(find.text(title));
-      expect(paragraph.didExceedMaxLines, isTrue);
-      expect(
-        tester.getRect(find.byType(ExplicitCutMark)).left,
-        greaterThan(tester.getRect(find.text(title)).right),
-      );
-      expect(find.bySemanticsLabel(RegExp('$title.*Explicit')), findsOne);
-      // 204pt covers 20pt apart, as on the reference app's Home.
-      expect(
-        tester.getTopLeft(find.text('Example song')).dx -
-            tester.getTopLeft(find.text(title)).dx,
-        224,
-      );
     });
   });
 

@@ -232,17 +232,11 @@ extension _QueueTabFilterWidgets on _QueueTabState {
     // The tab-root Library keeps Songs to songs: collections live on the
     // Playlists page. Section pages opened from Muses keep them inline.
     final rootLibrary = widget.librarySection == null;
-    // A Muses computer's Songs table is songs alone as well: its
-    // collections lead All Playlists.
-    final desktopSections =
-        context.isMuses && isDesktopPlatform && !rootLibrary;
-    final collectionEntries =
-        filterMode == 'all' && !rootLibrary && !desktopSections
+    final collectionEntries = filterMode == 'all' && !rootLibrary
         ? _getVisibleCollectionEntries(collectionState)
         : const <_CollectionEntry>[];
     final collectionCount = collectionEntries.length;
-    final specialEntries =
-        filterMode == 'playlists' && (rootLibrary || desktopSections)
+    final specialEntries = filterMode == 'playlists' && (rootLibrary)
         ? _getVisibleCollectionEntries(collectionState)
               .where((entry) => entry.type != _CollectionEntryType.playlist)
               .toList(growable: false)
@@ -297,9 +291,6 @@ extension _QueueTabFilterWidgets on _QueueTabState {
     } else {
       playlistIndexes = const <int>[];
     }
-
-    // A computer sets playlists in the album grid's columns and margin.
-    final desktopPlaylistGrid = desktopSections;
 
     // Wishlist, Loved and Favorite artists lead the playlists grid.
     Widget playlistGridCell(BuildContext context, int index) {
@@ -357,7 +348,7 @@ extension _QueueTabFilterWidgets on _QueueTabState {
     Widget leadListCell(int index) {
       // Sectioned lists and desktop tables keep the active downloads as
       // their own run.
-      final runLength = isDesktopPlatform || (rootLibrary && !context.isMuses)
+      final runLength = (rootLibrary && !context.isMuses)
           ? leadCount
           : leadCount + filteredUnifiedItems.length;
       if (index < activeDownloadIds.length) {
@@ -403,10 +394,7 @@ extension _QueueTabFilterWidgets on _QueueTabState {
       // The first hold, and a hold on a selected song, drags to a playlist;
       // any other hold selects and follows the finger over more songs.
       final dragsToPlaylist =
-          playlistDrag &&
-          (isDesktopPlatform ||
-              !_isSelectionMode ||
-              _selectedIds.contains(item.id));
+          playlistDrag && (!_isSelectionMode || _selectedIds.contains(item.id));
       final tile = (grid ? _buildUnifiedGridItem : _buildUnifiedLibraryItem)(
         context,
         item,
@@ -620,22 +608,6 @@ extension _QueueTabFilterWidgets on _QueueTabState {
           ),
 
         if (filterMode == 'playlists' &&
-            (playlistIndexes.isNotEmpty || specialEntries.isNotEmpty) &&
-            desktopPlaylistGrid)
-          // Create playlist sits in the toolbar there, and no count leads.
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              DesktopAlbumGrid.edge + wideListInset(context),
-              30,
-              DesktopAlbumGrid.edge + wideListInset(context),
-              0,
-            ),
-            sliver: SliverDesktopAlbumGrid(
-              itemCount: specialEntries.length + playlistIndexes.length,
-              itemBuilder: playlistGridCell,
-            ),
-          )
-        else if (filterMode == 'playlists' &&
             (playlistIndexes.isNotEmpty || specialEntries.isNotEmpty)) ...[
           SliverToBoxAdapter(
             child: _countHeaderRow(
@@ -733,35 +705,6 @@ extension _QueueTabFilterWidgets on _QueueTabState {
                   childCount:
                       leadCount + collectionCount + filteredUnifiedItems.length,
                 ),
-              ),
-            )
-          else if (isDesktopPlatform &&
-              (filteredUnifiedItems.isNotEmpty ||
-                  leadCount > 0 ||
-                  collectionCount > 0))
-            // Desktop lists songs in the sortable table, with the collections
-            // and active downloads leading it.
-            _buildLibrarySongTable(
-              context,
-              filterMode: filterMode,
-              items: filteredUnifiedItems,
-              leadCount: collectionCount + leadCount,
-              leadBuilder: (index) => index < collectionCount
-                  ? _buildAllTabListCollectionItem(
-                      context: context,
-                      colorScheme: colorScheme,
-                      entry: collectionEntries[index],
-                      collectionState: collectionState,
-                      filteredUnifiedItems: filteredUnifiedItems,
-                    )
-                  : leadListCell(index - collectionCount),
-              openAction: (item) => _libraryItemOpenAction(
-                item,
-                downloadedNavigationItems: downloadedNavigationItems,
-                downloadedNavigationIndex:
-                    downloadedNavigationIndexByUnifiedId[item.id],
-                localNavigationItems: localNavigationItems,
-                localNavigationIndex: localNavigationIndexByUnifiedId[item.id],
               ),
             )
           else if (sectioned)

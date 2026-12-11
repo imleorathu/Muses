@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
@@ -9,7 +8,6 @@ import 'package:muses/services/discord_artwork_resolver.dart';
 import 'package:muses/services/media_kind.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/secure_storage_options.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 enum DiscordPresenceStatus {
   disabled,
@@ -122,12 +120,9 @@ class DiscordPresenceService {
     DateTime Function()? now,
     Future<String?> Function(MediaItem)? resolveArtwork,
   }) : _channel =
-           channel ??
-           (isDesktopPlatform
-               ? DesktopDiscordChannel()
-               : const MethodChannel('com.musesapp.muses/discord')),
+           channel ?? (const MethodChannel('com.musesapp.muses/discord')),
        // Desktop IPC needs no OAuth: like Android, no account link.
-       requiresLink = requiresLink ?? Platform.isIOS,
+       requiresLink = requiresLink ?? false,
        _readRefreshToken = readRefreshToken ?? _readToken,
        _writeRefreshToken = writeRefreshToken ?? _writeToken,
        _now = now ?? DateTime.now,

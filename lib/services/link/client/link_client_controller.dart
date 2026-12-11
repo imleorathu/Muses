@@ -25,9 +25,7 @@ import 'package:muses/utils/logger.dart';
 final _log = AppLogger('LinkClient');
 
 /// Whether this device runs the phone side of Muses Link.
-final linkClientSupportedProvider = Provider<bool>(
-  (ref) => Platform.isAndroid || Platform.isIOS,
-);
+final linkClientSupportedProvider = Provider<bool>((ref) => Platform.isAndroid);
 
 /// Device inputs of the client, replaced in tests.
 class LinkClientEnvironment {
@@ -73,7 +71,7 @@ class LinkClientEnvironment {
 
   factory LinkClientEnvironment.device() => LinkClientEnvironment(
     deviceName: _deviceName,
-    platform: Platform.isIOS ? 'ios' : 'android',
+    platform: 'android',
     appVersion: AppInfo.version,
     createBrowser: BonsoirLinkServiceBrowser.new,
     createSession: (server, apiKey, device) =>
@@ -101,14 +99,10 @@ class LinkClientEnvironment {
         final name = android.name.trim();
         return name.isNotEmpty ? name : android.model;
       }
-      if (Platform.isIOS) {
-        final ios = await info.iosInfo;
-        return ios.name.trim().isNotEmpty ? ios.name.trim() : ios.model;
-      }
     } catch (error) {
       _log.w('Reading the device name failed: $error');
     }
-    return Platform.isIOS ? 'iPhone' : 'Android';
+    return 'Android';
   }
 
   static Future<bool> _onLocalNetwork() async {

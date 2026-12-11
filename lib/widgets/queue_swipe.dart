@@ -17,7 +17,6 @@ import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/material_expressive.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/android_tv.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/swipe_progress_haptic.dart';
@@ -42,7 +41,7 @@ class QueueSwipeActions {
 
 /// Phones and tablets offer the swipe and its setting. Desktop and Android
 /// TV keep their pointer and remote menus only.
-bool get queueSwipeOffered => !isDesktopPlatform && !isAndroidTv;
+bool get queueSwipeOffered => !isAndroidTv;
 
 /// Shared derived provider for whether song rows accept the queue swipe, so
 /// scrolling row consumers share one subscription to [settingsProvider]

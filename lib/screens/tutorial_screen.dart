@@ -1,16 +1,13 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/app_tokens.dart';
-import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/scroll_edge_fade.dart';
 import 'package:muses/widgets/app_icon.dart';
@@ -203,15 +200,8 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
       },
       child: tutorial,
     );
-    if (!isDesktopPlatform) return scaffold;
+    return scaffold;
     // Enter moves on, as the default button of a desktop window would.
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.enter): _nextPage,
-        const SingleActivator(LogicalKeyboardKey.numpadEnter): _nextPage,
-      },
-      child: Focus(autofocus: true, child: scaffold),
-    );
   }
 
   /// The app mark that opens setup's panel, opening the tutorial too.
@@ -452,14 +442,7 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
     );
   }
 
-  Widget _desktopColumn(Widget child) => isDesktopPlatform
-      ? Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: child,
-          ),
-        )
-      : child;
+  Widget _desktopColumn(Widget child) => child;
 
   Widget _buildFeatureList(
     BuildContext context,
@@ -562,8 +545,7 @@ class _DesktopTipList extends StatelessWidget {
 }
 
 /// True where the tutorial goes on from setup's Muses computer panel.
-bool _desktopPanel(BuildContext context) =>
-    isDesktopPlatform && context.isMuses;
+bool _desktopPanel(BuildContext context) => false;
 
 class _AnimatedReadyCard extends StatelessWidget {
   final String text;

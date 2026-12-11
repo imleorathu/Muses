@@ -10,7 +10,6 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/android_tv.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/queue_swipe.dart';
 import 'package:muses/widgets/swipe_progress_haptic.dart';
@@ -48,7 +47,6 @@ void main() {
   });
 
   tearDown(() {
-    debugDesktopPlatformOverride = null;
     debugAndroidTvOverride = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(hapticsChannel, null);
@@ -265,19 +263,6 @@ void main() {
       await slowDrag(tester, song(0), const Offset(220, 0));
       expect(queued, isEmpty);
       expect(find.text('Playing next'), findsNothing);
-    });
-
-    testWidgets('desktop and Android TV leave rows without the swipe', (
-      tester,
-    ) async {
-      debugDesktopPlatformOverride = true;
-      await pumpList(tester);
-      await slowDrag(tester, song(0), const Offset(220, 0));
-      debugDesktopPlatformOverride = false;
-      debugAndroidTvOverride = true;
-      await pumpList(tester, count: 29);
-      await slowDrag(tester, song(1), const Offset(220, 0));
-      expect(queued, isEmpty);
     });
 
     testWidgets('selection mode turns the swipe off', (tester) async {

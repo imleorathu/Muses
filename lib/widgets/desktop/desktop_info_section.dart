@@ -1,15 +1,13 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 export 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopGlyphButton;
 
 /// Whether a song's details take the desktop info layout: plain groups of
 /// labeled rows instead of filled cards. Muses on a computer only.
-bool desktopInfoLayout(BuildContext context) =>
-    isDesktopPlatform && context.isMuses;
+bool desktopInfoLayout(BuildContext context) => false;
 
 /// Width of the right-aligned label column of a [DesktopInfoRow].
 const double desktopInfoLabelWidth = 150;

@@ -123,42 +123,7 @@ extension _QueueTabDownloadDialogs on _QueueTabState {
     if (Platform.isAndroid) {
       return pickAndStoreSafDownloadTree(ref);
     }
-    if (Platform.isIOS) {
-      IosPickedDirectory? picked;
-      try {
-        picked = await PlatformBridge.pickIosDirectory();
-      } catch (e) {
-        if (mounted) {
-          showAppSnackBar(
-            context,
-            content: Text(
-              context.l10n.snackbarFolderPickerFailed(context.friendlyError(e)),
-            ),
-          );
-        }
-        return false;
-      }
-      if (picked == null || !mounted) return false;
-      final validation = validateIosPath(
-        picked.path,
-        bookmark: picked.bookmark,
-      );
-      if (!validation.isValid) {
-        if (mounted) {
-          showAppSnackBar(
-            context,
-            content: Text(
-              validation.errorReason ?? context.l10n.setupIcloudNotSupported,
-            ),
-          );
-        }
-        return false;
-      }
-      ref
-          .read(settingsProvider.notifier)
-          .setDownloadDirectory(picked.path, iosBookmark: picked.bookmark);
-      return true;
-    }
+
     return false;
   }
 }

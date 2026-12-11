@@ -286,7 +286,7 @@ Future<void> openProfileShare(
         traits: profileTraits(overview, rhythm: rhythm, limit: 4),
         style: style,
         // The Linux share target takes text only, never an image file.
-        canShare: !Platform.isLinux,
+        canShare: true,
       ),
     ),
   );

@@ -32,7 +32,6 @@ import 'package:muses/widgets/track_card.dart';
 import 'package:muses/widgets/selection_action_button.dart';
 import 'package:muses/widgets/destructive_selection_button.dart';
 import 'package:muses/widgets/selection_bottom_bar.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 import 'support/app_icon_finder.dart';
 import 'support/tooltip_finder.dart';
@@ -114,18 +113,6 @@ class _Playback extends PlaybackController {
     resolvedRequests.add(tracks.map((track) => track.id).toList());
     return [for (final track in tracks) paths[track.id]];
   }
-}
-
-/// Records where a played list starts instead of playing it.
-class _RecordingPlayback extends _Playback {
-  final List<int> started = [];
-
-  @override
-  Future<void> playTrackList(
-    List<Track> tracks, {
-    int startIndex = 0,
-    String? startPath,
-  }) async => started.add(startIndex);
 }
 
 class _Collections extends LibraryCollectionsNotifier {
@@ -388,13 +375,7 @@ Widget _selectionApp({
 Future<void> _selectAllTracks(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.text('First'));
-  if (isDesktopPlatform) {
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.tap(find.text('First'));
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-  } else {
-    await tester.longPress(find.text('First'));
-  }
+  await tester.longPress(find.text('First'));
   await tester.pumpAndSettle();
   tester
       .widget<SelectionBottomBar>(find.byType(SelectionBottomBar))
@@ -458,8 +439,6 @@ void main() {
         testWidgets(
           'playlist selection plays or enqueues in order ($muses, $desktop, $next)',
           (tester) async {
-            debugDesktopPlatformOverride = desktop;
-            addTearDown(() => debugDesktopPlatformOverride = null);
             tester.view.physicalSize = desktop
                 ? const Size(1000, 900)
                 : const Size(360, 780);
@@ -501,8 +480,6 @@ void main() {
       testWidgets(
         'playlist queues eligible FLAC selections ($muses, $desktop)',
         (tester) async {
-          debugDesktopPlatformOverride = desktop;
-          addTearDown(() => debugDesktopPlatformOverride = null);
           tester.view.physicalSize = desktop
               ? const Size(1000, 900)
               : const Size(390, 844);
@@ -577,86 +554,6 @@ void main() {
         },
       );
     }
-
-    testWidgets('playlist desktop menu acts on its clicked track ($muses)', (
-      tester,
-    ) async {
-      debugDesktopPlatformOverride = true;
-      addTearDown(() => debugDesktopPlatformOverride = null);
-      tester.view.physicalSize = const Size(1000, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final player = _Player();
-      await tester.pumpWidget(
-        _selectionApp(muses: muses, player: player, playback: _Playback()),
-      );
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('First'));
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('First')),
-        kind: PointerDeviceKind.mouse,
-        buttons: kSecondaryButton,
-      );
-      await gesture.up();
-      await tester.pumpAndSettle();
-      expect(find.text('Add to queue'), findsOneWidget);
-      expect(find.text('Delete 1 track'), findsOneWidget);
-      expect(find.text('Remove from playlist (1)'), findsOneWidget);
-      await tester.tap(find.text('Play next'));
-      await tester.pumpAndSettle();
-      expect(player.queue.map((item) => item.title), ['First']);
-      expect(player.insertedNext, isTrue);
-      expect(find.byType(SelectionBottomBar), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('a desktop playlist row plays a song that is only a file, '
-        'not a download ($muses)', (tester) async {
-      debugDesktopPlatformOverride = true;
-      addTearDown(() => debugDesktopPlatformOverride = null);
-      tester.view.physicalSize = const Size(1000, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      // No row is in the download history; all but Unavailable have files.
-      final playback = _RecordingPlayback();
-      await tester.pumpWidget(
-        _selectionApp(muses: muses, player: _Player(), playback: playback),
-      );
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Selected'));
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('Selected')),
-        kind: PointerDeviceKind.mouse,
-        buttons: kSecondaryButton,
-      );
-      await gesture.up();
-      await tester.pumpAndSettle();
-      // The header's Play, then the menu's.
-      expect(find.text('Play'), findsNWidgets(2));
-      await tester.tap(find.text('Play').last);
-      await tester.pumpAndSettle();
-      expect(playback.started, [2]);
-
-      // The first click starts playback. A quick second click keeps it going.
-      await tester.tap(find.text('First'), kind: PointerDeviceKind.mouse);
-      await tester.pump(const Duration(milliseconds: 60));
-      expect(playback.started, [2, 0]);
-      await tester.tap(find.text('First'), kind: PointerDeviceKind.mouse);
-      await tester.pumpAndSettle();
-      expect(playback.started, [2, 0]);
-
-      // A song without a file has no Play to offer.
-      final unavailable = await tester.startGesture(
-        tester.getCenter(find.text('Unavailable')),
-        kind: PointerDeviceKind.mouse,
-        buttons: kSecondaryButton,
-      );
-      await unavailable.up();
-      await tester.pumpAndSettle();
-      expect(find.text('Play'), findsOneWidget);
-      expect(find.text('Show details'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
 
     testWidgets(
       'playlist file deletion confirms and cleans both indexes ($muses)',

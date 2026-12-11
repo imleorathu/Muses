@@ -30,7 +30,6 @@ import 'package:muses/services/library_search.dart';
 import 'package:muses/services/playable_media.dart' show PlayableMedia;
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_search_field.dart';
 import 'package:muses/widgets/desktop/desktop_album_grid.dart';
 import 'package:muses/widgets/animated_library_sliver_grid.dart';
@@ -192,7 +191,6 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(sqlite, null));
   });
-  tearDown(() => debugDesktopPlatformOverride = null);
 
   Future<void> pumpLibrary(
     WidgetTester tester, {
@@ -214,7 +212,6 @@ void main() {
     final musesStyle = style ?? ValueNotifier(muses);
     if (style == null) addTearDown(musesStyle.dispose);
     final preferences = await SharedPreferences.getInstance();
-    debugDesktopPlatformOverride = desktop;
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

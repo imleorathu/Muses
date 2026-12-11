@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,17 +5,12 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/features/radio/application/radio_provider.dart';
 import 'package:muses/theme/app_tokens.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_icon_button.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/cached_cover_image.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
-import 'package:muses/widgets/desktop/desktop_media_row.dart';
-import 'package:muses/widgets/desktop/desktop_page_controls.dart'
-    show DesktopGlyphButton;
 import 'package:muses/features/radio/presentation/widgets/radio_common.dart';
 import 'package:muses/features/radio/presentation/widgets/radio_services.dart';
 import 'package:muses/widgets/track_card.dart';
@@ -138,60 +132,7 @@ class RadioStationTile extends ConsumerWidget {
     );
     final details = radioStationDetails(context, station);
     final editing = trailing != null;
-    if (context.isMuses && isDesktopPlatform) {
-      // A computer's list row: a 34 pt icon, 13 pt name, 11 pt gray line.
-      final colors = Theme.of(context).colorScheme;
-      final label = favorite ? l10n.radioRemoveFavorite : l10n.radioAddFavorite;
-      return DesktopMediaRow(
-        title: station.name,
-        mark: playback.isCurrent
-            ? DesktopMediaSpeaker(playing: playback.isPlaying)
-            : null,
-        cover: RadioStationArtwork(
-          station: station,
-          size: DesktopMediaRowLayout.cover,
-          borderRadius: BorderRadius.zero,
-        ),
-        subtitle: details.isEmpty ? null : Text(details),
-        rule:
-            !(context
-                    .dependOnInheritedWidgetOfExactType<TrackCardSegment>()
-                    ?.last ??
-                false),
-        actions: (_) => [
-          trailing ??
-              Tooltip(
-                message: label,
-                child: DesktopGlyphButton(
-                  icon: favorite
-                      ? CupertinoIcons.heart_fill
-                      : CupertinoIcons.heart,
-                  label: label,
-                  color: favorite ? colors.primary : null,
-                  onPressed: () => toggleRadioFavorite(context, ref, station),
-                ),
-              ),
-        ],
-        onTap: editing
-            ? null
-            : () => playOrToggleRadioStation(
-                context,
-                ref,
-                station,
-                among: among,
-                current: playback.isCurrent,
-              ),
-        onMenu: editing
-            ? null
-            : (position) => showRadioStationMenu(
-                context,
-                ref,
-                station,
-                position: position,
-                inRecents: inRecents,
-              ),
-      );
-    }
+
     return TrackCard(
       style: collectionTrackCardStyle(context),
       leading: RadioStationArtwork(station: station),

@@ -18,7 +18,6 @@ import 'package:muses/widgets/app_switch.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/utils/audio_conversion_utils.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/settings_group.dart';
 
 /// Conversion options shared by the queue, album and single-track sheets.
@@ -621,9 +620,7 @@ class _BatchConvertSheetState extends State<BatchConvertSheet> {
   Widget _sheetSurface({required Widget child}) {
     final content = SafeArea(child: child);
     if (!context.isMuses) return content;
-    return isDesktopPlatform
-        ? MusesGlassPanel.desktopPanel(child: content)
-        : MusesGlassPanel.overlay(refracts: false, child: content);
+    return MusesGlassPanel.overlay(refracts: false, child: content);
   }
 
   /// Which TPDF Smart dither adds: plain or high-pass.

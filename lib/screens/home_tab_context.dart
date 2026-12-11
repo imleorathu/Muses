@@ -130,8 +130,6 @@ class _HomeLinkSection extends ConsumerWidget {
   void _open(BuildContext context, HomeLinkDevice device) {
     if (!device.hosting) {
       unawaited(showLinkDevicesSheet(context));
-    } else if (isDesktopPlatform) {
-      unawaited(showDesktopLinkDevicesSheet(context));
     } else {
       unawaited(pushPage<void>(context, (_) => const LinkSettingsPage()));
     }

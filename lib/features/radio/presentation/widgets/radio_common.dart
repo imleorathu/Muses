@@ -4,11 +4,8 @@ import 'package:muses/features/radio/application/radio_provider.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/app_icon.dart';
-import 'package:muses/widgets/desktop/desktop_media_row.dart'
-    show DesktopMediaRowLayout;
 import 'package:muses/widgets/desktop/desktop_plain_row.dart'
     show DesktopPlainRow, desktopPlainRule;
 import 'package:muses/widgets/error_card.dart';
@@ -22,8 +19,7 @@ double radioHeadingInset(BuildContext context) =>
 
 /// How far a Muses computer moves the Radio tab's pages in, lining them up
 /// with Home's columns as the reference app does.
-double radioDesktopShift(BuildContext context) =>
-    context.isMuses && isDesktopPlatform ? 14 : 0;
+double radioDesktopShift(BuildContext context) => 0;
 
 /// The list inset of the Radio tab's pages.
 double radioPageInset(BuildContext context) =>
@@ -66,7 +62,7 @@ class RadioSectionHeading extends StatelessWidget {
       style: muses
           ? theme.textTheme.titleMedium?.copyWith(
               color: colors.onSurface,
-              fontSize: isDesktopPlatform ? 15 : null,
+              fontSize: null,
               fontWeight: FontWeight.w600,
             )
           : theme.textTheme.titleLarge?.copyWith(
@@ -93,13 +89,13 @@ class RadioSectionHeading extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 44),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: isDesktopPlatform ? 1 : 4,
+                spacing: 4,
                 children: [
                   Flexible(child: heading),
                   // On a computer the chevron spans the cap height.
                   AppIcon.adaptive(
                     Icons.chevron_right,
-                    size: isDesktopPlatform ? 16 : 15,
+                    size: 15,
                     color: colors.onSurfaceVariant,
                   ),
                 ],
@@ -246,71 +242,7 @@ class RadioStationSkeleton extends StatelessWidget {
     final fill = muses
         ? Theme.of(context).scaffoldBackgroundColor
         : settingsGroupColor(context);
-    if (muses && isDesktopPlatform) {
-      // The measures of a computer's station row, so the list does not
-      // jump when it loads.
-      final textStart = DesktopMediaRowLayout.textStart(cover: true);
-      return SizedBox(
-        height: DesktopMediaRowLayout.coverHeight,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: ShimmerLoading(
-                surface: fill,
-                child: Row(
-                  children: [
-                    const SizedBox(width: DesktopMediaRowLayout.coverMark),
-                    const SkeletonBox(
-                      width: DesktopMediaRowLayout.cover,
-                      height: DesktopMediaRowLayout.cover,
-                      borderRadius: 4,
-                    ),
-                    const SizedBox(width: DesktopMediaRowLayout.coverGap),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          FractionallySizedBox(
-                            alignment: AlignmentDirectional.centerStart,
-                            widthFactor: 0.2 + (index % 3) * 0.06,
-                            child: const SkeletonBox(
-                              width: double.infinity,
-                              height: 11,
-                              borderRadius: 3,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          FractionallySizedBox(
-                            alignment: AlignmentDirectional.centerStart,
-                            widthFactor: 0.3 + (index % 2) * 0.08,
-                            child: const SkeletonBox(
-                              width: double.infinity,
-                              height: 9,
-                              borderRadius: 3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (index != count - 1)
-              PositionedDirectional(
-                start: textStart,
-                end: 0,
-                bottom: 0,
-                height: 0.5,
-                child: ColoredBox(
-                  color: desktopPlainRule(Theme.of(context).colorScheme),
-                ),
-              ),
-          ],
-        ),
-      );
-    }
+
     final row = ShimmerLoading(
       surface: fill,
       child: Row(

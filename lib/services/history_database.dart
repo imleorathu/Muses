@@ -1,22 +1,17 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:sqflite/sqflite.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:muses/services/sqlite_helpers.dart' as sqlite;
 import 'package:muses/services/history_maintenance.dart';
 import 'package:muses/services/history_row_mapper.dart';
 import 'package:muses/services/history_schema.dart';
 import 'package:muses/utils/isrc_utils.dart' as isrc;
-import 'package:muses/utils/ios_container_paths.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/utils/path_match_keys.dart';
 
 final _log = AppLogger('HistoryDatabase');
 final Future<SharedPreferences> _prefs = SharedPreferences.getInstance();
-
-String? _currentContainerPath;
 
 class HistoryLookupRequest {
   final String spotifyId;
@@ -163,15 +158,7 @@ class HistoryDatabase {
           _searchFtsAvailable = await HistorySchema.create(db, version);
         },
         onUpgrade: HistorySchema.upgrade,
-        onOpen: (db) async {
-          if (Platform.isWindows) {
-            await sqlite.repairWindowsPathKeysOnOpen(
-              db,
-              'history',
-              'history_path_keys',
-            );
-          }
-        },
+        onOpen: (db) async {},
       );
       // onCreate normally initializes this derived index. Retry once after
       // opening an existing database in case an earlier setup was
@@ -224,49 +211,13 @@ class HistoryDatabase {
   void _putPathKeysInBatch(Batch batch, String id, String? filePath) =>
       sqlite.putPathKeysInBatch(batch, 'history_path_keys', id, filePath);
 
-  Future<void> _initContainerPath() async {
-    if (!Platform.isIOS || _currentContainerPath != null) return;
-
-    try {
-      final docDir = await getApplicationDocumentsDirectory();
-      _currentContainerPath = docDir.parent.path;
-      _log.d('iOS container path: $_currentContainerPath');
-    } catch (e) {
-      _log.w('Failed to get iOS container path: $e');
-    }
-  }
-
   String _normalizeIosPath(String? filePath) {
     if (filePath == null || filePath.isEmpty) return filePath ?? '';
-    if (!Platform.isIOS || _currentContainerPath == null) return filePath;
-
-    return rebaseIosSandboxPath(filePath, '$_currentContainerPath/Documents');
+    return filePath;
   }
 
   Future<bool> migrateIosContainerPaths({bool force = false}) async {
-    if (!Platform.isIOS) return false;
-
-    await _initContainerPath();
-    if (_currentContainerPath == null) return false;
-
-    try {
-      final updatedCount = await migrateIosHistoryPaths(
-        await database,
-        await _prefs,
-        containerPath: _currentContainerPath!,
-        force: force,
-      );
-      if (updatedCount == null) {
-        _log.d('iOS container path unchanged, skipping migration');
-        return false;
-      }
-      _log.i('iOS path migration complete: $updatedCount paths updated');
-      return updatedCount > 0;
-    } catch (e, stack) {
-      _log.e('iOS path migration failed: $e', e, stack);
-      if (force) rethrow;
-      return false;
-    }
+    return false;
   }
 
   Future<bool> migrateFromSharedPreferences() async {

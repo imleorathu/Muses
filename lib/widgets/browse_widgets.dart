@@ -1,11 +1,8 @@
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoButton, CupertinoIcons;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show GlassBackdropGroup;
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_choice_chip.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/settings_group.dart';
@@ -56,23 +53,13 @@ class ChoiceChipRow extends StatelessWidget {
     ];
     // The chips never overlap, so their glass shares one backdrop read.
     return GlassBackdropGroup(
-      child: isDesktopPlatform
-          ? Padding(
-              padding: EdgeInsets.symmetric(horizontal: inset),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: chips,
-              ),
-            )
-          : SingleChildScrollView(
-              // Its own slot, or it would restore the page's scroll offset.
-              key: const PageStorageKey('choice-chip-row'),
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: inset),
-              child: Row(spacing: 8, children: chips),
-            ),
+      child: SingleChildScrollView(
+        // Its own slot, or it would restore the page's scroll offset.
+        key: const PageStorageKey('choice-chip-row'),
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: inset),
+        child: Row(spacing: 8, children: chips),
+      ),
     );
   }
 }
@@ -145,55 +132,6 @@ class BrowseTileGrid extends StatelessWidget {
     );
   }
 
-  /// A Muses computer sets them as the reference app's explore buttons:
-  /// filled 56pt capsules in columns, a chevron at the end, dimming while
-  /// pressed.
-  Widget _exploreButtons(BuildContext context, double width) {
-    final colors = Theme.of(context).colorScheme;
-    final dark = colors.brightness == Brightness.dark;
-    final family = Theme.of(context).textTheme.bodyMedium?.fontFamily;
-    final columns = ((width + 20) / (300 + 20)).floor().clamp(2, 4);
-    return SliverGrid.builder(
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: columns,
-        crossAxisSpacing: 20,
-        mainAxisSpacing: 12,
-        mainAxisExtent: 56,
-      ),
-      itemCount: labels.length,
-      itemBuilder: (context, index) => CupertinoButton(
-        padding: const EdgeInsetsDirectional.only(start: 16, end: 20),
-        minimumSize: Size.zero,
-        borderRadius: BorderRadius.circular(12),
-        // 62 on the reference app's 35 page.
-        color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.05),
-        onPressed: () => onOpen(index),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                labels[index],
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: family,
-                  fontSize: 15,
-                  color: colors.onSurface,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Icon(
-              CupertinoIcons.chevron_forward,
-              size: 14,
-              color: colors.onSurface,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -208,9 +146,6 @@ class BrowseTileGrid extends StatelessWidget {
       sliver: SliverLayoutInfoBuilder<double>(
         select: (constraints) => constraints.crossAxisExtent,
         builder: (context, width) {
-          if (muses && isDesktopPlatform) {
-            return _exploreButtons(context, width);
-          }
           if (muses) return _plainRows(context, width);
           final columns = ((width + _gap) / (minTileWidth + _gap))
               .floor()

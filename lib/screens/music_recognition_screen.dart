@@ -15,7 +15,6 @@ import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/app_action_button.dart';
@@ -314,7 +313,7 @@ class _MusicRecognitionScreenState
 
 /// The Muses style on a computer, which sets this page as a calm centered
 /// state in small type instead of a phone page.
-bool _quiet(BuildContext context) => context.isMuses && isDesktopPlatform;
+bool _quiet(BuildContext context) => false;
 
 /// The width of the centered column on a computer.
 const double _desktopColumn = 520;

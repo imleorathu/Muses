@@ -20,10 +20,8 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/l10n/supported_locales.dart';
 import 'package:muses/utils/adaptive_layout.dart';
 import 'package:muses/utils/android_tv.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/android_keyboard_lifecycle.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
-import 'package:muses/widgets/desktop/desktop_shortcuts.dart';
 import 'package:muses/widgets/desktop/library_drop_target.dart';
 import 'package:muses/widgets/muses_glass_preparation.dart';
 import 'package:muses/widgets/playback_feedback.dart';
@@ -120,9 +118,7 @@ ScrollBehavior appScrollBehavior({
   if (disableOverscrollEffects) {
     return const _VerticalScrollbarBehavior().copyWith(overscroll: false);
   }
-  if (isDesktopPlatform && defaultTargetPlatform != TargetPlatform.macOS) {
-    return const _VerticalScrollbarBehavior();
-  }
+
   return _FluidScrollBehavior(
     androidGlide:
         materialStyle && defaultTargetPlatform == TargetPlatform.android,
@@ -210,9 +206,7 @@ Widget buildAppContent(
       child: DesktopLibraryDropTarget(child: child ?? const SizedBox.shrink()),
     ),
   );
-  if (!isDesktopPlatform) {
-    appContent = _OrientationFade(child: appContent);
-  }
+  appContent = _OrientationFade(child: appContent);
   // HeroMode only affects heroes below a *route* subtree. At this level it
   // sits above the router's Navigator, so the controller never encounters it
   // while collecting heroes. Removing the inherited controller disables
@@ -224,9 +218,7 @@ Widget buildAppContent(
   // Now Playing, dialogs and pushed pages. It stays outside every conditional
   // wrapper: remounting it would mount a second macOS menu bar before the
   // first is gone.
-  if (isDesktopPlatform) {
-    appContent = DesktopShortcuts(child: appContent);
-  }
+
   if (isAndroidTv) {
     appContent = ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,

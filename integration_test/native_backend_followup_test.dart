@@ -6,8 +6,6 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:muses/services/autoplay_taste.dart';
-import 'package:muses/services/backend/ffi_backend_transport.dart';
-import 'package:muses/services/backend/rust_ffi_backend.dart';
 import 'package:muses/services/cache_maintenance_service.dart';
 import 'package:muses/services/custom_font_service.dart';
 import 'package:muses/services/platform_bridge.dart';
@@ -78,27 +76,6 @@ Future<AutoplayTasteModel> _trainTasteInDart(List<AutoplayTastePlay> plays) =>
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  Directory? desktopSupport;
-  setUpAll(() async {
-    if (Platform.isMacOS || Platform.isWindows || Platform.isLinux) {
-      final root = await Directory.systemTemp.createTemp('backend-profile-');
-      desktopSupport = root;
-      RustFfiBackend.debugShared = RustFfiBackend(
-        openTransport: FfiBackendTransport.open,
-        loadConfig: () async => DesktopBackendConfig(
-          appSupportDir: root.path,
-          documentsDir: root.path,
-          tempDir: root.path,
-        ),
-      );
-    }
-  });
-  tearDownAll(() async {
-    if (desktopSupport != null) {
-      RustFfiBackend.debugShared = null;
-      await desktopSupport!.delete(recursive: true);
-    }
-  });
   final results = <String, Object>{
     'platform': Platform.operatingSystem,
     'profile': kProfileMode,

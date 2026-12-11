@@ -26,7 +26,6 @@ import 'package:muses/theme/material_expressive.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/theme/player_artwork_theme.dart';
 import 'package:muses/screens/now_playing_screen.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/string_utils.dart';
 import 'package:muses/widgets/audio_quality_badges.dart';
 import 'package:muses/widgets/expressive_playback_transport.dart';
@@ -102,8 +101,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
   void _warmFullScreenArtwork(Uri? artUri) {
     // Both Muses cover styles open at this width, Material only its
     // full-screen one.
-    if (isDesktopPlatform ||
-        artUri == null ||
+    if (artUri == null ||
         (!context.isMuses &&
             ref.read(settingsProvider).playerCoverStyleFor(muses: false) !=
                 'fullscreen') ||
@@ -272,7 +270,7 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
         if (surface == null || artwork == null) return null;
         return (surface: surface, artwork: artwork);
       },
-      miniPlayerHeader: muses || isDesktopPlatform || mediaItem == null
+      miniPlayerHeader: muses || mediaItem == null
           ? null
           : (routeContext) => !mounted
                 ? const SizedBox.shrink()
@@ -298,13 +296,11 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
           : null,
       // On a phone the player is the mini player expanded: it grows out of
       // this bar and shrinks back into it. Reduced motion opens at once.
-      morph: isDesktopPlatform
-          ? null
-          : AppMotion.spatial(
-              context,
-              const AppMotionSpec(Duration.zero, Curves.linear),
-              muses: MusesMotion.standard,
-            ),
+      morph: AppMotion.spatial(
+        context,
+        const AppMotionSpec(Duration.zero, Curves.linear),
+        muses: MusesMotion.standard,
+      ),
     );
   }
 
@@ -727,7 +723,7 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
   void _onVerticalDragUpdate(DragUpdateDetails details) {
     _dragUp -= details.primaryDelta ?? 0;
     _openHaptic.update(_dragUp > 48);
-    if (isDesktopPlatform || MediaQuery.disableAnimationsOf(context)) return;
+    if (MediaQuery.disableAnimationsOf(context)) return;
     if (_dragUp > 0) {
       _dragSettleGen++;
       _ensureDragPreview();
@@ -895,7 +891,7 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
         child: InkWell(
           onTap: _openNowPlaying,
           // Muses on touch: a hold shows what is playing over its menu.
-          onLongPress: muses && !isDesktopPlatform
+          onLongPress: muses
               ? () {
                   final surface = _barKey.currentContext;
                   showMiniPlayerHoldMenu(
@@ -945,13 +941,13 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
                       tag: kNowPlayingArtworkHeroTag,
                       // Back from the Material player the cover keeps step
                       // with the shrinking surface, on a back gesture too.
-                      createRectTween: muses || isDesktopPlatform
+                      createRectTween: muses
                           ? null
                           : NowPlayingRoute.landingFlight,
-                      flightShuttleBuilder: muses || isDesktopPlatform
+                      flightShuttleBuilder: muses
                           ? null
                           : NowPlayingRoute.coverShuttle,
-                      transitionOnUserGestures: !muses && !isDesktopPlatform,
+                      transitionOnUserGestures: !muses,
                       child: ClipRRect(
                         key: _artworkKey,
                         borderRadius: BorderRadius.circular(muses ? 6 : 12),
@@ -1079,39 +1075,37 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
     // local player; otherwise they change tracks. The title lines
     // follow the finger and return to rest on release.
     // Desktop has no touch gestures: a click opens the player instead.
-    final swipeable = isDesktopPlatform
-        ? surface
-        : PlayerTrackSwipe.follow(
-            onRelease: _onHorizontalRelease,
-            child: GestureDetector(
-              // Measure from touch-down so the slop counts toward the swipe.
-              dragStartBehavior: DragStartBehavior.down,
-              onVerticalDragStart: (_) {
-                _dragSettleGen++;
-                // A preview still settling goes on from where it is drawn.
-                final settling = _dragOverlay == null ? null : _dragController;
-                settling?.stop();
-                _dragUp = settling == null
-                    ? 0
-                    : settling.value.clamp(0.0, 1.0) * _dragRange;
-                _openHaptic.update(false);
-              },
-              onVerticalDragUpdate: _onVerticalDragUpdate,
-              onVerticalDragEnd: _onVerticalDragEnd,
-              onVerticalDragCancel: () {
-                _dragUp = 0;
-                _settleDragPreviewClosed();
-              },
-              child: PlayerTrackSwipeRegion(
-                child: Listener(
-                  // Flutter ends an accepted drag even after a pointer cancel.
-                  onPointerDown: (_) => _dragCancelled = false,
-                  onPointerCancel: (_) => _dragCancelled = true,
-                  child: surface,
-                ),
-              ),
-            ),
-          );
+    final swipeable = PlayerTrackSwipe.follow(
+      onRelease: _onHorizontalRelease,
+      child: GestureDetector(
+        // Measure from touch-down so the slop counts toward the swipe.
+        dragStartBehavior: DragStartBehavior.down,
+        onVerticalDragStart: (_) {
+          _dragSettleGen++;
+          // A preview still settling goes on from where it is drawn.
+          final settling = _dragOverlay == null ? null : _dragController;
+          settling?.stop();
+          _dragUp = settling == null
+              ? 0
+              : settling.value.clamp(0.0, 1.0) * _dragRange;
+          _openHaptic.update(false);
+        },
+        onVerticalDragUpdate: _onVerticalDragUpdate,
+        onVerticalDragEnd: _onVerticalDragEnd,
+        onVerticalDragCancel: () {
+          _dragUp = 0;
+          _settleDragPreviewClosed();
+        },
+        child: PlayerTrackSwipeRegion(
+          child: Listener(
+            // Flutter ends an accepted drag even after a pointer cancel.
+            onPointerDown: (_) => _dragCancelled = false,
+            onPointerCancel: (_) => _dragCancelled = true,
+            child: surface,
+          ),
+        ),
+      ),
+    );
     return muses
         ? Padding(
             padding: EdgeInsets.only(bottom: widget.bottomPadding),

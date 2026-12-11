@@ -17,8 +17,6 @@ import 'package:muses/services/link/features/link_save_offline.dart';
 import 'package:muses/services/link/link_host_router.dart';
 import 'package:muses/services/link/link_protocol.dart';
 import 'package:muses/services/link/link_transfers.dart';
-import 'package:muses/utils/desktop_folders.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/file_access.dart';
 import 'package:path/path.dart' as p;
 
@@ -360,7 +358,7 @@ class LinkDesktopDownloadFolder implements LinkOfflineDestination {
   LinkDesktopDownloadFolder(
     this.settings, {
     Future<String?> Function()? defaultRoot,
-  }) : _defaultRoot = defaultRoot ?? resolveDesktopDefaultOutputDirectory;
+  }) : _defaultRoot = defaultRoot ?? (() async => null);
 
   final AppSettings settings;
   final Future<String?> Function() _defaultRoot;
@@ -408,9 +406,7 @@ class _AppTransferDownloads implements LinkTransferDownloads {
     final settings = _ref.read(settingsProvider);
     // A phone host saves where its own downloads go, storage access tree
     // and iOS bookmark included.
-    return isDesktopPlatform
-        ? LinkDesktopDownloadFolder(settings)
-        : LinkDownloadFolderDestination(settings);
+    return LinkDownloadFolderDestination(settings);
   }
 
   @override

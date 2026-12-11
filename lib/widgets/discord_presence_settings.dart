@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/services/discord_presence_service.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/settings_group.dart';
 
 class DiscordPresenceSettings extends ConsumerWidget {
@@ -50,26 +49,12 @@ class DiscordPresenceSettings extends ConsumerWidget {
                 DiscordPresenceStatus.sdkUnavailable =>
                   l10n.discordPresenceBuildUnavailable,
               },
-              subtitle: isDesktopPlatform
-                  ? l10n.discordPresenceDesktopHelp
-                  : Platform.isAndroid
+              subtitle: Platform.isAndroid
                   ? l10n.discordPresenceAndroidHelp
                   : l10n.discordPresenceIosHelp,
               onTap: status == DiscordPresenceStatus.linkRequired
                   ? () => unawaited(service.link())
                   : null,
-              showDivider: Platform.isIOS,
-            ),
-          if (enabled && Platform.isIOS)
-            SettingsItem(
-              icon: Icons.link_off,
-              title: l10n.discordPresenceDisconnect,
-              onTap: () {
-                ref
-                    .read(settingsProvider.notifier)
-                    .setDiscordRichPresenceEnabled(false);
-                unawaited(service.forgetAccount());
-              },
               showDivider: false,
             ),
         ],

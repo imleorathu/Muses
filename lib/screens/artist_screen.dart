@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -38,7 +37,6 @@ import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/utils/string_utils.dart';
 import 'package:muses/utils/artist_album_sort.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/image_cache_utils.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/utils/provider_resource_ids.dart';
 import 'package:muses/utils/ttl_cache.dart';
@@ -76,9 +74,7 @@ import 'package:muses/widgets/expressive_icon_button.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
 import 'package:muses/widgets/desktop/desktop_selection.dart';
-import 'package:muses/widgets/desktop/detail_header.dart';
 import 'package:muses/widgets/desktop/hover_play_button.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/material_expressive.dart';
 
@@ -825,18 +821,13 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen>
                   ),
                   // Desktop keeps the sections in the header's column.
                   SliverPadding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isDesktopPlatform
-                          ? wideListInset(context)
-                          : 0,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 0),
                     sliver: SliverMainAxisGroup(
                       slivers: [
                         if (_isLoadingDiscography)
                           SliverToBoxAdapter(
                             child: ArtistScreenSkeleton(
                               showCoverHeader:
-                                  !isDesktopPlatform &&
                                   !context.isMuses &&
                                   (_headerImageUrl ??
                                           widget.headerImageUrl ??
@@ -879,19 +870,7 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen>
                                 ),
                               ),
                             ),
-                          if (isDesktopPlatform && context.isMuses)
-                            if (albums.isNotEmpty ||
-                                (_topTracks?.isNotEmpty ?? false))
-                              SliverToBoxAdapter(
-                                child: _buildMusesDesktopHighlights(
-                                  context,
-                                  colorScheme,
-                                  isSelectionMode ? null : albums.firstOrNull,
-                                ),
-                              )
-                            else
-                              const SliverToBoxAdapter()
-                          else ...[
+                          ...[
                             if (context.isMuses &&
                                 albums.isNotEmpty &&
                                 !isSelectionMode)
@@ -996,13 +975,7 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen>
                     ),
                   ),
                   SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: isSelectionMode
-                          ? 120
-                          : isDesktopPlatform
-                          ? desktopDetailBottomInset
-                          : 32,
-                    ),
+                    child: SizedBox(height: isSelectionMode ? 120 : 32),
                   ),
                   const NavBarSliverSpacer(),
                 ],

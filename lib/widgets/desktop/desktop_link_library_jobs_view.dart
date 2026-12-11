@@ -4,11 +4,7 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/services/link/desktop/link_desktop_host.dart';
 import 'package:muses/services/link/link_library_jobs.dart';
 import 'package:muses/theme/app_tokens.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
-import 'package:muses/widgets/desktop/network_desktop_list.dart'
-    show NetworkDesktopNote;
 import 'package:muses/widgets/error_card.dart';
 import 'package:muses/widgets/link/link_library_actions.dart';
 import 'package:muses/widgets/settings_group.dart';
@@ -42,30 +38,7 @@ class DesktopLinkLibraryJobsView extends ConsumerWidget {
     final tokens = context.tokens;
     // Muses on a computer: plain rows with hairlines, and a gray line
     // while there are none.
-    if (context.isMuses && isDesktopPlatform) {
-      return ListView(
-        controller: scrollController,
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 14),
-        children: [
-          if (jobs.isEmpty)
-            NetworkDesktopNote(
-              message: context.l10n.linkFileJobsEmpty,
-              detail: context.l10n.linkDesktopFileJobsEmptyMessage,
-            )
-          else
-            for (final (i, entry) in jobs.indexed)
-              LinkLibraryJobRow(
-                key: ValueKey('${entry.deviceId}:${entry.job.id}'),
-                job: entry.job,
-                deviceName: host.deviceName(entry.deviceId),
-                showDivider: i < jobs.length - 1,
-                onCancel: () =>
-                    host.cancelLibraryJob(entry.deviceId, entry.job.id),
-              ),
-        ],
-      );
-    }
+
     return ListView(
       controller: scrollController,
       shrinkWrap: true,

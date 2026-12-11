@@ -7,14 +7,10 @@ import 'package:muses/features/podcasts/application/podcast_provider.dart';
 import 'package:muses/services/media_chapters.dart';
 import 'package:muses/features/podcasts/data/feeds/podcast_chapters.dart';
 import 'package:muses/theme/app_tokens.dart';
-import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/editorial_notes.dart';
 import 'package:muses/utils/string_utils.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
-import 'package:muses/widgets/desktop/desktop_media_row.dart';
-import 'package:muses/widgets/desktop/desktop_page_controls.dart';
 import 'package:muses/features/podcasts/presentation/widgets/podcast_common.dart';
 import 'package:muses/widgets/settings_group.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -71,9 +67,7 @@ class PodcastEpisodeDetails extends ConsumerWidget {
         ),
     ];
     final list = chapters.value ?? const <MediaChapter>[];
-    if (context.isMuses && isDesktopPlatform) {
-      return _desktop(context, ref, chapters, list);
-    }
+
     return ListView(
       controller: controller,
       padding: EdgeInsets.only(bottom: tokens.gapXl),
@@ -126,117 +120,6 @@ class PodcastEpisodeDetails extends ConsumerWidget {
             padding: EdgeInsets.symmetric(horizontal: tokens.gapLg + 4),
             child: PodcastNotesText(notes: episode.description),
           ),
-        ],
-      ],
-    );
-  }
-
-  /// A Muses computer's details on the sheet's background: facts as label
-  /// and gray value over hairlines, chapters as an album's numbered list,
-  /// 15 pt headings and 13 pt notes.
-  Widget _desktop(
-    BuildContext context,
-    WidgetRef ref,
-    AsyncValue<List<MediaChapter>> chapters,
-    List<MediaChapter> list,
-  ) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final episode = view.episode;
-    final size = episode.sizeBytes;
-    final facts = [
-      if (episode.published case final date?)
-        (l10n.podcastPublished, podcastDateLabel(context, date)),
-      if (episode.duration case final length? when length > Duration.zero)
-        (l10n.podcastLength, podcastLengthLabel(context, length)),
-      if (size != null && size > 0) (l10n.podcastSize, formatBytes(size)),
-    ];
-    final body = theme.textTheme.bodyMedium?.copyWith(
-      fontSize: 13,
-      height: 16 / 13,
-      color: scheme.onSurface,
-    );
-    Widget heading(String title) => Padding(
-      padding: const EdgeInsets.fromLTRB(0, 22, 0, 6),
-      child: Semantics(
-        header: true,
-        child: Text(
-          title,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: scheme.onSurface,
-          ),
-        ),
-      ),
-    );
-    return ListView(
-      controller: controller,
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-      children: [
-        for (final (index, (label, value)) in facts.indexed) ...[
-          SizedBox(
-            height: 30,
-            child: Row(
-              children: [
-                Expanded(child: Text(label, style: body)),
-                Text(
-                  value,
-                  style: body?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (index < facts.length - 1) const DesktopHairline(),
-        ],
-        if (chapters.isLoading && !chapters.hasValue) ...[
-          heading(l10n.podcastChapters),
-          ShimmerLoading(
-            child: Column(
-              children: [
-                for (var i = 0; i < 3; i++)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: SkeletonBox(width: double.infinity, height: 14),
-                  ),
-              ],
-            ),
-          ),
-        ] else if (list.isNotEmpty) ...[
-          heading(l10n.podcastChapters),
-          for (final (index, chapter) in list.indexed)
-            Semantics(
-              hint: l10n.podcastPlayFromChapter(chapter.title),
-              child: DesktopMediaRow(
-                title: chapter.title,
-                minHeight: 34,
-                mark: Text(
-                  '${index + 1}',
-                  style: body?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                figure: Text(podcastClockLabel(chapter.start)),
-                rule: index < list.length - 1,
-                onTap: () {
-                  Navigator.of(context).maybePop();
-                  ignorePodcastFuture(
-                    ref
-                        .read(podcastEpisodePlayerProvider)
-                        .playFrom(view, chapter.start),
-                  );
-                },
-              ),
-            ),
-        ],
-        if (episode.description.trim().isNotEmpty) ...[
-          heading(l10n.podcastShowNotes),
-          PodcastNotesText(notes: episode.description, compact: true),
         ],
       ],
     );

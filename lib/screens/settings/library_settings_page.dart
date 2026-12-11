@@ -22,7 +22,7 @@ import 'package:muses/services/library_database.dart';
 import 'package:muses/services/link/link_source_names.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/utils/desktop_folders.dart';
+import 'package:muses/utils/directory_picker.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/duplicate_review_sheet.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
@@ -34,11 +34,8 @@ import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_loading_indicator.dart';
 import 'package:muses/widgets/app_progress_indicator.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
-import 'package:muses/utils/reveal_in_file_manager.dart';
-import 'package:muses/widgets/desktop/reveal_action.dart';
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
-import 'package:muses/widgets/ios_library_folder_sheet.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/queue_swipe.dart';
 
@@ -98,8 +95,6 @@ class _LibrarySettingsPageState extends ConsumerState<LibrarySettingsPage> {
           }
         }
       }
-    } else if (Platform.isIOS) {
-      setState(() => _hasStoragePermission = true);
     } else {
       setState(() => _hasStoragePermission = true);
     }
@@ -155,44 +150,14 @@ class _LibrarySettingsPageState extends ConsumerState<LibrarySettingsPage> {
         final granted = await _requestStoragePermission();
         if (!granted) return;
       }
-      if (Platform.isIOS) {
-        if (!mounted) return;
-        IosPickedDirectory? picked;
-        try {
-          picked = await showIosLibraryFolderSheet(context);
-        } catch (e) {
-          if (mounted) {
-            showAppSnackBar(
-              context,
-              content: Text(
-                context.l10n.snackbarFolderPickerFailed(
-                  context.friendlyError(e),
-                ),
-              ),
-            );
-          }
-          return;
-        }
-        if (picked != null && mounted) {
-          final library = ref.read(localLibraryProvider.notifier);
-          final source = await library.addSource(
-            path: picked.path,
-            displayName: picked.bookmark.isEmpty
-                ? context.l10n.setupAppDocumentsFolder
-                : picked.path,
-            bookmark: picked.bookmark,
-          );
-          await library.startSourceScan(source.id);
-        }
-        return;
-      }
+
       String? result;
       try {
         result = Platform.isAndroid
             // Android 9 and older scan by path; pickDirectory gives a tree URI.
             // ignore: deprecated_member_use
             ? await FilePicker.getDirectoryPath()
-            : await pickDesktopDirectoryPath();
+            : await pickDirectoryPath();
       } catch (e) {
         // Linux reaches the picker through the desktop portal, which a
         // session may not run.

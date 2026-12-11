@@ -6,19 +6,12 @@ import 'package:muses/services/link/link_transfers.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_icons.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_icon_button.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
-import 'package:muses/widgets/desktop/desktop_download_row.dart';
-import 'package:muses/widgets/desktop/desktop_info_section.dart'
-    show desktopInfoHeadingStyle;
-import 'package:muses/widgets/desktop/desktop_push_button.dart';
-import 'package:muses/widgets/desktop/network_desktop_list.dart'
-    show NetworkDesktopNote;
 import 'package:muses/widgets/error_card.dart' show EmptyState;
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/widgets/link/link_transfer_tile.dart';
@@ -28,14 +21,6 @@ import 'package:muses/widgets/sliver_layout_info_builder.dart';
 /// Opens the Transfers list: a page on phones, a dialog of the list size
 /// class on desktop.
 Future<void> showLinkTransfers(BuildContext context) {
-  if (isDesktopPlatform) {
-    return showAppSheetDialog<void>(
-      context: context,
-      isScrollControlled: true,
-      dialogSize: AppDialogSize.medium,
-      builder: (_) => const LinkTransfersDialog(),
-    );
-  }
   return Navigator.of(context).push(
     slidePageRoute<void>(
       page: const MusesSettingsTheme(child: LinkTransfersPage()),
@@ -177,45 +162,17 @@ class _TransfersListState extends ConsumerState<_TransfersList> {
       message: l10n.linkTransfersEmptyMessage,
     );
 
-    // Muses on a computer: plain rows under 15 pt headings, and a gray
-    // line while there are none.
-    final desk = isDesktopPlatform && context.isMuses;
     final sections = [
       if (transfers.isEmpty)
         dialog
-            ? SliverToBoxAdapter(
-                child: desk
-                    ? NetworkDesktopNote(
-                        message: l10n.linkTransfersEmptyTitle,
-                        detail: l10n.linkTransfersEmptyMessage,
-                      )
-                    : empty,
-              )
+            ? SliverToBoxAdapter(child: empty)
             : SliverFillRemaining(hasScrollBody: false, child: empty),
-      for (final (index, (title, group)) in [
+      for (final (title, group) in [
         (l10n.linkTransfersInProgress, active),
         (l10n.linkTransfersFinished, finished),
-      ].indexed)
+      ])
         if (group.isNotEmpty) ...[
-          SliverToBoxAdapter(
-            child: desk
-                ? Padding(
-                    padding: EdgeInsets.only(
-                      left: DesktopDownloadLayout.gutter,
-                      right: DesktopDownloadLayout.gutter,
-                      top: index > 0 && active.isNotEmpty ? 18 : 2,
-                      bottom: 2,
-                    ),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        style: desktopInfoHeadingStyle(context),
-                      ),
-                    ),
-                  )
-                : SettingsSectionHeader(title: title),
-          ),
+          SliverToBoxAdapter(child: SettingsSectionHeader(title: title)),
           _TransferGroup(
             transfers: group,
             expanded: _expanded,
@@ -312,21 +269,7 @@ class _TransferGroup extends StatelessWidget {
     final tokens = context.tokens;
     final color = settingsGroupColor(context);
     final last = transfers.length - 1;
-    if (muses && isDesktopPlatform) {
-      // Rows on the window, a hairline under each but the last.
-      return SliverMainAxisGroup(
-        slivers: [
-          for (final (index, transfer) in transfers.indexed)
-            LinkTransferSliver(
-              key: ValueKey(transfer.id),
-              transfer: transfer,
-              expanded: expanded.contains(transfer.id),
-              onToggle: () => onToggle(transfer.id),
-              rule: index < last,
-            ),
-        ],
-      );
-    }
+
     final slivers = [
       for (final (index, transfer) in transfers.indexed) ...[
         if (index > 0)
@@ -398,9 +341,7 @@ class _ClearFinishedButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = context.l10n.linkTransfersClearFinished;
     const key = ValueKey('link-transfers-clear');
-    if (context.isMuses && isDesktopPlatform) {
-      return DesktopPushButton(key: key, label: label, onPressed: onPressed);
-    }
+
     if (context.isMuses) {
       return CupertinoButton(
         key: key,

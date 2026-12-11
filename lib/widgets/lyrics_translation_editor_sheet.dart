@@ -12,7 +12,6 @@ import 'package:muses/services/lyrics_translation_languages.dart';
 import 'package:muses/services/network_storage_service.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/utils/lyrics_parser.dart';
 import 'package:muses/utils/text_direction.dart';
@@ -22,8 +21,6 @@ import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_icon_button.dart';
 import 'package:muses/widgets/app_loading_indicator.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
-import 'package:muses/widgets/desktop/desktop_plain_row.dart'
-    show desktopPlainRule;
 import 'package:muses/widgets/desktop/desktop_push_button.dart'
     show DesktopPushButton;
 import 'package:muses/widgets/discard_changes_dialog.dart';
@@ -322,20 +319,18 @@ class _LyricsTranslationEditorSheetState
     // On phones the sheet takes most of the screen and rises with the
     // keyboard; isolate viewInsets so keyboard animation frames do not rebuild
     // the translation line list.
-    if (!isDesktopPlatform) {
-      final inner = body;
-      body = SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.92,
-        child: Builder(
-          builder: (context) => Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: inner,
+    final inner = body;
+    body = SizedBox(
+      height: MediaQuery.sizeOf(context).height * 0.92,
+      child: Builder(
+        builder: (context) => Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
           ),
+          child: inner,
         ),
-      );
-    }
+      ),
+    );
     return PopScope(
       canPop: !_dirty && !_saving,
       onPopInvokedWithResult: (didPop, _) {
@@ -591,8 +586,7 @@ class _LyricsTranslationEditorSheetState
     );
   }
 
-  static bool _desktop(BuildContext context) =>
-      context.isMuses && isDesktopPlatform;
+  static bool _desktop(BuildContext context) => false;
 }
 
 /// One line: the original above its translation field. Rows stack as one
@@ -635,76 +629,7 @@ class _TranslationRow extends StatelessWidget {
         ? MusesTheme.controlFill(context)
         : scheme.surfaceContainerHighest;
     final onFill = focused ? scheme.onSecondaryContainer : scheme.onSurface;
-    if (context.isMuses && isDesktopPlatform) {
-      // A computer's row: the original in gray over a 13 pt field, with a
-      // hairline; the row being typed in takes the table's selection fill.
-      final family = theme.textTheme.bodyMedium?.fontFamily;
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: line.focus.requestFocus,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: focused ? scheme.onSurface.withValues(alpha: 0.08) : null,
-            borderRadius: focused ? BorderRadius.circular(5) : null,
-            border: focused || last
-                ? null
-                : Border(bottom: BorderSide(color: desktopPlainRule(scheme))),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 7, 8, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  line.original,
-                  style: TextStyle(
-                    fontFamily: family,
-                    fontSize: 11,
-                    height: 14 / 11,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                ValueListenableBuilder<TextDirection?>(
-                  valueListenable: line.direction,
-                  builder: (context, direction, _) => TextField(
-                    key: ValueKey('lyrics-translation-field-${line.segment}'),
-                    controller: line.text,
-                    focusNode: line.focus,
-                    textDirection: direction,
-                    minLines: 1,
-                    maxLines: null,
-                    // As on a phone: the list scrolls, not the field.
-                    scrollPhysics: const NeverScrollableScrollPhysics(),
-                    textInputAction: TextInputAction.done,
-                    style: TextStyle(
-                      fontFamily: family,
-                      fontSize: 13,
-                      height: 16 / 13,
-                      color: scheme.onSurface,
-                    ),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      filled: false,
-                      hintText: hint,
-                      hintStyle: TextStyle(
-                        fontFamily: family,
-                        fontSize: 13,
-                        height: 16 / 13,
-                        color: scheme.onSurface.withValues(alpha: 0.4),
-                      ),
-                      contentPadding: const EdgeInsets.fromLTRB(0, 3, 0, 7),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
+
     return Material(
       color: fill,
       shape: RoundedRectangleBorder(borderRadius: radius),

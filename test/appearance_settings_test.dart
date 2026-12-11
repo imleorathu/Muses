@@ -10,10 +10,7 @@ import 'package:muses/providers/theme_provider.dart';
 import 'package:muses/screens/settings/appearance_settings_page.dart';
 import 'package:muses/theme/dynamic_color_wrapper.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/app_slider.dart';
-import 'package:muses/widgets/desktop/desktop_navigation.dart'
-    show DesktopSidebar;
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/settings_group.dart';
 
@@ -116,41 +113,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a Muses computer can go pure black in the dark', (tester) async {
-    debugDesktopPlatformOverride = true;
-    addTearDown(() => debugDesktopPlatformOverride = null);
-    SharedPreferences.setMockInitialValues({
-      kThemeStyleKey: 'muses',
-      kThemeModeKey: ThemeMode.dark.name,
-    });
-    final prefs = await SharedPreferences.getInstance();
-    await openSettings(tester, prefs);
-    final toggle = find.text('AMOLED Dark');
-    await tester.ensureVisible(toggle);
-    await tester.pumpAndSettle();
-    var context = tester.element(toggle);
-    expect(
-      MusesTheme.fromContext(context).colorScheme.surface,
-      const Color(0xff232323),
-    );
-    expect(DesktopSidebar.panelColor(context, null), const Color(0xff282828));
-
-    await tester.tap(toggle);
-    await tester.pumpAndSettle();
-    expect(prefs.getBool(kUseAmoledKey), isTrue);
-    context = tester.element(toggle);
-    expect(MusesTheme.pureBlackOf(context), isTrue);
-    final local = MusesTheme.fromContext(context).colorScheme;
-    expect(local.surface, Colors.black);
-    expect(local.onSurface, Colors.white);
-    expect(DesktopSidebar.panelColor(context, null), const Color(0xff1e1e20));
-  });
-
   testWidgets('a Muses phone has no AMOLED switch: it is black already', (
     tester,
   ) async {
-    debugDesktopPlatformOverride = false;
-    addTearDown(() => debugDesktopPlatformOverride = null);
     SharedPreferences.setMockInitialValues({
       kThemeStyleKey: 'muses',
       kThemeModeKey: ThemeMode.dark.name,

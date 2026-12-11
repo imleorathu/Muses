@@ -4,10 +4,6 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muses/services/autoplay_taste.dart';
-import 'package:muses/services/backend/ffi_backend_transport.dart';
-import 'package:muses/services/backend/rust_ffi_backend.dart';
-import 'package:muses/services/platform_bridge.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/autoplay_taste_fixture.dart';
@@ -119,52 +115,4 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
-
-  final enabled =
-      Platform.environment[desktopBackendLibraryEnvironmentKey]?.isNotEmpty ??
-      false;
-  group('actual native autoplay taste', () {
-    late Directory directory;
-    setUpAll(() async {
-      directory = await Directory.systemTemp.createTemp('muses-taste-ffi-');
-      debugDesktopPlatformOverride = true;
-      RustFfiBackend.debugShared = RustFfiBackend(
-        openTransport: FfiBackendTransport.open,
-        loadConfig: () async => DesktopBackendConfig(
-          appSupportDir: directory.path,
-          documentsDir: directory.path,
-          tempDir: directory.path,
-        ),
-      );
-    });
-    tearDownAll(() async {
-      RustFfiBackend.debugShared = null;
-      debugDesktopPlatformOverride = null;
-      await directory.delete(recursive: true);
-    });
-    for (final count in [-1, 0, 12, 500]) {
-      test('training fixture $count matches Dart baseline', () async {
-        final plays = count < 0
-            ? autoplayTasteEdgeFixture()
-            : autoplayTasteFixture(count);
-        final baseline = trainAutoplayTaste(plays);
-        final raw = await PlatformBridge.runNativeDataJob(
-          autoplayTasteFixtureRequest(plays),
-        );
-        expect(raw['tokens'], baseline.tokens);
-        final actual = await trainAutoplayTasteInBackground(plays);
-        expect(actual.tokens, baseline.tokens);
-        expect(actual.positives, baseline.positives);
-        expect(actual.through, baseline.through);
-        expect(actual.vectors.length, baseline.vectors.length);
-        for (var i = 0; i < actual.vectors.length; i++) {
-          expect(
-            actual.vectors[i],
-            closeTo(baseline.vectors[i], 1e-6),
-            reason: 'vector $i',
-          );
-        }
-      });
-    }
-  }, skip: !enabled);
 }

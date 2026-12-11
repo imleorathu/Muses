@@ -10,7 +10,6 @@ import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/services/cast_output.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/cast_device_picker.dart';
 import 'package:muses/widgets/desktop/desktop_push_button.dart';
 
@@ -222,8 +221,6 @@ void main() {
           ? 'a Muses computer panel searches quietly and ends in Done'
           : 'a Muses phone keeps its searching row',
       (tester) async {
-        debugDesktopPlatformOverride = computer;
-        addTearDown(() => debugDesktopPlatformOverride = null);
         output.dispose();
         output = CastOutput(
           transport: _FailingConnect(sender),

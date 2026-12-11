@@ -43,19 +43,17 @@ class LyricsSettingsPage extends ConsumerWidget {
                       .read(settingsProvider.notifier)
                       .setKeepScreenOnLyrics(value),
                 ),
-                if (Platform.isAndroid || Platform.isIOS)
+                if (Platform.isAndroid)
                   SettingsSwitchItem(
                     icon: Icons.screen_lock_portrait_outlined,
                     title: context.l10n.lyricsLockScreen,
-                    subtitle: Platform.isIOS
-                        ? context.l10n.lyricsLockScreenSubtitleIos
-                        : context.l10n.lyricsLockScreenSubtitle,
+                    subtitle: context.l10n.lyricsLockScreenSubtitle,
                     value: settings.lockScreenLyrics,
                     onChanged: (value) => ref
                         .read(settingsProvider.notifier)
                         .setLockScreenLyrics(value),
                   ),
-                if (Platform.isAndroid || Platform.isIOS)
+                if (Platform.isAndroid)
                   SettingsSwitchItem(
                     key: const ValueKey('lock-screen-lyrics-keep-title'),
                     icon: Icons.title_rounded,
@@ -92,7 +90,7 @@ class LyricsSettingsPage extends ConsumerWidget {
                         .read(settingsProvider.notifier)
                         .setLockScreenLyricsInNotification(value),
                   ),
-                if (Platform.isAndroid || Platform.isIOS)
+                if (Platform.isAndroid)
                   SettingsSwitchItem(
                     key: const ValueKey('lock-screen-lyrics-widget'),
                     icon: Icons.widgets_outlined,

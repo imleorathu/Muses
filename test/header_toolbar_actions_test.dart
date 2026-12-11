@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/album_detail_header.dart';
 import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/header_toolbar_actions.dart';
@@ -89,8 +88,6 @@ List<Rect> _controls(WidgetTester tester) {
 }
 
 void main() {
-  tearDown(() => debugDesktopPlatformOverride = null);
-
   for (final muses in [false, true]) {
     for (final sort in [false, true]) {
       for (final count in [1, 2, 3, 5]) {
@@ -178,54 +175,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(ran, isEmpty);
       expect(find.text('Action 2'), findsOneWidget);
-    });
-  }
-
-  for (final muses in [false, true]) {
-    testWidgets('desktop shows every action as before '
-        '(${muses ? 'Muses' : 'Material'})', (tester) async {
-      debugDesktopPlatformOverride = true;
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: muses
-                ? MusesTheme.build(Brightness.light)
-                : AppTheme.light(),
-            home: Scaffold(
-              body: Center(
-                child: HeaderToolbarActions(
-                  sort: HeaderCircleButton(
-                    icon: Icons.sort,
-                    tooltip: _sort,
-                    onPressed: () {},
-                  ),
-                  actions: (context, ref) => [
-                    for (var i = 1; i <= 5; i++)
-                      ContextMenuAction(
-                        icon: Icons.star,
-                        label: 'Action $i',
-                        onSelected: () {},
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(_controls(tester), hasLength(6));
-      expect(find.byType(HeaderMoreButton), findsNothing);
-      expect(find.byType(MusesActionCapsule), findsNothing);
-      final row = tester.widget<Row>(
-        find
-            .descendant(
-              of: find.byType(HeaderToolbarGroup),
-              matching: find.byType(Row),
-            )
-            .first,
-      );
-      expect(row.spacing, 0);
     });
   }
 }

@@ -3,12 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:muses/services/backend/ffi_backend_transport.dart';
-import 'package:muses/services/backend/rust_ffi_backend.dart';
 import 'package:muses/services/cache_maintenance_service.dart';
 import 'package:muses/services/cover_cache_manager.dart';
-import 'package:muses/services/platform_bridge.dart';
-import 'package:muses/utils/desktop_platform.dart';
 
 import 'support/directory_stats_reference.dart';
 
@@ -160,94 +156,4 @@ void main() {
       );
     });
   }
-
-  final enabled =
-      Platform.environment[desktopBackendLibraryEnvironmentKey]?.isNotEmpty ??
-      false;
-  group('actual native directory statistics', () {
-    late Directory support;
-    setUpAll(() async {
-      support = await Directory.systemTemp.createTemp('muses-stats-ffi-');
-      debugDesktopPlatformOverride = true;
-      RustFfiBackend.debugShared = RustFfiBackend(
-        openTransport: FfiBackendTransport.open,
-        loadConfig: () async => DesktopBackendConfig(
-          appSupportDir: support.path,
-          documentsDir: support.path,
-          tempDir: support.path,
-        ),
-      );
-    });
-    tearDownAll(() async {
-      RustFfiBackend.debugShared = null;
-      debugDesktopPlatformOverride = null;
-      await support.delete(recursive: true);
-    });
-
-    Future<void> checkParity(Directory directory) async {
-      for (final follow in [false, true]) {
-        final expected = await scanDirectoryReference(
-          directory,
-          followLinks: follow,
-        );
-        final raw = await PlatformBridge.runNativeDataJob({
-          'operation': 'directory_stats',
-          'path': directory.absolute.path,
-          'follow_links': follow,
-        });
-        expect(raw, {
-          'file_count': expected.fileCount,
-          'total_size_bytes': expected.totalSizeBytes,
-        });
-        final actual = await CacheMaintenanceService.scanDirectory(
-          directory,
-          followLinks: follow,
-        );
-        expect(actual.fileCount, expected.fileCount);
-        expect(actual.totalSizeBytes, expected.totalSizeBytes);
-      }
-    }
-
-    test('nested and empty directories match the original Dart scan', () async {
-      await checkParity(root);
-      await createDirectoryStatsFixture(root, 100);
-      await checkParity(root);
-    });
-
-    test('missing and regular-file roots retain zero statistics', () async {
-      await checkParity(Directory('${root.path}/missing'));
-      await File('${root.path}/file').writeAsString('123');
-      await checkParity(Directory('${root.path}/file'));
-    });
-
-    test(
-      'directory aliases cycles dangling links and root links preserve counts',
-      () async {
-        await Directory('${root.path}/contents/nested').create(recursive: true);
-        final contents = Directory('${root.path}/contents');
-        await File('${contents.path}/nested/file').writeAsString('123');
-        await Link('${contents.path}/alias').create('${contents.path}/nested');
-        await Link(
-          '${contents.path}/file-link',
-        ).create('${contents.path}/nested/file');
-        await Link('${contents.path}/nested/cycle').create(contents.path);
-        await Link(
-          '${contents.path}/dangling',
-        ).create('${contents.path}/absent');
-        await Link('${root.path}/root-link').create(contents.path);
-        final baseline = await scanDirectoryReference(
-          contents,
-          followLinks: true,
-        );
-        expect(baseline.fileCount, 8);
-        expect(baseline.totalSizeBytes, 24);
-        await checkParity(contents);
-        await checkParity(Directory('${root.path}/root-link'));
-      },
-      // Null keeps the group's skip; false would run without the library.
-      skip: Platform.isWindows
-          ? 'Creating symlinks requires Windows developer permissions'
-          : null,
-    );
-  }, skip: !enabled);
 }
