@@ -80,7 +80,6 @@ rusqlite = { version = "=0.43.0", features = ["bundled", "modern_sqlite"] }
 libc = "=0.2.191"
 windows-sys = "0.61"
 # Muses Link server (crates/link): HTTPS, WebSocket, mDNS, certificates.
-muses-link = { path = "crates/link" }
 hyper = { version = "=1.13.0", features = ["server", "http1"] }
 tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring", "tls12"] }
 tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
