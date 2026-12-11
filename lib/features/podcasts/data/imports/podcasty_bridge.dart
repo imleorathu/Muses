@@ -85,6 +85,24 @@ class PodcastyBridge {
     });
   }
 
+  Future<String?> prepareArtwork(String artworkPath) async {
+    if (!isSupported) return null;
+    return _methodChannel.invokeMethod<String>('prepareEpisodeArtwork', {
+      'artworkPath': artworkPath,
+    });
+  }
+
+  Future<Map<String, dynamic>?> readCaptionDocument(
+    String localAudioPath,
+  ) async {
+    if (!isSupported) return null;
+    final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
+      'readCaptionDocument',
+      {'localAudioPath': localAudioPath},
+    );
+    return result?.cast<String, dynamic>();
+  }
+
   Future<void> cleanTempFiles() async {
     if (!isSupported) return;
     await _methodChannel.invokeMethod<bool>('cleanTempFiles');

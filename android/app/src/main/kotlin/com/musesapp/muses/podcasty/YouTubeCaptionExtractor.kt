@@ -39,6 +39,7 @@ data class CaptionCue(
     val endMs: Long,
     val text: String,
     val words: List<CaptionWordTiming> = emptyList(),
+    val hasExplicitEnd: Boolean = true,
 )
 
 data class ExtractedYouTubeMetadataAndTracks(
@@ -71,6 +72,7 @@ data class ExtractedCaptionsResult(
     val lrcContent: String,
     val cueCount: Int,
     val timestampedJson: String? = null,
+    val rawCaptionSource: String? = null,
 )
 
 class CaptionExtractionException(message: String, cause: Throwable? = null) : Exception(message, cause)
@@ -183,7 +185,7 @@ class YouTubeCaptionExtractor(
         try {
             val tracks = inspectVideo(videoId).captionTracks
             val selected = selectCaptionTrack(tracks, preferredLanguage) ?: return@withContext null
-            val cues = fetchCaptionTrack(selected)
+            val (cues, rawSource) = fetchCaptionTrack(selected)
             if (cues.isEmpty()) return@withContext null
             val hasWords = cues.any { it.words.size >= 2 }
             ExtractedCaptionsResult(
@@ -195,6 +197,7 @@ class YouTubeCaptionExtractor(
                 lrcContent = formatCuesToLrc(cues, preferWordTimings = hasWords),
                 cueCount = cues.size,
                 timestampedJson = cuesToJson(cues, selected.languageCode),
+                rawCaptionSource = rawSource,
             )
         } catch (cancel: CancellationException) {
             throw cancel
@@ -260,6 +263,7 @@ class YouTubeCaptionExtractor(
                 format = if (hasWords) "elrc" else "lrc",
                 lrcContent = body,
                 cueCount = lineCount.coerceAtLeast(1),
+                rawCaptionSource = body,
             )
         }
 
@@ -453,7 +457,7 @@ class YouTubeCaptionExtractor(
             ?: throw CaptionExtractionException("Selected auto-generated caption language is unavailable.")
     }
 
-    private fun fetchCaptionTrack(track: CaptionTrackInfo): List<CaptionCue> {
+    private fun fetchCaptionTrack(track: CaptionTrackInfo): Pair<List<CaptionCue>, String> {
         val baseUrl = track.baseUrl.toHttpUrlOrNull()
             ?: throw CaptionExtractionException("The caption track URL is invalid.")
         val captionUrl = baseUrl.newBuilder()
@@ -472,7 +476,7 @@ class YouTubeCaptionExtractor(
                 throw CaptionExtractionException("Caption fetch failed: HTTP ${response.code}")
             }
             val responseText = response.body?.string().orEmpty()
-            return parseJson3CaptionResponse(responseText)
+            return parseJson3CaptionResponse(responseText) to responseText
         }
     }
 
@@ -492,10 +496,10 @@ class YouTubeCaptionExtractor(
 
         for (i in 0 until events.length()) {
             val event = events.optJSONObject(i) ?: continue
-            if (event.optInt("aAppend", 0) == 1) continue
             val segments = event.optJSONArray("segs") ?: continue
-            val startMs = event.optLong("tStartMs", 0L).coerceAtLeast(0L)
-            val durationMs = event.optLong("dDurationMs", 0L).coerceAtLeast(0L)
+            // Missing/invalid starts must not silently become a cue at zero.
+            val startMs = captionMilliseconds(event.opt("tStartMs")) ?: continue
+            val durationMs = captionMilliseconds(event.opt("dDurationMs"))
 
             val fullTextBuilder = StringBuilder()
             val wordTimings = mutableListOf<CaptionWordTiming>()
@@ -511,18 +515,27 @@ class YouTubeCaptionExtractor(
                     val hasOffset = seg.has("tOffsetMs")
                     if (hasOffset) hasExplicitOffsets = true
                     if (!hasOffset && j > 0) allOffsetsKnown = false
-                    val offsetMs = if (hasOffset) seg.optLong("tOffsetMs", 0L).coerceAtLeast(0L) else 0L
-                    wordTimings += CaptionWordTiming(startMs = startMs + offsetMs, text = cleanToken)
+                    val offsetMs = if (hasOffset) captionMilliseconds(seg.opt("tOffsetMs")) else 0L
+                    if (offsetMs == null || (wordTimings.isNotEmpty() &&
+                            startMs + offsetMs < wordTimings.last().startMs)) {
+                        allOffsetsKnown = false
+                    } else {
+                        wordTimings += CaptionWordTiming(startMs = startMs + offsetMs, text = cleanToken)
+                    }
                 }
             }
 
             val cleanText = decodeAndStripHtml(fullTextBuilder.toString())
             if (cleanText.isBlank()) continue
 
-            val endMs = if (durationMs > 0L) startMs + durationMs else startMs + 2_500L
+            // An unknown end stays unknown in the authoritative JSON. The
+            // podcast timeline may infer it from the next cue/audio duration,
+            // but never invents a fixed 2.5-second display interval.
+            val endMs = if (durationMs != null && durationMs > 0L) startMs + durationMs else startMs
             rawCues += CaptionCue(
                 startMs = startMs,
-                endMs = maxOf(startMs + 100L, endMs),
+                endMs = endMs,
+                hasExplicitEnd = durationMs != null && durationMs > 0L,
                 text = cleanText,
                 // Only keep word timings if YouTube genuinely supplied tOffsetMs
                 words = if (hasExplicitOffsets && allOffsetsKnown && wordTimings.size >= 2) wordTimings else emptyList(),
@@ -530,6 +543,15 @@ class YouTubeCaptionExtractor(
         }
 
         return rawCues.sortedBy { it.startMs }
+    }
+
+    private fun captionMilliseconds(value: Any?): Long? {
+        val number = when (value) {
+            is Number -> value.toDouble()
+            is String -> value.toDoubleOrNull()
+            else -> null
+        } ?: return null
+        return number.takeIf { it.isFinite() && it >= 0.0 && it <= 86_400_000.0 }?.toLong()
     }
 
     private fun parseVttOrSrt(raw: String): List<CaptionCue> {
@@ -609,7 +631,9 @@ class YouTubeCaptionExtractor(
         put("language", language)
         put("segments", JSONArray().apply {
             cues.forEach { cue -> put(JSONObject().apply {
-                put("startMs", cue.startMs); put("endMs", cue.endMs); put("text", cue.text)
+                put("startMs", cue.startMs)
+                if (cue.hasExplicitEnd) put("endMs", cue.endMs)
+                put("text", cue.text)
                 if (cue.words.isNotEmpty()) put("words", JSONArray().apply {
                     cue.words.forEach { word -> put(JSONObject().apply {
                         put("startMs", word.startMs); put("text", word.text)

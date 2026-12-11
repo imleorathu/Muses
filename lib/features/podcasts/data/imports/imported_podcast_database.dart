@@ -12,7 +12,7 @@ class ImportedPodcastDatabase {
   ImportedPodcastDatabase.withDatabase(Database db) : _given = db;
 
   static final instance = ImportedPodcastDatabase._();
-  static const _version = 3;
+  static const _version = 4;
 
   final Database? _given;
   final _database = sqlite.SingleFlightInitializer<Database>();
@@ -55,6 +55,7 @@ class ImportedPodcastDatabase {
         audio_download_duration_ms INTEGER,
         caption_extraction_duration_ms INTEGER,
         caption_cue_count INTEGER NOT NULL DEFAULT 0,
+        caption_adjustment_us INTEGER NOT NULL DEFAULT 0,
         position_ms INTEGER NOT NULL DEFAULT 0,
         completed INTEGER NOT NULL DEFAULT 0,
         is_favourite INTEGER NOT NULL DEFAULT 0
@@ -71,6 +72,11 @@ class ImportedPodcastDatabase {
   }
 
   static Future<void> _upgrade(Database db, int oldVersion, int _) async {
+    if (oldVersion < 4) {
+      await db.execute(
+        'ALTER TABLE imported_podcasts ADD COLUMN caption_adjustment_us INTEGER NOT NULL DEFAULT 0',
+      );
+    }
     if (oldVersion < 3) {
       await db.execute(
         'ALTER TABLE imported_podcasts ADD COLUMN source_audio_codec TEXT',
@@ -186,6 +192,30 @@ class ImportedPodcastDatabase {
         'caption_format': captionFormat,
         'caption_cue_count': captionCueCount,
       },
+      where: 'episode_id = ?',
+      whereArgs: [episodeId],
+    );
+  }
+
+  Future<void> setArtwork(String episodeId, String path) async {
+    await (await _open()).update(
+      'imported_podcasts',
+      {'artwork_path': path},
+      where: 'episode_id = ?',
+      whereArgs: [episodeId],
+    );
+  }
+
+  Future<void> setCaptionAdjustment(String episodeId, int microseconds) async {
+    RangeError.checkValueInInterval(
+      microseconds,
+      -30000000,
+      30000000,
+      'microseconds',
+    );
+    await (await _open()).update(
+      'imported_podcasts',
+      {'caption_adjustment_us': microseconds},
       where: 'episode_id = ?',
       whereArgs: [episodeId],
     );

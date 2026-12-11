@@ -201,6 +201,7 @@ class ImportedPodcastEpisode {
     this.audioDownloadDurationMs,
     this.captionExtractionDurationMs,
     this.captionCueCount = 0,
+    this.captionAdjustmentUs = 0,
     this.positionMs = 0,
     this.completed = false,
     this.isFavourite = false,
@@ -229,6 +230,7 @@ class ImportedPodcastEpisode {
   final int? audioDownloadDurationMs;
   final int? captionExtractionDurationMs;
   final int captionCueCount;
+  final int captionAdjustmentUs;
   final int positionMs;
   final bool completed;
   final bool isFavourite;
@@ -243,6 +245,8 @@ class ImportedPodcastEpisode {
   }
 
   ImportedPodcastEpisode copyWith({
+    String? artworkPath,
+    int? captionAdjustmentUs,
     String? captionLanguage,
     String? captionPath,
     String? captionFormat,
@@ -261,7 +265,8 @@ class ImportedPodcastEpisode {
     videoId: videoId,
     transcriptUrl: transcriptUrl,
     localAudioPath: localAudioPath,
-    artworkPath: artworkPath,
+    artworkPath: artworkPath ?? this.artworkPath,
+    captionAdjustmentUs: captionAdjustmentUs ?? this.captionAdjustmentUs,
     durationMs: durationMs,
     publishedAtMs: publishedAtMs,
     importedAtMs: importedAtMs,
@@ -304,6 +309,7 @@ class ImportedPodcastEpisode {
     'audio_download_duration_ms': audioDownloadDurationMs,
     'caption_extraction_duration_ms': captionExtractionDurationMs,
     'caption_cue_count': captionCueCount,
+    'caption_adjustment_us': captionAdjustmentUs,
     'position_ms': positionMs,
     'completed': completed ? 1 : 0,
     'is_favourite': isFavourite ? 1 : 0,
@@ -335,6 +341,7 @@ class ImportedPodcastEpisode {
         captionExtractionDurationMs:
             row['caption_extraction_duration_ms'] as int?,
         captionCueCount: (row['caption_cue_count'] as int?) ?? 0,
+        captionAdjustmentUs: (row['caption_adjustment_us'] as int?) ?? 0,
         positionMs: (row['position_ms'] as int?) ?? 0,
         completed: ((row['completed'] as int?) ?? 0) != 0,
         isFavourite: ((row['is_favourite'] as int?) ?? 0) != 0,

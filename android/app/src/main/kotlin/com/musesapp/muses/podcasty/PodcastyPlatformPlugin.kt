@@ -80,6 +80,20 @@ object PodcastyPlatformPlugin {
         val resolver = streamResolver!!
 
         when (call.method) {
+            "readCaptionDocument" -> {
+                val path = call.argument<String>("localAudioPath").orEmpty()
+                scope.launch {
+                    try { postSuccess(result, eng.readCaptionDocument(path)) }
+                    catch (error: Exception) { postError(result, "CAPTION_READ_FAILED", error.message ?: "Could not read captions") }
+                }
+            }
+            "prepareEpisodeArtwork" -> {
+                val path = call.argument<String>("artworkPath").orEmpty()
+                scope.launch {
+                    try { postSuccess(result, eng.prepareEpisodeArtwork(path)) }
+                    catch (error: Exception) { postError(result, "ARTWORK_FAILED", error.message ?: "Could not prepare artwork") }
+                }
+            }
             "analyzeUrl" -> {
                 val url = call.argument<String>("url").orEmpty()
                 scope.launch {

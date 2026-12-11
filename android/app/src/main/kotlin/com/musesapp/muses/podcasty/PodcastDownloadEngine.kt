@@ -5,6 +5,8 @@
  */
 package com.musesapp.muses.podcasty
 
+import org.json.JSONObject
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -459,6 +461,7 @@ class PodcastDownloadEngine(
                     sidecar.writeText(captions.lrcContent, Charsets.UTF_8)
                     File(captionsDir, "$safeBase.lrc").writeText(captions.lrcContent, Charsets.UTF_8)
                     captions.timestampedJson?.let { File(captionsDir, "$safeBase.json").writeText(it, Charsets.UTF_8) }
+                    captions.rawCaptionSource?.let { File(captionsDir, "$safeBase.source").writeText(it, Charsets.UTF_8) }
                     captionFile = sidecar
                 }
                 emit(7, "Saving episode", PodcastImportState.SAVING_EPISODE)
@@ -702,6 +705,7 @@ class PodcastDownloadEngine(
 
         val sidecar = File(audioFile.parentFile ?: audioDir, "$baseName.lrc")
         extracted.timestampedJson?.let { File(captionsDir, "$baseName.json").writeText(it, Charsets.UTF_8) }
+        extracted.rawCaptionSource?.let { File(captionsDir, "$baseName.source").writeText(it, Charsets.UTF_8) }
         sidecar.writeText(extracted.lrcContent, Charsets.UTF_8)
         File(captionsDir, "$baseName.lrc").writeText(extracted.lrcContent, Charsets.UTF_8)
 
@@ -986,17 +990,23 @@ class PodcastDownloadEngine(
             runCatching {
                 val f = File(path)
                 // Safety: only delete files inside our dedicated muses_podcasts directory!
-                if (f.canonicalPath.startsWith(rootDir.canonicalPath) && f.exists()) {
+                if (f.canonicalPath.startsWith(rootDir.canonicalPath + File.separator) && f.exists()) {
                     f.delete()
                 }
             }
         }
         if (!localAudioPath.isNullOrBlank()) {
             runCatching {
-                val base = File(localAudioPath).nameWithoutExtension
+                val ownedAudio = File(localAudioPath).canonicalFile
+                if (ownedAudio.parentFile != audioDir.canonicalFile) return@runCatching
+                val base = ownedAudio.nameWithoutExtension
                 File(audioDir, "$base.lrc").takeIf { it.exists() }?.delete()
                 File(captionsDir, "$base.lrc").takeIf { it.exists() }?.delete()
                 File(captionsDir, "$base.json").takeIf { it.exists() }?.delete()
+                File(captionsDir, "$base.source").takeIf { it.exists() }?.delete()
+                for (suffix in listOf("source", "crop.json", "jpg", "square-v2.jpg")) {
+                    File(artworkDir, "$base.$suffix").takeIf { it.isFile }?.delete()
+                }
             }
         }
     }
@@ -1388,68 +1398,104 @@ class PodcastDownloadEngine(
         source.delete()
     }
 
+    private val artworkProcessingLock = Any()
+
     private fun downloadArtwork(baseName: String, artworkUrl: String?): File? {
+        val cached = File(artworkDir, "$baseName.square-v2.jpg")
+        if (cached.isFile && cached.length() > 0L) return cached
         val url = artworkUrl?.trim()?.takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: return null
         return runCatching {
-            val req = Request.Builder()
-                .url(url)
-                .get()
-                .header("User-Agent", "Muses/1.0 (Android; PodcastyEngine)")
-                .build()
-            httpClient.newCall(req).execute().use { res ->
-                if (!res.isSuccessful) return@use null
-                val body = res.body ?: return@use null
-                val maxArtworkBytes = 10 * 1024 * 1024
-                if (body.contentLength() > maxArtworkBytes) return@use null
+            val req = Request.Builder().url(url).get()
+                .header("User-Agent", "Muses/1.0 (Android; PodcastyEngine)").build()
+            httpClient.newCall(req).execute().use { response ->
+                if (!response.isSuccessful) return@use null
+                val body = response.body ?: return@use null
+                val limit = 10 * 1024 * 1024
+                if (body.contentLength() > limit) return@use null
                 val bytes = ByteArrayOutputStream().use { output ->
                     body.byteStream().use { input ->
-                        val chunk = ByteArray(16 * 1024)
+                        val buffer = ByteArray(16 * 1024)
                         while (true) {
-                            val count = input.read(chunk)
+                            val count = input.read(buffer)
                             if (count < 0) break
-                            if (output.size() + count > maxArtworkBytes) {
-                                throw java.io.IOException("Artwork exceeds 10 MB")
-                            }
-                            output.write(chunk, 0, count)
+                            check(output.size() + count <= limit) { "Artwork exceeds 10 MB" }
+                            output.write(buffer, 0, count)
                         }
                     }
                     output.toByteArray()
                 }
-                if (bytes.isEmpty()) return@use null
-                // Decode at cover size before cropping to avoid retaining a full-resolution
-                // landscape thumbnail in native memory. Cropping preserves proportions.
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@use null
-                val shortest = minOf(bounds.outWidth, bounds.outHeight)
-                var sample = 1
-                while (shortest / (sample * 2) >= 768) sample *= 2
-                val options = BitmapFactory.Options().apply { inSampleSize = sample }
-                val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-                    ?: return@use null
-                try {
-                    val side = minOf(decoded.width, decoded.height)
-                    val square = Bitmap.createBitmap(
-                        decoded,
-                        (decoded.width - side) / 2,
-                        (decoded.height - side) / 2,
-                        side,
-                        side,
-                    )
-                    try {
-                        File(artworkDir, "$baseName.jpg").apply {
-                            outputStream().buffered().use { output ->
-                                check(square.compress(Bitmap.CompressFormat.JPEG, 92, output))
-                            }
-                        }
-                    } finally {
-                        if (square !== decoded) square.recycle()
-                    }
-                } finally {
-                    decoded.recycle()
-                }
+                writeSquareArtwork(baseName, bytes)
             }
         }.getOrNull()
+    }
+
+    /** Reprocesses only this engine's own artwork. Originals and old cache
+     * paths remain intact; callers publish the new versioned URI in their DB.
+     */
+    fun readCaptionDocument(localAudioPath: String): Map<String, Any?>? {
+        val audio = File(localAudioPath).canonicalFile
+        require(audio.parentFile == audioDir.canonicalFile) { "Not an imported podcast audio path" }
+        val base = audio.nameWithoutExtension
+        val json = File(captionsDir, "$base.json")
+        val lrc = File(audioDir, "$base.lrc")
+        val document = if (json.isFile) json else lrc.takeIf { it.isFile } ?: return null
+        require(document.length() <= 8 * 1024 * 1024) { "Caption document exceeds 8 MB" }
+        return mapOf("format" to if (document == json) "json" else "lrc",
+            "text" to document.readText(Charsets.UTF_8), "path" to document.absolutePath)
+    }
+
+    fun prepareEpisodeArtwork(localPath: String): String? {
+        val old = File(localPath).canonicalFile
+        if (old.parentFile != artworkDir.canonicalFile || !old.isFile || old.length() > 10 * 1024 * 1024) return null
+        if (old.name.endsWith(".square-v2.jpg")) return old.absolutePath
+        val base = old.nameWithoutExtension
+        val original = File(artworkDir, "$base.source").takeIf { it.isFile } ?: old
+        return writeSquareArtwork(base, original.readBytes())?.absolutePath
+    }
+
+    private fun writeSquareArtwork(baseName: String, bytes: ByteArray): File? = synchronized(artworkProcessingLock) {
+        val target = File(artworkDir, "$baseName.square-v2.jpg")
+        if (target.isFile && target.length() > 0L) return@synchronized target
+        if (bytes.isEmpty()) return@synchronized null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@synchronized null
+        val shortest = minOf(bounds.outWidth, bounds.outHeight)
+        var sample = 1
+        while (shortest / (sample * 2) >= 1024 || maxOf(bounds.outWidth, bounds.outHeight) / sample > 4096) sample *= 2
+        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size,
+            BitmapFactory.Options().apply { inSampleSize = sample }) ?: return@synchronized null
+        try {
+            val original = File(artworkDir, "$baseName.source")
+            if (!original.exists()) {
+                val pendingOriginal = File(artworkDir, "$baseName.source.pending")
+                try {
+                    pendingOriginal.writeBytes(bytes)
+                    check(pendingOriginal.renameTo(original)) { "Unable to preserve original podcast artwork" }
+                } finally { pendingOriginal.delete() }
+            }
+            val crop = PodcastArtworkCrop.square(decoded.width, decoded.height, decoded::getPixel)
+            val square = Bitmap.createBitmap(decoded, crop.left, crop.top, crop.side, crop.side)
+            val pending = File(artworkDir, "$baseName.square-v2.pending")
+            try {
+                pending.outputStream().buffered().use { output ->
+                    check(square.compress(Bitmap.CompressFormat.JPEG, 95, output))
+                }
+                check(pending.renameTo(target)) { "Unable to publish podcast artwork" }
+                File(artworkDir, "$baseName.crop.json").writeText(JSONObject().apply {
+                    put("version", 2)
+                    put("sourceWidth", bounds.outWidth); put("sourceHeight", bounds.outHeight)
+                    put("decodedWidth", decoded.width); put("decodedHeight", decoded.height)
+                    put("left", crop.left); put("top", crop.top); put("side", crop.side)
+                }.toString())
+                target
+            } finally {
+                pending.delete()
+                if (square !== decoded) square.recycle()
+            }
+        } finally {
+            decoded.recycle()
+        }
     }
 
     private fun ensureMinimumFreeSpace() {

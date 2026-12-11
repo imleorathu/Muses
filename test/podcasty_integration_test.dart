@@ -112,6 +112,7 @@ void main() {
                 audio_download_duration_ms INTEGER,
                 caption_extraction_duration_ms INTEGER,
                 caption_cue_count INTEGER NOT NULL DEFAULT 0,
+                caption_adjustment_us INTEGER NOT NULL DEFAULT 0,
                 position_ms INTEGER NOT NULL DEFAULT 0,
                 completed INTEGER NOT NULL DEFAULT 0,
                 is_favourite INTEGER NOT NULL DEFAULT 0

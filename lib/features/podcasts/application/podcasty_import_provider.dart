@@ -83,10 +83,75 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     try {
       final list = await _db.getAll();
       state = state.copyWith(isLoaded: true, episodes: list);
+      if (_bridge.isSupported) unawaited(_prepareExistingArtwork(list));
     } catch (e, st) {
       _log.e('Failed to load imported podcasts: $e', e, st);
       state = state.copyWith(isLoaded: true);
     }
+  }
+
+  Future<void> _prepareExistingArtwork(
+    List<ImportedPodcastEpisode> episodes,
+  ) async {
+    // Sequential native IO keeps startup responsive and bounds bitmap memory.
+    for (final episode in episodes) {
+      if (!ref.mounted) return;
+      final oldPath = episode.artworkPath;
+      if (oldPath == null || oldPath.endsWith('.square-v2.jpg')) continue;
+      try {
+        final path = await _bridge.prepareArtwork(oldPath);
+        if (!ref.mounted) return;
+        if (path == null || path == oldPath) continue;
+        await _db.setArtwork(episode.episodeId, path);
+        if (!ref.mounted) return;
+        state = state.copyWith(
+          episodes: [
+            for (final current in state.episodes)
+              current.episodeId == episode.episodeId
+                  ? current.copyWith(artworkPath: path)
+                  : current,
+          ],
+        );
+        final handler = ref.read(musicPlayerRuntimeProvider).handler;
+        final item = handler?.mediaItem.value;
+        if (item?.extras?['source'] == episode.localAudioPath &&
+            mediaKindOf(item) == MediaKind.episode) {
+          handler!.mediaItem.add(item!.copyWith(artUri: Uri.file(path)));
+        }
+        if (handler != null &&
+            handler.queue.value.any(
+              (queued) =>
+                  queued.extras?['source'] == episode.localAudioPath &&
+                  mediaKindOf(queued) == MediaKind.episode,
+            )) {
+          handler.queue.add([
+            for (final queued in handler.queue.value)
+              queued.extras?['source'] == episode.localAudioPath &&
+                      mediaKindOf(queued) == MediaKind.episode
+                  ? queued.copyWith(artUri: Uri.file(path))
+                  : queued,
+          ]);
+        }
+      } catch (error) {
+        _log.w('Could not prepare podcast artwork: $error');
+      }
+    }
+  }
+
+  Future<void> setCaptionAdjustment(
+    ImportedPodcastEpisode episode,
+    int microseconds,
+  ) async {
+    await _db.setCaptionAdjustment(episode.episodeId, microseconds);
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      episodes: [
+        for (final current in state.episodes)
+          current.episodeId == episode.episodeId
+              ? current.copyWith(captionAdjustmentUs: microseconds)
+              : current,
+      ],
+    );
   }
 
   Future<void> reload() => _load();
@@ -398,6 +463,7 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
               positionMs: existing.positionMs,
               completed: existing.completed,
               isFavourite: existing.isFavourite,
+              captionAdjustmentUs: existing.captionAdjustmentUs,
             );
       await _db.upsert(saved);
       final warning = payload['captionWarning']?.toString();
@@ -443,6 +509,7 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     collectionId: ep.podcastId,
     displayMetadata: {
       'importedPodcast': true,
+      'captionAdjustmentUs': ep.captionAdjustmentUs,
       if (ep.captionPath != null) 'captionPath': ep.captionPath,
       if (ep.captionLanguage != null) 'captionLanguage': ep.captionLanguage,
       if (ep.audioLanguage != null) 'audioLanguage': ep.audioLanguage,
