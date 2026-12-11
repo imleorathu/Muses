@@ -15,6 +15,7 @@ import '../../src/renderer/liquid_glass_renderer.dart';
 import '../../theme/glass_theme.dart';
 
 import 'inherited_liquid_glass.dart';
+import '../../src/engine/fragment_program_loader.dart';
 
 /// Returns the [RenderRepaintBoundary] for [key] only when it is fully safe
 /// to use — the element must be *active* and the render object *attached*.
@@ -182,10 +183,10 @@ class LightweightLiquidGlass extends StatefulWidget {
     try {
       ui.FragmentProgram program;
       try {
-        program = await ui.FragmentProgram.fromAsset(path);
+        program = await loadFragmentProgram(path);
       } catch (_) {
         // Fallback for unit tests where package prefix may not be resolved
-        program = await ui.FragmentProgram.fromAsset(testPath);
+        program = await loadFragmentProgram(testPath);
       }
       _cachedProgram = program;
 

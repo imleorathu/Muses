@@ -467,17 +467,17 @@ void main() {
         final preview = find.byType(MusesMenuPreview).hitTestable();
         expect(preview, findsOneWidget);
         // The bar is up as that card, so it is not drawn under it.
-        double barOpacity() => tester
-            .widget<Opacity>(
+        bool barVisible() => tester
+            .widget<Visibility>(
               find
                   .ancestor(
                     of: find.byType(MusesGlassPress),
-                    matching: find.byType(Opacity),
+                    matching: find.byType(Visibility),
                   )
                   .first,
             )
-            .opacity;
-        expect(barOpacity(), 0);
+            .visible;
+        expect(barVisible(), isFalse);
         expect(
           find.descendant(of: preview, matching: find.text('Song')),
           findsOneWidget,
@@ -491,7 +491,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
         expect(observer.pushed.last, isA<NowPlayingRoute>());
-        expect(barOpacity(), 1);
+        expect(barVisible(), isTrue);
       },
     );
 

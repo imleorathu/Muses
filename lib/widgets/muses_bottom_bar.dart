@@ -161,15 +161,35 @@ class _MusesBottomBarState extends ConsumerState<MusesBottomBar>
     }
     if (target == _target) return;
     _target = target;
-    _controller.animateWith(
-      SpringSimulation(
-        MusesMotion.glassMorphSpring,
-        _controller.value,
-        target,
-        _controller.velocity,
-        snapToEnd: true,
-      ),
-    );
+    _controller
+        .animateWith(
+          SpringSimulation(
+            MusesMotion.glassMorphSpring,
+            _controller.value,
+            target,
+            _controller.velocity,
+            snapToEnd: true,
+          ),
+        )
+        .whenCompleteOrCancel(_repaintSideSurfaces);
+  }
+
+  /// The side capsules' glass paints behind repaint boundaries, so it last
+  /// painted mid-fold, while scaled, and chose to read the backdrop on its
+  /// own. Painting them again at rest lets them share the bar's backdrop
+  /// read: the same pixels, two fewer screen copies a frame.
+  void _repaintSideSurfaces() {
+    if (!mounted) return;
+    void repaint(RenderObject object) {
+      object
+        ..markNeedsPaint()
+        ..visitChildren(repaint);
+    }
+
+    for (final key in [_leadingSurfaceKey, _searchSurfaceKey]) {
+      final object = key.currentContext?.findRenderObject();
+      if (object != null) repaint(object);
+    }
   }
 
   @override
@@ -412,8 +432,10 @@ class _MusesBottomBarState extends ConsumerState<MusesBottomBar>
 
             // Keep the player's and tabs' blur group stable through the fold.
             // The side capsules join once they sit clear of the player.
-            return GlassBackdropGroup(
-              child: Stack(
+            return GlassBackdropGroup.hoisted(
+              // The page is the backdrop; the Scaffold paints it underneath.
+              backdrop: const SizedBox.shrink(),
+              overlay: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   BackdropGroup(

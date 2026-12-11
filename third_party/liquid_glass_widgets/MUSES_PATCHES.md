@@ -38,19 +38,45 @@ of 2.85 MB. On the Redmi the IO thread no longer runs the compiler for
 seconds at launch, and a screenshot of the glass tab bar matches one taken
 with the upstream shader pixel for pixel.
 
+### One program per shader asset
+
+`FragmentProgram.fromAsset` caches a program only after it has been built.
+`LiquidGlassWidgets.initialize` precaches the two premium shaders while the
+first `MultiShaderBuilder`s mount and load them too, so every launch built
+three programs each for `liquid_glass_render.frag` and
+`liquid_glass_geometry_blended.frag`. Impeller keys a program's pipelines by
+its asset, and registering a later program drops the earlier one's pipelines.
+On OpenGL ES, render passes that already recorded those pipelines are encoded
+later. When one of those passes reached a dropped pipeline, the raster thread
+aborted with "Color attachment is too complicated for a legacy renderer". On
+the Redmi, release builds crashed this way in about two of three launches,
+within the first scroll.
+
+`lib/src/engine/fragment_program_loader.dart` shares one in-flight load per
+asset key. Every package call site of `FragmentProgram.fromAsset` now goes
+through it.
+
 ## Changed Files
 
 Compared against the pub.dev 1.23.0 package in the local pub cache:
 
 - `shaders/sdf.glsl`
 - `shaders/liquid_glass_geometry_blended.frag`
+- `lib/src/engine/fragment_program_loader.dart` (new)
+- `lib/src/engine/multi_shader_builder.dart`
+- `lib/src/widgets/surfaces/lens_content_warp.dart`
+- `lib/widgets/effects/progressive_blur.dart`
+- `lib/widgets/shared/glass_effect.dart`
+- `lib/widgets/shared/lightweight_liquid_glass.dart`
 
 ## Upgrading
 
 1. Record the local patch:
    `diff -ru ~/.pub-cache/hosted/pub.dev/liquid_glass_widgets-1.23.0/shaders third_party/liquid_glass_widgets/shaders`.
-2. Replace the sources with the new upstream files and re-apply both changes
-   if upstream still writes `sceneSDF` and the taps out per slot.
+2. Replace the sources with the new upstream files and re-apply both shader
+   changes if upstream still writes `sceneSDF` and the taps out per slot.
+   Route every new `FragmentProgram.fromAsset` call through
+   `loadFragmentProgram`.
 3. Compile the shader with the engine's `impellerc` (the flags are in
    flutter_tools' `shader_compiler.dart`) and check the size of the
    `#version 300 es` source in the bundle.

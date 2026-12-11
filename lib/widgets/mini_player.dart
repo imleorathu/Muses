@@ -1123,10 +1123,20 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
                     );
                   },
                   // A held bar is up as its menu's card until that lands.
+                  // Skips painting rather than fading: an opacity layer, even
+                  // at 1, would keep the bar's glass out of the tab bar's
+                  // backdrop group and cost two extra screen copies a frame.
                   child: ValueListenableBuilder<bool>(
                     valueListenable: _lifted,
-                    builder: (context, lifted, child) =>
-                        Opacity(opacity: lifted ? 0 : 1, child: child),
+                    builder: (context, lifted, child) => Visibility(
+                      visible: !lifted,
+                      maintainState: true,
+                      maintainAnimation: true,
+                      maintainSize: true,
+                      maintainInteractivity: true,
+                      maintainFocusability: true,
+                      child: child!,
+                    ),
                     child: MusesGlassPress(
                       key: _barKey,
                       radius: 32,

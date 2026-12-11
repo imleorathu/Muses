@@ -16,6 +16,7 @@ import 'inherited_liquid_glass.dart';
 
 import '../../types/glass_quality.dart';
 import 'adaptive_glass.dart';
+import '../../src/engine/fragment_program_loader.dart';
 
 /// Enhanced glass renderer specifically for interactive indicators.
 ///
@@ -148,10 +149,10 @@ class GlassEffect extends StatefulWidget {
     try {
       ui.FragmentProgram program;
       try {
-        program = await ui.FragmentProgram.fromAsset(path);
+        program = await loadFragmentProgram(path);
       } catch (_) {
         // Fallback for unit tests where package prefix may not be resolved
-        program = await ui.FragmentProgram.fromAsset(testPath);
+        program = await loadFragmentProgram(testPath);
       }
       _cachedProgram = program;
     } catch (e) {

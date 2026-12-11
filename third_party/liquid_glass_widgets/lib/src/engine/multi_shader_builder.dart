@@ -12,6 +12,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
+import 'fragment_program_loader.dart';
 
 /// A callback used by [MultiShaderBuilder].
 typedef MultiShaderBuilderCallback = Widget Function(
@@ -116,7 +117,7 @@ class MultiShaderBuilder extends StatefulWidget {
     if (_MultiShaderBuilderState._shaderCache.containsKey(assetKey)) {
       return Future<void>.value();
     }
-    return ui.FragmentProgram.fromAsset(assetKey).then(
+    return loadFragmentProgram(assetKey).then(
       (ui.FragmentProgram program) {
         _MultiShaderBuilderState._shaderCache[assetKey] = program;
       },
@@ -221,7 +222,7 @@ class _MultiShaderBuilderState extends State<MultiShaderBuilder> {
 
     // Load uncached shaders
     for (final assetKey in uncachedKeys) {
-      ui.FragmentProgram.fromAsset(assetKey).then(
+      loadFragmentProgram(assetKey).then(
         (ui.FragmentProgram program) {
           _shaderCache[assetKey] = program;
           // A load that overlapped another for the same key (the keys changed

@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import '../../../utils/indicator_lens.dart';
+import '../../engine/fragment_program_loader.dart';
 
 /// The lens inside a [LensContentWarp] of the given size: its rounded
 /// rectangle and the jelly transform applied to it.
@@ -66,10 +67,10 @@ class LensContentWarp extends StatefulWidget {
     if (_program != null) return Future.value();
     return _loading ??= () async {
       try {
-        _program = await ui.FragmentProgram.fromAsset(_assetPath);
+        _program = await loadFragmentProgram(_assetPath);
       } catch (_) {
         try {
-          _program = await ui.FragmentProgram.fromAsset(_testAssetPath);
+          _program = await loadFragmentProgram(_testAssetPath);
         } catch (e) {
           debugPrint('[LensContentWarp] Pre-warm failed: $e');
         }

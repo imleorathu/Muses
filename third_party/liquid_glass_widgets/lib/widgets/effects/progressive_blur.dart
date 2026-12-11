@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../src/engine/internal/transform_tracking_repaint_boundary_mixin.dart';
+import '../../src/engine/fragment_program_loader.dart';
 
 /// The edge a [ProgressiveBlur] is *strongest* at; it eases to perfectly sharp
 /// at the opposite edge. Named after the direction the blur travels — e.g.
@@ -124,9 +125,9 @@ class ProgressiveBlur extends StatefulWidget {
     String testPath,
   ) async {
     try {
-      return await ui.FragmentProgram.fromAsset(path);
+      return await loadFragmentProgram(path);
     } catch (_) {
-      return ui.FragmentProgram.fromAsset(testPath);
+      return loadFragmentProgram(testPath);
     }
   }
 
