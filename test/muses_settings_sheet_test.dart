@@ -36,7 +36,6 @@ Future<void> _openSheet(
   final container = ProviderContainer(
     overrides: [
       initialSettingsProvider.overrideWithValue(const AppSettings()),
-      settingsLinkInUseProvider.overrideWithValue(false),
     ],
   );
   addTearDown(container.dispose);

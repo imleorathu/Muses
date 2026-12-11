@@ -7,8 +7,8 @@ import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
 import 'package:muses/widgets/expressive_button.dart';
-import 'package:muses/widgets/radio/radio_add_station_sheet.dart';
-import 'package:muses/widgets/radio/radio_services.dart';
+import 'package:muses/features/radio/presentation/widgets/radio_add_station_sheet.dart';
+import 'package:muses/features/radio/presentation/widgets/radio_services.dart';
 
 Future<void> _pump(WidgetTester tester, {required bool desktop}) async {
   debugDesktopPlatformOverride = desktop;

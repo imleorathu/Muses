@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/music_player_provider.dart';
-import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/features/radio/application/radio_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/services/media_chapters.dart';
 import 'package:muses/services/media_kind.dart';

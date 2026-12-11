@@ -1,9 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
-import 'package:muses/controllers/open_audio_controller.dart';
-import 'package:muses/services/audio_file_open_service.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/widgets/app_alert_dialog.dart';
@@ -11,17 +8,13 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/l10n/l10n.dart';
-import 'package:muses/services/saf_migration_prompt_store.dart';
 import 'package:muses/providers/explore_provider.dart';
 import 'package:muses/providers/extension_provider.dart';
 import 'package:muses/providers/music_player_provider.dart';
-import 'package:muses/providers/network_upload_provider.dart';
-import 'package:muses/providers/media_kinds_wiring.dart' show podcastFeedLink;
-import 'package:muses/providers/podcast_provider.dart';
-import 'package:muses/providers/podcasty_import_provider.dart';
-import 'package:muses/services/podcasty/podcasty_models.dart';
+import 'package:muses/features/podcasts/application/podcast_provider.dart';
+import 'package:muses/features/podcasts/application/podcasty_import_provider.dart';
+import 'package:muses/features/podcasts/data/imports/podcasty_models.dart';
 import 'package:muses/screens/now_playing_screen.dart';
-import 'package:muses/screens/podcasts/podcast_show_screen.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/playback_notification_provider.dart';
 import 'package:muses/providers/runtime_profile_provider.dart';
@@ -32,24 +25,17 @@ import 'package:muses/screens/home_tab.dart';
 import 'package:muses/screens/library_directory_screen.dart';
 import 'package:muses/screens/library_tracks_folder_screen.dart';
 import 'package:muses/screens/muses_library_screen.dart';
-import 'package:muses/screens/repo_tab.dart';
 import 'package:muses/screens/queue_tab.dart';
 import 'package:muses/screens/settings/profile_settings_page.dart';
 import 'package:muses/screens/settings/settings_tab.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/shell_navigation_service.dart';
-import 'package:muses/services/share_intent_service.dart';
 import 'package:muses/services/music_playback_deck.dart';
 import 'package:muses/services/listening_statistics.dart';
 import 'package:muses/services/discord_presence_service.dart';
 import 'package:muses/services/notification_service.dart';
-import 'package:muses/services/app_remote_config_service.dart';
-import 'package:muses/services/update_checker.dart';
-import 'package:muses/widgets/app_announcement_dialog.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/download_queue_feedback.dart';
-import 'package:muses/widgets/open_audio_button.dart';
-import 'package:muses/widgets/update_dialog.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/nav_destination_icons.dart';
 import 'package:muses/widgets/settings_group.dart';
@@ -58,8 +44,7 @@ import 'package:muses/widgets/player_underlay.dart';
 import 'package:muses/widgets/tv_shell.dart';
 import 'package:muses/widgets/lazy_tab_view.dart';
 import 'package:muses/models/settings.dart';
-import 'package:muses/screens/radio_tab.dart';
-import 'package:muses/widgets/link/link_actions.dart';
+import 'package:muses/features/radio/presentation/radio_tab.dart';
 import 'package:muses/widgets/expressive_navigation_bar.dart';
 import 'package:muses/widgets/muses_bottom_bar.dart';
 import 'package:muses/widgets/app_icon.dart';
@@ -137,13 +122,9 @@ class _MainShellState extends ConsumerState<MainShell>
     begin: 0.92,
     end: 1,
   ).animate(_tabJumpScaleCurve);
-  bool _hasCheckedUpdate = false;
-  bool _hasCheckedAppAnnouncement = false;
   bool _initialSafRepairComplete = false;
   bool _safRepairDialogVisible = false;
   bool _usbVolumeWarningShown = false;
-  StreamSubscription<String>? _shareSubscription;
-  StreamSubscription<List<OpenAudioFile>>? _audioOpenSubscription;
   StreamSubscription<ImportedPodcastEpisode>? _youtubeImportSubscription;
   StreamSubscription<String>? _podcastCaptionWarningSubscription;
   DateTime? _lastBackPress;
@@ -159,7 +140,6 @@ class _MainShellState extends ConsumerState<MainShell>
 
   late final _PreviewStopNavigatorObserver _homePreviewStopObserver;
   late final _PreviewStopNavigatorObserver _libraryPreviewStopObserver;
-  late final _PreviewStopNavigatorObserver _repoPreviewStopObserver;
   late final _PreviewStopNavigatorObserver _searchPreviewStopObserver;
 
   /// Desktop: whether Library shows its root page, so the Muses sidebar
@@ -313,9 +293,6 @@ class _MainShellState extends ConsumerState<MainShell>
     _libraryPreviewStopObserver = _PreviewStopNavigatorObserver(
       () => ref.read(previewPlayerProvider.notifier).stop(),
     );
-    _repoPreviewStopObserver = _PreviewStopNavigatorObserver(
-      () => ref.read(previewPlayerProvider.notifier).stop(),
-    );
     _searchPreviewStopObserver = _PreviewStopNavigatorObserver(
       () => ref.read(previewPlayerProvider.notifier).stop(),
     );
@@ -355,17 +332,6 @@ class _MainShellState extends ConsumerState<MainShell>
       if (!mounted) return;
       unawaited(_restorePlayback());
     });
-  }
-
-  /// Shows the pointer to the Search tab over Home when it is owed. The
-  /// migration that notes it runs with the settings load.
-  Future<void> _pointAtMovedSearch() async {
-    try {
-      await ref.read(settingsProvider.notifier).ensureLoaded();
-      if (mounted && _currentIndex == 0) await SearchMovedHint.showIfOwed();
-    } on Object catch (error) {
-      _log.w('Could not show the Search hint: $error');
-    }
   }
 
   /// Restores the last session, then its song's cover from the file once
@@ -417,117 +383,6 @@ class _MainShellState extends ConsumerState<MainShell>
     }
   }
 
-  void _setupShareListener() {
-    final audio = AudioFileOpenService.instance;
-    _audioOpenSubscription = audio.requests.listen(_openAudioFiles);
-    for (final files in audio.takePending()) {
-      unawaited(_openAudioFiles(files));
-    }
-    final pendingUrl = ShareIntentService().consumePendingUrl();
-    if (pendingUrl != null) {
-      _handleSharedUrl(pendingUrl);
-    }
-
-    _shareSubscription = ShareIntentService().sharedUrlStream.listen(
-      (url) {
-        _handleSharedUrl(url);
-      },
-      onError: (Object error) {
-        _log.e('Share stream error: $error');
-      },
-      cancelOnError: false,
-    );
-  }
-
-  Future<void> _openAudioFiles(List<OpenAudioFile> files) async {
-    try {
-      await ref.read(openAudioControllerProvider.notifier).open(files);
-    } catch (error) {
-      if (mounted) showOpenAudioError(context, error);
-    }
-  }
-
-  Future<void> _handleSharedUrl(String url) async {
-    if (!mounted) return;
-
-    // A podcast feed opens its show before any extension reads the link:
-    // in Radio, or on the open tab while Radio is off.
-    final feedUrl = ref.read(settingsProvider).usesBuiltInPlayer
-        ? podcastFeedLink(url)
-        : null;
-    if (feedUrl != null) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-      radioTabPage.value = RadioTabPage.podcasts;
-      _onShellTabRequested(ShellTab.radio);
-      await WidgetsBinding.instance.endOfFrame;
-      if (!mounted) return;
-      final radio = ShellNavigationService.radioTabNavigatorKey.currentState;
-      radio?.popUntil((route) => route.isFirst);
-      final navigator =
-          radio ??
-          ShellNavigationService.activeTabNavigator() ??
-          Navigator.of(context);
-      unawaited(
-        navigator.push(
-          SteadyPageRoute<void>(
-            builder: (_) => PodcastShowScreen(feedUrl: feedUrl),
-          ),
-        ),
-      );
-      return;
-    }
-
-    Navigator.of(context).popUntil((route) => route.isFirst);
-    _onShellTabRequested(ShellTab.search);
-    _searchTabNavigatorKey.currentState?.popUntil((route) => route.isFirst);
-    // Mount the lazy Search page before the metadata listener handles the link.
-    await WidgetsBinding.instance.endOfFrame;
-    if (!mounted) return;
-    ref.read(settingsProvider.notifier).setHasSearchedBefore();
-    if (mounted) {
-      final linkClient = ref.read(linkPhoneClientProvider);
-      showAppSnackBar(
-        context,
-        content: Text(context.l10n.loadingSharedLink),
-        // A paired desktop can take the link instead.
-        action: linkClient == null || !linkTakesSharedUrls(linkClient)
-            ? null
-            : SnackBarAction(
-                label: context.l10n.linkSendToDesktop(
-                  linkDesktopName(linkClient),
-                ),
-                onPressed: () => showLinkSharedUrlSheet(context, ref, url),
-              ),
-      );
-    }
-    await ref.read(trackProvider.notifier).fetchFromUrl(url);
-    final trackState = ref.read(trackProvider);
-    if (trackState.error != null && mounted) {
-      final l10n = context.l10n;
-      final errorMsg = trackState.error!;
-      final isRateLimit =
-          errorMsg.contains('429') ||
-          errorMsg.toLowerCase().contains('rate limit') ||
-          errorMsg.toLowerCase().contains('too many requests');
-      final displayMessage = errorMsg == 'url_not_recognized'
-          ? l10n.errorUrlNotRecognizedMessage
-          : isRateLimit
-          ? l10n.errorRateLimitedMessage
-          : l10n.errorUrlFetchFailed;
-      showAppSnackBar(
-        context,
-        content: Text(displayMessage),
-        // Retrying an unrecognized URL is deterministic; skip the action.
-        action: errorMsg == 'url_not_recognized'
-            ? null
-            : SnackBarAction(
-                label: l10n.dialogRetry,
-                onPressed: () => _handleSharedUrl(url),
-              ),
-      );
-    }
-  }
-
   Future<void> _openImportedYouTubePodcast(
     ImportedPodcastEpisode episode,
   ) async {
@@ -563,8 +418,6 @@ class _MainShellState extends ConsumerState<MainShell>
     WidgetsBinding.instance.removeObserver(_backSwipe);
     usbAudioStatus.removeListener(_onUsbAudioStatusChanged);
     ShellNavigationService.unregisterTabSelectionHandler(this);
-    _shareSubscription?.cancel();
-    _audioOpenSubscription?.cancel();
     _pageController.dispose();
     _tabJumpOpacity.dispose();
     _tabJumpScaleCurve.dispose();
@@ -1236,14 +1089,6 @@ class _MainShellState extends ConsumerState<MainShell>
           navigatorKey: ShellNavigationService.radioTabNavigatorKey,
           heroAnimationsEnabled: heroAnimationsEnabled,
           child: const RadioTab(),
-        ),
-      if (showStore)
-        _TabNavigator(
-          key: const ValueKey('tab-repo'),
-          navigatorKey: _repoTabNavigatorKey,
-          observers: [_repoPreviewStopObserver],
-          heroAnimationsEnabled: heroAnimationsEnabled,
-          child: const RepoTab(),
         ),
       _TabNavigator(
         key: const ValueKey('tab-folders'),

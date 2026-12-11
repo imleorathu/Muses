@@ -12,8 +12,7 @@ import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/system_volume_provider.dart';
 import 'package:muses/services/app_navigation_service.dart';
-import 'package:muses/services/music_playback_deck.dart'
-    show usbHardwareVolume;
+import 'package:muses/services/music_playback_deck.dart' show usbHardwareVolume;
 import 'package:muses/services/shell_navigation_service.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/widgets/app_refresh_indicator.dart';

@@ -104,8 +104,7 @@ List<Widget> desktopDetailHeaderSlivers(
 
   Widget details(BuildContext context, BoxConstraints constraints) {
     final side =
-        compact ??
-        desktopDetailArtworkSize(constraints.maxWidth, muses: muses);
+        compact ?? desktopDetailArtworkSize(constraints.maxWidth, muses: muses);
     final gap = compact != null ? 20.0 : (muses ? 32.0 : 28.0);
     final textWidth = (constraints.maxWidth - side - gap).clamp(
       0.0,

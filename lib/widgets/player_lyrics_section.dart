@@ -199,8 +199,7 @@ class PlayerLyricsSection extends ConsumerWidget {
     );
   }
 
-  Widget _noLyrics(BuildContext context) =>
-      context.isMuses && isDesktopPlatform
+  Widget _noLyrics(BuildContext context) => context.isMuses && isDesktopPlatform
       ? _desktopNoLyrics(context)
       : _phoneNoLyrics(context);
 

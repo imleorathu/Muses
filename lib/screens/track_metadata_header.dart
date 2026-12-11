@@ -230,9 +230,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
         if (!info)
           Builder(
             builder: (buttonContext) => HeaderCircleButton(
-              icon: context.isMuses
-                  ? CupertinoIcons.ellipsis
-                  : Icons.more_vert,
+              icon: context.isMuses ? CupertinoIcons.ellipsis : Icons.more_vert,
               tooltip: MaterialLocalizations.of(context).showMenuTooltip,
               onPressed: () => _showOptionsMenu(
                 context,

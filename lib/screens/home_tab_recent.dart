@@ -3,9 +3,7 @@ part of 'home_tab.dart';
 extension _HomeTabRecentUI on _HomeTabState {
   /// The Muses desktop Search page lays recents out as a horizontal card shelf.
   bool get _recentAccessAsCards =>
-      context.isMuses &&
-      isDesktopPlatform &&
-      widget.mode == HomeTabMode.search;
+      context.isMuses && isDesktopPlatform && widget.mode == HomeTabMode.search;
 
   Widget _buildRecentAccess(_RecentAccessView view, ColorScheme colorScheme) {
     return SliverMainAxisGroup(

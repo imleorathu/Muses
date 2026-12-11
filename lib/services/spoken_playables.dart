@@ -1,7 +1,7 @@
 import 'package:muses/services/audiobooks/audiobook_models.dart';
 import 'package:muses/services/media_kind.dart';
 import 'package:muses/services/playable_media.dart';
-import 'package:muses/services/podcasts/podcast_models.dart';
+import 'package:muses/features/podcasts/data/feeds/podcast_models.dart';
 
 /// [episode] of [show] as a queue item: its downloaded file when there is
 /// one, else its audio link.

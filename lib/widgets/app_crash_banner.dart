@@ -9,8 +9,7 @@ import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
 import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/album_detail_header.dart'
-    show HeaderFilledButton;
+import 'package:muses/widgets/album_detail_header.dart' show HeaderFilledButton;
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_content_card.dart';
 import 'package:muses/widgets/app_icon.dart';

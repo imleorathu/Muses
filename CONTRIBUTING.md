@@ -403,7 +403,7 @@ in `handleDownloadByStrategy`; iOS in `CoreBackend.swift`.
   a large screen into `<screen>_*.dart` files.
 - Push it with `Navigator.push` and a `MaterialPageRoute` or `slidePageRoute`
   (`lib/widgets/animation_utils.dart`). Tabs keep their own `Navigator` from
-  `_TabNavigator` in `lib/screens/main_shell.dart`; `GoRouter` in `lib/app.dart`
+  `_TabNavigator` in `lib/screens/main_shell.dart`; `GoRouter` in `lib/app/app.dart`
   owns only `/`, `/setup`, and `/tutorial`.
 - Use the shared components: `AppSliverHeader`, `showAppBottomSheet` and
   `AppSheetHandle`, `SettingsGroup`, and the `AppTokens` scale.

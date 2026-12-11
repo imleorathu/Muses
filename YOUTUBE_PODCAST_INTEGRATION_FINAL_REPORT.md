@@ -8,27 +8,27 @@
 
 ---
 
-## 1. Actual youtube-dl-master Source Files Reused
+## 1. Actual third_party/youtube_dl Source Files Reused
 
 | File | Purpose | How reused |
 |------|---------|------------|
-| `youtube-dl-master/youtube_dl/YoutubeDL.py` | Core `YoutubeDL` downloader/extractor class | Called via `extract_info(download=False)` from `muses_youtube_dl.py` |
-| `youtube-dl-master/youtube_dl/extractor/youtube.py` | YouTube `InfoExtractor` (4,513 lines) | Innertube player API request, format list, audio-only format filtering (`vcodec == "none"`, `acodec != none`) |
-| `youtube-dl-master/youtube_dl/utils.py` | `sanitize_filename`, `parse_duration`, `int_or_none`, etc. | Used indirectly by YoutubeDL.py |
-| `youtube-dl-master/youtube_dl/jsinterp.py` | JavaScript signature decipherer | Used by YouTube extractor for player URL |
-| `youtube-dl-master/youtube_dl/options.py` | Option parsing | Used by YoutubeDL.py configuration |
-| `youtube-dl-master/youtube_dl/compat.py` | Python 2/3 compat | Used by all modules |
-| `youtube-dl-master/youtube_dl/postprocessor/ffmpeg.py` | FFmpeg post-processor | Available but not invoked (audio-only stream downloaded directly) |
-| `youtube-dl-master/LICENSE` | Public domain (Unlicense) | Preserved in repo |
+| `third_party/youtube_dl/youtube_dl/YoutubeDL.py` | Core `YoutubeDL` downloader/extractor class | Called via `extract_info(download=False)` from `muses_youtube_dl.py` |
+| `third_party/youtube_dl/youtube_dl/extractor/youtube.py` | YouTube `InfoExtractor` (4,513 lines) | Innertube player API request, format list, audio-only format filtering (`vcodec == "none"`, `acodec != none`) |
+| `third_party/youtube_dl/youtube_dl/utils.py` | `sanitize_filename`, `parse_duration`, `int_or_none`, etc. | Used indirectly by YoutubeDL.py |
+| `third_party/youtube_dl/youtube_dl/jsinterp.py` | JavaScript signature decipherer | Used by YouTube extractor for player URL |
+| `third_party/youtube_dl/youtube_dl/options.py` | Option parsing | Used by YoutubeDL.py configuration |
+| `third_party/youtube_dl/youtube_dl/compat.py` | Python 2/3 compat | Used by all modules |
+| `third_party/youtube_dl/youtube_dl/postprocessor/ffmpeg.py` | FFmpeg post-processor | Available but not invoked (audio-only stream downloaded directly) |
+| `third_party/youtube_dl/LICENSE` | Public domain (Unlicense) | Preserved in repo |
 
 **Integration file (new):** `android/app/src/main/python/muses_youtube_dl.py` — narrow Android bridge exposing `analyze(video_id, preferred_format_id)` that returns JSON with audio URL, title, channel, duration, thumbnail, format list, language, upload date.
 
-**Build configuration:** `android/app/build.gradle.kts` applies `com.chaquo.python` plugin (v3.11) and adds `youtube-dl-master` as a Chaquopy source set:
+**Build configuration:** `android/app/build.gradle.kts` applies `com.chaquo.python` plugin (v3.11) and adds `third_party/youtube_dl` as a Chaquopy source set:
 ```kotlin
 chaquopy {
     defaultConfig { version = "3.11" }
     sourceSets.getByName("main") {
-        srcDir(rootProject.file("../youtube-dl-master"))
+        srcDir(rootProject.file("../third_party/youtube_dl"))
     }
 }
 ```
@@ -37,20 +37,20 @@ chaquopy {
 
 ---
 
-## 2. Actual caption extractor android Source Files Reused
+## 2. Actual third_party/caption_extractor Source Files Reused
 
 | File | Purpose | How reused |
 |------|---------|------------|
-| `caption extractor android/app/src/main/java/com/podcasty/youtubeextractor/core/Models.kt` | `Subtitle`, `VideoDetails`, `CaptionExtractionException` | Fallback extractor (used when primary JSON3 parser fails) |
-| `caption extractor android/app/src/main/java/com/podcasty/youtubeextractor/core/YouTubeUrlParser.kt` | URL parsing for watch/youtu.be/shorts/live/embed | Used by both Muses `YouTubeCaptionExtractor.inspectVideo()` and `extractCaptions()` |
-| `caption extractor android/app/src/main/java/com/podcasty/youtubeextractor/core/TranscriptFormatters.kt` | SRT/VTT formatting | Pattern for Muses `formatCuesToLrc()` |
-| `caption extractor android/app/src/main/java/com/podcasty/youtubeextractor/core/YouTubeCaptionExtractor.kt` | Native OkHttp InnerTube client | Primary fallback: `com.podcasty.youtubeextractor.core.YouTubeCaptionExtractor().getVideoDetails()` |
+| `third_party/caption_extractor/app/src/main/java/com/podcasty/youtubeextractor/core/Models.kt` | `Subtitle`, `VideoDetails`, `CaptionExtractionException` | Fallback extractor (used when primary JSON3 parser fails) |
+| `third_party/caption_extractor/app/src/main/java/com/podcasty/youtubeextractor/core/YouTubeUrlParser.kt` | URL parsing for watch/youtu.be/shorts/live/embed | Used by both Muses `YouTubeCaptionExtractor.inspectVideo()` and `extractCaptions()` |
+| `third_party/caption_extractor/app/src/main/java/com/podcasty/youtubeextractor/core/TranscriptFormatters.kt` | SRT/VTT formatting | Pattern for Muses `formatCuesToLrc()` |
+| `third_party/caption_extractor/app/src/main/java/com/podcasty/youtubeextractor/core/YouTubeCaptionExtractor.kt` | Native OkHttp InnerTube client | Primary fallback: `com.podcasty.youtubeextractor.core.YouTubeCaptionExtractor().getVideoDetails()` |
 
 **Build configuration:** Added as Kotlin sourceDir in `android/app/build.gradle.kts`:
 ```kotlin
 kotlin.srcDirs(
     ...
-    rootProject.file("../caption extractor android/app/src/main/java/com/podcasty/youtubeextractor/core"),
+    rootProject.file("../third_party/caption_extractor/app/src/main/java/com/podcasty/youtubeextractor/core"),
 )
 ```
 
@@ -131,8 +131,8 @@ android/
 
 | Component | License | Requirement |
 |-----------|---------|-------------|
-| youtube-dl-master | Public domain (Unlicense) | No attribution required, preserved in repo |
-| caption extractor android (port) | GPL v3.0 (Muses port) | Source preserved, notice in file headers |
+| third_party/youtube_dl | Public domain (Unlicense) | No attribution required, preserved in repo |
+| third_party/caption_extractor (port) | GPL v3.0 (Muses port) | Source preserved, notice in file headers |
 | devhims/youtube-caption-extractor v1.10.2 | MIT | `LICENSE-UPSTREAM-MIT.txt` preserved |
 | Chaquopy Python | Proprietary (free for open source) | `com.chaquo.python` Gradle plugin |
 | OkHttp 4.12.0 | Apache 2.0 | Native dependency |
@@ -142,7 +142,7 @@ android/
 
 **YouTube Terms compliance:**
 - No DRM bypass, no authentication circumvention, no access-control bypass
-- Uses undocumented InnerTube endpoints (same as caption extractor android) — subject to YouTube changes
+- Uses undocumented InnerTube endpoints (same as third_party/caption_extractor) — subject to YouTube changes
 - Downloads only audio-only formats (`vcodec == "none"`)
 - Does not bypass age-restriction, private-video, region, or sign-in gates
 - Import is **Podcast-only** — never added to music library
@@ -445,8 +445,8 @@ adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-profile.apk
 
 The YouTube Podcast Import system is **fully integrated** into Muses using the actual supplied source code:
 
-1. **youtube-dl-master** — integrated via Chaquopy Python runtime (`muses_youtube_dl.py` + `YouTubeAudioStreamResolver.kt`), not replaced with a generic downloader
-2. **caption extractor android** — integrated as native Kotlin source (`YouTubeCaptionExtractor.kt` + `com.podcasty.youtubeextractor.core` fallback), not replaced with a generic caption package
+1. **third_party/youtube_dl** — integrated via Chaquopy Python runtime (`muses_youtube_dl.py` + `YouTubeAudioStreamResolver.kt`), not replaced with a generic downloader
+2. **third_party/caption_extractor** — integrated as native Kotlin source (`YouTubeCaptionExtractor.kt` + `com.podcasty.youtubeextractor.core` fallback), not replaced with a generic caption package
 3. **Independent error handling** — caption failure does not destroy audio download (verified in code)
 4. **Music Player lyrics untouched** — caption sync is exclusively in the Podcast Player via `SyncedLyricsView`, gated by `MediaKind.episode`
 5. **Square artwork** — center-cropped, `BoxFit.cover`, no black bars

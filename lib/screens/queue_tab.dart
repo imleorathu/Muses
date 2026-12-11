@@ -30,8 +30,7 @@ import 'package:muses/widgets/app_loading_indicator.dart';
 import 'package:muses/widgets/app_progress_indicator.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/expressive_button.dart';
-import 'package:muses/widgets/album_detail_header.dart'
-    show HeaderFilledButton;
+import 'package:muses/widgets/album_detail_header.dart' show HeaderFilledButton;
 import 'package:muses/widgets/app_search_field.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/library_artist_picture.dart';
@@ -129,8 +128,7 @@ import 'package:muses/widgets/desktop/desktop_push_button.dart';
 import 'package:muses/widgets/desktop/desktop_selection.dart';
 import 'package:muses/widgets/desktop/desktop_sheet_controls.dart'
     show DesktopSheetButtons;
-import 'package:muses/widgets/settings_form_choice.dart'
-    show SettingsFormPopUp;
+import 'package:muses/widgets/settings_form_choice.dart' show SettingsFormPopUp;
 import 'package:muses/widgets/desktop/desktop_table_columns.dart';
 import 'package:muses/widgets/desktop/hover_play_button.dart';
 import 'package:muses/widgets/desktop/library_track_menu.dart';

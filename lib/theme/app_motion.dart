@@ -366,13 +366,8 @@ abstract final class AppMotion {
     BuildContext context,
     AppMotionSpec fallback, {
     AppMotionSpec? muses,
-  }) => _resolve(
-    context,
-    fallback,
-    _spatialDefault,
-    MusesMotion.standard,
-    muses,
-  );
+  }) =>
+      _resolve(context, fallback, _spatialDefault, MusesMotion.standard, muses);
 
   /// Slow spatial spring for full-screen surfaces such as the player.
   static AppMotionSpec spatialSlow(
@@ -386,26 +381,16 @@ abstract final class AppMotion {
     BuildContext context,
     AppMotionSpec fallback, {
     AppMotionSpec? muses,
-  }) => _resolve(
-    context,
-    fallback,
-    _effectsFast,
-    MusesMotion.effectsFast,
-    muses,
-  );
+  }) =>
+      _resolve(context, fallback, _effectsFast, MusesMotion.effectsFast, muses);
 
   /// Default effects spring for opacity and color.
   static AppMotionSpec effects(
     BuildContext context,
     AppMotionSpec fallback, {
     AppMotionSpec? muses,
-  }) => _resolve(
-    context,
-    fallback,
-    _effectsDefault,
-    MusesMotion.effects,
-    muses,
-  );
+  }) =>
+      _resolve(context, fallback, _effectsDefault, MusesMotion.effects, muses);
 
   /// Entrance and exit for sheets and popup menus. Both styles use their
   /// critically damped full-screen spring on entrance so surfaces never

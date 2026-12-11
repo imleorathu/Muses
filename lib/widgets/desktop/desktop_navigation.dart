@@ -735,9 +735,7 @@ class _DesktopContentArea extends StatelessWidget {
                 top: 0,
                 bottom: beside ? 0 : playerInset,
                 end: 0,
-                width: muses
-                    ? musesGlassInspectorWidth
-                    : desktopInspectorWidth,
+                width: muses ? musesGlassInspectorWidth : desktopInspectorWidth,
                 child: DesktopInspectorTransition(
                   key: const ValueKey('desktop-inspector-overlay'),
                   panel: overlayInspector ? panel : null,

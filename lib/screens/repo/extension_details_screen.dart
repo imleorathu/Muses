@@ -13,7 +13,7 @@ import 'package:muses/widgets/album_detail_header.dart'
 import 'package:muses/widgets/desktop/detail_header.dart'
     show desktopDetailBottomInset;
 import 'package:muses/widgets/desktop/track_table.dart' show TrackTableLayout;
-import 'package:muses/widgets/radio/radio_common.dart'
+import 'package:muses/features/radio/presentation/widgets/radio_common.dart'
     show RadioSectionHeading;
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/theme/muses_icons.dart';

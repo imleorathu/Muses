@@ -205,7 +205,9 @@ class WindowsMediaPlaybackDeck implements PlaybackDeck {
     _equalizerChanged();
   }
 
-  static const _channel = MethodChannel('com.musesapp.muses/windows_media_player');
+  static const _channel = MethodChannel(
+    'com.musesapp.muses/windows_media_player',
+  );
 
   /// False once the native player turned out to be missing or unusable.
   static bool _missing = false;

@@ -593,10 +593,7 @@ class LinkDownloadFolderDestination implements OfflineRollbackDestination {
         root = resolved;
       }
       if (root.isEmpty) {
-        root = p.join(
-          (await getApplicationDocumentsDirectory()).path,
-          'Muses',
-        );
+        root = p.join((await getApplicationDocumentsDirectory()).path, 'Muses');
       }
       final directory = Directory(p.joinAll([root, ...relativeDir.split('/')]));
       await directory.create(recursive: true);

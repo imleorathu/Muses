@@ -10,8 +10,7 @@ import 'package:muses/widgets/desktop/desktop_page_controls.dart'
     show DesktopCheckRow;
 import 'package:muses/widgets/settings_form.dart'
     show SettingsFormSegments, SettingsFormSlider;
-import 'package:muses/widgets/settings_form_choice.dart'
-    show SettingsFormPopUp;
+import 'package:muses/widgets/settings_form_choice.dart' show SettingsFormPopUp;
 import 'package:muses/widgets/app_slider.dart';
 import 'package:muses/widgets/slider_value_header.dart';
 import 'package:muses/widgets/muses_chrome.dart';

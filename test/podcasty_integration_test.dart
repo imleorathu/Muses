@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:muses/services/podcasty/imported_podcast_database.dart';
-import 'package:muses/services/podcasty/podcasty_models.dart';
+import 'package:muses/features/podcasts/data/imports/imported_podcast_database.dart';
+import 'package:muses/features/podcasts/data/imports/podcasty_models.dart';
 import 'package:muses/utils/lyrics_parser.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

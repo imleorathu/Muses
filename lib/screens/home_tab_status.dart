@@ -38,8 +38,7 @@ class _HomeStatusLine extends ConsumerWidget {
         ),
     ];
     final inset =
-        (context.isMuses ? musesPageMargin() : 24) +
-        homeContentInset(context);
+        (context.isMuses ? musesPageMargin() : 24) + homeContentInset(context);
     return _HomeTabState._resizeSection(
       AppMotion.surface(context),
       parts.isEmpty

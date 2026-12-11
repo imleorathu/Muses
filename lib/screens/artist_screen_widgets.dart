@@ -759,9 +759,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
                 key: const ValueKey('artist-highlights'),
                 controller: controller,
                 scrollDirection: Axis.horizontal,
-                physics: _ColumnSnapPhysics(
-                  extent: width + _musesHighlightGap,
-                ),
+                physics: _ColumnSnapPhysics(extent: width + _musesHighlightGap),
                 padding: EdgeInsets.symmetric(horizontal: _musesSectionInset),
                 itemCount: columns.length,
                 separatorBuilder: (_, _) =>

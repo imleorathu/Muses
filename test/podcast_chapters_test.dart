@@ -6,11 +6,11 @@ import 'package:muses/services/media_chapters.dart';
 import 'package:muses/services/media_kind.dart';
 import 'package:muses/services/media_progress.dart';
 import 'package:muses/services/playable_media.dart';
-import 'package:muses/services/podcasts/podcast_chapters.dart';
-import 'package:muses/services/podcasts/podcast_database.dart';
-import 'package:muses/services/podcasts/podcast_downloads.dart';
-import 'package:muses/services/podcasts/podcast_models.dart';
-import 'package:muses/services/podcasts/podcast_repository.dart';
+import 'package:muses/features/podcasts/data/feeds/podcast_chapters.dart';
+import 'package:muses/features/podcasts/data/feeds/podcast_database.dart';
+import 'package:muses/features/podcasts/data/feeds/podcast_downloads.dart';
+import 'package:muses/features/podcasts/data/feeds/podcast_models.dart';
+import 'package:muses/features/podcasts/data/feeds/podcast_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const _chaptersJson = '''{

@@ -461,7 +461,9 @@ class _DownloadedAlbumScreenState extends ConsumerState<DownloadedAlbumScreen>
     // whenever album artwork or motion artwork exists.
     final immersive =
         context.isMuses &&
-        (motion != null || embeddedCoverPath != null || widget.coverUrl != null);
+        (motion != null ||
+            embeddedCoverPath != null ||
+            widget.coverUrl != null);
     _centeredCover = context.isMuses && !immersive && !isDesktopPlatform;
     return AlbumDetailHeader(
       title: widget.albumName,

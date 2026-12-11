@@ -54,7 +54,9 @@ class AudioOutputButton extends StatefulWidget {
 }
 
 class _AudioOutputButtonState extends State<AudioOutputButton> {
-  static const _systemChannel = MethodChannel('com.musesapp.muses/audio_output');
+  static const _systemChannel = MethodChannel(
+    'com.musesapp.muses/audio_output',
+  );
   bool _opening = false;
 
   CastOutput get _output => widget.output ?? CastOutput.instance;

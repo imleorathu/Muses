@@ -4,7 +4,6 @@ import 'dart:math' show min;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:muses/constants/app_info.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/profile_overview_provider.dart'
@@ -15,19 +14,11 @@ import 'package:muses/screens/settings/profile_settings_page.dart';
 import 'package:muses/screens/settings/profile_share_screen.dart'
     show profileTraitLine;
 import 'package:muses/screens/settings/about_page.dart';
-import 'package:muses/screens/settings/app_settings_page.dart';
 import 'package:muses/screens/settings/appearance_settings_page.dart';
-import 'package:muses/screens/settings/backup_restore_page.dart';
 import 'package:muses/screens/settings/cache_management_page.dart';
-import 'package:muses/screens/settings/donate_page.dart';
-import 'package:muses/screens/settings/files_settings_page.dart';
-import 'package:muses/screens/settings/keyboard_shortcuts_page.dart';
 import 'package:muses/screens/settings/library_settings_page.dart';
-import 'package:muses/screens/network_storage_screen.dart';
-import 'package:muses/screens/settings/log_screen.dart';
 import 'package:muses/screens/settings/lyrics_settings_page.dart';
-import 'package:muses/screens/settings/podcasts_settings_page.dart';
-import 'package:muses/screens/settings/metadata_settings_page.dart';
+import 'package:muses/features/podcasts/presentation/screens/podcasts_settings_page.dart';
 import 'package:muses/screens/settings/playback_settings_page.dart';
 import 'package:muses/utils/settings_search_catalog.dart';
 import 'package:muses/services/app_remote_config_service.dart';
@@ -41,7 +32,6 @@ import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_icon.dart';
-import 'package:muses/widgets/app_progress_indicator.dart';
 import 'package:muses/widgets/app_search_field.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/beta_badge.dart';
@@ -50,23 +40,7 @@ import 'package:muses/widgets/settings_group.dart';
 import 'package:muses/widgets/profile_avatar.dart';
 
 /// Names a Settings page, so the open one stays open when the list changes.
-enum _Page {
-  donate,
-  appearance,
-  playback,
-  lyrics,
-  spoken,
-  library,
-  networkStorage,
-  files,
-  metadata,
-  app,
-  keyboard,
-  cache,
-  backup,
-  logs,
-  about,
-}
+enum _Page { appearance, playback, lyrics, spoken, library, cache, about }
 
 class _Destination {
   const _Destination({
@@ -78,7 +52,6 @@ class _Destination {
     required this.pageBuilder,
     this.keywords = const [],
     this.searchEntries = const [],
-    this.showDonationProgress = false,
   }) : beta = false;
 
   final _Page id;
@@ -87,7 +60,6 @@ class _Destination {
   final String title;
   final String subtitle;
   final Widget Function() pageBuilder;
-  final bool showDonationProgress;
 
   /// Marks the entry with a Beta tag in the phone list. The desktop category
   /// column is too narrow for it, so those pages show the tag themselves.
@@ -146,11 +118,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   bool? _cachedShowsRadioTab;
   List<_Group>? _cachedGroups;
   String _query = '';
-  bool _hasRequestedDonationGoal = false;
-  MonthlyDonationGoal? _monthlyGoal;
-  String? _activeDonationJson;
-  late final AppRemoteConfigService _remoteConfigService =
-      widget.remoteConfigService ?? AppRemoteConfigService();
 
   /// Desktop list-detail: the selected category ([_profileSelection] for the
   /// profile), the setting a search result points at, and the detail pane's
@@ -185,24 +152,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_hasRequestedDonationGoal) return;
-    _hasRequestedDonationGoal = true;
-    unawaited(_loadDonationGoal());
-  }
-
-  Future<void> _loadDonationGoal({bool refresh = true}) async {}
-
-  void _applyDonationGoal(RemoteConfigSnapshot snapshot) {
-    if (!mounted || _activeDonationJson == snapshot.rawJson) return;
-    setState(() {
-      _activeDonationJson = snapshot.rawJson;
-      _monthlyGoal = snapshot.config.donate.monthlyGoal;
-    });
-  }
-
-  @override
   void dispose() {
     ShellNavigationService.unregisterSettingsDetailNavigator(this);
     _searchController.dispose();
@@ -216,6 +165,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
     final l10n = context.l10n;
     final settings = ref.read(settingsProvider);
     final builtInPlayer = settings.usesBuiltInPlayer;
+
     if (identical(_cachedLocalizations, l10n) &&
         _cachedBuiltInPlayer == builtInPlayer &&
         _cachedShowsRadioTab == settings.showsRadioTab &&
@@ -229,16 +179,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       builtInPlayer: builtInPlayer,
       showsRadioTab: settings.showsRadioTab,
     );
-    final donate = _Destination(
-      id: _Page.donate,
-      icon: Icons.favorite_outline,
-      iconColor: Colors.pink,
-      title: l10n.settingsDonate,
-      subtitle: l10n.settingsDonateSubtitle,
-      keywords: const ['support', 'ko-fi', 'sponsor'],
-      pageBuilder: () => DonatePage(remoteConfigService: _remoteConfigService),
-      showDonationProgress: true,
-    );
+
     final appearance = _Destination(
       id: _Page.appearance,
       icon: Icons.palette_outlined,
@@ -309,63 +250,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       searchEntries: searchCatalog.library,
       pageBuilder: () => const LibrarySettingsPage(),
     );
-    final networkStorage = _Destination(
-      id: _Page.networkStorage,
-      icon: Icons.dns_outlined,
-      iconColor: Colors.blueGrey,
-      title: l10n.networkStorage,
-      subtitle: 'SMB · WebDAV · HTTP(S) · Subsonic',
-      keywords: const ['nas', 'server', 'network', 'smb', 'webdav', 'http'],
-      pageBuilder: () => const NetworkStorageScreen(),
-    );
-    final files = _Destination(
-      id: _Page.files,
-      icon: Icons.folder_outlined,
-      iconColor: Colors.orange,
-      title: l10n.settingsFiles,
-      subtitle: l10n.settingsFilesSubtitle,
-      keywords: const [
-        'saf',
-        'storage',
-        'folder',
-        'filename',
-        'path',
-        'permission',
-      ],
-      searchEntries: searchCatalog.files,
-      pageBuilder: () => const FilesSettingsPage(),
-    );
-    final metadata = _Destination(
-      id: _Page.metadata,
-      icon: Icons.sell_outlined,
-      iconColor: Colors.amber,
-      title: l10n.settingsMetadata,
-      subtitle: l10n.settingsMetadataSubtitle,
-      keywords: const ['tag', 'cover', 'artwork', 'isrc', 'provider'],
-      searchEntries: searchCatalog.metadata,
-      pageBuilder: () => const MetadataSettingsPage(),
-    );
-    final app = _Destination(
-      id: _Page.app,
-      icon: Icons.tune_outlined,
-      iconColor: Colors.blueGrey,
-      title: l10n.settingsApp,
-      subtitle: l10n.settingsAppSubtitle,
-      keywords: const ['update', 'channel', 'debug', 'logging'],
-      searchEntries: searchCatalog.app,
-      pageBuilder: () => const AppSettingsPage(),
-    );
-    final keyboard = isDesktopPlatform
-        ? _Destination(
-            id: _Page.keyboard,
-            icon: Icons.keyboard_outlined,
-            iconColor: Colors.blueGrey,
-            title: l10n.settingsKeyboardShortcuts,
-            subtitle: l10n.settingsKeyboardShortcutsSubtitle,
-            keywords: const ['hotkey', 'keys', 'keybinding', 'pintasan'],
-            pageBuilder: () => const KeyboardShortcutsPage(),
-          )
-        : null;
+
     final cache = _Destination(
       id: _Page.cache,
       icon: Icons.storage_outlined,
@@ -376,26 +261,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       searchEntries: searchCatalog.cache,
       pageBuilder: () => const CacheManagementPage(),
     );
-    final backup = _Destination(
-      id: _Page.backup,
-      icon: Icons.settings_backup_restore,
-      iconColor: Colors.teal,
-      title: l10n.settingsBackup,
-      subtitle: l10n.settingsBackupSubtitle,
-      keywords: const ['export', 'import', 'restore', 'json'],
-      searchEntries: searchCatalog.backup,
-      pageBuilder: () => const BackupRestorePage(),
-    );
-    final logs = _Destination(
-      id: _Page.logs,
-      icon: Icons.article_outlined,
-      iconColor: Colors.brown,
-      title: l10n.logTitle,
-      subtitle: l10n.settingsLogsSubtitle,
-      keywords: const ['debug', 'error', 'report'],
-      searchEntries: searchCatalog.logs,
-      pageBuilder: () => const LogScreen(),
-    );
+
     final about = _Destination(
       id: _Page.about,
       icon: Icons.info_outline,
@@ -484,10 +350,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
     ).push(slidePageRoute<void>(page: MusesSettingsTheme(child: destination)));
     if (!mounted) return;
 
-    if (page is DonatePage) {
-      unawaited(_loadDonationGoal(refresh: false));
-    }
-
     // A route's focus scope remembers its previously focused child. Keep the
     // search field out of that restoration cycle while the child page is open,
     // then re-enable it without requesting focus when Settings becomes active.
@@ -518,7 +380,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
         onTap: _choosePlayer,
       );
     }
-    final goal = _monthlyGoal;
     return SettingsItem(
       icon: destination.icon,
       iconColor: _iconColorFor(destination),
@@ -526,9 +387,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       title: destination.title,
       titleTrailing: destination.beta ? const BetaBadge() : null,
       subtitle: context.isMuses ? null : destination.subtitle,
-      footer: destination.showDonationProgress && goal?.isVisible == true
-          ? _DonationGoalProgress(goal: goal!)
-          : null,
       showDivider: showDivider,
       onTap: () => _navigateTo(context, destination.pageBuilder()),
     );
@@ -568,9 +426,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   Widget build(BuildContext context) {
     // The list and its search leave out built-in player settings while
     // another app plays the music.
-    final builtInPlayer = ref.watch(
-      settingsProvider.select((s) => s.usesBuiltInPlayer),
-    );
+
     ref.watch(settingsProvider.select((s) => s.showsRadioTab));
     // Settings keeps the desktop scrollbar: without a wheel, a mouse has no
     // other way to reach the lower categories and rows.
@@ -759,7 +615,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
     final query = SettingsSearchQuery(_query);
     final groups = _groups(context);
     final destinations = [for (final group in groups) ...group.destinations];
-    final goal = _monthlyGoal;
 
     Widget categoryRow(
       _Destination destination, {
@@ -777,9 +632,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
           selected: index == _selected,
         ),
         title: destination.title,
-        footer: destination.showDonationProgress && goal?.isVisible == true
-            ? _DonationGoalProgress(goal: goal!)
-            : null,
         selected: index == _selected,
         onTap: () => _select(index),
       );
@@ -1072,50 +924,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   }
 }
 
-class _DonationGoalProgress extends StatelessWidget {
-  const _DonationGoalProgress({required this.goal});
-
-  final MonthlyDonationGoal goal;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final percentage =
-        '${NumberFormat('0.#', locale).format(goal.progressPercent)}%';
-    return Row(
-      children: [
-        Expanded(
-          child: AppProgressIndicator.linear(
-            wavy: false,
-            value: goal.progressRatio,
-            minHeight: 4,
-            borderRadius: BorderRadius.circular(2),
-            semanticsLabel: goal.title,
-            semanticsValue: goal.showPercentage ? percentage : null,
-          ),
-        ),
-        if (goal.showPercentage) ...[
-          const SizedBox(width: 8),
-          // The progress bar already reads the percentage as its value.
-          ExcludeSemantics(
-            child: Text(
-              percentage,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// A category in the desktop settings list. Material lays each group out as
-/// an expressive connected list, like the settings pages beside it, and
-/// marks the selected row with a fully rounded `secondaryContainer` tile;
-/// Muses fills it with a quiet gray like the System Settings sidebar.
 class _CategoryRow extends StatelessWidget {
   const _CategoryRow({
     super.key,
@@ -1124,7 +932,6 @@ class _CategoryRow extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.subtitle,
-    this.footer,
     this.first = true,
     this.last = true,
   });
@@ -1134,7 +941,6 @@ class _CategoryRow extends StatelessWidget {
   final String? subtitle;
 
   /// Shown under the title, as the donation goal's progress is on phones.
-  final Widget? footer;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -1245,10 +1051,6 @@ class _CategoryRow extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                          if (footer != null) ...[
-                            const SizedBox(height: 6),
-                            footer!,
-                          ],
                         ],
                       ),
                     ),

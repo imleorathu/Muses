@@ -184,9 +184,7 @@ class ThemeNotifier extends Notifier<ThemeSettings> {
         writes.add(prefs.setString(kThemeStyleKey, snapshot.style.name));
       }
       if (previous == null || previous.musesAccent != snapshot.musesAccent) {
-        writes.add(
-          prefs.setString(kMusesAccentKey, snapshot.musesAccent.name),
-        );
+        writes.add(prefs.setString(kMusesAccentKey, snapshot.musesAccent.name));
       }
       if (previous == null ||
           previous.useSystemFont != snapshot.useSystemFont) {
@@ -292,10 +290,7 @@ class ThemeNotifier extends Notifier<ThemeSettings> {
     if (persist) await _saveToStorage();
   }
 
-  Future<void> setMusesGlassClarity(
-    double value, {
-    bool persist = true,
-  }) async {
+  Future<void> setMusesGlassClarity(double value, {bool persist = true}) async {
     _editState((current) => current.copyWith(musesGlassClarity: value));
     if (persist) await _saveToStorage();
   }

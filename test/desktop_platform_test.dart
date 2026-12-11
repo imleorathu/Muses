@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:muses/app.dart';
+import 'package:muses/app/app.dart';
 import 'package:muses/models/theme_settings.dart';
 import 'package:muses/providers/theme_provider.dart';
 import 'package:muses/theme/app_scroll_physics.dart';

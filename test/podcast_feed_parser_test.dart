@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:muses/services/podcasts/podcast_feed_parser.dart';
-import 'package:muses/services/podcasts/podcast_models.dart';
+import 'package:muses/features/podcasts/data/feeds/podcast_feed_parser.dart';
+import 'package:muses/features/podcasts/data/feeds/podcast_models.dart';
 
 Uint8List _bytes(String text) => Uint8List.fromList(utf8.encode(text));
 

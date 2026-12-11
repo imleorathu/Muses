@@ -33,8 +33,7 @@ const String kMusesGlassClarityKey = 'muses_glass_clarity';
 const String kMusesGlassOutlinesKey = 'muses_glass_outlines';
 const double kDefaultMusesGlassClarity = 0.75;
 
-double normalizeMusesGlassClarity(num? value) =>
-    value != null && value.isFinite
+double normalizeMusesGlassClarity(num? value) => value != null && value.isFinite
     ? value.toDouble().clamp(0.0, 1.0)
     : kDefaultMusesGlassClarity;
 

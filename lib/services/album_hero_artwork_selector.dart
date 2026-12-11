@@ -161,7 +161,8 @@ String? _selectInIsolate(_ArtworkSelectionInput input) {
         representativePath: path,
         fileSizeBytes: info.sizeBytes,
         firstTrackIndex: i,
-        matchesExplicit: explicitHash != null && info.contentKey == explicitHash,
+        matchesExplicit:
+            explicitHash != null && info.contentKey == explicitHash,
       );
     } else {
       existing.count++;

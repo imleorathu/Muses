@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:muses/app.dart';
+import 'package:muses/app/app.dart';
 import 'package:muses/models/settings.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/services/platform_bridge.dart';

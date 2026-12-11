@@ -40,9 +40,6 @@ Future<ProviderContainer> _pump(
   final container = ProviderContainer(
     overrides: [
       initialSettingsProvider.overrideWithValue(settings),
-      // Null follows the real Link state.
-      if (linkInUse != null)
-        settingsLinkInUseProvider.overrideWithValue(linkInUse),
       ...overrides,
     ],
   );

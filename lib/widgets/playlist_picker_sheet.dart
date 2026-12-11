@@ -70,11 +70,7 @@ Future<void> showAddTracksToPlaylistSheet(
       if (!sheetContext.isMuses) return content;
       return isDesktopPlatform
           ? MusesGlassPanel.desktopPanel(child: content)
-          : MusesGlassPanel(
-              tintOpacity: 0.78,
-              refracts: false,
-              child: content,
-            );
+          : MusesGlassPanel(tintOpacity: 0.78, refracts: false, child: content);
     },
   );
 }

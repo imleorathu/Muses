@@ -12,8 +12,7 @@ import 'package:muses/theme/muses_icons.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/theme/page_transitions.dart';
 import 'package:muses/utils/adaptive_layout.dart';
-import 'package:muses/widgets/album_detail_header.dart'
-    show HeaderCircleButton;
+import 'package:muses/widgets/album_detail_header.dart' show HeaderCircleButton;
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/muses_glass_press.dart';
@@ -255,12 +254,7 @@ class _PageSheetRoute<T> extends PopupRoute<T>
     }
     controller!
         .animateWith(
-          SpringSimulation(
-            MusesMotion.standardSpring,
-            controller!.value,
-            1,
-            0,
-          ),
+          SpringSimulation(MusesMotion.standardSpring, controller!.value, 1, 0),
         )
         .then((_) {
           if (!isActive) return;

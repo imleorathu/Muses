@@ -24,7 +24,7 @@ import 'package:muses/providers/system_volume_provider.dart';
 import 'package:muses/screens/home_tab.dart';
 import 'package:muses/screens/main_shell.dart';
 import 'package:muses/widgets/profile_avatar.dart';
-import 'package:muses/screens/podcasts/podcast_show_screen.dart';
+import 'package:muses/features/podcasts/presentation/screens/podcast_show_screen.dart';
 import 'package:muses/screens/queue_tab.dart';
 import 'package:muses/screens/settings/settings_tab.dart';
 import 'package:muses/services/share_intent_service.dart';

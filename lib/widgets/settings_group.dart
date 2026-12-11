@@ -744,9 +744,7 @@ class SettingsItem extends StatelessWidget {
                       AppIcon.adaptive(
                         icon!,
                         color: iconColor ?? colorScheme.onSurfaceVariant,
-                        size: MusesSettingsTheme.desktopList(context)
-                            ? 16
-                            : 24,
+                        size: MusesSettingsTheme.desktopList(context) ? 16 : 24,
                       ),
                       SizedBox(width: context.tokens.rowIconGap),
                     ],

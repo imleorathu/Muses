@@ -15,8 +15,7 @@ import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/adaptive_layout.dart';
 import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
-import 'package:muses/widgets/album_detail_header.dart'
-    show HeaderFilledButton;
+import 'package:muses/widgets/album_detail_header.dart' show HeaderFilledButton;
 import 'package:muses/widgets/animation_utils.dart' show SkeletonBox;
 import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:muses/widgets/app_content_card.dart';
@@ -32,7 +31,7 @@ import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/desktop/desktop_page_controls.dart';
 import 'package:muses/widgets/muses_chrome.dart' show MusesSegmentedControl;
 import 'package:muses/widgets/player_artwork.dart';
-import 'package:muses/widgets/radio/radio_common.dart'
+import 'package:muses/features/radio/presentation/widgets/radio_common.dart'
     show RadioSectionHeading;
 import 'package:muses/widgets/settings_group.dart';
 

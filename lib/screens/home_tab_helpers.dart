@@ -19,16 +19,6 @@ class _RecentAlbumAggregate {
   _RecentAlbumAggregate({required this.count, required this.mostRecent});
 }
 
-class _CsvImportOptions {
-  final bool confirmed;
-  final bool skipDownloaded;
-
-  const _CsvImportOptions({
-    required this.confirmed,
-    required this.skipDownloaded,
-  });
-}
-
 const _homeHistoryPreviewLimit = 48;
 
 class _HomeHistoryPreview {

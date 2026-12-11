@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 /// Hides the status bar for the app's setting and for screens that ask, so
 /// neither brings it back while the other still wants it hidden.
 abstract final class AppStatusBar {
-  static const _channel = OptionalMethodChannel('com.musesapp.muses/system_bars');
+  static const _channel = OptionalMethodChannel(
+    'com.musesapp.muses/system_bars',
+  );
 
   static bool _always = false;
   static int _holds = 0;

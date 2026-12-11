@@ -44,7 +44,7 @@ The `ValueError` was thrown from `muses_youtube_dl.py`'s `analyze()` function in
 **`android/app/src/main/kotlin/com/musesapp/muses/podcasty/PodcastyPlatformPlugin.kt`** — `analyzeUrlInternal` used `getOrNull()` which discarded metadata/extraction errors.
 
 ### UI State Problems (Fixed)
-**`lib/widgets/podcasts/add_podcast_import_sheet.dart`** — No state machine; sheet popped immediately after starting import; no progress display; no error recovery UI.
+**`lib/features/podcasts/presentation/widgets/add_podcast_import_sheet.dart`** — No state machine; sheet popped immediately after starting import; no progress display; no error recovery UI.
 
 ---
 

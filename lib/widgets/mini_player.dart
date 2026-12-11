@@ -838,24 +838,24 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
         ),
         OverflowMarquee(
           resetKey: (mediaItem.id, mediaItem.artist),
-            maxCycles: marqueeCycles,
-            playing: playing,
-            // A station's line is what is on air.
-            child: Text(
-              playerSubtitle(context, ref, mediaItem),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: muses
-                    ? Color.lerp(
-                        colorScheme.onSurfaceVariant,
-                        colorScheme.onSurface,
-                        colorScheme.brightness == Brightness.dark ? 0.7 : 0.6,
-                      )
-                    : colorScheme.onSurfaceVariant,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          maxCycles: marqueeCycles,
+          playing: playing,
+          // A station's line is what is on air.
+          child: Text(
+            playerSubtitle(context, ref, mediaItem),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: muses
+                  ? Color.lerp(
+                      colorScheme.onSurfaceVariant,
+                      colorScheme.onSurface,
+                      colorScheme.brightness == Brightness.dark ? 0.7 : 0.6,
+                    )
+                  : colorScheme.onSurfaceVariant,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
+        ),
       ],
     );
   }

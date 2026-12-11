@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:muses/constants/app_info.dart';
-import 'package:muses/services/radio/radio_directory.dart';
+import 'package:muses/features/radio/data/radio_directory.dart';
 
 const _pool = 'all.api.example.com';
 

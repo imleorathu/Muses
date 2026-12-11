@@ -538,8 +538,7 @@ class _HomeSections extends ConsumerWidget {
           ? shelf(loads, libraryMixesProvider)
           : null;
       final newReleases =
-          reads(HomeSection.newReleases) ||
-              muses && reads(HomeSection.topPicks)
+          reads(HomeSection.newReleases) || muses && reads(HomeSection.topPicks)
           ? shelf(loads, homeNewReleasesProvider) ?? const <WeeklyRelease>[]
           : const <WeeklyRelease>[];
       final recommended = reads(HomeSection.recommended)

@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:muses/providers/music_player_provider.dart';
-import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/features/radio/application/radio_provider.dart';
 import 'package:muses/services/media_kind.dart';
 import 'package:muses/services/playable_media.dart';
-import 'package:muses/services/radio/radio_database.dart';
+import 'package:muses/features/radio/data/radio_database.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 RadioStation _station(String key, {String? name, String? stream}) =>

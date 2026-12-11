@@ -4,7 +4,7 @@
 
 ### Long-form audio resolution fix
 
-The supplied `youtube-dl-master` extractor returned six byte-range fragments
+The supplied `third_party/youtube_dl` extractor returned six byte-range fragments
 for `JMI7s4OsL_c` (64 minutes). Its base `videoplayback` URL returned the
 complete audio-only M4A resource (HTTP 200, 62,812,809 bytes), but the bridge
 rejected the format because it contained multiple fragments. The bridge now
@@ -48,26 +48,26 @@ establish end-to-end success. This update records the latest verified state.
 
 ## 1. Source Files Reused
 
-### youtube-dl-master (Public Domain/Unlicense)
+### third_party/youtube_dl (Public Domain/Unlicense)
 | File | Purpose |
 |------|---------|
-| `youtube-dl-master/youtube_dl/YoutubeDL.py` | Core extractor/downloader class |
-| `youtube-dl-master/youtube_dl/extractor/youtube.py` | YouTube Innertube extractor (4,513 lines) |
-| `youtube-dl-master/youtube_dl/utils.py` | URL sanitization, duration parsing |
-| `youtube-dl-master/youtube_dl/jsinterp.py` | JavaScript signature decipherer |
-| `youtube-dl-master/youtube_dl/options.py` | Option parsing |
-| `youtube-dl-master/LICENSE` | Public domain dedication |
+| `third_party/youtube_dl/youtube_dl/YoutubeDL.py` | Core extractor/downloader class |
+| `third_party/youtube_dl/youtube_dl/extractor/youtube.py` | YouTube Innertube extractor (4,513 lines) |
+| `third_party/youtube_dl/youtube_dl/utils.py` | URL sanitization, duration parsing |
+| `third_party/youtube_dl/youtube_dl/jsinterp.py` | JavaScript signature decipherer |
+| `third_party/youtube_dl/youtube_dl/options.py` | Option parsing |
+| `third_party/youtube_dl/LICENSE` | Public domain dedication |
 
 **Android bridge (new):** `android/app/src/main/python/muses_youtube_dl.py`
 
-### caption extractor android (MIT + GPL v3.0 port)
+### third_party/caption_extractor (MIT + GPL v3.0 port)
 | File | Purpose |
 |------|---------|
-| `caption extractor android/app/src/main/java/com/podcasty/youtubeextractor/core/YouTubeCaptionExtractor.kt` | Native Kotlin InnerTube caption extractor |
-| `caption extractor android/app/src/main/java/com/podcasty/youtubeextractor/core/Models.kt` | `Subtitle`, `VideoDetails` data models |
-| `caption extractor android/app/src/main/java/com/podcasty/youtubeextractor/core/YouTubeUrlParser.kt` | YouTube URL parsing |
-| `caption extractor android/app/src/main/java/com/podcasty/youtubeextractor/core/TranscriptFormatters.kt` | SRT/VTT formatting |
-| `caption extractor android/LICENSE-UPSTREAM-MIT.txt` | MIT license |
+| `third_party/caption_extractor/app/src/main/java/com/podcasty/youtubeextractor/core/YouTubeCaptionExtractor.kt` | Native Kotlin InnerTube caption extractor |
+| `third_party/caption_extractor/app/src/main/java/com/podcasty/youtubeextractor/core/Models.kt` | `Subtitle`, `VideoDetails` data models |
+| `third_party/caption_extractor/app/src/main/java/com/podcasty/youtubeextractor/core/YouTubeUrlParser.kt` | YouTube URL parsing |
+| `third_party/caption_extractor/app/src/main/java/com/podcasty/youtubeextractor/core/TranscriptFormatters.kt` | SRT/VTT formatting |
+| `third_party/caption_extractor/LICENSE-UPSTREAM-MIT.txt` | MIT license |
 
 **Android integration (existing):** `android/app/src/main/kotlin/com/musesapp/muses/podcasty/YouTubeCaptionExtractor.kt`
 
@@ -128,20 +128,20 @@ establish end-to-end success. This update records the latest verified state.
 - `youtubePlaylistPattern` regex — matches `youtube.com/playlist?list=...`
 - Playlist detection before video detection in `detect()` function
 
-### F. `lib/services/podcasty/podcasty_bridge.dart`
+### F. `lib/features/podcasts/data/imports/podcasty_bridge.dart`
 
 **Changes:**
 - `analyzeUrl()` now returns `Map<String, dynamic>?` (raw map for playlist detection)
 - `analyzePlaylist(url)` — new method calling native `analyzePlaylist`
 
-### G. `lib/providers/podcasty_import_provider.dart`
+### G. `lib/features/podcasts/application/podcasty_import_provider.dart`
 
 **Changes:**
 - `analyzeUrl()` returns `Map<String, dynamic>?` instead of `AnalyzedPodcastSource`
 - `analyzePlaylist(url)` — new method
 - `startPlaylistImport()` — starts playlist import via native bridge with 10-stage job state
 
-### H. `lib/widgets/podcasts/add_podcast_import_sheet.dart`
+### H. `lib/features/podcasts/presentation/widgets/add_podcast_import_sheet.dart`
 
 **Changes:**
 - `_ImportStage` enum — 10 stages: idle, checkingUrl, extractingMetadata, selectingAudio, downloadingAudio, extractingCaptions, processingArtwork, savingPodcast, verifyingFiles, readyToPlay, playing

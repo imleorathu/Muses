@@ -348,9 +348,7 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen>
       return Container(
         color: colorScheme.surfaceContainerHighest,
         child: Icon(
-          plain
-              ? musesIconFor(Icons.queue_music_rounded)
-              : Icons.playlist_play,
+          plain ? musesIconFor(Icons.queue_music_rounded) : Icons.playlist_play,
           size: size ?? 80,
           color: colorScheme.onSurfaceVariant,
         ),

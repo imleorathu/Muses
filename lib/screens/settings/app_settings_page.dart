@@ -1,17 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/settings.dart';
-import 'package:muses/providers/download_queue_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/utils/nav_bar_inset.dart';
 import 'package:muses/widgets/settings_group.dart';
 import 'package:muses/widgets/app_icon.dart';
-import 'package:muses/widgets/app_loading_indicator.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
-import 'package:muses/widgets/app_snack_bar.dart';
 
 class AppSettingsPage extends ConsumerWidget {
   const AppSettingsPage({super.key});
@@ -19,10 +15,6 @@ class AppSettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
-    final hasHistory = ref.watch(
-      downloadHistoryProvider.select((state) => state.totalCount > 0),
-    );
-    final colorScheme = Theme.of(context).colorScheme;
 
     return MusesSettingsTheme(
       child: PopScope(
@@ -98,122 +90,6 @@ class AppSettingsPage extends ConsumerWidget {
       ),
     );
   }
-
-  void _showDisableHistoryDialog(
-    BuildContext context,
-    WidgetRef ref,
-    ColorScheme colorScheme,
-  ) {
-    showAppDialog<void>(
-      context: context,
-      builder: (context) => AppAlertDialog(
-        title: Text(context.l10n.dialogDisableHistoryTitle),
-        content: Text(context.l10n.dialogDisableHistoryMessage),
-        actions: [
-          AppDialogAction(
-            isDefault: true,
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.dialogCancel),
-          ),
-          AppDialogAction(
-            isDestructive: true,
-            onPressed: () {
-              ref.read(downloadHistoryProvider.notifier).clearHistory();
-              ref.read(settingsProvider.notifier).setSaveDownloadHistory(false);
-              Navigator.pop(context);
-              showAppSnackBar(
-                context,
-                content: Text(context.l10n.snackbarHistoryCleared),
-              );
-            },
-            style: TextButton.styleFrom(foregroundColor: colorScheme.error),
-            child: Text(context.l10n.dialogDisableAndClear),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showClearHistoryDialog(
-    BuildContext context,
-    WidgetRef ref,
-    ColorScheme colorScheme,
-  ) {
-    showAppDialog<void>(
-      context: context,
-      builder: (context) => AppAlertDialog(
-        title: Text(context.l10n.dialogClearHistoryTitle),
-        content: Text(context.l10n.dialogClearHistoryMessage),
-        actions: [
-          AppDialogAction(
-            isDefault: true,
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.dialogCancel),
-          ),
-          AppDialogAction(
-            isDestructive: true,
-            onPressed: () {
-              ref.read(downloadHistoryProvider.notifier).clearHistory();
-              Navigator.pop(context);
-              showAppSnackBar(
-                context,
-                content: Text(context.l10n.snackbarHistoryCleared),
-              );
-            },
-            style: TextButton.styleFrom(foregroundColor: colorScheme.error),
-            child: Text(context.l10n.dialogClear),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _cleanupOrphanedDownloads(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
-    // The dialog sits on the root navigator, while this page may live in a
-    // tab or settings detail navigator: popping through the page context
-    // closed the page and left the blocking dialog up.
-    final dialogNavigator = Navigator.of(context, rootNavigator: true);
-    showAppDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AppAlertDialog(
-        content: Row(
-          children: [
-            const AppLoadingIndicator(),
-            const SizedBox(width: 16),
-            Expanded(child: Text(context.l10n.cleanupOrphanedDownloads)),
-          ],
-        ),
-      ),
-    );
-    try {
-      final removed = await ref
-          .read(downloadHistoryProvider.notifier)
-          .cleanupOrphanedDownloads();
-      dialogNavigator.pop();
-      if (context.mounted) {
-        showAppSnackBar(
-          context,
-          content: Text(
-            removed > 0
-                ? context.l10n.cleanupOrphanedDownloadsResult(removed)
-                : context.l10n.cleanupOrphanedDownloadsNone,
-          ),
-        );
-      }
-    } catch (e) {
-      dialogNavigator.pop();
-      if (context.mounted) {
-        showAppSnackBar(
-          context,
-          content: Text(context.l10n.snackbarError(context.friendlyError(e))),
-        );
-      }
-    }
-  }
 }
 
 class _UpdateChannelSelector extends StatelessWidget {
@@ -227,6 +103,7 @@ class _UpdateChannelSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+
     // The shared row, so the title lines up with the rows around it.
     return SettingsSegmentedRow(
       icon: Icons.new_releases_outlined,
@@ -258,35 +135,6 @@ class _UpdateChannelSelector extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _VerificationBrowserModeSelector extends StatelessWidget {
-  final String currentMode;
-  final ValueChanged<String> onChanged;
-
-  const _VerificationBrowserModeSelector({
-    required this.currentMode,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final external = currentMode == 'external_first';
-    return SettingsSegmentedRow(
-      icon: Icons.open_in_browser,
-      title: context.l10n.extensionVerificationBrowserTitle,
-      description: external
-          ? context.l10n.extensionVerificationBrowserSubtitleExternal
-          : context.l10n.extensionVerificationBrowserSubtitleInApp,
-      labels: {
-        'external_first': context.l10n.extensionVerificationBrowserExternal,
-        'in_app_first': context.l10n.extensionVerificationBrowserInApp,
-      },
-      selected: external ? 'external_first' : 'in_app_first',
-      onChanged: onChanged,
-      showDivider: true,
     );
   }
 }

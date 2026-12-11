@@ -28,8 +28,7 @@ import 'package:muses/widgets/desktop/desktop_info_section.dart';
 import 'package:muses/widgets/desktop/desktop_page_controls.dart';
 import 'package:muses/widgets/desktop/desktop_sheet_controls.dart';
 import 'package:muses/widgets/settings_form.dart' show SettingsFormPushButton;
-import 'package:muses/widgets/settings_form_choice.dart'
-    show SettingsFormPopUp;
+import 'package:muses/widgets/settings_form_choice.dart' show SettingsFormPopUp;
 import 'package:muses/widgets/settings_group.dart';
 import 'package:muses/widgets/app_action_button.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';

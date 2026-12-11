@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:muses/services/radio/radio_station.dart';
-import 'package:muses/services/radio/radio_station_lists.dart';
+import 'package:muses/features/radio/data/radio_station.dart';
+import 'package:muses/features/radio/data/radio_station_lists.dart';
 
 void main() {
   test('M3U lines are named by the EXTINF line before them', () {

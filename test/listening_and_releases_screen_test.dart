@@ -17,7 +17,7 @@ import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/desktop/desktop_album_grid.dart';
 import 'package:muses/widgets/error_card.dart';
 import 'package:muses/widgets/player_artwork.dart';
-import 'package:muses/widgets/radio/radio_common.dart';
+import 'package:muses/features/radio/presentation/widgets/radio_common.dart';
 
 import 'support/fixed_settings.dart';
 

@@ -1147,7 +1147,6 @@ extension _HomeTabSearchResultsUI on _HomeTabState {
     final hasText = _urlController.text.isNotEmpty;
     // Material keeps the resting field clean; import and paste appear once
     // it is focused.
-    final showInputActions = context.isMuses || _searchFocusNode.hasFocus;
 
     final searchingLibrary = _searchingLibrary;
     final compact = _compactSearchField;

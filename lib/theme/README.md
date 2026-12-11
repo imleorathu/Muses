@@ -19,7 +19,7 @@ replacing them.
 
 | File | Role |
 | --- | --- |
-| `lib/theme/dynamic_color_wrapper.dart` | `DynamicColorWrapper`, used by `lib/app.dart`. Builds the light and dark `ThemeData` for the selected style |
+| `lib/theme/dynamic_color_wrapper.dart` | `DynamicColorWrapper`, used by `lib/app/app.dart`. Builds the light and dark `ThemeData` for the selected style |
 | `lib/theme/app_theme.dart` | `AppTheme.light` and `AppTheme.dark`: Material 3 component themes over a `ColorScheme` |
 | `lib/theme/app_tokens.dart` | `AppTokens`, a `ThemeExtension` with the shared radii, spacing, cover sizes and header metrics |
 | `lib/theme/muses_theme.dart` | `MusesTheme`: the Muses `ThemeExtension`, its `ThemeData` builder, `context.isMuses`, `MusesSettingsTheme` |

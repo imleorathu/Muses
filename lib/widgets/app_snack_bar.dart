@@ -313,9 +313,7 @@ class _MusesSnackBar extends SnackBar {
                 ? 0
                 : 8 *
                       (1 -
-                          MusesMotion.fast.curve.transform(
-                            newAnimation.value,
-                          )),
+                          MusesMotion.fast.curve.transform(newAnimation.value)),
           ),
           child: child,
         ),

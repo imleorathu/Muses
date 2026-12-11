@@ -31,8 +31,7 @@ import 'package:muses/utils/adaptive_layout.dart';
 import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/utils/file_access.dart';
 import 'package:muses/widgets/album_detail_header.dart';
-import 'package:muses/widgets/album_related_shelves.dart'
-    show openLibraryAlbum;
+import 'package:muses/widgets/album_related_shelves.dart' show openLibraryAlbum;
 import 'package:muses/widgets/animation_utils.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/app_snack_bar.dart';

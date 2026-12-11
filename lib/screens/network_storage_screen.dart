@@ -37,8 +37,7 @@ import 'package:muses/widgets/expressive_icon_button.dart';
 import 'package:muses/widgets/link/link_transfer_tile.dart';
 import 'package:muses/widgets/network_upload_actions.dart';
 import 'package:muses/widgets/settings_form.dart';
-import 'package:muses/widgets/settings_form_choice.dart'
-    show SettingsFormPopUp;
+import 'package:muses/widgets/settings_form_choice.dart' show SettingsFormPopUp;
 import 'package:muses/widgets/settings_group.dart';
 
 class NetworkStorageScreen extends ConsumerStatefulWidget {

@@ -390,11 +390,7 @@ class MetadataEditorSectionCard extends StatelessWidget {
     // (an expressive overshoot would be several fields tall); reduced motion
     // changes both at once.
     const still = AppMotionSpec(Duration.zero, Curves.linear);
-    final turn = AppMotion.spatialFast(
-      context,
-      still,
-      muses: MusesMotion.fast,
-    );
+    final turn = AppMotion.spatialFast(context, still, muses: MusesMotion.fast);
     final unfold = AppMotion.surface(context);
 
     if (desktopInfoLayout(context)) {
@@ -440,9 +436,7 @@ class MetadataEditorSectionCard extends StatelessWidget {
             duration: turn.duration,
             curve: turn.curve,
             child: Icon(
-              context.isMuses
-                  ? CupertinoIcons.chevron_down
-                  : Icons.expand_more,
+              context.isMuses ? CupertinoIcons.chevron_down : Icons.expand_more,
               size: 22,
               color: cs.onSurfaceVariant,
             ),

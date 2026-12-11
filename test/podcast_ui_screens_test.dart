@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/settings.dart';
 import 'package:muses/providers/music_player_provider.dart';
-import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/features/podcasts/application/podcast_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
-import 'package:muses/screens/podcasts/podcast_list_screens.dart';
-import 'package:muses/screens/podcasts/podcast_show_screen.dart';
+import 'package:muses/features/podcasts/presentation/screens/podcast_list_screens.dart';
+import 'package:muses/features/podcasts/presentation/screens/podcast_show_screen.dart';
 import 'package:muses/services/media_kind.dart';
 import 'package:muses/services/media_progress.dart';
 import 'package:muses/theme/app_theme.dart';
@@ -19,10 +19,10 @@ import 'package:muses/widgets/app_search_field.dart';
 import 'package:muses/widgets/audio_quality_badges.dart' show ExplicitCutMark;
 import 'package:muses/widgets/desktop/desktop_row_grid.dart';
 import 'package:muses/widgets/error_card.dart';
-import 'package:muses/widgets/podcasts/podcast_common.dart';
-import 'package:muses/widgets/podcasts/podcast_episode_row.dart'
+import 'package:muses/features/podcasts/presentation/widgets/podcast_common.dart';
+import 'package:muses/features/podcasts/presentation/widgets/podcast_episode_row.dart'
     show PodcastEpisodeGridCell;
-import 'package:muses/widgets/podcasts/podcasts_view.dart';
+import 'package:muses/features/podcasts/presentation/widgets/podcasts_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';

@@ -5,8 +5,7 @@ import 'package:muses/models/track.dart';
 import 'package:muses/services/autoplay_personalization.dart';
 import 'package:muses/services/autoplay_taste.dart';
 import 'package:muses/services/collection_suggestions.dart';
-import 'package:muses/services/suggestion_outcomes.dart'
-    show suggestionSongKey;
+import 'package:muses/services/suggestion_outcomes.dart' show suggestionSongKey;
 import 'package:muses/utils/artist_utils.dart' show splitArtistTagValues;
 
 /// How many recommended songs Home shows.

@@ -35,8 +35,7 @@ class MusesPlayerArtwork extends ConsumerStatefulWidget {
   final AppMotionSpec? crossfade;
 
   @override
-  ConsumerState<MusesPlayerArtwork> createState() =>
-      _MusesPlayerArtworkState();
+  ConsumerState<MusesPlayerArtwork> createState() => _MusesPlayerArtworkState();
 }
 
 class _MusesPlayerArtworkState extends ConsumerState<MusesPlayerArtwork> {

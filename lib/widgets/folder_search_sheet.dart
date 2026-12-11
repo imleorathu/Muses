@@ -139,11 +139,11 @@ class _FolderSearchSheetState extends ConsumerState<_FolderSearchSheet> {
       );
       if (!mounted || gen != _generation) return;
       for (final hit in dbMatches) {
-        final itemId = hit.source == 'local' ? 'local_${hit.id}' : 'dl_${hit.id}';
+        final itemId = hit.source == 'local'
+            ? 'local_${hit.id}'
+            : 'dl_${hit.id}';
         final track = scopeTracksById[itemId];
-        if (track != null &&
-            seenIds.add(itemId) &&
-            matchedTracks.length < 80) {
+        if (track != null && seenIds.add(itemId) && matchedTracks.length < 80) {
           matchedTracks.add(track);
         }
       }

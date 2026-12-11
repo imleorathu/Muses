@@ -3,26 +3,23 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:muses/providers/podcasty_import_provider.dart';
-import 'package:muses/services/podcasty/podcasty_models.dart';
-import 'package:muses/widgets/podcasts/add_podcast_import_sheet.dart';
+import 'package:muses/features/podcasts/application/podcasty_import_provider.dart';
+import 'package:muses/features/podcasts/data/imports/podcasty_models.dart';
+import 'package:muses/features/podcasts/presentation/widgets/add_podcast_import_sheet.dart';
 
 class _Importer extends PodcastyImportNotifier {
-  final requests = <String>[];
-  final answers = <String, Completer<Map<String, dynamic>?>>{};
-  // Captured requests belong to this test double, outside production state.
-  // ignore: avoid_public_notifier_properties
-  String? caption;
-  // ignore: avoid_public_notifier_properties
-  bool? captionsEnabled;
+  final _requests = <String>[];
+  final _answers = <String, Completer<Map<String, dynamic>?>>{};
+  String? _caption;
+  bool? _captionsEnabled;
 
   @override
   PodcastyLibraryState build() => const PodcastyLibraryState(isLoaded: true);
 
   @override
   Future<Map<String, dynamic>?> analyzeUrl(String url) {
-    requests.add(url);
-    return (answers[url] ??= Completer()).future;
+    _requests.add(url);
+    return (_answers[url] ??= Completer()).future;
   }
 
   @override
@@ -39,8 +36,8 @@ class _Importer extends PodcastyImportNotifier {
     String? preferredCaptionLanguage,
     required bool extractCaptions,
   }) async {
-    caption = preferredCaptionLanguage;
-    captionsEnabled = extractCaptions;
+    _caption = preferredCaptionLanguage;
+    _captionsEnabled = extractCaptions;
     return 'test-job';
   }
 }
@@ -83,11 +80,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.enterText(input, 'https://youtu.be/abcdefghijk');
       await tester.pump(const Duration(milliseconds: 400));
-      importer.answers['https://youtu.be/abcdefghijk']!.complete(
+      importer._answers['https://youtu.be/abcdefghijk']!.complete(
         _source('Current video'),
       );
       await tester.pump();
-      importer.answers['https://youtu.be/11111111111']!.complete(
+      importer._answers['https://youtu.be/11111111111']!.complete(
         _source('Stale video'),
       );
       await tester.pump();
@@ -99,12 +96,12 @@ void main() {
       expect(find.text('Play Offline'), findsNothing);
       await tester.enterText(input, 'https://youtu.be/abcdefghijk');
       await tester.pump(const Duration(milliseconds: 500));
-      expect(importer.requests.length, 2);
+      expect(importer._requests.length, 2);
       await tester.ensureVisible(find.text('Confirm caption language'));
       await tester.tap(find.text('Confirm caption language'));
       await tester.pump();
-      expect(importer.caption, 'ta');
-      expect(importer.captionsEnabled, isTrue);
+      expect(importer._caption, 'ta');
+      expect(importer._captionsEnabled, isTrue);
     },
   );
 
@@ -123,7 +120,7 @@ void main() {
       'https://youtu.be/abcdefghijk',
     );
     await tester.pump(const Duration(milliseconds: 400));
-    importer.answers.values.single.complete(
+    importer._answers.values.single.complete(
       _source('No captions', captions: false),
     );
     await tester.pump();
@@ -134,7 +131,7 @@ void main() {
     await tester.ensureVisible(find.text('Continue audio-only'));
     await tester.tap(find.text('Continue audio-only'));
     await tester.pump();
-    expect(importer.captionsEnabled, isFalse);
-    expect(importer.caption, isNull);
+    expect(importer._captionsEnabled, isFalse);
+    expect(importer._caption, isNull);
   });
 }

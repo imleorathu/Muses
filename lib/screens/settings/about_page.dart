@@ -106,17 +106,11 @@ class _AboutPageState extends State<AboutPage> {
         mode: LaunchMode.externalApplication,
       );
       if (!launched && mounted) {
-        showAppSnackBar(
-          context,
-          content: Text('Could not open $url'),
-        );
+        showAppSnackBar(context, content: Text('Could not open $url'));
       }
     } catch (_) {
       if (mounted) {
-        showAppSnackBar(
-          context,
-          content: Text('Could not open $url'),
-        );
+        showAppSnackBar(context, content: Text('Could not open $url'));
       }
     }
   }

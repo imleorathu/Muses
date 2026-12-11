@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
-import 'package:muses/screens/radio_tab.dart';
+import 'package:muses/features/radio/presentation/radio_tab.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/desktop_platform.dart';
 import 'package:muses/widgets/muses_chrome.dart';
-import 'package:muses/widgets/radio/radio_tab_toolbar.dart';
+import 'package:muses/features/radio/presentation/widgets/radio_tab_toolbar.dart';
 
 /// A stand-in page that scrolls like the real ones, led by a computer's
 /// toolbar with [buttons] and [search] where the tab gives one.

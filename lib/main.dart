@@ -9,7 +9,7 @@ import 'package:flutter/services.dart'
     show SystemChrome, SystemUiMode, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:muses/app.dart';
+import 'package:muses/app/app.dart';
 import 'package:muses/constants/app_info.dart';
 import 'package:muses/l10n/supported_locales.dart';
 import 'package:muses/models/theme_settings.dart';

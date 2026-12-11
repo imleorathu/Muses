@@ -8,8 +8,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:media_kit/media_kit.dart';
 import 'package:muses/models/equalizer_settings.dart';
 import 'package:muses/services/media_kit_audio_filters.dart';
-import 'package:muses/services/music_playback_deck.dart'
-    show UsbDsdUnavailable;
+import 'package:muses/services/music_playback_deck.dart' show UsbDsdUnavailable;
 import 'package:muses/services/playback_deck.dart';
 import 'package:muses/services/playback_equalizer.dart';
 import 'package:muses/utils/logger.dart';

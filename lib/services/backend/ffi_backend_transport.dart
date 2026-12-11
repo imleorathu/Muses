@@ -71,9 +71,7 @@ List<String> desktopBackendLibraryCandidates({
     case 'windows':
       candidates.add(context.join(executableDir, 'muses_desktop.dll'));
     case 'linux':
-      candidates.add(
-        context.join(executableDir, 'lib', 'libmuses_desktop.so'),
-      );
+      candidates.add(context.join(executableDir, 'lib', 'libmuses_desktop.so'));
   }
   return candidates;
 }

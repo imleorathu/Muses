@@ -7,13 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/settings.dart';
 import 'package:muses/providers/music_player_provider.dart';
-import 'package:muses/providers/podcast_provider.dart';
+import 'package:muses/features/podcasts/application/podcast_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
-import 'package:muses/screens/podcasts/podcast_show_screen.dart';
+import 'package:muses/features/podcasts/presentation/screens/podcast_show_screen.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/utils/desktop_platform.dart';
-import 'package:muses/widgets/podcasts/podcast_common.dart';
+import 'package:muses/features/podcasts/presentation/widgets/podcast_common.dart';
 import 'package:muses/widgets/selection_bottom_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -1,12 +1,12 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/providers/music_player_provider.dart';
-import 'package:muses/providers/podcast_provider.dart';
-import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/features/podcasts/application/podcast_provider.dart';
+import 'package:muses/features/radio/application/radio_provider.dart';
 import 'package:muses/services/audiobooks/audiobook_chapters.dart';
 import 'package:muses/services/media_kind.dart';
-import 'package:muses/services/podcasts/podcast_chapters.dart';
-import 'package:muses/services/podcasts/podcast_repository.dart'
+import 'package:muses/features/podcasts/data/feeds/podcast_chapters.dart';
+import 'package:muses/features/podcasts/data/feeds/podcast_repository.dart'
     show PodcastRepository;
 import 'package:muses/services/streaming/relay_stream_gateway.dart';
 

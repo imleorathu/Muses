@@ -11,8 +11,6 @@ import 'package:muses/widgets/tv_navigation.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/theme/cover_palette.dart';
 import 'package:muses/theme/muses_theme.dart';
-import 'package:muses/widgets/app_switch.dart';
-import 'package:muses/widgets/app_checkbox.dart';
 import 'package:muses/widgets/app_content_card.dart';
 import 'package:muses/widgets/app_choice_chip.dart';
 import 'package:muses/widgets/app_loading_indicator.dart';
@@ -42,7 +40,6 @@ import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/sliver_layout_info_builder.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
@@ -69,7 +66,7 @@ import 'package:muses/screens/muses_library_screen.dart'
     show LibraryBrowseArtwork;
 import 'package:muses/widgets/desktop/desktop_album_grid.dart';
 import 'package:muses/widgets/desktop/desktop_page_controls.dart'
-    show DesktopCheckRow, DesktopGlyphButton, DesktopTextAction;
+    show DesktopGlyphButton, DesktopTextAction;
 import 'package:muses/widgets/desktop/desktop_scroll_arrows.dart';
 import 'package:muses/widgets/desktop/hover_play_button.dart';
 import 'package:muses/widgets/explore_featured_section.dart';
@@ -80,12 +77,12 @@ import 'package:muses/providers/local_library_provider.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/playback_provider.dart';
 import 'package:muses/providers/audiobook_provider.dart';
-import 'package:muses/providers/podcast_provider.dart';
-import 'package:muses/providers/radio_provider.dart';
+import 'package:muses/features/podcasts/application/podcast_provider.dart';
+import 'package:muses/features/radio/application/radio_provider.dart';
 import 'package:muses/routes/muses_zoom_route.dart';
-import 'package:muses/screens/podcasts/podcasts_screen.dart';
-import 'package:muses/screens/radio/radio_screen.dart';
-import 'package:muses/screens/radio_tab.dart';
+import 'package:muses/features/podcasts/presentation/screens/podcasts_screen.dart';
+import 'package:muses/features/radio/presentation/screens/radio_screen.dart';
+import 'package:muses/features/radio/presentation/radio_tab.dart';
 import 'package:muses/models/unified_library_item.dart';
 import 'package:muses/models/home_layout.dart';
 import 'package:muses/models/home_shortcut.dart';
@@ -121,7 +118,6 @@ import 'package:muses/controllers/clickable_metadata.dart';
 import 'package:muses/controllers/home_search_logic.dart';
 import 'package:muses/controllers/local_playback.dart';
 import 'package:muses/controllers/track_history_snapshot.dart';
-import 'package:muses/services/csv_import_service.dart';
 import 'package:muses/services/cover_download_service.dart';
 import 'package:muses/services/downloaded_embedded_cover_resolver.dart';
 import 'package:muses/services/shell_navigation_service.dart';
@@ -184,7 +180,6 @@ part 'home_tab_desktop.dart';
 part 'home_tab_helpers.dart';
 part 'home_tab_explore.dart';
 part 'home_tab_recent.dart';
-part 'home_tab_import.dart';
 part 'home_tab_intro.dart';
 part 'home_tab_pins.dart';
 part 'home_tab_quick.dart';
@@ -248,19 +243,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
 
   bool _embeddedCoverRefreshScheduled = false;
   List<Extension>? _thumbnailSizesExtensionsCache;
-  bool _isCsvImporting = false;
   final Set<String> _activeCoverDownloads = <String>{};
-
-  void _setCsvImporting(bool value) {
-    if (_isCsvImporting == value) return;
-    if (!mounted) {
-      _isCsvImporting = value;
-      return;
-    }
-    setState(() {
-      _isCsvImporting = value;
-    });
-  }
 
   Map<String, (double, double)>? _thumbnailSizesCache;
   List<Track>? _searchBucketsSourceTracks;
@@ -720,22 +703,6 @@ class _HomeTabState extends ConsumerState<HomeTab>
     }
     if (mounted && generation == _searchGeneration) {
       ref.read(settingsProvider.notifier).setHasSearchedBefore();
-    }
-  }
-
-  Future<void> _pasteFromClipboard() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    if (!mounted) return;
-    if (data?.text?.trim().isEmpty ?? true) {
-      showAppSnackBar(context, content: Text(context.l10n.searchPasteEmpty));
-      return;
-    }
-    if (data?.text != null) {
-      _urlController.text = data!.text!;
-      final text = data.text!.trim();
-      if (looksLikeUrlOrSpotifyUri(text)) {
-        _fetchMetadata();
-      }
     }
   }
 
@@ -1390,9 +1357,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
         mainAxisSize: MainAxisSize.min,
         children: [
           AppIconButton(
-            icon: Icon(
-              context.isMuses ? CupertinoIcons.search : Icons.search,
-            ),
+            icon: Icon(context.isMuses ? CupertinoIcons.search : Icons.search),
             tooltip: context.l10n.musesSearch,
             onPressed: () => ShellNavigationService.requestSearch(),
           ),

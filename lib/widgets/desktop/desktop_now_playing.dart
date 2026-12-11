@@ -241,8 +241,7 @@ class _DesktopNowPlayingState extends ConsumerState<DesktopNowPlaying> {
               builder: (context, fullScreen, button) => PositionedDirectional(
                 top: _controlsTop(context),
                 start: desktopTitleBarInContentFor(context) && !fullScreen
-                    ? desktopWindowControlsWidthFor(context) +
-                          (muses ? 23 : 12)
+                    ? desktopWindowControlsWidthFor(context) + (muses ? 23 : 12)
                     : 20,
                 child: button!,
               ),

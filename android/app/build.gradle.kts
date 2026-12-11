@@ -12,7 +12,7 @@ plugins {
 chaquopy {
     defaultConfig { version = "3.11" }
     sourceSets.getByName("main") {
-        srcDir(rootProject.file("../youtube-dl-master"))
+        srcDir(rootProject.file("../third_party/youtube_dl"))
         srcDir(rootProject.file("src/main/python"))
     }
 }
@@ -132,7 +132,7 @@ android {
         kotlin.srcDirs(
             "src/rust/kotlin",
             rustBackendDir.resolve("target/bindings/kotlin"),
-            rootProject.file("../caption extractor android/app/src/main/java/com/podcasty/youtubeextractor/core"),
+            rootProject.file("../third_party/caption_extractor/app/src/main/java/com/podcasty/youtubeextractor/core"),
         )
         jniLibs.srcDir(dolbyDecoderDir.get().dir("jni").asFile)
         jniLibs.srcDir(rustBackendDir.resolve("target/android/jniLibs"))

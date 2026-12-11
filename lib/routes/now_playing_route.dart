@@ -237,7 +237,8 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
     if (value) {
       _activeCoverRoute = this;
       coverLanding.value = true;
-    } else if (identical(_activeCoverRoute, this) || _activeCoverRoute == null) {
+    } else if (identical(_activeCoverRoute, this) ||
+        _activeCoverRoute == null) {
       _activeCoverRoute = null;
       coverLanding.value = false;
     }
@@ -247,7 +248,8 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
     if (value) {
       _activeMovingRoute = this;
       moving.value = true;
-    } else if (identical(_activeMovingRoute, this) || _activeMovingRoute == null) {
+    } else if (identical(_activeMovingRoute, this) ||
+        _activeMovingRoute == null) {
       _activeMovingRoute = null;
       moving.value = false;
     }
@@ -1094,8 +1096,10 @@ class NowPlayingRoute extends PageRoute<void> with SteadyStartRoute<void> {
         cover.bounds.width * scale,
         cover.bounds.height * scale,
       );
-      final flightT =
-          ((progress - swapStart) / (1 - swapStart)).clamp(0.0, 1.0);
+      final flightT = ((progress - swapStart) / (1 - swapStart)).clamp(
+        0.0,
+        1.0,
+      );
       coverRect = Rect.lerp(startRect, target.artwork, flightT)!;
     } else {
       coverRect = Rect.lerp(cover.bounds, target.artwork, progress)!;

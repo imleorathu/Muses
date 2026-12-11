@@ -812,8 +812,7 @@ class MusesActionCapsule extends ConsumerWidget {
                   children: [
                     // The capsule is not round, so a button's menu has no
                     // round drop: it presses the glyph back instead.
-                    for (final child in children)
-                      MusesMenuReturn(child: child),
+                    for (final child in children) MusesMenuReturn(child: child),
                   ],
                 ),
               ),

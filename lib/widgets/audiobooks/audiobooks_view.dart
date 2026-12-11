@@ -31,8 +31,9 @@ import 'package:muses/widgets/desktop/hover_play_button.dart';
 import 'package:muses/widgets/desktop/network_desktop_list.dart';
 import 'package:muses/widgets/error_card.dart';
 import 'package:muses/widgets/expressive_button.dart';
-import 'package:muses/widgets/radio/radio_common.dart' show radioPageInset;
-import 'package:muses/widgets/radio/radio_tab_toolbar.dart';
+import 'package:muses/features/radio/presentation/widgets/radio_common.dart'
+    show radioPageInset;
+import 'package:muses/features/radio/presentation/widgets/radio_tab_toolbar.dart';
 import 'package:muses/widgets/header_toolbar_actions.dart';
 import 'package:muses/widgets/sliver_layout_info_builder.dart';
 import 'package:muses/widgets/track_card.dart';

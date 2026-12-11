@@ -11,8 +11,7 @@ import 'package:muses/widgets/app_refresh_indicator.dart';
 import 'package:muses/widgets/extension_row.dart';
 import 'package:muses/theme/app_tokens.dart';
 import 'package:muses/widgets/app_search_field.dart';
-import 'package:muses/widgets/album_detail_header.dart'
-    show HeaderCircleButton;
+import 'package:muses/widgets/album_detail_header.dart' show HeaderCircleButton;
 import 'package:muses/widgets/app_sliver_header.dart';
 import 'package:muses/widgets/profile_avatar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

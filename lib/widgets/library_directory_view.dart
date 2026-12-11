@@ -333,9 +333,9 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
   }
 
   void _openFolderSettings() {
-    Navigator.of(context).push(
-      SteadyPageRoute<void>(builder: (_) => const LibrarySettingsPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(SteadyPageRoute<void>(builder: (_) => const LibrarySettingsPage()));
   }
 
   Future<void> _rescanMusicFolders({bool forceFullScan = false}) async {
@@ -747,9 +747,7 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
             widget.folderKey != null &&
             index != null &&
             folder != null)
-          SliverToBoxAdapter(
-            child: _buildBreadcrumbs(context, index, folder),
-          ),
+          SliverToBoxAdapter(child: _buildBreadcrumbs(context, index, folder)),
         AppRefreshIndicator.sliver(),
         ...body,
         // Same reserve as the Library list, so the last rows can scroll

@@ -13,10 +13,10 @@ import 'package:muses/services/library_search.dart';
 import 'package:muses/services/media_kind.dart';
 import 'package:muses/services/media_library_browser.dart';
 import 'package:muses/services/media_progress.dart';
-import 'package:muses/services/podcasts/podcast_database.dart';
-import 'package:muses/services/podcasts/podcast_models.dart';
-import 'package:muses/services/radio/radio_database.dart';
-import 'package:muses/services/radio/radio_station.dart';
+import 'package:muses/features/podcasts/data/feeds/podcast_database.dart';
+import 'package:muses/features/podcasts/data/feeds/podcast_models.dart';
+import 'package:muses/features/radio/data/radio_database.dart';
+import 'package:muses/features/radio/data/radio_station.dart';
 
 class _Library implements LibraryDatabase {
   @override

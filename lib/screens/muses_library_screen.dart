@@ -18,8 +18,7 @@ import 'package:muses/providers/local_library_provider.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/routes/muses_zoom_route.dart';
-import 'package:muses/widgets/album_related_shelves.dart'
-    show openLibraryAlbum;
+import 'package:muses/widgets/album_related_shelves.dart' show openLibraryAlbum;
 import 'package:muses/providers/library_song_reads.dart';
 import 'package:muses/screens/library_artist_screen.dart';
 import 'package:muses/screens/library_directory_screen.dart';
@@ -97,8 +96,7 @@ class MusesLibraryScreen extends ConsumerStatefulWidget {
   final Widget? toolbarSearch;
 
   @override
-  ConsumerState<MusesLibraryScreen> createState() =>
-      _MusesLibraryScreenState();
+  ConsumerState<MusesLibraryScreen> createState() => _MusesLibraryScreenState();
 }
 
 class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
@@ -1109,7 +1107,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
             : () => setState(() => _selectedAlbum = null),
         child: CustomScrollView(
           controller: _scroll,
-          cacheExtent: 640,
+          scrollCacheExtent: const ScrollCacheExtent.pixels(640),
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             if (_phoneOverview)
@@ -1444,8 +1442,7 @@ class _MusesLibraryScreenState extends ConsumerState<MusesLibraryScreen>
                                   )
                                 : ListTile(
                                     contentPadding: EdgeInsets.symmetric(
-                                      horizontal:
-                                          musesPageMargin() + listInset,
+                                      horizontal: musesPageMargin() + listInset,
                                       vertical: 8,
                                     ),
                                     leading: leading,

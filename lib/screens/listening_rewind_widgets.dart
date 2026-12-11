@@ -41,17 +41,9 @@ class _Reveal extends StatelessWidget {
     // fades in on the effects spring over the same clock; reduced motion
     // shows it at once.
     const still = AppMotionSpec(Duration.zero, Curves.linear);
-    final rise = AppMotion.spatial(
-      context,
-      still,
-      muses: MusesMotion.standard,
-    );
+    final rise = AppMotion.spatial(context, still, muses: MusesMotion.standard);
     if (rise.duration == Duration.zero) return child;
-    final fade = AppMotion.effects(
-      context,
-      still,
-      muses: MusesMotion.effects,
-    );
+    final fade = AppMotion.effects(context, still, muses: MusesMotion.effects);
     const stagger = Duration(milliseconds: 90);
     final delay = stagger * order;
     final span = rise.duration > fade.duration ? rise.duration : fade.duration;

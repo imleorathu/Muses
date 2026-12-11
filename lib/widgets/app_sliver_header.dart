@@ -376,8 +376,7 @@ class AppSliverHeader extends StatelessWidget {
         ? contentInset ?? wideListInset(context)
         : 0.0;
     final contentMargin =
-        (context.isMuses ? musesPageMargin() : _contentMargin) +
-        contentOffset;
+        (context.isMuses ? musesPageMargin() : _contentMargin) + contentOffset;
     final trailingInset = edgeInset + contentOffset;
     final titleEnd = titleTrailing == null
         ? tokens.gapLg

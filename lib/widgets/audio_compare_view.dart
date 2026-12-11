@@ -601,11 +601,7 @@ class _CompareExplanationState extends State<_CompareExplanation> {
     // The chevron turns on the fast spatial spring and the text unfolds on
     // the default one; reduced motion changes both at once.
     const still = AppMotionSpec(Duration.zero, Curves.linear);
-    final turn = AppMotion.spatialFast(
-      context,
-      still,
-      muses: MusesMotion.fast,
-    );
+    final turn = AppMotion.spatialFast(context, still, muses: MusesMotion.fast);
     final unfold = AppMotion.spatial(
       context,
       still,

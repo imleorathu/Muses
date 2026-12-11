@@ -25,7 +25,7 @@ import 'package:muses/widgets/desktop/desktop_page_controls.dart'
 import 'package:muses/widgets/error_card.dart';
 import 'package:muses/widgets/muses_chrome.dart' show MusesSegmentedControl;
 import 'package:muses/widgets/player_artwork.dart';
-import 'package:muses/widgets/radio/radio_common.dart'
+import 'package:muses/features/radio/presentation/widgets/radio_common.dart'
     show RadioSectionHeading;
 import 'package:muses/widgets/settings_group.dart';
 
