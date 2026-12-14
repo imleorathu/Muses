@@ -16,9 +16,9 @@ void main() {
         HomeShortcut.resolve(['loved', 'link', 'shuffle', 'newReleases']),
         [
           HomeShortcut.loved,
-          HomeShortcut.link,
           HomeShortcut.shuffle,
           HomeShortcut.newReleases,
+          HomeShortcut.equalizer,
         ],
       );
     });
@@ -37,7 +37,9 @@ void main() {
         HomeShortcut.resolve([
           for (final shortcut in HomeShortcut.values.reversed) shortcut.name,
         ]),
-        HomeShortcut.values.reversed.take(HomeShortcut.slotCount),
+        HomeShortcut.values.reversed
+            .where((shortcut) => shortcut != HomeShortcut.link)
+            .take(HomeShortcut.slotCount),
       );
     });
 
@@ -85,7 +87,7 @@ void main() {
     test('round trips through resolve', () {
       for (final shortcuts in [
         <HomeShortcut>[],
-        [HomeShortcut.link, HomeShortcut.shuffle],
+        [HomeShortcut.networkStorage, HomeShortcut.shuffle],
         HomeShortcut.defaults,
       ]) {
         expect(HomeShortcut.resolve(HomeShortcut.names(shortcuts)), shortcuts);

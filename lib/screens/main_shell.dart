@@ -290,12 +290,17 @@ class _MainShellState extends ConsumerState<MainShell>
     );
     final settings = ref.read(settingsProvider);
     final tabs = _tabOrder(settings);
-    final startupTab = switch (settings.effectiveStartupTab) {
+    final requestedStartupTab = switch (settings.effectiveStartupTab) {
       StartupTab.home => ShellTab.home,
       StartupTab.search => ShellTab.search,
       StartupTab.library => ShellTab.library,
       StartupTab.radio => ShellTab.radio,
     };
+    // Search is a page above a destination on Android, not a bottom-bar tab.
+    // Saved Search startup preferences must never create PageController(-1).
+    final startupTab = tabs.contains(requestedStartupTab)
+        ? requestedStartupTab
+        : ShellTab.home;
     _currentIndex = tabs.indexOf(startupTab);
     _pageController = PageController(initialPage: _currentIndex);
     _tabJumpTransitionController = AnimationController(
@@ -323,6 +328,9 @@ class _MainShellState extends ConsumerState<MainShell>
       _initialSafRepairComplete = true;
       if (!mounted) return;
       unawaited(_restorePlayback());
+      if (requestedStartupTab == ShellTab.search) {
+        ShellNavigationService.requestSearch();
+      }
     });
   }
 

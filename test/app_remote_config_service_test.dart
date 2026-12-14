@@ -32,7 +32,9 @@ void main() {
         return http.Response('{}', 200);
       });
       final snapshot = await http.runWithClient(
-        () => AppRemoteConfigService().fetchConfigSnapshot(),
+        () => AppRemoteConfigService(
+          endpoint: 'https://config.example.invalid/app',
+        ).fetchConfigSnapshot(),
         () => client,
       );
       expect(snapshot, fail ? isNull : isNotNull);
@@ -42,11 +44,27 @@ void main() {
 
   test('injected client remains owned by its caller', () async {
     final client = _TrackedClient((_) async => http.Response('{}', 200));
-    final service = AppRemoteConfigService(client: client);
+    final service = AppRemoteConfigService(
+      client: client,
+      endpoint: 'https://config.example.invalid/app',
+    );
     expect(await service.fetchConfigSnapshot(), isNotNull);
     expect(client.closed, isFalse);
     expect(await service.fetchConfigSnapshot(), isNotNull);
     client.close();
+  });
+
+  test('standalone default does not create a remote-config client', () async {
+    var created = false;
+    final snapshot = await http.runWithClient(
+      () => AppRemoteConfigService().fetchConfigSnapshot(),
+      () {
+        created = true;
+        return _TrackedClient((_) async => http.Response('{}', 200));
+      },
+    );
+    expect(snapshot, isNull);
+    expect(created, isFalse);
   });
 
   test(

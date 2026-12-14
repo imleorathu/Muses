@@ -402,7 +402,10 @@ class _MusesAccentPicker extends StatelessWidget {
       );
     }
     return Padding(
-      padding: settingsRowPadding(context, const EdgeInsets.all(16)),
+      padding: settingsRowPadding(
+        context,
+        const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+      ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           const count = 7;
@@ -422,17 +425,24 @@ class _MusesAccentPicker extends StatelessWidget {
               ),
             );
           }
-          final roomy = width >= count * _full + (count - 1) * 8;
+          // Retain the original swatch diameters while letting transparent
+          // Android touch padding use the extra horizontal room.
+          final visualWidth = width - 16;
+          final roomy = visualWidth >= count * _full + (count - 1) * 8;
           // A phone is a little too narrow for seven full swatches: shrink
           // them to one row rather than leave the last one on its own.
           final size = roomy
               ? _full
-              : ((width - (count - 1) * 6) / count).clamp(_smallest, _full);
+              : ((visualWidth - (count - 1) * 6) / count).clamp(
+                  _smallest,
+                  _full,
+                );
           final swatches = [
             for (final accent in MusesAccent.values)
               _swatch(context, accent, labels[accent]!, size),
           ];
-          if (roomy || size * count > width) {
+          final targetSize = size < _full ? _full : size;
+          if (roomy || targetSize * count > width) {
             return Wrap(spacing: 8, runSpacing: 8, children: swatches);
           }
           return Row(
@@ -512,7 +522,8 @@ class _MusesAccentPicker extends StatelessWidget {
           minimumSize: Size.square(size),
           fixedSize: Size.square(size),
           padding: EdgeInsets.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          tapTargetSize: MaterialTapTargetSize.padded,
+          visualDensity: VisualDensity.standard,
         ),
         icon: selected == accent
             ? AppIcon(Icons.check, size: size < _smallest ? 14 : null)

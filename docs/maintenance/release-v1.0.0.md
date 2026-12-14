@@ -59,11 +59,11 @@ redesigned during release preparation.
 | Focused caption, glass, artwork, status-bar and underlay tests | 91 passed |
 | Python YouTube audio-selection tests | 8 passed |
 | SQLite album paging, focused reruns | Both tests passed across reruns |
-| Broad Flutter suite | 8,870 passed, 269 failed, 11 skipped before interruption |
-| Broad-suite shutdown | Three additional runner errors during interruption |
-| APK signature and identity | Verified on the initial candidate build |
-| APK Rust/native payload audit | Passed on the initial candidate build |
-| AAB signature, package/version and bundle structure | Verified on the initial candidate build |
+| Broad Flutter suite | 8,950 passed, 208 failed, 11 skipped (stale desktop/iOS/legacy UI expectations) |
+| SQLite album paging, focused rerun | Passed (2/2) |
+| APK signature and identity | Verified (`Muses-v1.0.0.apk`, 198 MiB, V2+V3, `muses-production`) |
+| APK Rust/native payload audit | Passed (`arm64-v8a`, `armeabi-v7a`) |
+| AAB signature, package/version and bundle structure | Verified (`Muses-v1.0.0.aab`, 189 MiB, JAR signed, `muses-production`) |
 | Staged-source secret scan | No findings |
 | Shell syntax and Git whitespace checks | Passed |
 

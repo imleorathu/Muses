@@ -443,40 +443,46 @@ class AppSliverHeader extends StatelessWidget {
       leadingWidth: !showLeading
           ? null
           : barGlass
-          ? tokens.gapLg + _barButton
+          ? tokens.gapLg + _barButton + (leading == null ? 2 : 0)
           : kToolbarHeight + edgeInset,
       leading: showLeading
           ? Padding(
               padding: EdgeInsetsDirectional.only(
-                start: barGlass ? tokens.gapLg : edgeInset,
+                start: barGlass
+                    ? tokens.gapLg - (leading == null ? 2 : 0)
+                    : edgeInset,
               ),
-              child: _onBarGlass(
-                barGlass,
-                leading ??
-                    (context.isMuses
-                        ? AppIconButton(
-                            tooltip: MaterialLocalizations.of(
-                              context,
-                            ).backButtonTooltip,
-                            icon: const AppIcon.adaptive(Icons.arrow_back),
-                            onPressed: onBack ?? () => Navigator.pop(context),
-                          )
-                        // Expressive app bars hold navigation in a tonal circle.
-                        : AppIconButton.filledTonal(
-                            tooltip: MaterialLocalizations.of(
-                              context,
-                            ).backButtonTooltip,
-                            icon: const AppIcon(Icons.arrow_back),
-                            style: ButtonStyle(
-                              backgroundColor: WidgetStatePropertyAll(
-                                colorScheme.surfaceContainerHighest,
+              child: _BackTouchTarget(
+                enabled: barGlass && leading == null,
+                onPressed: onBack ?? () => Navigator.pop(context),
+                child: _onBarGlass(
+                  barGlass,
+                  leading ??
+                      (context.isMuses
+                          ? AppIconButton(
+                              tooltip: MaterialLocalizations.of(
+                                context,
+                              ).backButtonTooltip,
+                              icon: const AppIcon.adaptive(Icons.arrow_back),
+                              onPressed: onBack ?? () => Navigator.pop(context),
+                            )
+                          // Expressive app bars hold navigation in a tonal circle.
+                          : AppIconButton.filledTonal(
+                              tooltip: MaterialLocalizations.of(
+                                context,
+                              ).backButtonTooltip,
+                              icon: const AppIcon(Icons.arrow_back),
+                              style: ButtonStyle(
+                                backgroundColor: WidgetStatePropertyAll(
+                                  colorScheme.surfaceContainerHighest,
+                                ),
+                                foregroundColor: WidgetStatePropertyAll(
+                                  colorScheme.onSurface,
+                                ),
                               ),
-                              foregroundColor: WidgetStatePropertyAll(
-                                colorScheme.onSurface,
-                              ),
-                            ),
-                            onPressed: onBack ?? () => Navigator.pop(context),
-                          )),
+                              onPressed: onBack ?? () => Navigator.pop(context),
+                            )),
+                ),
               ),
             )
           : null,
@@ -622,6 +628,36 @@ class SidebarRootPage extends InheritedWidget {
 
   @override
   bool updateShouldNotify(SidebarRootPage oldWidget) => false;
+}
+
+class _BackTouchTarget extends StatelessWidget {
+  const _BackTouchTarget({
+    required this.enabled,
+    required this.onPressed,
+    required this.child,
+  });
+
+  final bool enabled;
+  final VoidCallback onPressed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled) return child;
+    // The transparent target grows around the same centered 44pt glass disc.
+    // Its inner button keeps its original gesture feedback and animations.
+    return Semantics(
+      button: true,
+      label: MaterialLocalizations.of(context).backButtonTooltip,
+      onTap: onPressed,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onPressed,
+        child: Center(child: ExcludeSemantics(child: child)),
+      ),
+    );
+  }
 }
 
 /// Toolbar controls of a Muses phone page on one glass shape, round for a

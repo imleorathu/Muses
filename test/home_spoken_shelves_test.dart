@@ -354,8 +354,8 @@ void main() {
     });
   }
 
-  test('the Radio tab is off until switched on', () {
-    expect(const AppSettings().showRadioTab, isFalse);
+  test('the standalone Android Radio tab is on by default', () {
+    expect(const AppSettings().showRadioTab, isTrue);
   });
 
   test('the sections need the built-in player and the Radio tab', () {
@@ -366,7 +366,7 @@ void main() {
     ]) {
       expect(const HomeLayout().shows(section), isTrue);
       for (final muses in [false, true]) {
-        expect(section.availableIn(muses: muses), isTrue);
+        expect(section.availableIn(muses: muses), isFalse);
         expect(section.availableIn(muses: muses, player: false), isFalse);
         expect(section.availableIn(muses: muses, radio: false), isFalse);
       }

@@ -180,9 +180,17 @@ void main() {
           ),
         );
         await tester.tap(find.text('Start'));
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
         await tester.tap(find.text('Review changes'));
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
         expect(requests.map((request) => request['file_path']), paths);
         expect(requests.first['spotify_id'], 'provider-a:track-1');
         await tester.tap(find.text('Apply changes'));
@@ -192,7 +200,11 @@ void main() {
             await Future<void>.delayed(const Duration(milliseconds: 10));
           });
         }
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
         expect(requests.map((request) => request['file_path']), [
           ...paths,
           ...paths,
@@ -210,6 +222,9 @@ void main() {
     testWidgets(
       'downloaded album re-enrich restores selection on cancel and updates only selected files ($muses)',
       (tester) async {
+        tester.view.physicalSize = const Size(430, 932);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         SharedPreferences.setMockInitialValues({});
         final cache = Directory.systemTemp.createTempSync('album_reenrich_');
         DownloadedEmbeddedCoverResolver.setPersistentCacheDirectoryForTesting(
@@ -297,37 +312,65 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
         await tester.scrollUntilVisible(find.text('Track'), 200);
         await tester.longPress(find.text('Track'));
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
         final l10n = AppLocalizations.of(
           tester.element(find.byType(SelectionBottomBar)),
         );
 
         Future<void> openReEnrich() async {
           await tester.tap(find.text('${l10n.trackReEnrich} (1)'));
-          await tester.pumpAndSettle();
+          await tester.pumpAndSettle(
+            const Duration(milliseconds: 100),
+            EnginePhase.sendSemanticsUpdate,
+            const Duration(seconds: 3),
+          );
           expect(find.byType(SelectionBottomBar), findsNothing);
           expect(find.text('Review changes'), findsOneWidget);
         }
 
         await openReEnrich();
         navigator.currentState!.pop();
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
         expect(find.byType(SelectionBottomBar), findsOneWidget);
         expect(requests, isEmpty);
 
         await openReEnrich();
         await tester.ensureVisible(find.text('Review changes'));
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
         await tester.tap(find.text('Review changes'));
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
         expect(requests, hasLength(1));
         expect(requests.single['file_path'], path);
         expect(requests.single['duration_ms'], 180000);
         await tester.ensureVisible(find.text('Apply changes'));
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
         await tester.tap(find.text('Apply changes'));
         // The history refresh also invalidates the disk-backed cover cache.
         for (
@@ -340,7 +383,11 @@ void main() {
             await Future<void>.delayed(const Duration(milliseconds: 10));
           });
         }
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
         expect(requests, hasLength(2));
         expect(requests.last['file_path'], path);
         expect(history._updates, {'track': 'USABC2600001'});

@@ -38,11 +38,13 @@ void main() {
       parseLyrics: (raw) async => LyricsParser.parse(raw ?? ''),
     );
     addTearDown(metadata.dispose);
-    await metadata.load(
-      const MediaItem(
-        id: 'song',
-        title: 'Song',
-        extras: {'source': '/music/song'},
+    await tester.runAsync(
+      () => metadata.load(
+        const MediaItem(
+          id: 'song',
+          title: 'Song',
+          extras: {'source': '/music/song'},
+        ),
       ),
     );
     final preview = PlaybackSeekPreview();

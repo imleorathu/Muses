@@ -111,7 +111,7 @@ void main() {
         '${directory.path}/Song.m4a',
       ).writeAsString('MP4');
       for (final row in File(
-        'android/app/src/test/resources/finalization_container_cases.tsv',
+        'test/fixtures/finalization_container_cases.tsv',
       ).readAsLinesSync()) {
         if (row.startsWith('#') || row.trim().isEmpty) continue;
         final fields = row.split('\t');

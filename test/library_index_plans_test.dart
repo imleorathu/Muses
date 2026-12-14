@@ -534,17 +534,24 @@ void main() {
     },
   );
 
-  test('the dropped History indexes match the native writer', () {
-    final native = File(
-      'android/app/src/main/kotlin/com/musesapp/muses/NativeHistoryStore.kt',
-    ).readAsStringSync();
-    final list = RegExp(
-      r'unusedHistoryIndexes = listOf\(([^)]*)\)',
-    ).firstMatch(native);
-    expect(list, isNotNull);
+  test('History migration removes recreated retired indexes', () async {
+    final db = await HistoryDatabase.instance.database;
+    for (final entry in _droppedHistoryIndexes.entries) {
+      await db.execute('CREATE INDEX ${entry.key} ON ${entry.value}');
+    }
+    final before = await db.rawQuery('PRAGMA index_list(history)');
     expect(
-      RegExp(r'"(\w+)"').allMatches(list!.group(1)!).map((m) => m.group(1)),
-      HistorySchema.unusedIndexes,
+      before.map((row) => row['name']),
+      containsAll(HistorySchema.unusedIndexes),
+    );
+    await HistorySchema.upgrade(db, 15, await db.getVersion());
+    final after = await db.rawQuery('PRAGMA index_list(history)');
+    expect(
+      after
+          .map((row) => row['name'])
+          .toSet()
+          .intersection(HistorySchema.unusedIndexes.toSet()),
+      isEmpty,
     );
     expect(HistorySchema.unusedIndexes, _droppedHistoryIndexes.keys);
   });

@@ -6,10 +6,23 @@ import 'package:muses/widgets/view_queue_snackbar_action.dart';
 
 /// A phone's destinations without Radio: Search is third, or fourth after
 /// the Store.
-List<ShellTab> _order({bool showRepo = false}) =>
-    shellTabOrder(showRadio: false, showStore: showRepo, settingsTab: false);
+List<ShellTab> _order({bool showRepo = false}) => [
+  ShellTab.home,
+  ShellTab.library,
+  if (showRepo) ShellTab.repository,
+  ShellTab.search,
+];
 
 void main() {
+  test('Android destinations keep Folders while Search opens as a page', () {
+    final order = shellTabOrder(
+      showRadio: false,
+      showStore: false,
+      settingsTab: false,
+    );
+    expect(order, [ShellTab.home, ShellTab.library, ShellTab.folders]);
+    expect(order, isNot(contains(ShellTab.search)));
+  });
   for (final showRepo in [false, true]) {
     testWidgets('first search request reaches the lazy page (repo=$showRepo)', (
       tester,

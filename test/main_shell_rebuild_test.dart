@@ -141,7 +141,7 @@ void main() {
 
   for (final muses in [false, true]) {
     for (final (tab, key) in [
-      (StartupTab.search, ShellNavigationService.searchTabNavigatorKey),
+      (StartupTab.search, ShellNavigationService.homeTabNavigatorKey),
       (StartupTab.library, ShellNavigationService.libraryTabNavigatorKey),
       (StartupTab.radio, ShellNavigationService.radioTabNavigatorKey),
     ]) {
@@ -166,16 +166,24 @@ void main() {
             same(key.currentState),
           );
           expect(
-            find.byKey(ValueKey('tab-${tab.name}')).last.hitTestable(),
+            tab == StartupTab.search
+                ? find
+                      .byWidgetPredicate(
+                        (widget) =>
+                            widget is HomeTab &&
+                            widget.mode == HomeTabMode.search,
+                      )
+                      .hitTestable()
+                : find.byKey(ValueKey('tab-${tab.name}')).last.hitTestable(),
             findsOneWidget,
           );
           expect(ShellNavigationService.canNavigateBack, isFalse);
+          if (tab == StartupTab.search) {
+            expect(key.currentState!.canPop(), isTrue);
+          }
           // Muses ends Search's title line with the profile too.
           if (tab == StartupTab.search) {
-            expect(
-              find.byType(HomeProfileButton).hitTestable(),
-              muses ? findsOneWidget : findsNothing,
-            );
+            expect(find.byType(HomeProfileButton).hitTestable(), findsNothing);
           }
 
           final container = ProviderScope.containerOf(

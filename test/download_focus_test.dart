@@ -65,7 +65,10 @@ void main() {
         HomeShortcut.available(player: false),
         isNot(containsAll(HomeShortcut.playerOnly)),
       );
-      expect(HomeShortcut.available(player: true), HomeShortcut.values);
+      expect(
+        HomeShortcut.available(player: true),
+        HomeShortcut.values.where((shortcut) => shortcut != HomeShortcut.link),
+      );
     });
 
     test('the defaults give way to the next usable shortcuts', () {
@@ -86,7 +89,7 @@ void main() {
           'link',
           'shuffle',
         ], player: false).take(2),
-        [HomeShortcut.loved, HomeShortcut.link],
+        [HomeShortcut.loved, HomeShortcut.networkStorage],
       );
     });
   });

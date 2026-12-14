@@ -458,6 +458,12 @@ void main() {
       expect(copied.themeMode, ThemeMode.light);
       expect(copied.useAmoled, isTrue);
       expect(decoded.style, AppThemeStyle.muses);
+      final material = decoded.copyWith(style: AppThemeStyle.material);
+      expect(
+        ThemeSettings.fromJson(material.toJson()).style,
+        AppThemeStyle.material,
+      );
+      expect(material.copyWith(useAmoled: false).style, AppThemeStyle.material);
       expect(decoded.musesAccent, MusesAccent.blue);
       expect(copied.musesAccent, MusesAccent.blue);
       expect(decoded.useSystemFont, isTrue);
@@ -479,7 +485,7 @@ void main() {
       );
       expect(
         ThemeSettings.fromJson({'theme_style': 'invalid'}).style,
-        AppThemeStyle.material,
+        AppThemeStyle.muses,
       );
     });
   });

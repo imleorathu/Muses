@@ -87,31 +87,32 @@ void main() {
   File localKey() =>
       File('${root.path}/support/extension_data/.master_key_unsecured');
 
-  test('mode changes serialize with startup and waiting preparation', () async {
-    linux();
-    final reading = Completer<void>();
-    final ready = Completer<String>();
-    final key = base64Encode(List.filled(32, 5));
-    messenger.setMockMethodCallHandler(secure, (call) async {
-      expect(call.method, 'read');
-      if (!reading.isCompleted) reading.complete();
-      return ready.future;
-    });
-    final startup = ExtensionStorageService.prepare();
-    await reading.future;
-    final changing = ExtensionStorageService.setUnsecuredStorage(true);
-    final waiting = ExtensionStorageService.prepare();
-    ready.complete(key);
-    expect((await startup).masterKey, key);
-    await changing;
-    expect((await waiting).masterKey, key);
-    expect(await localKey().readAsString(), key);
-  });
+  test(
+    'rejected mode changes leave startup and waiting preparation intact',
+    () async {
+      final reading = Completer<void>();
+      final ready = Completer<String>();
+      final key = base64Encode(List.filled(32, 5));
+      messenger.setMockMethodCallHandler(secure, (call) async {
+        expect(call.method, 'read');
+        if (!reading.isCompleted) reading.complete();
+        return ready.future;
+      });
+      final startup = ExtensionStorageService.prepare();
+      await reading.future;
+      final changing = ExtensionStorageService.setUnsecuredStorage(true);
+      await expectLater(changing, throwsUnsupportedError);
+      final waiting = ExtensionStorageService.prepare();
+      ready.complete(key);
+      expect((await startup).masterKey, key);
+      expect((await waiting).masterKey, key);
+      expect(await localKey().exists(), isFalse);
+    },
+  );
 
   test(
-    'Linux requires explicit opt-in and reuses its owner-only local key',
+    'Android rejects manual unsecured storage without replacing its secure key',
     () async {
-      linux();
       readError = PlatformException(
         code: 'Libsecret error',
         message: 'secret_service_get_sync: The name is not activatable',
@@ -121,22 +122,28 @@ void main() {
         throwsA(isA<PlatformException>()),
       );
       expect(await localKey().exists(), isFalse);
-      await ExtensionStorageService.setUnsecuredStorage(true);
-      expect(await ExtensionStorageService.isUnsecuredStorageEnabled(), isTrue);
-      final key = await localKey().readAsString();
-      expect(base64Decode(key), hasLength(32));
-      expect((await localKey().stat()).mode & 0x1ff, 0x180);
+      await expectLater(
+        ExtensionStorageService.setUnsecuredStorage(true),
+        throwsUnsupportedError,
+      );
+      expect(
+        await ExtensionStorageService.isUnsecuredStorageEnabled(),
+        isFalse,
+      );
+      final key = base64Encode(List.filled(32, 5));
+      readError = null;
+      values[keyName] = key;
       secureCalls.clear();
       ExtensionStorageService.resetForTesting();
       expect((await ExtensionStorageService.prepare()).masterKey, key);
-      expect(secureCalls, isEmpty);
+      expect(secureCalls, isNotEmpty);
+      expect(await localKey().exists(), isFalse);
     },
   );
 
   test(
-    'switching modes preserves the original key and encrypted data',
+    'rejected mode switches preserve the original key and encrypted data',
     () async {
-      linux();
       final key = base64Encode(List.filled(32, 9));
       values[keyName] = key;
       final data = await seed('support/extension_data/example/settings.enc', [
@@ -146,11 +153,16 @@ void main() {
       ]);
       await ExtensionStorageService.prepare();
       readError = PlatformException(code: 'keyring_locked');
-      await ExtensionStorageService.setUnsecuredStorage(true);
-      expect(await localKey().readAsString(), key);
+      await expectLater(
+        ExtensionStorageService.setUnsecuredStorage(true),
+        throwsUnsupportedError,
+      );
+      expect(await localKey().exists(), isFalse);
       readError = null;
-      values.clear();
-      await ExtensionStorageService.setUnsecuredStorage(false);
+      await expectLater(
+        ExtensionStorageService.setUnsecuredStorage(false),
+        throwsUnsupportedError,
+      );
       expect(values[keyName], key);
       expect(await localKey().exists(), isFalse);
       expect((await ExtensionStorageService.prepare()).masterKey, key);
@@ -164,18 +176,11 @@ void main() {
     '.pending-auth.enc',
   ]) {
     test('unavailable keyring never replaces the key for $name', () async {
-      linux();
       final data = await seed('support/extension_data/$name', [7, 8, 9]);
       readError = PlatformException(code: 'Libsecret error');
       await expectLater(
         ExtensionStorageService.setUnsecuredStorage(true),
-        throwsA(
-          isA<ExtensionStorageModeException>().having(
-            (e) => e.reason,
-            'reason',
-            ExtensionStorageModeFailure.keyringRequired,
-          ),
-        ),
+        throwsUnsupportedError,
       );
       expect(await localKey().exists(), isFalse);
       expect(await data.readAsBytes(), [7, 8, 9]);
@@ -184,28 +189,37 @@ void main() {
   }
 
   for (final failure in ['read', 'write', 'verification', 'conflict']) {
-    test('failed secure migration keeps the local key ($failure)', () async {
-      linux();
-      await ExtensionStorageService.setUnsecuredStorage(true);
-      final key = await localKey().readAsString();
-      switch (failure) {
-        case 'read':
-          readError = PlatformException(code: 'Libsecret error');
-        case 'write':
-          writeError = PlatformException(code: 'keyring_locked');
-        case 'verification':
-          ignoreWrites = true;
-        case 'conflict':
-          values[keyName] = base64Encode(List.filled(32, 6));
-      }
-      await expectLater(
-        ExtensionStorageService.setUnsecuredStorage(false),
-        throwsA(anything),
-      );
-      expect(await localKey().readAsString(), key);
-      expect(await ExtensionStorageService.isUnsecuredStorageEnabled(), isTrue);
-      expect((await ExtensionStorageService.prepare()).masterKey, key);
-    });
+    test(
+      'rejected manual migration keeps the fallback key ($failure)',
+      () async {
+        final key = base64Encode(List.filled(32, 8));
+        await seed(
+          'support/extension_data/.master_key_unsecured',
+          utf8.encode(key),
+        );
+        switch (failure) {
+          case 'read':
+            readError = PlatformException(code: 'Libsecret error');
+          case 'write':
+            writeError = PlatformException(code: 'keyring_locked');
+          case 'verification':
+            ignoreWrites = true;
+          case 'conflict':
+            values[keyName] = base64Encode(List.filled(32, 6));
+        }
+        await expectLater(
+          ExtensionStorageService.setUnsecuredStorage(false),
+          throwsUnsupportedError,
+        );
+        expect(await localKey().readAsString(), key);
+        expect(
+          await ExtensionStorageService.isUnsecuredStorageEnabled(),
+          isTrue,
+        );
+        expect((await ExtensionStorageService.prepare()).masterKey, key);
+        expect(mutations, isEmpty);
+      },
+    );
   }
 
   test(
@@ -343,26 +357,29 @@ void main() {
     );
   }
 
-  test('Linux starts over only when asked while the keyring is away', () async {
-    linux();
-    final data = await seed('support/extension_data/example/settings.enc', [7]);
-    readError = PlatformException(code: 'Libsecret error');
-    await expectLater(
-      ExtensionStorageService.setUnsecuredStorage(true),
-      throwsA(isA<ExtensionStorageModeException>()),
-    );
-    expect(await data.readAsBytes(), [7]);
+  test(
+    'Android rejects manual start-over without moving encrypted data',
+    () async {
+      final data = await seed('support/extension_data/example/settings.enc', [
+        7,
+      ]);
+      readError = PlatformException(code: 'Libsecret error');
+      await expectLater(
+        ExtensionStorageService.setUnsecuredStorage(true),
+        throwsUnsupportedError,
+      );
+      expect(await data.readAsBytes(), [7]);
 
-    await ExtensionStorageService.setUnsecuredStorage(true, startOver: true);
-    expect(await data.exists(), isFalse);
-    expect(await File('${data.path}.lost').readAsBytes(), [7]);
-    expect(await ExtensionStorageService.hasRecoveryNotice(), isTrue);
-    expect(
-      (await ExtensionStorageService.prepare()).masterKey,
-      await localKey().readAsString(),
-    );
-    expect(mutations, isEmpty);
-  });
+      await expectLater(
+        ExtensionStorageService.setUnsecuredStorage(true, startOver: true),
+        throwsUnsupportedError,
+      );
+      expect(await data.readAsBytes(), [7]);
+      expect(await File('${data.path}.lost').exists(), isFalse);
+      expect(await ExtensionStorageService.hasRecoveryNotice(), isFalse);
+      expect(mutations, isEmpty);
+    },
+  );
 
   test(
     'Linux recovers by itself when the keyring answers without the key',

@@ -47,10 +47,11 @@ MusesAccent musesAccentFromString(String? value) =>
       orElse: () => MusesAccent.blue,
     );
 
-/// Style is locked exclusively to the Muses theme.
+/// New installations start with Muses; saved Material choices remain valid.
 AppThemeStyle defaultAppThemeStyle() => AppThemeStyle.muses;
 
-AppThemeStyle themeStyleFromString(String? value) => AppThemeStyle.muses;
+AppThemeStyle themeStyleFromString(String? value) => AppThemeStyle.values
+    .firstWhere((style) => style.name == value, orElse: defaultAppThemeStyle);
 
 /// Fallback seed when dynamic color and a custom seed are unavailable.
 const int kDefaultSeedColor = 0xFF1DB954;
@@ -111,7 +112,7 @@ class ThemeSettings {
       useDynamicColor: useDynamicColor ?? this.useDynamicColor,
       seedColorValue: seedColorValue ?? this.seedColorValue,
       useAmoled: useAmoled ?? this.useAmoled,
-      style: AppThemeStyle.muses,
+      style: style ?? this.style,
       musesAccent: musesAccent ?? this.musesAccent,
       useSystemFont: useSystemFont ?? this.useSystemFont,
       customFontId: customFontId ?? this.customFontId,
