@@ -58,6 +58,7 @@ redesigned during release preparation.
 | Flutter analysis | Passed, no issues |
 | Focused caption, glass, artwork, status-bar and underlay tests | 91 passed |
 | Python YouTube audio-selection tests | 8 passed |
+| SQLite album paging, focused reruns | Both tests passed across reruns |
 | Broad Flutter suite | 8,870 passed, 269 failed, 11 skipped before interruption |
 | Broad-suite shutdown | Three additional runner errors during interruption |
 | APK signature and identity | Verified on the initial candidate build |
@@ -71,6 +72,14 @@ Failures include stale desktop presentation expectations, Android accessibility
 target sizing, setup recovery expectations and library normalization/paging.
 These have not all been established as harmless or repaired. The focused pass
 does not substitute for the broader failures.
+
+Two paging failures were subsequently traced to fixtures expecting separate
+local/downloaded album entries. Current browsing deliberately combines matching
+album keys. The fixture now retains 1,000 distinct combined albums, verifies
+four tracks per album after mirror deduplication, and updates both copies of an
+album's display name for the refresh check. Both tests passed in focused runs;
+application queries were unchanged. The broad suite was not rerun after this
+fixture correction, and its other failures remain unresolved.
 
 The connected physical phone has a debug-signed installation. Its certificate
 differs from the new production certificate. No production APK was installed,

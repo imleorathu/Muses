@@ -31,7 +31,9 @@ void main() {
   late LibraryQueueStore store;
   setUp(() async {
     db = await SqliteProcessDatabase.open();
-    store = await createLibraryPagingFixture(db);
+    // Album browsing merges matching keys from both sources. Keep 1,000
+    // distinct albums so the retained-range pagination coverage stays intact.
+    store = await createLibraryPagingFixture(db, albumsPerSource: 1000);
   });
   tearDown(() => db.close());
 
@@ -86,6 +88,12 @@ void main() {
         'Fresh album',
         'album 0000|artist 0000',
       ]);
+      // Both copies identify the same album; keep their display metadata in
+      // sync so this checks refresh behavior rather than source-name priority.
+      await db.rawUpdate(
+        'UPDATE history_db.history SET album_name=? WHERE album_key=?',
+        ['Fresh album', 'album 0000|artist 0000'],
+      );
       reads.clear();
       returned = 0;
       (container.read(downloadHistoryProvider.notifier) as _History).revise();
@@ -134,7 +142,7 @@ void main() {
   );
 
   test(
-    '1000 albums preserve source ties, dedup, filters and order on paging',
+    '1000 combined albums preserve source ties, dedup, filters and order on paging',
     () async {
       for (final scenario in [
         (
@@ -249,9 +257,7 @@ void main() {
           );
           expect(reads.every((page) => page.browse.limit == 40), true);
           expect(
-            actual.every(
-              (entry) => entry.trackCount == (request.artists ? 4 : 2),
-            ),
+            actual.every((entry) => entry.trackCount == 4),
             true,
             reason: 'mirrors and unavailable source must not increase counts',
           );
