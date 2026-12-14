@@ -112,6 +112,17 @@ data class PodcastImportResult(
     val finalMp3Bitrate: Int? = null,
     val audioDownloadDurationMs: Long? = null,
     val captionExtractionDurationMs: Long? = null,
+    /** Language of the original recording, only when the source states it. */
+    val originalAudioLanguage: String? = null,
+    /** Key of the downloaded audio track (YouTube's id, such as "en.4", when it has one). */
+    val audioTrackId: String? = null,
+    val audioFormatId: String? = null,
+    /** original, dubbed, auto_dubbed, descriptive, secondary or unknown. */
+    val audioTrackKind: String? = null,
+    val isOriginalAudio: Boolean? = null,
+    val audioSelectionReason: String? = null,
+    val sourceAudioBitrateKbps: Int? = null,
+    val finalAudioCodec: String? = null,
 ) {
     fun toMap(): Map<String, Any?> = mapOf(
         "episodeId" to episodeId,
@@ -137,6 +148,14 @@ data class PodcastImportResult(
         "finalMp3Bitrate" to finalMp3Bitrate,
         "audioDownloadDurationMs" to audioDownloadDurationMs,
         "captionExtractionDurationMs" to captionExtractionDurationMs,
+        "originalAudioLanguage" to originalAudioLanguage,
+        "audioTrackId" to audioTrackId,
+        "audioFormatId" to audioFormatId,
+        "audioTrackKind" to audioTrackKind,
+        "isOriginalAudio" to isOriginalAudio,
+        "audioSelectionReason" to audioSelectionReason,
+        "sourceAudioBitrateKbps" to sourceAudioBitrateKbps,
+        "finalAudioCodec" to finalAudioCodec,
     )
 }
 
@@ -174,6 +193,10 @@ class PodcastDownloadEngine(
 ) {
     // Bounded concurrency: at most 2 simultaneous podcast imports
     private val concurrencySemaphore = Semaphore(2)
+    private val captionRequestLock = Any()
+    private val captionFilesLock = Any()
+    private val captionRequests = mutableMapOf<String, Long>()
+    private var captionRequestSerial = 0L
 
     /// Four connections at once: enough to fill a phone's line against
     /// YouTube's per-connection rate, few enough to leave the rest of the app
@@ -188,11 +211,21 @@ class PodcastDownloadEngine(
     private val captionsDir: File by lazy { File(rootDir, "captions").apply { mkdirs() } }
     private val tmpDir: File by lazy { File(rootDir, "tmp").apply { mkdirs() } }
 
+    /** Episodes saved before imports wrote seekable files get exact seeking too. */
+    fun repairSavedEpisodeSeeking() {
+        audioDir.listFiles { file -> file.extension.equals("mp3", true) }?.forEach { file ->
+            runCatching { disableCbrSeekTable(file) }
+                .onSuccess { if (it) android.util.Log.i("MusesPodcastImport", "seek table disabled: ${file.name}") }
+                .onFailure { android.util.Log.w("MusesPodcastImport", "seek repair failed: ${file.name}: ${it.message}") }
+        }
+    }
+
     suspend fun importYouTube(
         jobId: String,
         urlOrVideoId: String,
         preferredAudioTrackId: String?,
         preferredCaptionLanguage: String?,
+        preferredCaptionTrackId: String? = null,
         extractCaptions: Boolean,
         onProgress: (PodcastImportProgressEvent) -> Unit,
     ): PodcastImportResult = concurrencySemaphore.withPermit {
@@ -249,7 +282,7 @@ class PodcastDownloadEngine(
                         log("captions started")
                         emit(5, "Extracting captions", PodcastImportState.EXTRACTING_CAPTIONS, track = "captions")
                         runCatching {
-                            captionExtractor.extractCaptions(videoId, preferredCaptionLanguage)
+                            captionExtractor.extractCaptions(videoId, preferredCaptionLanguage, preferredCaptionTrackId)
                         }.also {
                             captionDurationMs = System.currentTimeMillis() - captionStarted
                             log("captions finished in $captionDurationMs ms")
@@ -257,7 +290,7 @@ class PodcastDownloadEngine(
                             onSuccess = { it to if (it == null) "Captions were empty. Retry captions from the episode menu." else null },
                             onFailure = {
                                 if (it is CancellationException) throw it
-                                null to "Captions could not be downloaded. Retry captions from the episode menu."
+                                null to (it.message ?: "Captions could not be downloaded. Retry captions from the episode menu.")
                             },
                         ).also { (captions, _) ->
                             emit(
@@ -278,7 +311,13 @@ class PodcastDownloadEngine(
                     val detail = error.message ?: error.javaClass.simpleName
                     throw IllegalStateException("Audio stream resolution failed: $detail")
                 }
-                log("audio stream resolved: ${stream.codec} ${stream.mimeType}")
+                // Never download a track whose identity is unknown among several.
+                if (stream.needsAudioTrackChoice) throw AudioTrackChoiceRequired(stream.availableTracks)
+                log(
+                    "audio stream resolved: track=${stream.audioTrackId} kind=${stream.audioTrackKind} " +
+                        "format=${stream.formatId} ${stream.codec} ${stream.mimeType} ${stream.bitrateKbps} kbps " +
+                        "original=${stream.originalLanguageCode} reason=${stream.selectionReason}",
+                )
                 val title = inspected?.title?.takeIf { it.isNotBlank() } ?: stream.title
                 val channel = inspected?.channelName?.takeIf { it.isNotBlank() } ?: stream.channelName
                 val description = inspected?.description?.takeIf { it.isNotBlank() } ?: stream.description
@@ -373,13 +412,17 @@ class PodcastDownloadEngine(
                             currentStream = streamResolver.resolve(
                                 forceRefresh = true,
                                 videoId = videoId,
-                                preferredAudioTrackId = preferredAudioTrackId,
+                                // The same track as the first resolution, never another.
+                                preferredAudioTrackId = stream.audioTrackId ?: preferredAudioTrackId,
                                 audioTrackHints = inspected?.audioTrackHints.orEmpty(),
                             ).getOrElse { resolveErr ->
                                 throw IllegalStateException(
                                     "Audio download failed and re-resolution also failed: " +
                                         (resolveErr.message ?: resolveErr.javaClass.simpleName),
                                 )
+                            }
+                            check(currentStream.audioTrackId == stream.audioTrackId && currentStream.url.isNotEmpty()) {
+                                "YouTube no longer offers the selected audio track."
                             }
                             log("audio URL resolved again (length known: ${currentStream.url.contains("clen=")})")
                         }
@@ -444,6 +487,14 @@ class PodcastDownloadEngine(
                     captionPath = null, captionFormat = null, captionCueCount = 0, captionWarning = null,
                     fileSizeBytes = finalAudioFile.length(), sourceAudioCodec = currentStream.codec,
                     finalMp3Bitrate = bitrate, audioDownloadDurationMs = audioReadyMs,
+                    originalAudioLanguage = stream.originalLanguageCode,
+                    audioTrackId = stream.youTubeAudioTrackId ?: stream.audioTrackId,
+                    audioFormatId = currentStream.formatId,
+                    audioTrackKind = stream.audioTrackKind.name.lowercase(),
+                    isOriginalAudio = stream.isOriginalAudio,
+                    audioSelectionReason = stream.selectionReason,
+                    sourceAudioBitrateKbps = currentStream.bitrateKbps,
+                    finalAudioCodec = "mp3",
                 )
                 // Save and start the player without waiting for captions still on the way.
                 emit(
@@ -457,17 +508,12 @@ class PodcastDownloadEngine(
                 // .lrc next to the MP3 is what the player's lyrics engine reads.
                 var captionFile: File? = null
                 if (captions != null && captions.lrcContent.isNotBlank()) {
-                    val sidecar = File(audioDir, "$safeBase.lrc")
-                    sidecar.writeText(captions.lrcContent, Charsets.UTF_8)
-                    File(captionsDir, "$safeBase.lrc").writeText(captions.lrcContent, Charsets.UTF_8)
-                    captions.timestampedJson?.let { File(captionsDir, "$safeBase.json").writeText(it, Charsets.UTF_8) }
-                    captions.rawCaptionSource?.let { File(captionsDir, "$safeBase.source").writeText(it, Charsets.UTF_8) }
-                    captionFile = sidecar
+                    captionFile = saveCaptions(finalAudioFile, captions)
                 }
                 emit(7, "Saving episode", PodcastImportState.SAVING_EPISODE)
 
                 val result = readyResult.copy(
-                    audioLanguage = stream.audioLanguageCode ?: stream.audioTrackDisplayName,
+                    audioLanguage = stream.audioLanguageCode,
                     captionLanguage = captions?.languageCode ?: preferredCaptionLanguage,
                     captionPath = captionFile?.absolutePath,
                     captionFormat = captions?.format,
@@ -577,6 +623,7 @@ class PodcastDownloadEngine(
                         status = "running",
                     ),
                 )
+                if (finalAudioFile.extension.equals("mp3", true)) runCatching { disableCbrSeekTable(finalAudioFile) }
                 val (captions, captionError) = captionDeferred.await()
 
                 // Stage 6: Process artwork
@@ -595,11 +642,7 @@ class PodcastDownloadEngine(
 
                 var captionFile: File? = null
                 if (captions != null && captions.lrcContent.isNotBlank()) {
-                    val sidecar = File(audioDir, "$safeBase.lrc")
-                    sidecar.writeText(captions.lrcContent, Charsets.UTF_8)
-                    val backup = File(captionsDir, "$safeBase.lrc")
-                    backup.writeText(captions.lrcContent, Charsets.UTF_8)
-                    captionFile = sidecar
+                    captionFile = saveCaptions(finalAudioFile, captions)
                 }
 
                 // Stage 7: Save podcast metadata to database
@@ -691,32 +734,49 @@ class PodcastDownloadEngine(
         videoId: String?,
         transcriptUrl: String?,
         preferredLanguage: String?,
-    ): Map<String, Any?> = withContext(Dispatchers.IO) {
-        val audioFile = File(localAudioPath)
-        val baseName = audioFile.nameWithoutExtension
-        val extracted = when {
-            !videoId.isNullOrBlank() -> captionExtractor.extractCaptions(videoId, preferredLanguage)
-            !transcriptUrl.isNullOrBlank() -> captionExtractor.fetchAndConvertTranscriptUrl(
-                transcriptUrl = transcriptUrl,
-                languageCode = preferredLanguage?.ifBlank { "en" } ?: "en",
-            )
-            else -> null
-        } ?: throw CaptionExtractionException("No captions were found for this episode in the requested language.")
+        preferredTrackId: String? = null,
+    ): Map<String, Any?> {
+        val request = synchronized(captionRequestLock) {
+            (++captionRequestSerial).also { captionRequests[localAudioPath] = it }
+        }
+        try {
+            return withContext(Dispatchers.IO) {
+                val audioFile = File(localAudioPath).canonicalFile
+                require(audioFile.parentFile == audioDir.canonicalFile) { "Not an imported podcast audio path" }
+                val baseName = audioFile.nameWithoutExtension
+                if (!videoId.isNullOrBlank() && !baseName.endsWith("_$videoId")) {
+                    throw CaptionExtractionException("Requested video does not match this downloaded podcast audio.")
+                }
+                val extracted = when {
+                    !videoId.isNullOrBlank() -> captionExtractor.extractCaptions(videoId, preferredLanguage, preferredTrackId)
+                    !transcriptUrl.isNullOrBlank() -> captionExtractor.fetchAndConvertTranscriptUrl(
+                        transcriptUrl = transcriptUrl,
+                        languageCode = preferredLanguage?.ifBlank { "en" } ?: "en",
+                    )
+                    else -> null
+                } ?: throw CaptionExtractionException("No captions were found for this episode in the requested language.")
 
-        val sidecar = File(audioFile.parentFile ?: audioDir, "$baseName.lrc")
-        extracted.timestampedJson?.let { File(captionsDir, "$baseName.json").writeText(it, Charsets.UTF_8) }
-        extracted.rawCaptionSource?.let { File(captionsDir, "$baseName.source").writeText(it, Charsets.UTF_8) }
-        sidecar.writeText(extracted.lrcContent, Charsets.UTF_8)
-        File(captionsDir, "$baseName.lrc").writeText(extracted.lrcContent, Charsets.UTF_8)
+                val sidecar = synchronized(captionRequestLock) {
+                    if (captionRequests[localAudioPath] != request) {
+                        throw CaptionExtractionException("A newer caption selection superseded this request.")
+                    }
+                    saveCaptions(audioFile, extracted)
+                }
 
-        mapOf(
-            "captionPath" to sidecar.absolutePath,
-            "captionLanguage" to extracted.languageCode,
-            "captionFormat" to extracted.format,
-            "cueCount" to extracted.cueCount,
-            "hasWordTimings" to extracted.hasWordTimings,
-            "isAutoGenerated" to extracted.isAutoGenerated,
-        )
+                mapOf(
+                    "captionPath" to sidecar.absolutePath,
+                    "captionLanguage" to extracted.languageCode,
+                    "captionFormat" to extracted.format,
+                    "cueCount" to extracted.cueCount,
+                    "hasWordTimings" to extracted.hasWordTimings,
+                    "isAutoGenerated" to extracted.isAutoGenerated,
+                )
+            }
+        } finally {
+            synchronized(captionRequestLock) {
+                if (captionRequests[localAudioPath] == request) captionRequests.remove(localAudioPath)
+            }
+        }
     }
 
     /** Import selected videos from a YouTube playlist as separate podcast episodes. */
@@ -800,6 +860,7 @@ class PodcastDownloadEngine(
                     val detail = error.message ?: error.javaClass.simpleName
                     throw IllegalStateException("Audio stream resolution failed: $detail")
                 }
+                if (stream.needsAudioTrackChoice) throw AudioTrackChoiceRequired(stream.availableTracks)
 
                 val title = inspected?.title?.takeIf { it.isNotBlank() } ?: itemInfo.title
                 val channel = inspected?.channelName?.takeIf { it.isNotBlank() } ?: itemInfo.channelName
@@ -878,7 +939,6 @@ class PodcastDownloadEngine(
                             status = "running",
                         ),
                     )
-                    var captionFile: File? = null
                     var captionPath: String? = null
                     var captionLanguage: String? = null
                     var captionFormat: String? = null
@@ -892,11 +952,7 @@ class PodcastDownloadEngine(
                         captionResult.fold(
                             onSuccess = { captions ->
                                 if (captions?.lrcContent?.isNotBlank() == true) {
-                                    val sidecar = File(audioDir, "$safeBase.lrc")
-                                    sidecar.writeText(captions!!.lrcContent, Charsets.UTF_8)
-                                    File(captionsDir, "$safeBase.lrc").writeText(captions!!.lrcContent, Charsets.UTF_8)
-                                    captionFile = sidecar
-                                    captionPath = sidecar.absolutePath
+                                    captionPath = saveCaptions(finalAudioFile, captions).absolutePath
                                     captionLanguage = captions.languageCode
                                     captionFormat = captions.format
                                     captionCueCount = captions.cueCount
@@ -1001,9 +1057,8 @@ class PodcastDownloadEngine(
                 if (ownedAudio.parentFile != audioDir.canonicalFile) return@runCatching
                 val base = ownedAudio.nameWithoutExtension
                 File(audioDir, "$base.lrc").takeIf { it.exists() }?.delete()
-                File(captionsDir, "$base.lrc").takeIf { it.exists() }?.delete()
-                File(captionsDir, "$base.json").takeIf { it.exists() }?.delete()
-                File(captionsDir, "$base.source").takeIf { it.exists() }?.delete()
+                // Identity and the track-specific copies share the episode's base name.
+                captionsDir.listFiles { file -> file.name.startsWith("$base.") }?.forEach { it.delete() }
                 for (suffix in listOf("source", "crop.json", "jpg", "square-v2.jpg")) {
                     File(artworkDir, "$base.$suffix").takeIf { it.isFile }?.delete()
                 }
@@ -1394,6 +1449,7 @@ class PodcastDownloadEngine(
     }
 
     private fun finishMp3(pending: File, target: File, source: File) {
+        disableCbrSeekTable(pending)
         check(pending.renameTo(target)) { "Unable to save MP3. Check available storage." }
         source.delete()
     }
@@ -1429,21 +1485,34 @@ class PodcastDownloadEngine(
         }.getOrNull()
     }
 
-    /** Reprocesses only this engine's own artwork. Originals and old cache
-     * paths remain intact; callers publish the new versioned URI in their DB.
-     */
-    fun readCaptionDocument(localAudioPath: String): Map<String, Any?>? {
+    /** The episode's validated caption JSON, or its LRC when no JSON exists. */
+    fun readCaptionDocument(localAudioPath: String): Map<String, Any?>? = synchronized(captionFilesLock) {
         val audio = File(localAudioPath).canonicalFile
         require(audio.parentFile == audioDir.canonicalFile) { "Not an imported podcast audio path" }
         val base = audio.nameWithoutExtension
         val json = File(captionsDir, "$base.json")
         val lrc = File(audioDir, "$base.lrc")
-        val document = if (json.isFile) json else lrc.takeIf { it.isFile } ?: return null
+        val document = if (json.isFile) json else lrc.takeIf { it.isFile } ?: return@synchronized null
         require(document.length() <= 8 * 1024 * 1024) { "Caption document exceeds 8 MB" }
-        return mapOf("format" to if (document == json) "json" else "lrc",
-            "text" to document.readText(Charsets.UTF_8), "path" to document.absolutePath)
+        val text = document.readText(Charsets.UTF_8)
+        if (document == json) {
+            val identity = JSONObject(text).optJSONObject("identity")
+            if (identity != null) {
+                require(base.endsWith("_${identity.optString("videoId")}")) { "Caption video does not match the audio file" }
+                val original = File(captionsDir, "$base.source")
+                require(original.isFile && original.length() <= 8 * 1024 * 1024) { "Original caption source is missing" }
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(original.readBytes()).joinToString("") { "%02x".format(it) }
+                require(digest == identity.optString("sourceSha256")) { "Caption source identity failed validation. Retry captions." }
+            }
+        }
+        mapOf("format" to if (document == json) "json" else "lrc",
+            "text" to text, "path" to document.absolutePath)
     }
 
+    /** Reprocesses only this engine's own artwork. Originals and old cache
+     * paths remain intact; callers publish the new versioned URI in their DB.
+     */
     fun prepareEpisodeArtwork(localPath: String): String? {
         val old = File(localPath).canonicalFile
         if (old.parentFile != artworkDir.canonicalFile || !old.isFile || old.length() > 10 * 1024 * 1024) return null
@@ -1504,6 +1573,37 @@ class PodcastDownloadEngine(
         if (availBytes < 50L * 1024L * 1024L) {
             throw IllegalStateException("Insufficient storage space (at least 50 MB free required).")
         }
+    }
+
+    /**
+     * Writes every caption file of one episode together, so a reader never
+     * pairs a new transcript with an old source. The timestamped JSON is the
+     * authoritative record; the returned .lrc next to the audio is what the
+     * lock screen and the caption sheet read.
+     */
+    private fun saveCaptions(audioFile: File, captions: ExtractedCaptionsResult): File = synchronized(captionFilesLock) {
+        val base = audioFile.nameWithoutExtension
+        fun write(suffix: String, text: String?) {
+            val file = File(captionsDir, "$base.$suffix")
+            // A part this transcript lacks must not survive from an earlier one.
+            if (text == null) file.delete() else file.writeText(text, Charsets.UTF_8)
+        }
+        preserveCaptionVersion(base, captions)
+        write("source", captions.rawCaptionSource)
+        write("json", captions.timestampedJson)
+        write("identity.json", captions.identityJson)
+        write("lrc", captions.lrcContent)
+        File(audioDir, "$base.lrc").apply { writeText(captions.lrcContent, Charsets.UTF_8) }
+    }
+
+    /** Immutable track-specific originals; canonical sidecars are validated aliases. */
+    private fun preserveCaptionVersion(base: String, captions: ExtractedCaptionsResult) {
+        val identity = captions.identityJson?.let(::JSONObject) ?: return
+        val key = identity.optString("cacheKey")
+        require(key.matches(Regex("[a-f0-9]{64}"))) { "Invalid caption cache identity" }
+        val prefix = "$base.$key"
+        captions.rawCaptionSource?.let { File(captionsDir, "$prefix.source").writeText(it, Charsets.UTF_8) }
+        captions.timestampedJson?.let { File(captionsDir, "$prefix.json").writeText(it, Charsets.UTF_8) }
     }
 
     private fun buildSafeBaseName(title: String, uniqueSuffix: String): String {

@@ -14,6 +14,29 @@ class PlayerUnderlay extends StatefulWidget {
   final Widget child;
 
   static final ValueNotifier<int> _overlayMotions = ValueNotifier<int>(0);
+  static final _coveredLimits = ValueNotifier<List<double? Function()>>([]);
+  static bool _clipCovered = true;
+
+  @visibleForTesting
+  static void debugSetCoveredClipping(bool enabled) {
+    _clipCovered = enabled;
+    _coveredLimits.value = [..._coveredLimits.value];
+  }
+
+  /// Skips painting below an opaque overlay's sampling margin. The callback
+  /// reports a screen-space Y coordinate; layout and visible content stay live.
+  static VoidCallback clipCoveredContent(double? Function() screenLimit) {
+    _coveredLimits.value = [..._coveredLimits.value, screenLimit];
+    var active = true;
+    return () {
+      if (!active) return;
+      active = false;
+      _coveredLimits.value = [
+        for (final limit in _coveredLimits.value)
+          if (!identical(limit, screenLimit)) limit,
+      ];
+    };
+  }
 
   /// True while any [OverlayUnderlayRoute] or registered overlay transition is
   /// animating or being dragged over the underlay.
@@ -152,13 +175,44 @@ class _PlayerUnderlayState extends State<PlayerUnderlay> {
   Widget build(BuildContext context) => Listener(
     behavior: HitTestBehavior.translucent,
     onPointerDown: _touch,
-    child: SnapshotWidget(
-      controller: _picture,
-      mode: SnapshotMode.permissive,
-      autoresize: true,
-      child: _UnderlayScope(child: widget.child),
+    child: ClipRect(
+      clipper: _CoveredUnderlayClipper(() => context.findRenderObject()),
+      child: SnapshotWidget(
+        controller: _picture,
+        mode: SnapshotMode.permissive,
+        autoresize: true,
+        child: _UnderlayScope(child: widget.child),
+      ),
     ),
   );
+}
+
+class _CoveredUnderlayClipper extends CustomClipper<Rect> {
+  _CoveredUnderlayClipper(this.renderObject)
+    : super(reclip: PlayerUnderlay._coveredLimits);
+
+  final RenderObject? Function() renderObject;
+
+  @override
+  Rect getClip(Size size) {
+    if (!PlayerUnderlay._clipCovered) return Offset.zero & size;
+    final box = renderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) {
+      return Offset.zero & size;
+    }
+    var bottom = size.height;
+    final x = box.localToGlobal(Offset.zero).dx;
+    for (final limit in PlayerUnderlay._coveredLimits.value) {
+      final screenY = limit();
+      if (screenY == null || !screenY.isFinite) continue;
+      final local = box.globalToLocal(Offset(x, screenY)).dy;
+      if (local < bottom) bottom = local;
+    }
+    return Rect.fromLTWH(0, 0, size.width, bottom.clamp(0, size.height));
+  }
+
+  @override
+  bool shouldReclip(_CoveredUnderlayClipper oldClipper) => true;
 }
 
 /// Marks what an underlay draws, and so what its picture would freeze.

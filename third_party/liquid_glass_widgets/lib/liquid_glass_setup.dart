@@ -101,6 +101,8 @@ class LiquidGlassWidgets {
   /// | `interactive_indicator.frag` | Custom refraction effect |
   /// | `liquid_glass_geometry_blended.frag` | Geometry / SDF pass |
   /// | `liquid_glass_render.frag` | Final composite pass |
+  /// | `liquid_glass_render_rest.frag` | Final composite pass of resting glass |
+  /// | `liquid_glass_render_rest_frost.frag` | The same, with a frost |
   /// | `lens_content_warp.frag` | Tab-bar lens content warp |
   /// Controls shader preloading and warm-up behaviour during [initialize].
   static Future<void> initialize({
@@ -130,6 +132,8 @@ class LiquidGlassWidgets {
         MultiShaderBuilder.precacheShaders([
           ShaderKeys.blendedGeometry,
           ShaderKeys.liquidGlassRender,
+          ShaderKeys.liquidGlassRenderRest,
+          ShaderKeys.liquidGlassRenderRestFrost,
         ]),
       );
       precacheFutures.add(LensContentWarp.preWarm());

@@ -17,6 +17,8 @@ export 'src/renderer/liquid_glass_renderer.dart'
         GlassGlow,
         debugPaintLiquidGlassGeometry;
 export 'src/renderer/glass_backdrop_group.dart' show GlassBackdropGroup;
+export 'src/renderer/glass_backdrop_strip.dart'
+    show GlassBackdropSource, GlassBackdropStrip, GlassBackdropStripScope;
 export 'src/engine/liquid_shape.dart'; // all shapes are public
 export 'types/interaction_notification.dart'; // public for Smart Silence support
 export 'types/glass_specular_sharpness.dart'; // GlassSpecularSharpness enum

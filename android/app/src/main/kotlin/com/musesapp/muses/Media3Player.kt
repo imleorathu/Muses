@@ -363,6 +363,19 @@ internal class Media3Player(
         }
     }
 
+    /** Podcast read-only snapshot on the existing playback looper. */
+    fun podcastClock(source: String): Map<String, Any?>? {
+        val current = exo.currentMediaItem?.localConfiguration?.uri ?: return null
+        val requested = android.net.Uri.parse(source)
+        val matches = current.toString() == source ||
+            ((current.scheme == "file" || current.scheme == null) &&
+                (requested.scheme == "file" || requested.scheme == null) && current.path == requested.path)
+        if (!matches || queue.current == null) return null
+        return mapOf("source" to source, "positionUs" to exo.currentPosition.coerceAtLeast(0L) * 1000L,
+            "playing" to exo.isPlaying, "buffering" to (exo.playbackState == Player.STATE_BUFFERING),
+            "speed" to exo.playbackParameters.speed.toDouble())
+    }
+
     fun handle(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "setSource" -> setSource(

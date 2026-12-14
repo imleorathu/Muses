@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/widgets/cached_cover_image.dart';
@@ -12,6 +12,7 @@ import 'package:muses/widgets/muses_cover_glow.dart';
 import 'package:muses/widgets/muses_motion_glow.dart';
 import 'package:muses/widgets/muses_player_background.dart';
 import 'package:muses/widgets/player_artwork.dart';
+import 'package:muses/utils/raster_snapshots.dart';
 
 /// A one-colour cover file, decoded into the image cache the way the glow
 /// asks for it.
@@ -61,6 +62,7 @@ void main() {
   });
 
   const painting = ValueKey('glow-painting');
+  final glowKey = GlobalKey();
 
   /// One pixel of what the glow paints on the 400 by 800 page, as RGBA with
   /// the colour already weighed by its coverage.
@@ -96,6 +98,7 @@ void main() {
             child: RepaintBoundary(
               key: painting,
               child: MusesCoverGlow(
+                key: glowKey,
                 artUri: artUri,
                 visible: visible,
                 fadeStart: fadeStart,
@@ -319,6 +322,38 @@ void main() {
 
     expect(opacity(tester), 1);
     expect(layers(tester), hasLength(1));
+  });
+
+  testWidgets('a late background cover waits for the visible surface', (
+    tester,
+  ) async {
+    final red = await _cover(tester, directory, const Color(0xffd02020));
+    final blue = await _cover(tester, directory, const Color(0xff2040d0));
+    const surface = MethodChannel('com.musesapp.muses/surface');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(surface, (_) async => false);
+    await RasterSnapshots.start();
+    try {
+      await pumpGlow(tester, artUri: red);
+      await pumpGlow(tester, artUri: blue);
+      expect(MusesCoverGlow.debugReadbackCount(glowKey), 0);
+      await messenger.handlePlatformMessage(
+        surface.name,
+        surface.codec.encodeMethodCall(const MethodCall('displayed', true)),
+        (_) {},
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+      expect(MusesCoverGlow.debugReadbackCount(glowKey), 1);
+      expect(layers(tester), hasLength(1));
+      final bottom = pixel(await pixels(tester), 50, 127);
+      expect(bottom[2], greaterThan(bottom[0]));
+    } finally {
+      messenger.setMockMethodCallHandler(surface, null);
+      RasterSnapshots.debugReset();
+    }
   });
 
   testWidgets('a song without a cover keeps the plain fade', (tester) async {

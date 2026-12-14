@@ -56,6 +56,32 @@ void main() {
     expect(sent, [true, false, true]);
   });
 
+  test('a revealing screen shows the bar over the setting until it ends',
+      () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final sent = <Object?>[];
+    messenger.setMockMethodCallHandler(bars, (call) async {
+      sent.add(call.arguments);
+      return null;
+    });
+
+    AppStatusBar.setAlwaysHidden(true);
+    expect(sent, [true]);
+    AppStatusBar.reveal();
+    expect(AppStatusBar.hidden, isFalse);
+    expect(sent, [true, false]);
+    // A screen asking to hide meanwhile does not cover the revealing one.
+    AppStatusBar.hold();
+    expect(sent, [true, false]);
+    AppStatusBar.release();
+    AppStatusBar.endReveal();
+    expect(AppStatusBar.hidden, isTrue);
+    expect(sent, [true, false, true]);
+    // Ending a reveal that never began changes nothing.
+    AppStatusBar.endReveal();
+    expect(sent, [true, false, true]);
+  });
+
   test('iOS hides the bar through the system overlays', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     final calls = <MethodCall>[];

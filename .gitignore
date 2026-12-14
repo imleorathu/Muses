@@ -83,6 +83,9 @@ DerivedData/
 !.env.example
 *.mobileprovision
 *.p12
+*.jks
+*.keystore
+*.pfx
 *.pem
 # Public ISRG roots embedded by the Rust network library.
 !/rust_backend/crates/network/src/roots.pem

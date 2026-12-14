@@ -1,3 +1,4 @@
+import 'package:muses/widgets/muses_frame_diagnostics.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -52,7 +53,9 @@ class MusesGlassPreparation extends ConsumerWidget {
       child: GlassAccessibilityScope(
         reduceMotion: MusesTheme.glassReduceMotionOf(context),
         reduceTransparency: contrastBlocked,
-        child: child,
+        child: const bool.fromEnvironment('MUSES_FRAME_DIAGNOSTICS')
+            ? MusesFrameDiagnostics(child: child)
+            : child,
       ),
     );
   }

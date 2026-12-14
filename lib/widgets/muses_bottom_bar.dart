@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
-    show GlassBackdropGroup;
+    show GlassBackdropGroup, GlassBackdropStrip;
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/runtime_profile_provider.dart';
 import 'package:muses/theme/app_motion.dart';
@@ -432,71 +432,74 @@ class _MusesBottomBarState extends ConsumerState<MusesBottomBar>
 
             // Keep the player's and tabs' blur group stable through the fold.
             // The side capsules join once they sit clear of the player.
-            return GlassBackdropGroup.hoisted(
-              // The page is the backdrop; the Scaffold paints it underneath.
-              backdrop: const SizedBox.shrink(),
-              overlay: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  BackdropGroup(
-                    backdropKey: _frostedBackdropKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      // Laid out top to bottom, but painted bottom first: the
-                      // player settles in front of the shrinking tab bar.
-                      verticalDirection: VerticalDirection.up,
-                      children: [
-                        Offstage(
-                          // Retain tab state, but drop its backdrop layers only
-                          // after the last visible frame of the fold.
-                          offstage: amount == 1,
-                          // Unclipped: the bar's glass narrows and shortens
-                          // into the leading circle as one shape.
-                          child: Align(
-                            alignment: Alignment.bottomCenter,
-                            heightFactor: 1 - amount,
-                            child: IgnorePointer(
-                              ignoring: amount > 0.5,
-                              child: ExcludeSemantics(
-                                excluding: amount > 0.5,
-                                child: amount == 0 ? fullTabs : foldingTabs,
+            return GlassBackdropStrip(
+              enabled: glassTabs,
+              child: GlassBackdropGroup.hoisted(
+                // The page is the backdrop; the Scaffold paints it underneath.
+                backdrop: const SizedBox.shrink(),
+                overlay: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    BackdropGroup(
+                      backdropKey: _frostedBackdropKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        // Laid out top to bottom, but painted bottom first: the
+                        // player settles in front of the shrinking tab bar.
+                        verticalDirection: VerticalDirection.up,
+                        children: [
+                          Offstage(
+                            // Retain tab state, but drop its backdrop layers only
+                            // after the last visible frame of the fold.
+                            offstage: amount == 1,
+                            // Unclipped: the bar's glass narrows and shortens
+                            // into the leading circle as one shape.
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              heightFactor: 1 - amount,
+                              child: IgnorePointer(
+                                ignoring: amount > 0.5,
+                                child: ExcludeSemantics(
+                                  excluding: amount > 0.5,
+                                  child: amount == 0 ? fullTabs : foldingTabs,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        if (hasPlayer || amount > 0)
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            // With no track, introducing the row at full height would
-                            // make the bar jump taller on the first animation frame.
-                            heightFactor: hasPlayer ? 1 : amount,
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                bottom: hasPlayer
-                                    ? tabGap + (8 - tabGap) * amount
-                                    : 8,
-                              ),
-                              child: Row(
-                                children: [
-                                  SizedBox(
-                                    width: 60 * amount,
-                                    height: hasPlayer ? 48 + 4 * amount : 52,
-                                  ),
-                                  Expanded(child: player),
-                                  SizedBox(
-                                    width: 60 * amount,
-                                    height: hasPlayer ? 48 + 4 * amount : 52,
-                                  ),
-                                ],
+                          if (hasPlayer || amount > 0)
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              // With no track, introducing the row at full height would
+                              // make the bar jump taller on the first animation frame.
+                              heightFactor: hasPlayer ? 1 : amount,
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  bottom: hasPlayer
+                                      ? tabGap + (8 - tabGap) * amount
+                                      : 8,
+                                ),
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 60 * amount,
+                                      height: hasPlayer ? 48 + 4 * amount : 52,
+                                    ),
+                                    Expanded(child: player),
+                                    SizedBox(
+                                      width: 60 * amount,
+                                      height: hasPlayer ? 48 + 4 * amount : 52,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  movingIcon(leading: true, surface: leadingSurface),
-                  movingIcon(leading: false, surface: searchSurface),
-                ],
+                    movingIcon(leading: true, surface: leadingSurface),
+                    movingIcon(leading: false, surface: searchSurface),
+                  ],
+                ),
               ),
             );
           },

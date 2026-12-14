@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:muses/features/podcasts/application/podcast_lock_screen_captions.dart';
 import 'package:muses/services/audio_file_open_service.dart';
@@ -245,7 +246,20 @@ void main() {
 // Opt-in release measurement. The ordinary startup path owns initialization;
 // reporting and validation happen after both measured boundaries are captured.
 class _StartupBenchmark {
-  void observeFirstFrame() {}
+  final Stopwatch _elapsed = Stopwatch()..start();
+
+  void observeFirstFrame() {
+    // Android's launch time can stop at the native splash. Report the first
+    // rasterized Flutter frame separately, without delaying startup for it.
+    unawaited(
+      WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) {
+        _elapsed.stop();
+        debugPrint(
+          'MUSES_STARTUP_METRICS ${jsonEncode({'dartToFirstRasterMs': _elapsed.elapsedMicroseconds / 1000})}',
+        );
+      }),
+    );
+  }
 }
 
 /// The player, its saved session and the media controls, from the stored

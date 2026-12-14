@@ -31,6 +31,7 @@ import 'multi_shader_builder.dart';
 import 'render_liquid_glass_geometry.dart';
 import 'rendering/liquid_glass_render_object.dart';
 import 'shaders.dart';
+import 'shadow_blur_cache.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Scale-safe repaint boundary
@@ -269,10 +270,16 @@ class _LiquidGlassLayerState extends State<LiquidGlassLayer> {
           appliedMaterializeScope: appliedScope,
           child: InheritedGeometryRenderLink(
             link: _link,
-            child: ShaderBuilder(
-              assetKey: ShaderKeys.liquidGlassRender,
-              (context, shader, child) => _TouchSpecularBridge(
-                renderShader: shader,
+            child: MultiShaderBuilder(
+              assetKeys: [
+                ShaderKeys.liquidGlassRender,
+                ShaderKeys.liquidGlassRenderRest,
+                ShaderKeys.liquidGlassRenderRestFrost,
+              ],
+              (context, shaders, child) => _TouchSpecularBridge(
+                renderShader: shaders[0],
+                restingShader: shaders[1],
+                restingFrostShader: shaders[2],
                 backdropKey: BackdropGroup.of(context)?.backdropKey,
                 settings: settings,
                 shadows: widget.shadows,
@@ -310,6 +317,8 @@ class _LiquidGlassLayerState extends State<LiquidGlassLayer> {
 class _TouchSpecularBridge extends StatefulWidget {
   const _TouchSpecularBridge({
     required this.renderShader,
+    required this.restingShader,
+    required this.restingFrostShader,
     required this.backdropKey,
     required this.settings,
     required this.shadows,
@@ -323,6 +332,8 @@ class _TouchSpecularBridge extends StatefulWidget {
   });
 
   final FragmentShader renderShader;
+  final FragmentShader restingShader;
+  final FragmentShader restingFrostShader;
   final BackdropKey? backdropKey;
   final LiquidGlassSettings settings;
   final List<BoxShadow> shadows;
@@ -385,6 +396,8 @@ class _TouchSpecularBridgeState extends State<_TouchSpecularBridge> {
     return _RawShapes(
       key: _rawShapesKey,
       renderShader: widget.renderShader,
+      restingShader: widget.restingShader,
+      restingFrostShader: widget.restingFrostShader,
       backdropKey: widget.backdropKey,
       settings: widget.settings,
       shadows: widget.shadows,
@@ -402,6 +415,8 @@ class _TouchSpecularBridgeState extends State<_TouchSpecularBridge> {
 class _RawShapes extends SingleChildRenderObjectWidget {
   const _RawShapes({
     required this.renderShader,
+    required this.restingShader,
+    required this.restingFrostShader,
     required this.backdropKey,
     required this.settings,
     required this.shadows,
@@ -416,6 +431,8 @@ class _RawShapes extends SingleChildRenderObjectWidget {
   });
 
   final FragmentShader renderShader;
+  final FragmentShader restingShader;
+  final FragmentShader restingFrostShader;
   final BackdropKey? backdropKey;
   final LiquidGlassSettings settings;
   final List<BoxShadow> shadows;
@@ -438,6 +455,8 @@ class _RawShapes extends SingleChildRenderObjectWidget {
     return RenderLiquidGlassLayer(
       devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
       renderShader: renderShader,
+      restingShader: restingShader,
+      restingFrostShader: restingFrostShader,
       backdropKey: backdropKey,
       settings: GlassFrostBudget.apply(context, settings),
       shadows: shadows,
@@ -477,6 +496,8 @@ class RenderLiquidGlassLayer extends LiquidGlassRenderObject
     with TransformTrackingRenderObjectMixin {
   RenderLiquidGlassLayer({
     required super.renderShader,
+    super.restingShader,
+    super.restingFrostShader,
     required super.devicePixelRatio,
     required super.settings,
     required this.shadows,
@@ -599,6 +620,9 @@ class RenderLiquidGlassLayer extends LiquidGlassRenderObject
       _group?.leave(this);
       _group = group;
     }
+    // A sibling may have gone offstage behind its own repaint boundary without
+    // repainting the group. Drop its retained frost before overlap decisions.
+    group?.pruneOffstageMembers();
     group?.join(this);
     return _sharesBackdrop = group != null && group.memberCount >= 2;
   }
@@ -937,6 +961,16 @@ class RenderLiquidGlassLayer extends LiquidGlassRenderObject
     _uniformsPassRect = enclosingBackdropPassRect();
     final shared = _resolveSharing();
 
+    // Impeller runs equal filters on a shared backdrop once, cropped to the
+    // area they cover together. It takes that area in screen coordinates, also
+    // where the backdrop is a smaller pass with an origin of its own, and then
+    // blurs the wrong part of it. A difference too small to show, but above
+    // the 1e-3 the engine still takes for equal, keeps the filters unequal
+    // there: the read stays shared and each surface blurs its own area.
+    final sigmaOffset = shared && _uniformsPassRect != null
+        ? _group!.indexOf(this) * 0.0025
+        : 0.0;
+
     // ── Pass 0: SDF Shadows ──────────────────────────────────────────────────
     if (shadows.isNotEmpty && geometryImage != null) {
       _paintShadows(
@@ -1033,7 +1067,7 @@ class RenderLiquidGlassLayer extends LiquidGlassRenderObject
     }
 
     if (needsBlurPass) {
-      final blurSigma = settings.effectiveBlur;
+      final blurSigma = settings.effectiveBlur + sigmaOffset;
       // Reuse cached blur filter when sigma hasn't changed.
       if (_cachedBlur == null || _cachedBlurSigma != blurSigma) {
         _cachedBlur = ImageFilter.blur(
@@ -1098,7 +1132,7 @@ class RenderLiquidGlassLayer extends LiquidGlassRenderObject
       // cache (all_filters_equal) runs the full-screen frost blur ONCE for the
       // entire group instead of busting the cache on a 0.5 pt height delta.
       final frostSigma = shared
-          ? settings.effectiveFrost
+          ? settings.effectiveFrost + sigmaOffset
           : resolvedFaceOptics.effectiveFrostSigma;
       if (_cachedFrost == null || _cachedFrostSigma != frostSigma) {
         _cachedSharedFrost = null;
@@ -1359,6 +1393,7 @@ class RenderLiquidGlassLayer extends LiquidGlassRenderObject
 
   static final Paint _bakedShadowDrawPaint = Paint()
     ..filterQuality = FilterQuality.low;
+  static final _shadowBlurCache = ShadowBlurCache();
   static final Paint _shadowLayerPaint = Paint();
   static final Paint _shadowCutoutPaint = Paint()..blendMode = BlendMode.dstOut;
 
@@ -1404,11 +1439,7 @@ class RenderLiquidGlassLayer extends LiquidGlassRenderObject
       // 1. Draw the geometry matte as a blurred, tinted shadow
       final shadowPaint = Paint()
         ..colorFilter = ColorFilter.mode(effectiveColor, BlendMode.srcIn)
-        ..imageFilter = ImageFilter.blur(
-          sigmaX: shadow.blurSigma,
-          sigmaY: shadow.blurSigma,
-          tileMode: TileMode.decal,
-        );
+        ..imageFilter = _shadowBlurCache.resolve(shadow.blurSigma);
       canvas.drawImageRect(
         geometry,
         src,

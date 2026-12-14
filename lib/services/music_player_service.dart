@@ -2062,6 +2062,21 @@ class MusicPlayerHandler extends BaseAudioHandler
     return playbackState.value.position;
   }
 
+  /// A source-checked read of the selected engine, without elapsed-time
+  /// interpolation. A restored, paused session has no engine source yet.
+  Future<Duration?> readPositionForSource(String source) async {
+    if (_disposed || mediaItem.value?.extras?['source'] != source) return null;
+    final generation = _playRequestGeneration;
+    if (!_sourceReady) return playbackState.value.updatePosition;
+    final position = await _player.getCurrentPosition();
+    if (_disposed ||
+        generation != _playRequestGeneration ||
+        mediaItem.value?.extras?['source'] != source) {
+      return null;
+    }
+    return position;
+  }
+
   /// Flushes the live engine position and every older queued session write.
   /// Called when the app leaves the foreground so a normal restart resumes at
   /// the latest audible point rather than the beginning of the track.

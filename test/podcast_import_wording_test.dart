@@ -64,7 +64,10 @@ void main() {
 
       final ready = _job(audioReady: true);
       expect(podcastImportAudioFraction(ready), 1);
-      expect(podcastImportAudioLine(ready), 'Audio ready for offline playback.');
+      expect(
+        podcastImportAudioLine(ready),
+        'Audio ready for offline playback.',
+      );
     });
 
     test('byte-counted imports report their bytes', () {
@@ -136,6 +139,21 @@ void main() {
             extras: {
               'kind': 'episode',
               'displayMetadata': {'importedPodcast': true},
+            },
+          ),
+        ),
+        isTrue,
+      );
+      // A restored session drops the display flag.
+      expect(
+        isImportedPodcastEpisode(
+          const MediaItem(
+            id: 'yt',
+            title: 'Restored episode',
+            extras: {
+              'kind': 'episode',
+              'source':
+                  '/data/user/0/com.musesapp.muses/files/muses_podcasts/audio/a.mp3',
             },
           ),
         ),

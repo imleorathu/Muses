@@ -336,6 +336,8 @@ class _PageSheetState extends State<_PageSheet> {
   static final _themes = Expando<ThemeData>();
 
   final _navigatorKey = GlobalKey<NavigatorState>();
+  final _surfaceKey = GlobalKey();
+  VoidCallback? _releaseCoveredContent;
   late final _scroll = _SheetScrollController(widget.route);
 
   @override
@@ -343,6 +345,23 @@ class _PageSheetState extends State<_PageSheet> {
     super.initState();
     widget.route._canPopInner = () =>
         _navigatorKey.currentState?.canPop() ?? false;
+    widget.route.animation!.addStatusListener(_sheetStatusChanged);
+    _sheetStatusChanged(widget.route.animation!.status);
+  }
+
+  void _sheetStatusChanged(AnimationStatus status) {
+    if (status == AnimationStatus.completed) {
+      _releaseCoveredContent ??= PlayerUnderlay.clipCoveredContent(() {
+        final box = _surfaceKey.currentContext?.findRenderObject();
+        if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+        // Keep the rounded corners and the same conservative sampling margin
+        // as the glass backdrop strip. Only fully covered pixels are culled.
+        return box.localToGlobal(const Offset(0, _radius + 64)).dy;
+      });
+    } else {
+      _releaseCoveredContent?.call();
+      _releaseCoveredContent = null;
+    }
   }
 
   void _close() {
@@ -351,6 +370,8 @@ class _PageSheetState extends State<_PageSheet> {
 
   @override
   void dispose() {
+    widget.route.animation?.removeStatusListener(_sheetStatusChanged);
+    _releaseCoveredContent?.call();
     widget.route._canPopInner = null;
     _scroll.dispose();
     super.dispose();
@@ -369,6 +390,7 @@ class _PageSheetState extends State<_PageSheet> {
     return Padding(
       padding: EdgeInsets.only(top: media.padding.top + _topGap),
       child: ClipRSuperellipse(
+        key: _surfaceKey,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(_radius),
         ),

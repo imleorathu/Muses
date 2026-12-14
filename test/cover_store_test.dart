@@ -22,10 +22,14 @@ List<int> _jpeg(int version) => [
 
 final class _CoverStats extends IOOverrides {
   final paths = <String>[];
+  bool fail = false;
 
   @override
   Future<FileStat> stat(String path) {
-    if (path.endsWith('.image')) paths.add(path);
+    if (path.endsWith('.image')) {
+      paths.add(path);
+      if (fail) return Future.error(const FileSystemException('Unavailable'));
+    }
     return super.stat(path);
   }
 }
@@ -172,6 +176,69 @@ void main() {
     expect(paths.first, isNotNull);
     expect(paths.toSet(), hasLength(1));
     expect(fetches, 1);
+  });
+
+  test('overlapping cached lookups share one stat and recheck later', () async {
+    var fetches = 0;
+    final covers = store(
+      fetch: (_, output) async {
+        fetches++;
+        await output.writeAsBytes(_jpeg(1));
+      },
+    );
+    const ref = 'network://library/shared-cover';
+    final path = (await covers.file(ref))!;
+    final stats = _CoverStats();
+    await IOOverrides.runWithIOOverrides(() async {
+      final paths = await Future.wait([
+        for (var i = 0; i < 20; i++) covers.file(ref),
+      ]);
+      expect(paths, everyElement(path));
+      expect(stats.paths, [path]);
+      expect(await covers.file(ref), path);
+      expect(stats.paths, [path, path]);
+    }, stats);
+    expect(fetches, 1);
+
+    await File(path).delete();
+    expect(await covers.file(ref), path);
+    expect(fetches, 2);
+    expect(await File(path).exists(), isTrue);
+  });
+
+  test('shared stat failures are released for a later retry', () async {
+    final covers = store(
+      fetch: (_, output) async => output.writeAsBytes(_jpeg(1)),
+    );
+    const ref = 'network://library/stat-retry';
+    final path = (await covers.file(ref))!;
+    final stats = _CoverStats()..fail = true;
+    await IOOverrides.runWithIOOverrides(() async {
+      await expectLater(
+        Future.wait([for (var i = 0; i < 20; i++) covers.file(ref)]),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(stats.paths, [path]);
+      stats.fail = false;
+      expect(await covers.file(ref), path);
+      expect(stats.paths, [path, path]);
+    }, stats);
+  });
+
+  test('an unavailable shared lookup can be retried', () async {
+    var directories = 0;
+    final covers = CoverStore(
+      directory: () async {
+        if (directories++ == 0) throw const FileSystemException('Unavailable');
+        return directory;
+      },
+      fetch: (_, output) async => output.writeAsBytes(_jpeg(1)),
+    );
+    addTearDown(covers.dispose);
+    const ref = 'network://library/retry-cover';
+    expect(await covers.file(ref), isNull);
+    expect(await covers.file(ref), isNotNull);
+    expect(directories, 2);
   });
 
   test('at most maxFetches covers are fetched at once', () async {

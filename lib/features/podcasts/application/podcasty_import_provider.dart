@@ -52,6 +52,22 @@ class PodcastyLibraryState {
   );
 }
 
+/// Resolve downloaded episodes from their library owner. Display-only tags
+/// are filtered during session restoration and cannot identify this renderer.
+final currentImportedPodcastProvider = Provider<ImportedPodcastEpisode?>((ref) {
+  final item = ref.watch(currentMediaItemProvider).value;
+  if (mediaKindOf(item) != MediaKind.episode) return null;
+  final source = item?.extras?['source'];
+  if (source is! String || source.isEmpty) return null;
+  return ref.watch(
+    podcastyImportProvider.select(
+      (state) => state.episodes
+          .where((episode) => episode.localAudioPath == source)
+          .firstOrNull,
+    ),
+  );
+});
+
 class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
   StreamSubscription<Map<dynamic, dynamic>>? _progressSub;
   final _captionWarnings = StreamController<String>.broadcast();
@@ -62,6 +78,10 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
       _completedYouTubeImports.stream;
   final Map<String, Future<void>> _persistence = {};
   final Set<String> _startedPlayback = {};
+  final Map<String, int> _captionRequests = {};
+  int _captionRequestSerial = 0;
+  final Set<String> _captionBackfills = {};
+  final Map<String, Future<ImportedPodcastEpisode>> _captionDownloads = {};
   final _db = ImportedPodcastDatabase.instance;
   final _bridge = PodcastyBridge.instance;
 
@@ -83,12 +103,64 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     try {
       final list = await _db.getAll();
       state = state.copyWith(isLoaded: true, episodes: list);
-      if (_bridge.isSupported) unawaited(_prepareExistingArtwork(list));
+      if (_bridge.isSupported) {
+        unawaited(_prepareExistingArtwork(list));
+        unawaited(_downloadMissingCaptions(list));
+      }
     } catch (e, st) {
       _log.e('Failed to load imported podcasts: $e', e, st);
       state = state.copyWith(isLoaded: true);
     }
   }
+
+  /// Episodes saved without captions, for example because the connection
+  /// dropped or the app closed, get them the next time the library loads.
+  Future<void> _downloadMissingCaptions(
+    List<ImportedPodcastEpisode> episodes,
+  ) async {
+    for (final episode in episodes) {
+      if (!ref.mounted) return;
+      if (episode.hasCaptions ||
+          !canDownloadCaptions(episode) ||
+          isPreparingCaptions(episode) ||
+          !_captionBackfills.add(episode.episodeId)) {
+        continue;
+      }
+      try {
+        await downloadOriginalCaptions(episode);
+      } catch (error) {
+        _log.w('Could not download missing podcast captions: $error');
+      }
+    }
+  }
+
+  static bool canDownloadCaptions(ImportedPodcastEpisode episode) =>
+      (episode.videoId?.isNotEmpty ?? false) ||
+      (episode.transcriptUrl?.isNotEmpty ?? false);
+
+  /// Whether an import is still running for [episode]; it saves the captions.
+  bool isPreparingCaptions(ImportedPodcastEpisode episode) =>
+      state.jobs.values.any(
+        (job) =>
+            job.isActive &&
+            (job.requestArgs['episodeId'] == episode.episodeId ||
+                job.requestArgs['url'] == episode.sourceUrl),
+      );
+
+  /// Downloads the original auto-generated captions, or the publisher's
+  /// transcript of a feed episode. Callers asking at once share one download.
+  Future<ImportedPodcastEpisode> downloadOriginalCaptions(
+    ImportedPodcastEpisode episode,
+  ) => _captionDownloads[episode.episodeId] ??=
+      extractCaptionsAgain(
+        episode,
+        preferredLanguage: (episode.videoId?.isEmpty ?? true)
+            ? episode.captionLanguage
+            : null,
+      ).whenComplete(() {
+        // A block: returning the removed future would make it wait for itself.
+        _captionDownloads.remove(episode.episodeId);
+      });
 
   Future<void> _prepareExistingArtwork(
     List<ImportedPodcastEpisode> episodes,
@@ -183,6 +255,7 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
     required AnalyzedPodcastSource source,
     String? preferredAudioTrackId,
     String? preferredCaptionLanguage,
+    String? preferredCaptionTrackId,
     required bool extractCaptions,
   }) async {
     final duplicate = await checkDuplicate(
@@ -203,8 +276,10 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
       'jobId': jobId,
       'sourceType': 'youtube',
       'url': source.normalizedUrl,
+      if (source.videoId != null) 'episodeId': 'yt_${source.videoId}',
       'preferredAudioTrackId': preferredAudioTrackId,
       'preferredCaptionLanguage': preferredCaptionLanguage,
+      'preferredCaptionTrackId': preferredCaptionTrackId,
       'extractCaptions': extractCaptions,
     };
     final jobState = PodcastImportJobState(
@@ -455,6 +530,15 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
             ?.toInt(),
         captionExtractionDurationMs:
             (payload['captionExtractionDurationMs'] as num?)?.toInt(),
+        originalAudioLanguage: payload['originalAudioLanguage']?.toString(),
+        audioTrackId: payload['audioTrackId']?.toString(),
+        audioFormatId: payload['audioFormatId']?.toString(),
+        audioTrackKind: payload['audioTrackKind']?.toString(),
+        isOriginalAudio: payload['isOriginalAudio'] as bool?,
+        audioSelectionReason: payload['audioSelectionReason']?.toString(),
+        sourceAudioBitrateKbps: (payload['sourceAudioBitrateKbps'] as num?)
+            ?.toInt(),
+        finalAudioCodec: payload['finalAudioCodec']?.toString(),
       );
       final existing = await _db.findBySourceOrId(episodeId: episode.episodeId);
       final saved = existing == null
@@ -591,13 +675,29 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
   Future<ImportedPodcastEpisode> extractCaptionsAgain(
     ImportedPodcastEpisode episode, {
     String? preferredLanguage,
+    String? preferredTrackId,
   }) async {
-    final res = await _bridge.extractCaptions(
-      localAudioPath: episode.localAudioPath,
-      videoId: episode.videoId,
-      transcriptUrl: episode.transcriptUrl,
-      preferredLanguage: preferredLanguage,
-    );
+    final request = ++_captionRequestSerial;
+    _captionRequests[episode.episodeId] = request;
+    late final Map<dynamic, dynamic> res;
+    try {
+      res = await _bridge.extractCaptions(
+        localAudioPath: episode.localAudioPath,
+        videoId: episode.videoId,
+        transcriptUrl: episode.transcriptUrl,
+        preferredLanguage: preferredLanguage,
+        preferredTrackId: preferredTrackId,
+      );
+    } catch (_) {
+      if (_captionRequests[episode.episodeId] == request) {
+        _captionRequests.remove(episode.episodeId);
+      }
+      rethrow;
+    }
+    if (_captionRequests[episode.episodeId] != request) {
+      throw StateError('A newer caption selection superseded this request.');
+    }
+    _captionRequests.remove(episode.episodeId);
     final captionPath = (res['captionPath'] ?? '').toString();
     final captionLang = (res['captionLanguage'] ?? preferredLanguage ?? 'en')
         .toString();
@@ -611,7 +711,12 @@ class PodcastyImportNotifier extends Notifier<PodcastyLibraryState> {
       captionFormat: captionFormat,
       captionCueCount: cueCount,
     );
-    final updatedEpisode = episode.copyWith(
+    final currentEpisode =
+        state.episodes
+            .where((ep) => ep.episodeId == episode.episodeId)
+            .firstOrNull ??
+        episode;
+    final updatedEpisode = currentEpisode.copyWith(
       captionPath: captionPath,
       captionLanguage: captionLang,
       captionFormat: captionFormat,

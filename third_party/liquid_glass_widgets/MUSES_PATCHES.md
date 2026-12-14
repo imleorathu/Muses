@@ -56,18 +56,73 @@ within the first scroll.
 asset key. Every package call site of `FragmentProgram.fromAsset` now goes
 through it.
 
+### Offstage backdrop group membership
+
+An `Offstage` subtree stays attached, so hiding premium glass does not call its
+render object's `detach`. The backdrop group now removes offstage members and
+their retained Pass-1 hoists before painting or resolving a sibling's sharing.
+A deferred repaint lets the same retained render object rejoin when shown.
+
+Host regression tests cover hiding, restoration and a visible sibling. On the
+Adreno 610, settled full and compact production chrome at clarity 0.6 and 1.0
+matches the baseline pixel for pixel. The matched performance run did not
+establish an FPS improvement; no shader, blur, optical or animation parameter
+was changed. See `docs/maintenance/liquid-glass-performance-2026-12-13.md` in the
+application repository for measurements and limitations.
+
+### Render shader variants for glass at rest
+
+Adreno GPUs reserve registers for the most expensive branch of a program, taken
+or not. `shaders/liquid_glass_render.frag` is now a wrapper around
+`shaders/liquid_glass_render.glsl`, which two further assets compile without the
+branches that plain glass never takes: `liquid_glass_render_rest.frag` (no
+frost) and `liquid_glass_render_rest_frost.frag`. Formulas and the 27-uniform
+layout are the same. `LiquidGlassRenderObject.restsAtFixedUniforms` picks the
+variant on each paint and has to list every uniform fixed under `LGR_RESTING`.
+Glass with a touch highlight, rim light, chromatic aberration, a lens warp or
+another lens model draws with the full shader.
+
+### Backdrop strip
+
+Impeller copies the whole current render pass for each backdrop read. Glass over
+a page is in the root pass, so a bottom bar copied the full screen each time.
+`lib/src/renderer/glass_backdrop_strip.dart` draws the bar in a pass of its own,
+as large as the bar, and starts it by drawing the page's retained layers again.
+
+- Android only: partial repaint on other platforms cannot follow a layer that is
+  drawn twice.
+- Where a backdrop filter, image filter, shader mask or platform view of the page
+  reaches into the strip, and always in debug builds, the strip starts from one
+  read of the enclosing pass instead (`canReplayBackdrop`).
+- Impeller merges equal blurs on a shared backdrop and crops them in screen
+  coordinates, which is wrong in a pass with an origin of its own. Group members
+  inside a strip therefore differ by 0.0025 in sigma, just above the engine's
+  tolerance of 0.001 (`sigmaOffset` in `liquid_glass_layer.dart`).
+
 ## Changed Files
 
 Compared against the pub.dev 1.23.0 package in the local pub cache:
 
 - `shaders/sdf.glsl`
 - `shaders/liquid_glass_geometry_blended.frag`
+- `shaders/liquid_glass_render.frag`
+- `shaders/liquid_glass_render.glsl` (new)
+- `shaders/liquid_glass_render_rest.frag` (new)
+- `shaders/liquid_glass_render_rest_frost.frag` (new)
+- `pubspec.yaml`
+- `lib/liquid_glass_setup.dart`
+- `lib/liquid_glass_widgets.dart`
+- `lib/src/engine/shaders.dart`
+- `lib/src/engine/rendering/liquid_glass_render_object.dart`
+- `lib/src/renderer/glass_backdrop_strip.dart` (new)
 - `lib/src/engine/fragment_program_loader.dart` (new)
 - `lib/src/engine/multi_shader_builder.dart`
 - `lib/src/widgets/surfaces/lens_content_warp.dart`
 - `lib/widgets/effects/progressive_blur.dart`
 - `lib/widgets/shared/glass_effect.dart`
 - `lib/widgets/shared/lightweight_liquid_glass.dart`
+- `lib/src/engine/liquid_glass_layer.dart`
+- `lib/src/renderer/glass_backdrop_group_boundary.dart`
 
 ## Upgrading
 
@@ -83,4 +138,7 @@ Compared against the pub.dev 1.23.0 package in the local pub cache:
 4. On an Adreno 6xx phone with Impeller, check that the `1.io` thread is not
    busy for seconds after launch and that the glass matches the upstream
    shader.
-5. Run `flutter pub get` and update this file.
+5. Port changes of upstream's `liquid_glass_render.frag` to
+   `liquid_glass_render.glsl`, and check new uniforms against
+   `restsAtFixedUniforms`. Compare settled glass on and off the strip.
+6. Run `flutter pub get` and update this file.

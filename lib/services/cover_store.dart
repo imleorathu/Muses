@@ -83,6 +83,10 @@ class CoverStore {
 
   /// Fetches under way and when fetches last failed, by reference key.
   final _fetches = <String, Future<String?>>{};
+  // A cover can be requested by artwork, palette and glass in the same frame.
+  // Share their disk checks too, but never retain a completed lookup: later
+  // calls must still detect deleted files and invalidated covers.
+  final _lookups = <String, Future<String?>>{};
   final _failures = <String, ({DateTime at, Duration wait})>{};
 
   /// Reference keys [invalidate]d since their cover was last checked.
@@ -167,8 +171,17 @@ class CoverStore {
   /// dated more than a day ahead) is answered at once and fetched again in
   /// the background, after the fetches callers await: [changes] reports
   /// when its bytes changed.
-  Future<String?> file(String? ref) async {
-    if (ref == null || ref.isEmpty) return null;
+  Future<String?> file(String? ref) {
+    if (ref == null || ref.isEmpty) return Future.value();
+    return _lookups.putIfAbsent(
+      ref,
+      () => _file(ref).whenComplete(() {
+        _lookups.remove(ref);
+      }),
+    );
+  }
+
+  Future<String?> _file(String ref) async {
     if (!fetches(ref)) {
       final path = _localPath(ref);
       return path != null && await File(path).exists() ? path : null;

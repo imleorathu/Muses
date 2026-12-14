@@ -13,19 +13,30 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-enum class YouTubeAudioTrackKind { ORIGINAL, DUBBED, AUTO_DUBBED, DESCRIPTIVE, UNKNOWN }
+enum class YouTubeAudioTrackKind { ORIGINAL, DUBBED, AUTO_DUBBED, DESCRIPTIVE, SECONDARY, UNKNOWN }
 
 data class YouTubeAudioTrackOption(
     val trackId: String, val languageCode: String?, val displayName: String,
     val kind: YouTubeAudioTrackKind, val isOriginal: Boolean,
     val isAutoDubbed: Boolean, val isDubbed: Boolean,
     val bestBitrateKbps: Int, val codec: String, val mimeType: String,
+    val youTubeTrackId: String? = null, val bestFormatId: String? = null,
+)
+
+/**
+ * Several audio tracks exist and none is marked as the original: the person
+ * must choose. Muses never downloads a guessed track.
+ */
+class AudioTrackChoiceRequired(val tracks: List<YouTubeAudioTrackOption>) : Exception(
+    "This video has several audio languages and YouTube does not say which one is the " +
+        "original. Choose the original audio language and try again.",
 )
 
 data class ResolvedYouTubeAudioStream(
     val videoId: String, val url: String, val mimeType: String,
     val codec: String, val bitrateKbps: Int, val durationMs: Long,
     val title: String, val channelName: String, val thumbnailUrl: String?,
+    /** The chosen track's key, which [YouTubeAudioStreamResolver.resolve] accepts back. */
     val audioTrackId: String?, val audioLanguageCode: String?,
     val audioTrackDisplayName: String?, val isOriginalAudio: Boolean,
     val isAutoDubbed: Boolean, val availableTracks: List<YouTubeAudioTrackOption>,
@@ -33,6 +44,17 @@ data class ResolvedYouTubeAudioStream(
     val userAgent: String? = null,
     val httpHeaders: Map<String, String> = emptyMap(),
     val resolvedAtEpochMs: Long = System.currentTimeMillis(),
+    /** The format of the chosen track that is downloaded. */
+    val formatId: String? = null,
+    /** YouTube's own id of the chosen track, such as "en.4", when it has one. */
+    val youTubeAudioTrackId: String? = null,
+    val audioTrackKind: YouTubeAudioTrackKind = YouTubeAudioTrackKind.UNKNOWN,
+    /** The original recording's language, only when the source states it. */
+    val originalLanguageCode: String? = null,
+    /** How the track was identified: source_marked_original, single_track, user_selected or original_unverified. */
+    val selectionReason: String? = null,
+    /** True when several tracks exist and none is marked original; [url] is then empty. */
+    val needsAudioTrackChoice: Boolean = false,
 ) {
     fun isExpired(nowMs: Long = System.currentTimeMillis()): Boolean =
         nowMs - resolvedAtEpochMs >= 25L * 60L * 1000L
@@ -83,71 +105,40 @@ class YouTubeAudioStreamResolver(private val context: Context) {
             if (forceRefresh) cache.remove(key)
             cache[key]?.takeIf { !it.isExpired() }?.let { return@withContext Result.success(it) }
             runCatching {
-                if (!Python.isStarted()) Python.start(AndroidPlatform(context.applicationContext))
-                val raw = Python.getInstance().getModule("muses_youtube_dl")
-                    .callAttr("analyze", videoId, preferredAudioTrackId).toString()
-                val json = JSONObject(raw)
-                val language = json.optString("language").takeUnless {
-                    json.isNull("language") || it.isBlank() || it == "null"
+                var stream = analyze(videoId, preferredAudioTrackId)
+                if (stream.needsAudioTrackChoice && preferredAudioTrackId == null) {
+                    // A second reading of the source, YouTube's own player
+                    // response, may mark the original where this one did not.
+                    // Only an unambiguous mark of one language is taken.
+                    val hintedOriginal = audioTrackHints
+                        .filter { it.isOriginal && !it.isDubbed && !it.isDescriptive }
+                        .mapNotNull { it.languageCode }
+                        .distinct()
+                        .singleOrNull()
+                    val match = hintedOriginal?.let { code ->
+                        stream.availableTracks.singleOrNull {
+                            it.languageCode == code && it.kind == YouTubeAudioTrackKind.UNKNOWN
+                        }
+                    }
+                    if (match != null) {
+                        stream = analyze(videoId, match.trackId).let {
+                            it.copy(
+                                isOriginalAudio = true,
+                                audioTrackKind = YouTubeAudioTrackKind.ORIGINAL,
+                                originalLanguageCode = match.languageCode,
+                                selectionReason = "player_response_marked_original",
+                            )
+                        }
+                    }
                 }
-                val hintedLanguages = audioTrackHints.mapNotNull { it.languageCode }.distinct()
-                val soleHint = audioTrackHints.firstOrNull()
-                    ?.takeIf { hintedLanguages.size == 1 }
-                val formats = json.getJSONArray("availableFormats")
-                val tracks = (0 until formats.length()).mapNotNull { index ->
-                    val format = formats.optJSONObject(index) ?: return@mapNotNull null
-                    val id = format.optString("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                    val formatLang = format.optString("language").takeUnless {
-                        format.isNull("language") || it.isBlank() || it == "null"
-                    }
-                    val hint = formatLang?.let { code ->
-                        audioTrackHints.firstOrNull { it.languageCode == code }
-                    } ?: soleHint
-                    val lang = formatLang ?: hint?.languageCode
-                    val languageName = lang?.let { code ->
-                        Locale.forLanguageTag(code).getDisplayName(Locale.getDefault())
-                            .takeIf { it.isNotBlank() && it != code }
-                            ?: code
-                    }
-                    val codec = format.optString("codec").takeUnless {
-                        format.isNull("codec") || it.isBlank() || it == "null"
-                    } ?: "unknown"
-                    YouTubeAudioTrackOption(
-                        trackId = id, languageCode = lang,
-                        displayName = languageName ?: "Language unavailable",
-                        kind = if (hint?.isAutoDubbed == true) YouTubeAudioTrackKind.AUTO_DUBBED
-                            else if (hint?.isOriginal == true) YouTubeAudioTrackKind.ORIGINAL
-                            else YouTubeAudioTrackKind.UNKNOWN,
-                        isOriginal = hint?.isOriginal == true || (lang != null && lang == language),
-                        isAutoDubbed = hint?.isAutoDubbed == true,
-                        isDubbed = hint?.isDubbed == true,
-                        bestBitrateKbps = format.optInt("abr"),
-                        codec = codec,
-                        mimeType = "audio/${format.optString("ext", "mp4")}",
-                    )
-                }.sortedByDescending { it.trackId == json.optString("formatId") }
-                ResolvedYouTubeAudioStream(
-                    videoId = videoId, url = json.getString("url"),
-                    mimeType = json.optString("mimeType", "audio/mp4"),
-                    codec = json.optString("codec", "unknown"),
-                    bitrateKbps = json.optInt("bitrateKbps"),
-                    durationMs = json.optLong("durationMs"),
-                    title = json.optString("title", "YouTube Podcast"),
-                    channelName = json.optString("channelName", "YouTube"),
-                    thumbnailUrl = json.optString("thumbnailUrl").takeIf { it.isNotBlank() },
-                    audioTrackId = json.optString("formatId"),
-                    audioLanguageCode = language, audioTrackDisplayName = language,
-                    isOriginalAudio = true, isAutoDubbed = false,
-                    availableTracks = tracks,
-                    description = json.optString("description"),
-                    uploadDate = json.optString("uploadDate").takeIf { it.isNotBlank() },
-                    userAgent = json.optString("userAgent").takeIf { it.isNotBlank() },
-                    httpHeaders = json.optJSONObject("httpHeaders")?.let { headers ->
-                        headers.keys().asSequence().mapNotNull { key ->
-                            headers.optString(key)?.let { key to it }
-                        }.toMap()
-                    } ?: emptyMap(),
-                ).also {
+                android.util.Log.i(
+                    "MusesPodcastAudio",
+                    "$videoId tracks=${stream.availableTracks.joinToString { "${it.trackId}/${it.languageCode}/${it.kind}" }} " +
+                        "selected=${stream.audioTrackId} format=${stream.formatId} kind=${stream.audioTrackKind} " +
+                        "original=${stream.originalLanguageCode} reason=${stream.selectionReason} " +
+                        "codec=${stream.codec} ${stream.bitrateKbps}kbps",
+                )
+                stream.also {
                     cache[key] = it
                     while (cache.size > 12) cache.remove(cache.keys.first())
                 }
@@ -162,6 +153,80 @@ class YouTubeAudioStreamResolver(private val context: Context) {
                 throw ResolveError("Failed to resolve YouTube audio stream: $detail", error)
             }
         }
+    }
+
+    private fun analyze(videoId: String, preferredTrack: String?): ResolvedYouTubeAudioStream {
+        if (!Python.isStarted()) Python.start(AndroidPlatform(context.applicationContext))
+        val raw = Python.getInstance().getModule("muses_youtube_dl")
+            .callAttr("analyze", videoId, preferredTrack).toString()
+        val json = JSONObject(raw)
+        fun JSONObject.text(name: String): String? =
+            optString(name).takeUnless { isNull(name) || it.isBlank() || it == "null" }
+        val formats = json.optJSONArray("audioTracks") ?: JSONArray()
+        val tracks = (0 until formats.length()).mapNotNull { index ->
+            val track = formats.optJSONObject(index) ?: return@mapNotNull null
+            val key = track.text("key") ?: return@mapNotNull null
+            val lang = track.text("languageCode")
+            val languageName = lang?.let { code ->
+                Locale.forLanguageTag(code).getDisplayName(Locale.getDefault())
+                    .takeIf { it.isNotBlank() && it != code }
+                    ?: code
+            }
+            val kind = trackKind(track.text("kind"))
+            YouTubeAudioTrackOption(
+                trackId = key, languageCode = lang,
+                displayName = languageName ?: track.text("displayName") ?: "Language unavailable",
+                kind = kind,
+                isOriginal = kind == YouTubeAudioTrackKind.ORIGINAL,
+                isAutoDubbed = kind == YouTubeAudioTrackKind.AUTO_DUBBED,
+                isDubbed = kind == YouTubeAudioTrackKind.DUBBED || kind == YouTubeAudioTrackKind.AUTO_DUBBED,
+                bestBitrateKbps = track.optInt("abr"),
+                codec = track.text("codec") ?: "unknown",
+                mimeType = "audio/${track.text("ext") ?: "mp4"}",
+                youTubeTrackId = track.text("trackId"),
+                bestFormatId = track.text("bestFormatId"),
+            )
+        }
+        val needsChoice = json.optBoolean("needsAudioTrackChoice", false)
+        return ResolvedYouTubeAudioStream(
+            videoId = videoId, url = json.text("url").orEmpty(),
+            mimeType = json.optString("mimeType", "audio/mp4"),
+            codec = json.optString("codec", "unknown"),
+            bitrateKbps = json.optInt("bitrateKbps"),
+            durationMs = json.optLong("durationMs"),
+            title = json.optString("title", "YouTube Podcast"),
+            channelName = json.optString("channelName", "YouTube"),
+            thumbnailUrl = json.text("thumbnailUrl"),
+            audioTrackId = json.text("audioTrackKey"),
+            audioLanguageCode = json.text("language"),
+            audioTrackDisplayName = json.text("audioTrackDisplayName"),
+            isOriginalAudio = !needsChoice && json.optBoolean("isOriginalAudio", false),
+            isAutoDubbed = json.text("audioTrackKind") == "auto_dubbed",
+            availableTracks = tracks,
+            description = json.optString("description"),
+            uploadDate = json.text("uploadDate"),
+            userAgent = json.text("userAgent"),
+            httpHeaders = json.optJSONObject("httpHeaders")?.let { headers ->
+                headers.keys().asSequence().mapNotNull { key ->
+                    headers.optString(key)?.let { key to it }
+                }.toMap()
+            } ?: emptyMap(),
+            formatId = json.text("formatId"),
+            youTubeAudioTrackId = json.text("audioTrackId"),
+            audioTrackKind = trackKind(json.text("audioTrackKind")),
+            originalLanguageCode = json.text("originalLanguage"),
+            selectionReason = json.text("selectionReason"),
+            needsAudioTrackChoice = needsChoice,
+        )
+    }
+
+    private fun trackKind(value: String?): YouTubeAudioTrackKind = when (value) {
+        "original" -> YouTubeAudioTrackKind.ORIGINAL
+        "dubbed" -> YouTubeAudioTrackKind.DUBBED
+        "auto_dubbed" -> YouTubeAudioTrackKind.AUTO_DUBBED
+        "descriptive" -> YouTubeAudioTrackKind.DESCRIPTIVE
+        "secondary" -> YouTubeAudioTrackKind.SECONDARY
+        else -> YouTubeAudioTrackKind.UNKNOWN
     }
 
     /** Analyze a YouTube playlist URL and return playlist metadata with items. */

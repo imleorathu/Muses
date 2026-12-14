@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../engine/render_liquid_glass_geometry.dart';
+import 'glass_backdrop_strip.dart';
 
 /// Marks where a [GlassBackdropGroup] starts in the render tree, and counts
 /// the glass layers that share its backdrop read.
@@ -95,8 +96,48 @@ class RenderGlassBackdropGroupBoundary extends RenderProxyBox {
   bool get allMembersWithoutPass1 =>
       _members.length >= 2 && _membersWithPass1.isEmpty;
 
+  /// The place of [member] among the group's members, unique to it.
+  int indexOf(RenderObject member) {
+    var index = 0;
+    for (final other in _members) {
+      if (identical(other, member)) return index;
+      index++;
+    }
+    return index;
+  }
+
   /// Whether [member] currently shares the group's backdrop read.
   bool contains(RenderObject member) => _members.contains(member);
+
+  /// Releases membership and retained frost for glass hidden by [RenderOffstage].
+  /// An offstage subtree stays attached, so [leave] is otherwise never called.
+  /// Its old hoist rectangle must not exclude newly visible glass from batching.
+  void pruneOffstageMembers() {
+    bool hidden(RenderObject member) {
+      RenderObject? node = member.parent;
+      while (node != null && !identical(node, this)) {
+        if (node is RenderOffstage && node.offstage) return true;
+        if (node is RenderSliverOffstage && node.offstage) return true;
+        node = node.parent;
+      }
+      return false;
+    }
+
+    for (final member in _members.where(hidden).toList(growable: false)) {
+      leave(member);
+      // The hidden repaint boundary can retain its old paint. Dirty it after
+      // this paint flush so showing it again rejoins with current backdrop keys.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (member.attached) member.markNeedsPaint();
+      });
+    }
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    pruneOffstageMembers();
+    super.paint(context, offset);
+  }
 
   /// Records whether [member] paints a Pass-1 blur/frost pass.
   void setMemberHasPass1(RenderObject member, bool hasPass1) {
@@ -386,6 +427,7 @@ bool opensRenderPassBelow(RenderObject node) {
     RenderBackdropFilter() =>
       true,
     RenderLiquidGlassGeometry() => true,
+    RenderGlassBackdropStrip() => node.alwaysNeedsCompositing,
     RenderClipRect(:final clipBehavior) => saves(clipBehavior),
     RenderClipRRect(:final clipBehavior) => saves(clipBehavior),
     RenderClipRSuperellipse(:final clipBehavior) => saves(clipBehavior),

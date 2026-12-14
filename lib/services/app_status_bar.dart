@@ -12,9 +12,11 @@ abstract final class AppStatusBar {
 
   static bool _always = false;
   static int _holds = 0;
+  static int _reveals = 0;
   static bool _sent = false;
 
-  static bool get hidden => _always || _holds > 0;
+  /// A screen that reveals the bar wins over the setting and the holds.
+  static bool get hidden => (_always || _holds > 0) && _reveals == 0;
 
   /// The setting: hidden in every screen.
   static void setAlwaysHidden(bool value) {
@@ -30,6 +32,21 @@ abstract final class AppStatusBar {
 
   static void release() {
     if (_holds > 0) _holds--;
+    _apply();
+  }
+
+  /// A screen shows the bar until it calls [endReveal], whatever the
+  /// setting. Android keyboards draw their own status bar background at the
+  /// top of their full-screen window; with the bar hidden that strip shows
+  /// over the app while the keyboard is up, so a text entry screen keeps the
+  /// real bar above it.
+  static void reveal() {
+    _reveals++;
+    _apply();
+  }
+
+  static void endReveal() {
+    if (_reveals > 0) _reveals--;
     _apply();
   }
 
@@ -59,6 +76,7 @@ abstract final class AppStatusBar {
   static void reset() {
     _always = false;
     _holds = 0;
+    _reveals = 0;
     _sent = false;
   }
 }

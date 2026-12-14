@@ -17,6 +17,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import '../../renderer/fragment_shader_extensions.dart';
+import '../../renderer/glass_backdrop_strip.dart';
 import '../../renderer/liquid_glass_renderer.dart'
     show debugPaintLiquidGlassGeometry;
 import '../glass_face_optics.dart';
@@ -30,13 +31,16 @@ import '../snap_rect_to_pixels.dart';
 abstract class LiquidGlassRenderObject extends RenderProxyBox {
   LiquidGlassRenderObject({
     required GeometryRenderLink link,
-    this.renderShader,
+    FragmentShader? renderShader,
+    this.restingShader,
+    this.restingFrostShader,
     required LiquidGlassSettings settings,
     required double devicePixelRatio,
     BackdropKey? backdropKey,
     ui.Image? captureImage,
     Offset captureOriginInScreenSpace = Offset.zero,
-  })  : _settings = settings,
+  })  : _fullShader = renderShader,
+        _settings = settings,
         _devicePixelRatio = devicePixelRatio,
         _backdropKey = backdropKey,
         _captureImage = captureImage,
@@ -47,7 +51,45 @@ abstract class LiquidGlassRenderObject extends RenderProxyBox {
           -sin(settings.lightAngle),
         );
 
-  final FragmentShader? renderShader;
+  final FragmentShader? _fullShader;
+
+  /// The render shader compiled without the branches that
+  /// [restsAtFixedUniforms] rules out, for glass without a frost. It draws the
+  /// same pixels for a fraction of the cost on mobile GPUs. Null always draws
+  /// with the full shader.
+  final FragmentShader? restingShader;
+
+  /// [restingShader] for glass with a frost.
+  final FragmentShader? restingFrostShader;
+
+  FragmentShader? _paintShader;
+
+  /// The shader the current paint writes its uniforms to and draws with.
+  FragmentShader? get renderShader => _paintShader ?? _fullShader;
+
+  /// Whether the glass, as it is now, holds every uniform that
+  /// liquid_glass_render.glsl fixes under `LGR_RESTING` at its fixed value.
+  ///
+  /// Everything it depends on repaints when it changes, so [paint] decides
+  /// once and a move composited without a repaint keeps the same shader.
+  @visibleForTesting
+  bool get restsAtFixedUniforms {
+    final s = settings;
+    final fallback = s.platformViewFallbackColor ?? s.effectiveBackerColor;
+    return _captureImage == null &&
+        _touchIntensity == 0 &&
+        s.lensModel == GlassLensModel.paraxial &&
+        s.lensWarp == null &&
+        s.pinchStrength == 0 &&
+        s.effectiveChromaticAberration == 0 &&
+        s.effectiveLightIntensity == 0 &&
+        s.effectiveAmbientStrength == 0 &&
+        s.effectiveAmbientRim == 0 &&
+        s.effectiveFresnelStrength == 0 &&
+        s.effectiveWhitenStrength == 0 &&
+        s.platformViewMode != PlatformViewGlassMode.passthrough &&
+        (fallback == null || fallback.a == 0);
+  }
 
   /// Unshifted phase-0 frost row path in local coordinates, or null when
   /// frost is inactive, on the capture path, or rotated/skewed.
@@ -169,6 +211,9 @@ abstract class LiquidGlassRenderObject extends RenderProxyBox {
       if (node is RenderBackdropFilter) {
         // Flutter's BackdropFilter opens a pass scoped to its own logical size.
         local = Offset.zero & node.size;
+      } else if (node is RenderGlassBackdropStrip) {
+        // Null while the strip paints straight into the enclosing pass.
+        local = node.passRect;
       } else if (node is RenderLiquidGlass) {
         passedThroughGlassShape = true;
       } else if (node is LiquidGlassRenderObject) {
@@ -573,10 +618,12 @@ abstract class LiquidGlassRenderObject extends RenderProxyBox {
         resolvedFaceOptics =
             resolveGlassFaceOptics(settings, _resolveShortestSideLogical());
 
-        writeScreenUniforms();
-        // The frost's opacity, eased in over its first 2 pt so a frost that
-        // animates up from 0 doesn't start as a sharp, opaque cloud, and kept
-        // above zero so uFrost.x doubles as the frost's on switch.
+        _paintShader = !restsAtFixedUniforms
+            ? _fullShader
+            : (frostRowsBasePath != null
+                    ? restingFrostShader
+                    : restingShader) ??
+                _fullShader;
         final frostOpacity = max(
           resolvedFaceOptics.effectiveFrostOpacity.clamp(0.0, 1.0) *
               (settings.effectiveFrost / 2).clamp(0.0, 1.0),

@@ -325,6 +325,47 @@ internal class StreamingMp3Encode(
 internal fun mp3EncodeArguments(input: String, output: File, title: String, artist: String) = arrayOf(
     "-y", "-nostdin", "-i", input, "-map", "0:a:0", "-vn",
     "-c:a", "libmp3lame", "-b:a", "320k",
+    // No "Info" header: its seek table breaks seeking, see [disableCbrSeekTable].
+    "-write_xing", "0",
     "-metadata", "title=$title", "-metadata", "artist=$artist",
     "-id3v2_version", "3", output.absolutePath,
 )
+
+/**
+ * Makes seeking in a constant-bitrate MP3 exact. Returns whether [mp3] changed.
+ *
+ * Encoders start such a file with an "Info" frame holding a seek table of 100
+ * entries, each only 1/256 of the file. Android's MP3 extractor seeks by that
+ * table and still reports the requested time: in a 2 h 15 min episode the
+ * audio played up to 20 s away from its position, and captions with it.
+ * Without the marker the extractor computes the byte from the bitrate, which
+ * is exact. The frame itself stays and plays as 26 ms of silence, as before.
+ *
+ * Variable-bitrate files ("Xing") need their table and are left alone.
+ */
+internal fun disableCbrSeekTable(mp3: File): Boolean = RandomAccessFile(mp3, "rw").use { file ->
+    val tag = ByteArray(10)
+    if (file.length() < 64L) return false
+    file.readFully(tag)
+    var start = 0L
+    if (tag[0] == 'I'.code.toByte() && tag[1] == 'D'.code.toByte() && tag[2] == '3'.code.toByte()) {
+        // The ID3v2 size is four 7-bit bytes and excludes this 10-byte header.
+        start = 10L + (6..9).fold(0L) { size, i -> (size shl 7) or (tag[i].toLong() and 0x7F) }
+    }
+    if (start + 64L > file.length()) return false
+    val header = ByteArray(4)
+    file.seek(start)
+    file.readFully(header)
+    val second = header[1].toInt() and 0xFF
+    if (header[0] != 0xFF.toByte() || second and 0xE0 != 0xE0) return false
+    val mpeg1 = second and 0x18 == 0x18
+    val mono = header[3].toInt() and 0xC0 == 0xC0
+    val sideInfo = if (mpeg1) (if (mono) 17 else 32) else (if (mono) 9 else 17)
+    val marker = start + 4L + sideInfo
+    file.seek(marker)
+    file.readFully(header)
+    if (!header.contentEquals("Info".toByteArray(Charsets.US_ASCII))) return false
+    file.seek(marker)
+    file.write(ByteArray(4))
+    true
+}

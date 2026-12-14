@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -9,7 +10,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
-    show LiquidGlassWidgets;
+    show GlassBackdropSource, GlassBackdropStripScope, LiquidGlassWidgets;
+import 'package:liquid_glass_widgets/src/engine/liquid_glass_layer.dart';
+import 'package:liquid_glass_widgets/src/renderer/glass_backdrop_group_boundary.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/settings.dart';
@@ -58,6 +61,29 @@ void main() {
         fixture.scroll.jumpTo(300);
         fixture.chrome.value = compact;
         await probe.wait(const Duration(milliseconds: 450));
+        if (const bool.fromEnvironment('MUSES_GLASS_DIAGNOSTICS')) {
+          final groups = tester.allRenderObjects
+              .whereType<RenderGlassBackdropGroupBoundary>()
+              .toSet();
+          final surfaces = tester.allRenderObjects
+              .whereType<RenderLiquidGlassLayer>()
+              .toSet();
+          debugPrint(
+            'MUSES_GLASS_GROUPS ${jsonEncode({
+              'compact': compact,
+              'groups': [
+                for (final group in groups) {'members': group.memberCount, 'hoisted': group.hoistedCount},
+              ],
+              'surfaces': [
+                for (final surface in surfaces) {'sharedBackdrop': surface.sharedBackdrop, 'sharesBackdrop': surface.debugSharesBackdrop, 'hoisted': surface.debugIsHoisted, 'hoistAllowed': surface.hoistAllowed, 'blur': surface.settings.effectiveBlur, 'frost': surface.settings.effectiveFrost},
+              ],
+            })}',
+          );
+          // Leave an untimed, settled pose for an external ADB screenshot.
+          // Converting Flutter's surface for an integration screenshot would
+          // change the rendering path that this performance suite measures.
+          await probe.wait(const Duration(seconds: 2));
+        }
         await probe.measure(
           compact ? 'compact_scroll' : 'full_scroll',
           () async {
@@ -249,84 +275,94 @@ class _Fixture {
       theme: MusesTheme.build(Brightness.dark, glassClarity: clarity),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        extendBody: true,
-        body: NotificationListener<ScrollNotification>(
-          onNotification: chrome.handleScroll,
-          child: GridView.builder(
-            controller: scroll,
-            padding: const EdgeInsets.fromLTRB(16, 64, 16, 184),
-            itemCount: 2000,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 0.80,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-            ),
-            itemBuilder: (context, index) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Flexible(
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.memory(
-                        covers[index % covers.length],
-                        fit: BoxFit.cover,
-                        cacheWidth: 192,
-                        gaplessPlayback: true,
+      home: Builder(
+        builder: (context) => GlassBackdropStripScope(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          child: Scaffold(
+            extendBody: true,
+            body: GlassBackdropSource(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: chrome.handleScroll,
+                child: GridView.builder(
+                  controller: scroll,
+                  padding: const EdgeInsets.fromLTRB(16, 64, 16, 184),
+                  itemCount: 2000,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.80,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                  ),
+                  itemBuilder: (context, index) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Flexible(
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.memory(
+                              covers[index % covers.length],
+                              fit: BoxFit.cover,
+                              cacheWidth: 192,
+                              gaplessPlayback: true,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Track ${index + 1}',
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      Text(
+                        'Artist ${index % 40}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'Track ${index + 1}',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                Text(
-                  'Artist ${index % 40}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: ListenableBuilder(
-              listenable: Listenable.merge([chrome, activeTab]),
-              builder: (context, child) => MusesBottomBar(
-                collapsed: chrome.value,
-                destinations: const [
-                  NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-                  NavigationDestination(
-                    icon: Icon(Icons.music_note),
-                    label: 'Library',
+            bottomNavigationBar: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([chrome, activeTab]),
+                  builder: (context, child) => MusesBottomBar(
+                    collapsed: chrome.value,
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.home),
+                        label: 'Home',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.music_note),
+                        label: 'Library',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.grid_view),
+                        label: 'Repo',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.search),
+                        label: 'Search',
+                      ),
+                    ],
+                    selectedIndex: activeTab.value,
+                    onSelected: (index) {
+                      activeTab.value = index;
+                      chrome.expand();
+                    },
+                    onHome: () {
+                      activeTab.value = 0;
+                      chrome.expand();
+                    },
+                    onSearch: () => activeTab.value = 3,
+                    blurEnabled: true,
                   ),
-                  NavigationDestination(
-                    icon: Icon(Icons.grid_view),
-                    label: 'Repo',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.search),
-                    label: 'Search',
-                  ),
-                ],
-                selectedIndex: activeTab.value,
-                onSelected: (index) {
-                  activeTab.value = index;
-                  chrome.expand();
-                },
-                onHome: () {
-                  activeTab.value = 0;
-                  chrome.expand();
-                },
-                onSearch: () => activeTab.value = 3,
-                blurEnabled: true,
+                ),
               ),
             ),
           ),

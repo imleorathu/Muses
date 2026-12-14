@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
+    show GlassBackdropSource, GlassBackdropStripScope;
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/features/podcasts/application/podcast_lock_screen_captions.dart';
 import 'package:muses/widgets/app_alert_dialog.dart';
@@ -1164,182 +1166,189 @@ class _MainShellState extends ConsumerState<MainShell>
       MediaQuery.textScalerOf(context),
     );
 
-    return Scaffold(
-      extendBody: true,
-      // The tab view keeps one element across the rail<->bar structure
-      // swap via _pageViewKey so rotation doesn't remount tab navigators.
-      body: useNavigationRail
-          ? Row(
-              children: [
-                Builder(
-                  builder: (context) {
-                    final rtl = Directionality.of(context) == TextDirection.rtl;
-                    return SafeArea(
-                      left: !rtl,
-                      right: rtl,
-                      bottom: false,
-                      child: ExpressiveNavigationRail(
-                        selectedIndex: selectedDestination,
-                        onDestinationSelected: _onNavTap,
-                        backgroundColor: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainer,
-                        destinations: destinations,
-                      ),
-                    );
-                  },
-                ),
-                const VerticalDivider(width: 1),
-                // Width-based layout (centered columns, grids) measures
-                // the space beside the rail rather than the whole screen.
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final mediaQuery = MediaQuery.of(context);
+    return GlassBackdropStripScope(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Scaffold(
+        extendBody: true,
+        // The tab view keeps one element across the rail<->bar structure
+        // swap via _pageViewKey so rotation doesn't remount tab navigators.
+        body: useNavigationRail
+            ? Row(
+                children: [
+                  Builder(
+                    builder: (context) {
                       final rtl =
                           Directionality.of(context) == TextDirection.rtl;
-                      return MediaQuery(
-                        data: mediaQuery
-                            .copyWith(
-                              size: Size(
-                                constraints.maxWidth,
-                                mediaQuery.size.height,
-                              ),
-                            )
-                            .removePadding(removeLeft: !rtl, removeRight: rtl),
-                        child: pageView,
+                      return SafeArea(
+                        left: !rtl,
+                        right: rtl,
+                        bottom: false,
+                        child: ExpressiveNavigationRail(
+                          selectedIndex: selectedDestination,
+                          onDestinationSelected: _onNavTap,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainer,
+                          destinations: destinations,
+                        ),
                       );
                     },
                   ),
+                  const VerticalDivider(width: 1),
+                  // Width-based layout (centered columns, grids) measures
+                  // the space beside the rail rather than the whole screen.
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final mediaQuery = MediaQuery.of(context);
+                        final rtl =
+                            Directionality.of(context) == TextDirection.rtl;
+                        return MediaQuery(
+                          data: mediaQuery
+                              .copyWith(
+                                size: Size(
+                                  constraints.maxWidth,
+                                  mediaQuery.size.height,
+                                ),
+                              )
+                              .removePadding(
+                                removeLeft: !rtl,
+                                removeRight: rtl,
+                              ),
+                          child: pageView,
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              )
+            : GlassBackdropSource(child: pageView),
+        bottomNavigationBar: Builder(
+          key: _bottomBarKey,
+          builder: (context) {
+            if (context.isMuses) {
+              final musesBlurEnabled = ref.watch(musesBlurEnabledProvider);
+              return ListenableBuilder(
+                listenable: _chromeSurfaceListenable,
+                builder: (context, child) => Theme(
+                  data: ShellNavigationService.chromeBrightness.value == null
+                      ? Theme.of(context)
+                      : MusesTheme.fromContext(
+                          context,
+                          brightness:
+                              ShellNavigationService.chromeBrightness.value!,
+                          chromeSurface:
+                              ShellNavigationService.chromeSurface.value,
+                        ),
+                  child: child!,
                 ),
-              ],
-            )
-          : pageView,
-      bottomNavigationBar: Builder(
-        key: _bottomBarKey,
-        builder: (context) {
-          if (context.isMuses) {
-            final musesBlurEnabled = ref.watch(musesBlurEnabledProvider);
-            return ListenableBuilder(
-              listenable: _chromeSurfaceListenable,
-              builder: (context, child) => Theme(
-                data: ShellNavigationService.chromeBrightness.value == null
-                    ? Theme.of(context)
-                    : MusesTheme.fromContext(
-                        context,
-                        brightness:
-                            ShellNavigationService.chromeBrightness.value!,
-                        chromeSurface:
-                            ShellNavigationService.chromeSurface.value,
+                child: SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  // iPadOS-style chrome: one compact, centered pill rather
+                  // than a bar spread across a landscape tablet.
+                  child: Center(
+                    heightFactor: 1,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: compactMusesChrome ? 600 : double.infinity,
                       ),
+                      child: useNavigationRail
+                          ? const MiniPlayer()
+                          : _KeyboardOpenProvider(
+                              child: ValueListenableBuilder<bool>(
+                                valueListenable: _musesChrome,
+                                builder: (context, collapsed, _) =>
+                                    MusesBottomBar(
+                                      collapsed:
+                                          canMinimizeChrome &&
+                                          collapsed &&
+                                          !_KeyboardOpenScope.of(context),
+                                      destinations: destinations,
+                                      selectedIndex: selectedDestination,
+                                      onSelected: _onNavTap,
+                                      onHome: () => _onNavTap(0),
+                                      onSearch: _openSearchFromBar,
+                                      blurEnabled: musesBlurEnabled,
+                                    ),
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              );
+            }
+            final blurEnabled = ref.watch(backdropBlurEnabledProvider);
+            // The mini player and the bar read as one surface, so the bar
+            // takes the playing track's artwork scheme too; with nothing
+            // playing both keep the app scheme. Only this scope listens
+            // to the track, so a cover change does not rebuild the shell.
+            // Only the fills fade; a whole-scheme move rebuilt the bar on
+            // every frame of a song change.
+            return Consumer(
+              builder: (context, ref, child) => PlayerArtworkTheme(
+                artUri: ref.watch(
+                  currentMediaItemProvider.select(
+                    (item) => item.value?.artUri?.toString(),
+                  ),
+                ),
+                fadesSurfaceOnly: true,
                 child: child!,
               ),
-              child: SafeArea(
-                top: false,
-                minimum: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                // iPadOS-style chrome: one compact, centered pill rather
-                // than a bar spread across a landscape tablet.
-                child: Center(
-                  heightFactor: 1,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: compactMusesChrome ? 600 : double.infinity,
-                    ),
-                    child: useNavigationRail
-                        ? const MiniPlayer()
-                        : _KeyboardOpenProvider(
-                            child: ValueListenableBuilder<bool>(
-                              valueListenable: _musesChrome,
-                              builder: (context, collapsed, _) =>
-                                  MusesBottomBar(
-                                    collapsed:
-                                        canMinimizeChrome &&
-                                        collapsed &&
-                                        !_KeyboardOpenScope.of(context),
-                                    destinations: destinations,
-                                    selectedIndex: selectedDestination,
-                                    onSelected: _onNavTap,
-                                    onHome: () => _onNavTap(0),
-                                    onSearch: _openSearchFromBar,
-                                    blurEnabled: musesBlurEnabled,
-                                  ),
-                            ),
+              child: Builder(
+                builder: (context) {
+                  final bottomBar = Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const MiniPlayer(),
+                      // The bar's container fill separates it; no divider,
+                      // so the mini player and the bar read as one surface.
+                      if (!useNavigationRail)
+                        PlayerArtworkSurface(
+                          surface: Theme.of(context).colorScheme.surface,
+                          overlay: settingsGroupOverlay(context),
+                          opacity: 0.72,
+                          child: ExpressiveNavigationBar(
+                            selectedIndex: _currentIndex.clamp(0, maxIndex),
+                            onDestinationSelected: _onNavTap,
+                            isTablet: isTablet,
+                            backgroundColor: Colors.transparent,
+                            destinations: destinations,
                           ),
-                  ),
-                ),
+                        ),
+                    ],
+                  );
+                  // The backdrop blur re-filters everything scrolling
+                  // underneath on every frame; low-end devices get an
+                  // opaque base instead unless the user forces blur on in
+                  // appearance settings.
+                  if (!blurEnabled) {
+                    return PlayerArtworkSurface(
+                      surface: Theme.of(context).colorScheme.surface,
+                      overlay: settingsGroupOverlay(context),
+                      child: bottomBar,
+                    );
+                  }
+                  return ClipRect(
+                    child: Stack(
+                      fit: StackFit.passthrough,
+                      children: [
+                        Positioned.fill(
+                          child: BackdropFilter(
+                            filter: _materialBottomBarBlur,
+                            blendMode: BlendMode.src,
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
+                        RepaintBoundary(child: bottomBar),
+                      ],
+                    ),
+                  );
+                },
               ),
             );
-          }
-          final blurEnabled = ref.watch(backdropBlurEnabledProvider);
-          // The mini player and the bar read as one surface, so the bar
-          // takes the playing track's artwork scheme too; with nothing
-          // playing both keep the app scheme. Only this scope listens
-          // to the track, so a cover change does not rebuild the shell.
-          // Only the fills fade; a whole-scheme move rebuilt the bar on
-          // every frame of a song change.
-          return Consumer(
-            builder: (context, ref, child) => PlayerArtworkTheme(
-              artUri: ref.watch(
-                currentMediaItemProvider.select(
-                  (item) => item.value?.artUri?.toString(),
-                ),
-              ),
-              fadesSurfaceOnly: true,
-              child: child!,
-            ),
-            child: Builder(
-              builder: (context) {
-                final bottomBar = Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const MiniPlayer(),
-                    // The bar's container fill separates it; no divider,
-                    // so the mini player and the bar read as one surface.
-                    if (!useNavigationRail)
-                      PlayerArtworkSurface(
-                        surface: Theme.of(context).colorScheme.surface,
-                        overlay: settingsGroupOverlay(context),
-                        opacity: 0.72,
-                        child: ExpressiveNavigationBar(
-                          selectedIndex: _currentIndex.clamp(0, maxIndex),
-                          onDestinationSelected: _onNavTap,
-                          isTablet: isTablet,
-                          backgroundColor: Colors.transparent,
-                          destinations: destinations,
-                        ),
-                      ),
-                  ],
-                );
-                // The backdrop blur re-filters everything scrolling
-                // underneath on every frame; low-end devices get an
-                // opaque base instead unless the user forces blur on in
-                // appearance settings.
-                if (!blurEnabled) {
-                  return PlayerArtworkSurface(
-                    surface: Theme.of(context).colorScheme.surface,
-                    overlay: settingsGroupOverlay(context),
-                    child: bottomBar,
-                  );
-                }
-                return ClipRect(
-                  child: Stack(
-                    fit: StackFit.passthrough,
-                    children: [
-                      Positioned.fill(
-                        child: BackdropFilter(
-                          filter: _materialBottomBarBlur,
-                          blendMode: BlendMode.src,
-                          child: const SizedBox.expand(),
-                        ),
-                      ),
-                      RepaintBoundary(child: bottomBar),
-                    ],
-                  ),
-                );
-              },
-            ),
-          );
-        },
+          },
+        ),
       ),
     );
   }

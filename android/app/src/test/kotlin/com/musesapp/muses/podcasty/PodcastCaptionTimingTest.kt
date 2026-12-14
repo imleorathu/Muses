@@ -41,4 +41,30 @@ class PodcastCaptionTimingTest {
             assertTrue(cue.words.isEmpty())
         }
     }
+    @Test fun publisherTimestampsKeepOverlapsAndDoNotInventEnds() {
+        val cues = parser.parseJsonTranscript("""{"segments":[
+          {"text":"missing start"},
+          {"startMs":1000,"endMs":5000,"text":"overlap"},
+          {"startTime":2.0,"endTime":3.0,"text":"inside"},
+          {"startMs":6000,"text":"unknown end"}]}""")
+        assertEquals(3, cues.size)
+        assertEquals(5000L, cues.first().endMs)
+        assertEquals(2000L, cues[1].startMs)
+        assertFalse(cues.last().hasExplicitEnd)
+        assertEquals(6000L, cues.last().endMs)
+        val vtt = parser.parseVttOrSrt("""WEBVTT
+
+00:01.000 --> 00:05.000
+First
+
+00:02.000 --> 00:03.000
+Second
+
+00:04.000 --> 00:03.000
+Invalid
+""")
+        assertEquals(2, vtt.size)
+        assertEquals(5000L, vtt.first().endMs)
+    }
+
 }

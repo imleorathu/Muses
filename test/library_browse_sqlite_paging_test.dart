@@ -71,7 +71,16 @@ void main() {
       await container.read(provider.future);
       final notifier = container.read(provider.notifier);
       while (container.read(provider).requireValue.entries.length < 1000) {
+        final before = container.read(provider).requireValue.entries.length;
         await notifier.loadMore();
+        final after = container.read(provider).requireValue;
+        expect(
+          after.entries.length,
+          greaterThan(before),
+          reason:
+              'Paging stopped before the expected 1000 albums: '
+              'hasMore=${after.hasMore}, error=${after.loadMoreError}',
+        );
       }
       await db.rawUpdate('UPDATE library SET album_name=? WHERE album_key=?', [
         'Fresh album',

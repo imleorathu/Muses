@@ -121,6 +121,11 @@ class SyncedLyricsView extends ConsumerStatefulWidget {
   /// the app-wide one. Empty for none.
   final String songKey;
 
+  /// Podcast-only raw Media3 clock. Null retains the Music lyric clock.
+  final ValueListenable<Duration>? authoritativePosition;
+  final int Function(Duration)? captionIndexAt;
+  final Duration authoritativeOffset;
+
   const SyncedLyricsView({
     super.key,
     required this.lyrics,
@@ -133,6 +138,9 @@ class SyncedLyricsView extends ConsumerStatefulWidget {
     this.animateWords = true,
     this.onLongPressLine,
     this.songKey = '',
+    this.authoritativePosition,
+    this.captionIndexAt,
+    this.authoritativeOffset = Duration.zero,
   });
 
   @override
@@ -170,7 +178,10 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
   /// time; see [lyricsDisplayLead]. Paused, loading and scrubbed lyrics show
   /// the exact position.
   Duration get _lead {
-    if (!_playing || _loading || widget.seekPreview.value != null) {
+    if (widget.authoritativePosition != null ||
+        !_playing ||
+        _loading ||
+        widget.seekPreview.value != null) {
       return Duration.zero;
     }
     final speed = ref.read(playbackStateProvider).value?.speed ?? 1.0;
@@ -189,6 +200,7 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
   /// and a list holding on it scrolled back and forward again. A seek back
   /// is further away and moves at once.
   Duration _steady(Duration position) {
+    if (widget.authoritativePosition != null) return position;
     final shown = _shownPosition;
     if (shown != null &&
         _playing &&
@@ -349,6 +361,10 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
   /// Follows the offset of [SyncedLyricsView.songKey]; a change re-times the
   /// lines at once.
   void _listenOffset() {
+    if (widget.authoritativePosition != null) {
+      _offset = Duration.zero;
+      return;
+    }
     _offsetSubscription?.close();
     _offsetSubscription = ref.listenManual<int>(
       lyricsOffsetMsForSongProvider(widget.songKey),
@@ -378,7 +394,8 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
     // custom glass clarity). Keep the existing playback subscription and the
     // user's scroll ownership; only new lyrics/page activation should reset it.
     _tickerEnabled = TickerMode.valuesOf(context).enabled;
-    if ((_positionSubscription != null) != _visible) {
+    if (widget.authoritativePosition != null ||
+        (_positionSubscription != null) != _visible) {
       _syncPositionSubscription(resetUserScroll: false);
     }
   }
@@ -395,6 +412,9 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
   @override
   void didUpdateWidget(covariant SyncedLyricsView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.authoritativePosition != widget.authoritativePosition) {
+      oldWidget.authoritativePosition?.removeListener(_podcastPositionChanged);
+    }
     // A parent rebuild with the same inputs leaves the rows as they are. A
     // row's long press reads the current callback when it fires.
     if (oldWidget.colorScheme != widget.colorScheme ||
@@ -433,7 +453,8 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
         }
       });
     }
-    if (oldWidget.isActive != widget.isActive ||
+    if (oldWidget.authoritativePosition != widget.authoritativePosition ||
+        oldWidget.isActive != widget.isActive ||
         oldWidget.lyrics != widget.lyrics ||
         offsetChanged) {
       _syncPositionSubscription();
@@ -453,9 +474,13 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
     _hasStarted = false;
     _lineExtents = null;
     _lineLayoutKey = null;
-    _lines = lyricsWithDisplayEnds(
-      lyricsTimelineWithGaps(lyricsShiftedBy(widget.lyrics.lines, _offset)),
-    );
+    _lines = widget.authoritativePosition != null
+        ? widget.lyrics.lines
+        : lyricsWithDisplayEnds(
+            lyricsTimelineWithGaps(
+              lyricsShiftedBy(widget.lyrics.lines, _offset),
+            ),
+          );
     _lineDirections = lyricLineDirections(_lines.map((line) => line.text));
     _timeline = LyricTimelineIndex(_lines);
     _rowReveal.stop();
@@ -474,7 +499,14 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
     );
   }
 
+  void _podcastPositionChanged() {
+    if (!mounted || !_visible || widget.seekPreview.value != null) return;
+    final position = widget.authoritativePosition!.value;
+    _setActiveLine(_activeIndexAt(position), position: position);
+  }
+
   void _syncPositionSubscription({bool resetUserScroll = true}) {
+    widget.authoritativePosition?.removeListener(_podcastPositionChanged);
     _rowsDirty = true;
     _positionSubscription?.close();
     _playingSubscription?.close();
@@ -501,7 +533,9 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
     _shownPosition = null;
     final position = _steady(_displayPosition);
     _active = _activeIndexAt(position);
-    _activeLines = _timeline.activeIndices(position, _active);
+    _activeLines = widget.authoritativePosition == null
+        ? _timeline.activeIndices(position, _active)
+        : {if (_active >= 0) _active};
     _focus = _focusFor(_active, _activeLines, position);
     _updateRowVisibility(immediate: true);
     _activeTransitionPosition = position - _lead;
@@ -515,6 +549,10 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
           : Future<void>.value();
       unawaited(scrolled.whenComplete(_endFirstScroll));
     });
+    if (widget.authoritativePosition != null) {
+      widget.authoritativePosition!.addListener(_podcastPositionChanged);
+      return;
+    }
     _scheduleNextLine(position);
     _positionSubscription = ref.listenManual<Duration>(
       playbackPositionProvider,
@@ -554,14 +592,25 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
   /// Where a line shown at [shown] is sung in the track, before the lyrics
   /// timing setting moved it, for seeking to it and sharing it.
   Duration _sungTime(Duration shown) {
-    final time = shown - _offset;
+    final time =
+        shown -
+        _offset +
+        (widget.authoritativePosition == null
+            ? Duration.zero
+            : widget.authoritativeOffset);
     return time < Duration.zero ? Duration.zero : time;
   }
 
   /// The position lyrics are drawn for: the scrub preview, else the audio
   /// position plus [_lead].
   Duration get _displayPosition =>
-      widget.seekPreview.value ??
+      (widget.seekPreview.value == null
+          ? null
+          : widget.seekPreview.value! -
+                (widget.authoritativePosition == null
+                    ? Duration.zero
+                    : widget.authoritativeOffset)) ??
+      widget.authoritativePosition?.value ??
       (ref.read(playbackStateProvider).value?.position ?? Duration.zero) +
           _lead;
 
@@ -590,6 +639,7 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
   }
 
   int _activeIndexAt(Duration position) {
+    if (widget.captionIndexAt != null) return widget.captionIndexAt!(position);
     // Scrubbing is an explicit preview, even at zero or while audio buffers.
     if (widget.seekPreview.value != null) {
       return LyricsParser.activeIndex(_lines, position);
@@ -652,7 +702,9 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
 
   void _setActiveLine(int active, {required Duration position}) {
     if (!mounted) return;
-    final activeLines = _timeline.activeIndices(position, active);
+    final activeLines = widget.authoritativePosition == null
+        ? _timeline.activeIndices(position, active)
+        : {if (active >= 0) active};
     final indexChanged = active != _active;
     final previousFocus = _focus;
     if (!indexChanged &&
@@ -679,7 +731,8 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
 
   void _scheduleNextLine(Duration position) {
     _lineBoundaryTimer?.cancel();
-    if (!_visible ||
+    if (widget.authoritativePosition != null ||
+        !_visible ||
         !_playing ||
         _loading ||
         widget.seekPreview.value != null) {
@@ -728,6 +781,7 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
 
   @override
   void dispose() {
+    widget.authoritativePosition?.removeListener(_podcastPositionChanged);
     WidgetsBinding.instance.removeObserver(this);
     widget.seekPreview.removeListener(_previewChanged);
     _positionSubscription?.close();
@@ -1361,6 +1415,8 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
               if (timed) {
                 content = _WordHighlightedLyricLine(
                   line: line,
+                  authoritativePosition: widget.authoritativePosition,
+                  authoritativeOffset: widget.authoritativeOffset,
                   colorScheme: widget.colorScheme,
                   animate: _visible && widget.animateWords,
                   initialPosition: _activeTransitionPosition,

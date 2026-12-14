@@ -91,9 +91,12 @@ class EpisodeCaptionMetadata extends PlayerMetadataController {
 }
 
 /// Whether [item] is an episode prepared by the podcast import, which keeps
-/// its captions in a sidecar next to its offline audio.
+/// its captions in a sidecar next to its offline audio. A restored session
+/// loses the display flag, so the import's own audio folder counts too.
 bool isImportedPodcastEpisode(MediaItem? item) {
   if (item == null || mediaKindOf(item) != MediaKind.episode) return false;
   final display = item.extras?['displayMetadata'];
-  return display is Map && display['importedPodcast'] == true;
+  if (display is Map && display['importedPodcast'] == true) return true;
+  final source = item.extras?['source'];
+  return source is String && source.contains('/files/muses_podcasts/audio/');
 }

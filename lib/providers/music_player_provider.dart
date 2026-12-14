@@ -546,6 +546,10 @@ class MusicPlayerController {
 
   Future<void> seek(Duration position) async =>
       remote?.seek(position) ?? _handler?.seek(position);
+
+  /// Read the local selected engine only while it still owns this source.
+  Future<Duration?> readPositionForSource(String source) async =>
+      remote == null ? _handler?.readPositionForSource(source) : null;
   Future<void> next() async => remote?.next() ?? _handler?.skipToNext();
   Future<void> previous() async =>
       remote?.previous() ?? _handler?.skipToPrevious();

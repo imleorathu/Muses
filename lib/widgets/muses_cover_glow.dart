@@ -50,6 +50,14 @@ class MusesCoverGlow extends StatefulWidget {
   final double? artworkAspectRatio;
   final double fadeStart;
 
+  @visibleForTesting
+  static int debugReadbackCount(GlobalKey key) =>
+      (key.currentState! as _MusesCoverGlowState)._readbacks;
+
+  @visibleForTesting
+  static bool debugHasArtwork(GlobalKey key) =>
+      (key.currentState! as _MusesCoverGlowState)._art != null;
+
   /// The one colour taken from a cover's raw RGBA [pixels] for artwork laid
   /// out at [artwork].
   @visibleForTesting
@@ -90,6 +98,8 @@ class _MusesCoverGlowState extends State<MusesCoverGlow>
 
   /// The pixels of [_art], read once to take the one colour from.
   ByteData? _pixels;
+  int _readbacks = 0;
+  ImageInfo? _readingArt;
 
   /// The glow of [_art], drawn while the glow is visible.
   _Glow? _glow;
@@ -140,6 +150,7 @@ class _MusesCoverGlowState extends State<MusesCoverGlow>
     final redraw = _redrawOnSurface;
     _redrawOnSurface = false;
     setState(redraw ? _dropGlow : () {});
+    _readPixels();
   }
 
   @override
@@ -165,6 +176,7 @@ class _MusesCoverGlowState extends State<MusesCoverGlow>
     if (state != AppLifecycleState.resumed || !mounted) return;
     if (RasterSnapshots.ready) {
       setState(_dropGlow);
+      _readPixels();
     } else {
       _redrawOnSurface = true;
     }
@@ -221,7 +233,30 @@ class _MusesCoverGlowState extends State<MusesCoverGlow>
       setState(_replaceGlow);
       return;
     }
+    _readPixels();
+  }
+
+  bool get _canReadPixels {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return RasterSnapshots.ready &&
+        lifecycle != AppLifecycleState.paused &&
+        lifecycle != AppLifecycleState.hidden &&
+        lifecycle != AppLifecycleState.detached;
+  }
+
+  void _readPixels() {
+    final art = _art;
+    // Decodes can finish after the Activity loses its surface. Keep only the
+    // latest cover, and read its pixels when a surface shows the app again.
+    if (art == null ||
+        _pixels != null ||
+        identical(_readingArt, art) ||
+        !_canReadPixels) {
+      return;
+    }
+    _readingArt = art;
     final image = art.image.clone();
+    _readbacks++;
     unawaited(
       image
           .toByteData(format: ui.ImageByteFormat.rawRgba)
@@ -229,10 +264,13 @@ class _MusesCoverGlowState extends State<MusesCoverGlow>
             if (pixels == null || !mounted || !identical(_art, art)) return;
             setState(() {
               _pixels = pixels;
-              _replaceGlow();
+              if (_canReadPixels) _replaceGlow();
             });
           }, onError: (Object _) {})
-          .whenComplete(image.dispose),
+          .whenComplete(() {
+            image.dispose();
+            if (identical(_readingArt, art)) _readingArt = null;
+          }),
     );
   }
 

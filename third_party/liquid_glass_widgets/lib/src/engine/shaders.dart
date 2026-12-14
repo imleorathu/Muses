@@ -24,4 +24,13 @@ abstract class ShaderKeys {
 
   static final liquidGlassRender =
       '${_shadersRoot}shaders/liquid_glass_render.frag';
+
+  /// [liquidGlassRender] without the branches that resting glass never takes,
+  /// for glass without a frost.
+  static final liquidGlassRenderRest =
+      '${_shadersRoot}shaders/liquid_glass_render_rest.frag';
+
+  /// [liquidGlassRenderRest] for glass with a frost.
+  static final liquidGlassRenderRestFrost =
+      '${_shadersRoot}shaders/liquid_glass_render_rest_frost.frag';
 }

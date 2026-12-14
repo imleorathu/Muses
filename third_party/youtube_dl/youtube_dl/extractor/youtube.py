@@ -2691,6 +2691,12 @@ class YoutubeIE(YoutubeBaseInfoExtractor):
                 'language': join_nonempty(audio_track.get('id', '').split('.')[0],
                                           'desc' if language_preference < -1 else '') or None,
                 'language_preference': language_preference,
+                # Muses: keep the player response's audio track identity so
+                # the podcast bridge can tell the original track from dubs.
+                'audio_track_id': txt_or_none(audio_track.get('id')),
+                'audio_track_name': txt_or_none(audio_track.get('displayName')),
+                'audio_is_default': audio_track.get('audioIsDefault'),
+                'audio_is_auto_dubbed': audio_track.get('isAutoDubbed'),
                 # Strictly de-prioritize 3gp formats
                 'preference': -2 if itag == '17' else None,
             }

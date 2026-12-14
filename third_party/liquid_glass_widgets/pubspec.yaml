@@ -47,5 +47,7 @@ flutter:
     - shaders/interactive_indicator.frag
     - shaders/liquid_glass_geometry_blended.frag
     - shaders/liquid_glass_render.frag
+    - shaders/liquid_glass_render_rest.frag
+    - shaders/liquid_glass_render_rest_frost.frag
     - shaders/progressive_blur.frag
     - shaders/lens_content_warp.frag

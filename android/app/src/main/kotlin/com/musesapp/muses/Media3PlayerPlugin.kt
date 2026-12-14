@@ -94,6 +94,13 @@ class Media3PlayerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         players: HashMap<String, Media3Player>,
         epoch: Int,
     ) {
+        if (call.method == "getPodcastClock") {
+            val source = call.argument<String>("source")
+                ?: return reply.error("PODCAST_SOURCE_REQUIRED", "source is required", null)
+            val samples = players.values.mapNotNull { it.podcastClock(source) }
+            reply.success(samples.firstOrNull { it["playing"] == true } ?: samples.firstOrNull())
+            return
+        }
         val id = call.argument<String>("playerId")
             ?: return reply.error(Media3Errors.NO_PLAYER, "playerId is required", null)
         when (call.method) {

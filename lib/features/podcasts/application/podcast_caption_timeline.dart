@@ -65,10 +65,27 @@ class PodcastCaptionTimeline {
   factory PodcastCaptionTimeline.parse(
     String source, {
     required int durationUs,
+    String? expectedVideoId,
+    String? expectedTrackId,
+    String? expectedLanguage,
   }) {
     final decoded = jsonDecode(source);
     if (decoded is! Map || decoded['segments'] is! List) {
       throw const FormatException('Podcast caption JSON has no segments');
+    }
+    final identity = decoded['identity'];
+    if (expectedVideoId != null ||
+        expectedTrackId != null ||
+        expectedLanguage != null) {
+      if (identity is! Map ||
+          (expectedVideoId != null && identity['videoId'] != expectedVideoId) ||
+          (expectedTrackId != null && identity['trackId'] != expectedTrackId) ||
+          (expectedLanguage != null &&
+              identity['language'] != expectedLanguage)) {
+        throw const FormatException(
+          'Caption identity does not match this episode and selected track',
+        );
+      }
     }
     final issues = <String>[];
     final raw =
@@ -122,6 +139,34 @@ class PodcastCaptionTimeline {
       if (!validWords) {
         words.clear();
         issues.add('invalid_word_timing');
+      }
+      // JSON3 tokens can omit separators that remain in the cue text. The
+      // shared lyric renderer concatenates tokens, so retain those exact
+      // separators without inventing tokens or changing their timestamps.
+      if (words.isNotEmpty && words.map((word) => word.text).join() != text) {
+        final aligned = <PodcastCaptionWord>[];
+        var cursor = 0;
+        for (final word in words) {
+          final token = word.text.trim();
+          var start = cursor;
+          while (start < text.length && text[start].trim().isEmpty) {
+            start++;
+          }
+          if (!text.startsWith(token, start)) break;
+          final end = start + token.length;
+          aligned.add(
+            PodcastCaptionWord(
+              startUs: word.startUs,
+              text: text.substring(cursor, end),
+            ),
+          );
+          cursor = end;
+        }
+        if (aligned.length == words.length && cursor == text.length) {
+          words
+            ..clear()
+            ..addAll(aligned);
+        }
       }
       raw.add((
         start: start,
@@ -207,6 +252,46 @@ class PodcastCaptionTimeline {
     }
     return PodcastCaptionSelection(cue, low - 1);
   }
+
+  /// The line to show: the latest one that started. It stays through a pause
+  /// and never returns to an older overlapping cue, so the list only moves
+  /// forward with the speech.
+  int lineAt(int positionUs) {
+    var low = 0, high = cues.length;
+    while (low < high) {
+      final mid = (low + high) ~/ 2;
+      if (cues[mid].startUs <= positionUs) {
+        low = mid + 1;
+      } else {
+        high = mid;
+      }
+    }
+    return low - 1;
+  }
+
+  /// When the sweep over a word is complete. Auto-generated cues stay on
+  /// screen while the next one is spoken, so a line's last word ends with the
+  /// next line's start, not with its cue. A word before a pause does not
+  /// stretch over the silence. Only the drawing uses this; source word starts
+  /// are unchanged.
+  int wordEndUs(int cueIndex, int wordIndex) {
+    final cue = cues[cueIndex];
+    final start = cue.words[wordIndex].startUs;
+    var end = start + _longestWordUs;
+    if (wordIndex + 1 < cue.words.length) {
+      final next = cue.words[wordIndex + 1].startUs;
+      return next < end ? next : end;
+    }
+    if (cue.endUs < end) end = cue.endUs;
+    for (var i = cueIndex + 1; i < cues.length; i++) {
+      final next = cues[i].startUs;
+      if (next >= end) break;
+      if (next > start) return next;
+    }
+    return end;
+  }
+
+  static const _longestWordUs = 900000;
 
   int _rightmost(int node, int start, int end, int upper, int position) {
     if (start >= upper || _ends[node] <= position) return -1;

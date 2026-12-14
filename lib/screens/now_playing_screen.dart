@@ -1,3 +1,4 @@
+import 'package:muses/features/podcasts/presentation/widgets/podcast_caption_section.dart';
 import 'dart:async';
 import 'dart:ui' show lerpDouble;
 
@@ -1669,16 +1670,30 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     ColorScheme colorScheme, {
     required bool isActive,
     bool showOptions = true,
-  }) => PlayerLyricsSection(
-    metadata: _trackMetadata,
-    seekPreview: _seekPreview,
-    colorScheme: colorScheme,
-    isActive: isActive,
-    options: showOptions && isActive && !_landscape
-        ? _autoHidingLyricsControls(_lyricsOptionsButton(colorScheme))
-        : null,
-    onShareLyrics: _shareLyrics,
-  );
+  }) {
+    final item = ref.read(currentMediaItemProvider).value;
+    if (item != null && ref.watch(currentImportedPodcastProvider) != null) {
+      return PodcastCaptionSection(
+        item: item,
+        seekPreview: _seekPreview,
+        colorScheme: colorScheme,
+        isActive: isActive,
+        options: showOptions && isActive && !_landscape
+            ? _autoHidingLyricsControls(_lyricsOptionsButton(colorScheme))
+            : null,
+      );
+    }
+    return PlayerLyricsSection(
+      metadata: _trackMetadata,
+      seekPreview: _seekPreview,
+      colorScheme: colorScheme,
+      isActive: isActive,
+      options: showOptions && isActive && !_landscape
+          ? _autoHidingLyricsControls(_lyricsOptionsButton(colorScheme))
+          : null,
+      onShareLyrics: _shareLyrics,
+    );
+  }
 
   Future<void> _shareLyrics([LyricLine? line]) async {
     if (_sharingLyrics) return;

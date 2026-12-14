@@ -61,6 +61,7 @@ class PodcastyBridge {
     String? videoId,
     String? transcriptUrl,
     String? preferredLanguage,
+    String? preferredTrackId,
   }) async {
     final raw = await _methodChannel
         .invokeMethod<Map<dynamic, dynamic>>('extractCaptions', {
@@ -68,6 +69,7 @@ class PodcastyBridge {
           'videoId': videoId,
           'transcriptUrl': transcriptUrl,
           'preferredLanguage': preferredLanguage,
+          'preferredTrackId': preferredTrackId,
         });
     return raw ?? const {};
   }

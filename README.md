@@ -6,6 +6,49 @@ genres, playlists, favourites, synchronized lyrics, radio and podcasts. The
 application ID is `com.musesapp.muses`; preserve it and the existing signing key
 when updating an installed application.
 
+## Android application
+
+Muses combines a local music player with radio and podcast listening. The Muses
+style uses Liquid Glass refraction, animated controls and immersive album
+artwork. A Material style is also available, with light and dark appearances.
+
+- Browse local songs by folder, album, artist or genre; manage playlists and
+  favourites.
+- Control playback from the player, notification and Android media controls.
+- Read synchronized lyrics when timing data is available.
+- Subscribe to podcast feeds and keep downloaded episodes for offline playback.
+- Import supported YouTube audio through the supplied extraction engine, with
+  synchronized captions when the source provides them.
+
+These describe implemented functionality. Device validation and limitations for
+each release belong in its release notes; external radio, feed and YouTube
+services can change independently of Muses.
+
+Version: **1.0.0**, Android version code **1**. Android **7.0 (API 24)** or
+later is required. Release native libraries support ARM64 and ARMv7 devices.
+No iOS or desktop application is distributed.
+
+## Installation
+
+Download the APK from the [GitHub releases](https://github.com/imleorathu/Muses/releases),
+allow installation from your browser or file manager when Android requests it,
+then open the APK. The AAB is intended for store distribution and cannot be
+installed directly.
+
+Future updates require the same package and production signing certificate.
+An earlier debug-signed development installation cannot be updated with the
+production APK. Do not uninstall it or clear its data to bypass the mismatch;
+retain it until a suitable data-preserving migration is available.
+
+The first production key was created for v1.0.0. Its SHA-256 certificate digest is:
+
+```text
+DD:EB:E5:31:C2:93:FB:4A:84:A0:FA:14:23:CB:7D:66:0D:14:C0:1F:F4:44:92:09:90:DC:EC:25:5E:68:97:48
+```
+
+The v1.0.0 build omits the optional Discord Social SDK. Discord presence is
+unavailable in that build; its bridge remains part of the source.
+
 ## Setup
 
 Use the Flutter version in [.fvmrc](.fvmrc). Android builds require a **complete
@@ -194,9 +237,20 @@ the release helper. `scripts/check_backend_apk.py` audits native APK contents.
 ## Signing and installing
 
 Create ignored `android/key.properties` with `storeFile`, `storePassword`,
-`keyAlias` and `keyPassword`. Never commit those values or keystores. Without
-that file the existing Gradle configuration falls back to debug signing.
-Release distribution requires the intended release key.
+`keyAlias` and `keyPassword`. Never commit those values or keystores. Release
+tasks reject missing or incomplete configuration, an unreadable keystore,
+incorrect credentials, an invalid alias and Android debug certificates before
+application build tasks execute. Debug builds do not require production
+credentials. Keep an encrypted offline backup of the production key and its
+credentials; future application updates depend on them.
+
+With the intended signing configuration restored, build the v1.0.0 variant
+without optional Discord presence using the pinned Flutter SDK:
+
+```sh
+MUSES_DISCORD_SDK=0 fvm flutter build apk --release --target-platform android-arm,android-arm64
+MUSES_DISCORD_SDK=0 fvm flutter build appbundle --release --target-platform android-arm,android-arm64
+```
 
 APKs are written to `build/app/outputs/flutter-apk/`. To update a connected
 compatible device while preserving data, use `adb install -r <apk>`. The signing

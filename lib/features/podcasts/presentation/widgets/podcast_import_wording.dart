@@ -89,3 +89,15 @@ String podcastImportFailure(PodcastImportJobState job) {
   }
   return 'The podcast could not be prepared for offline playback. Try again.';
 }
+
+/// Why captions could not be downloaded, in plain words.
+String podcastCaptionFailure(Object error) {
+  final raw = error.toString().toLowerCase();
+  if (raw.contains('original') && raw.contains('caption')) {
+    return 'YouTube has no original auto-generated captions for this podcast.';
+  }
+  if (raw.contains('no captions were found')) {
+    return 'This podcast has no captions.';
+  }
+  return 'Captions could not be downloaded. Check your connection and try again.';
+}

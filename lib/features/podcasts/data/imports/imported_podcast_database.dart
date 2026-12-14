@@ -12,7 +12,7 @@ class ImportedPodcastDatabase {
   ImportedPodcastDatabase.withDatabase(Database db) : _given = db;
 
   static final instance = ImportedPodcastDatabase._();
-  static const _version = 4;
+  static const _version = 5;
 
   final Database? _given;
   final _database = sqlite.SingleFlightInitializer<Database>();
@@ -54,6 +54,14 @@ class ImportedPodcastDatabase {
         final_mp3_bitrate INTEGER,
         audio_download_duration_ms INTEGER,
         caption_extraction_duration_ms INTEGER,
+        original_audio_language TEXT,
+        audio_track_id TEXT,
+        audio_format_id TEXT,
+        audio_track_kind TEXT,
+        is_original_audio INTEGER,
+        audio_selection_reason TEXT,
+        source_audio_bitrate_kbps INTEGER,
+        final_audio_codec TEXT,
         caption_cue_count INTEGER NOT NULL DEFAULT 0,
         caption_adjustment_us INTEGER NOT NULL DEFAULT 0,
         position_ms INTEGER NOT NULL DEFAULT 0,
@@ -72,6 +80,22 @@ class ImportedPodcastDatabase {
   }
 
   static Future<void> _upgrade(Database db, int oldVersion, int _) async {
+    if (oldVersion < 5) {
+      // Which source audio track was downloaded, so the original audio can
+      // be verified after the import.
+      for (final column in const [
+        'original_audio_language TEXT',
+        'audio_track_id TEXT',
+        'audio_format_id TEXT',
+        'audio_track_kind TEXT',
+        'is_original_audio INTEGER',
+        'audio_selection_reason TEXT',
+        'source_audio_bitrate_kbps INTEGER',
+        'final_audio_codec TEXT',
+      ]) {
+        await db.execute('ALTER TABLE imported_podcasts ADD COLUMN $column');
+      }
+    }
     if (oldVersion < 4) {
       await db.execute(
         'ALTER TABLE imported_podcasts ADD COLUMN caption_adjustment_us INTEGER NOT NULL DEFAULT 0',

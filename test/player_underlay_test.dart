@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/routes/now_playing_route.dart';
 import 'package:muses/widgets/motion_header_banner.dart';
 import 'package:muses/widgets/player_underlay.dart';
+import 'package:muses/widgets/muses_page_sheet.dart';
+import 'package:muses/theme/muses_theme.dart';
 
 void main() {
   tearDown(() {
@@ -13,6 +16,95 @@ void main() {
 
   SnapshotController picture(WidgetTester tester) =>
       tester.widget<SnapshotWidget>(find.byType(SnapshotWidget)).controller;
+
+  testWidgets(
+    'sheet occlusion applies only at rest and releases before closing',
+    (tester) async {
+      final navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: navigator,
+          theme: MusesTheme.build(Brightness.dark),
+          home: PlayerUnderlay(
+            child: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showMusesPageSheet<void>(
+                    context: context,
+                    builder: (_) => const ColoredBox(color: Colors.white),
+                  ),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final clip = tester.renderObject<RenderClipRect>(
+        find
+            .descendant(
+              of: find.byType(PlayerUnderlay),
+              matching: find.byType(ClipRect),
+            )
+            .first,
+      );
+      Rect painted() => clip.clipper!.getClip(clip.size);
+      await tester.tap(find.text('Open'));
+      await tester.pump();
+      expect(painted().bottom, clip.size.height);
+      await tester.pumpAndSettle();
+      expect(painted().bottom, lessThan(clip.size.height));
+      expect(painted().bottom, greaterThan(100));
+      navigator.currentState!.pop();
+      await tester.pump();
+      expect(painted().bottom, clip.size.height);
+      await tester.pumpAndSettle();
+      expect(PlayerUnderlay.overlayMoving, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('covered pixels clip without changing layout or snapshot state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const PlayerUnderlay(child: ColoredBox(color: Colors.blue)),
+    );
+    final box = tester.renderObject<RenderBox>(find.byType(SnapshotWidget));
+    final size = box.size;
+    final release = PlayerUnderlay.clipCoveredContent(() => 120);
+    addTearDown(release);
+    await tester.pump();
+    final clip = tester.renderObject<RenderClipRect>(find.byType(ClipRect));
+    expect(clip.clipper!.getClip(clip.size).bottom, 120);
+    expect(box.size, size);
+    expect(picture(tester).allowSnapshotting, isFalse);
+    release();
+    release();
+    await tester.pump();
+    expect(clip.clipper!.getClip(clip.size), Offset.zero & size);
+  });
+
+  testWidgets('overlapping covers use the upper edge until each is released', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const PlayerUnderlay(child: ColoredBox(color: Colors.blue)),
+    );
+    final first = PlayerUnderlay.clipCoveredContent(() => 200);
+    final second = PlayerUnderlay.clipCoveredContent(() => 100);
+    addTearDown(first);
+    addTearDown(second);
+    await tester.pump();
+    final clip = tester.renderObject<RenderClipRect>(find.byType(ClipRect));
+    expect(clip.clipper!.getClip(clip.size).bottom, 100);
+    second();
+    await tester.pump();
+    expect(clip.clipper!.getClip(clip.size).bottom, 200);
+    first();
+    await tester.pump();
+    expect(clip.clipper!.getClip(clip.size), Offset.zero & clip.size);
+  });
 
   testWidgets('the page is a picture only while the player moves', (
     tester,

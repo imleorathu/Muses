@@ -1,6 +1,9 @@
 import java.util.Base64
 import java.util.Properties
 import java.io.FileInputStream
+import java.security.KeyStore
+import java.security.PrivateKey
+import javax.naming.ldap.LdapName
 
 plugins {
     id("com.android.application")
@@ -47,7 +50,47 @@ if (!project.hasProperty("split-debug-info") && !project.hasProperty("code-size-
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+
+// Validate before executing any release tasks, including native compilation.
+// Debug builds do not require production credentials.
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any {
+        it.project == project && it.name.contains("Release")
+    }
+    if (buildsRelease) {
+        check(keystorePropertiesFile.isFile) {
+            "Release signing requires ignored android/key.properties and the original production keystore."
+        }
+        val requiredProperties = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+        check(requiredProperties.all { !keystoreProperties.getProperty(it).isNullOrBlank() }) {
+            "Release signing requires storeFile, storePassword, keyAlias and keyPassword."
+        }
+        val productionStore = file(keystoreProperties.getProperty("storeFile"))
+        check(productionStore.isFile) { "Release signing keystore does not exist." }
+        val storePassword = keystoreProperties.getProperty("storePassword").toCharArray()
+        val keyPassword = keystoreProperties.getProperty("keyPassword").toCharArray()
+        try {
+            val store = KeyStore.getInstance(productionStore, storePassword)
+            val alias = keystoreProperties.getProperty("keyAlias")
+            check(store.getKey(alias, keyPassword) is PrivateKey)
+            val certificate = store.getCertificate(alias) as java.security.cert.X509Certificate
+            val usesDebugCertificate = LdapName(certificate.subjectX500Principal.name).rdns.any {
+                it.type.equals("CN", ignoreCase = true) &&
+                    it.value.toString().equals("Android Debug", ignoreCase = true)
+            }
+            check(!usesDebugCertificate)
+        } catch (_: Exception) {
+            // Do not include provider exceptions, paths or credentials in logs.
+            throw GradleException(
+                "Release signing validation failed. Check the original production keystore, passwords and alias; debug certificates are prohibited."
+            )
+        } finally {
+            storePassword.fill('\u0000')
+            keyPassword.fill('\u0000')
+        }
+    }
 }
 
 val rustBackendDir = rootProject.file("../rust_backend")
@@ -145,19 +188,20 @@ android {
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
-            create("release") {
+        create("release") {
+            if (keystorePropertiesFile.exists()) {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storeFile = keystoreProperties.getProperty("storeFile")
+                    ?.takeIf { it.isNotBlank() }?.let { file(it) }
                 storePassword = keystoreProperties.getProperty("storePassword")
-                enableV1Signing = true
-                enableV2Signing = true
-                enableV3Signing = true
-                // V4 lives in a separate .apk.idsig file used for
-                // `adb install --incremental`; the APK itself is unchanged.
-                enableV4Signing = true
             }
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+            // V4 lives in a separate .apk.idsig file used for
+            // `adb install --incremental`; the APK itself is unchanged.
+            enableV4Signing = true
         }
     }
 
@@ -200,13 +244,9 @@ android {
         }
 
         release {
-            // For local builds: use release signing if key.properties exists
-            // For CI builds: APK is signed by GitHub Action after build
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            // For local builds: use release signing if key.properties exists.
+            // For CI builds: supply the original signing configuration securely.
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

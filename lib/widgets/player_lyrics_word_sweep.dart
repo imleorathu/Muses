@@ -39,6 +39,8 @@ class WordTimedLyricLine extends StatelessWidget {
 
 class _WordHighlightedLyricLine extends ConsumerStatefulWidget {
   final LyricLine line;
+  final ValueListenable<Duration>? authoritativePosition;
+  final Duration authoritativeOffset;
   final ColorScheme colorScheme;
   final bool animate;
   final Duration initialPosition;
@@ -51,6 +53,8 @@ class _WordHighlightedLyricLine extends ConsumerStatefulWidget {
 
   const _WordHighlightedLyricLine({
     required this.line,
+    this.authoritativePosition,
+    this.authoritativeOffset = Duration.zero,
     required this.colorScheme,
     required this.animate,
     required this.initialPosition,
@@ -108,7 +112,10 @@ class _WordHighlightedLyricLineState
       _speed > 0 &&
       widget.seekPreview.value == null;
 
-  bool get _shouldAnimate => _advancing && _currentPosition() < _visualEnd;
+  bool get _shouldAnimate =>
+      widget.authoritativePosition == null &&
+      _advancing &&
+      _currentPosition() < _visualEnd;
 
   Duration _positionAt({required bool advance}) {
     final elapsed = (_elapsedClock.elapsed - _anchorElapsed).inMicroseconds;
@@ -151,7 +158,19 @@ class _WordHighlightedLyricLineState
     _syncSubscriptions();
   }
 
+  void _rawPositionChanged() {
+    if (mounted && _visible) setState(() {});
+  }
+
   void _syncSubscriptions() {
+    if (widget.authoritativePosition != null) {
+      widget.authoritativePosition!.removeListener(_rawPositionChanged);
+      if (_visible) {
+        widget.authoritativePosition!.addListener(_rawPositionChanged);
+      }
+      _animationClock.stop();
+      return;
+    }
     if (!_visible) {
       _useInitialPosition = false;
       _positionSubscription?.close();
@@ -205,6 +224,10 @@ class _WordHighlightedLyricLineState
   @override
   void didUpdateWidget(covariant _WordHighlightedLyricLine oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.authoritativePosition != widget.authoritativePosition) {
+      oldWidget.authoritativePosition?.removeListener(_rawPositionChanged);
+      _syncSubscriptions();
+    }
     if (oldWidget.seekPreview != widget.seekPreview) {
       oldWidget.seekPreview.removeListener(_previewChanged);
       widget.seekPreview.addListener(_previewChanged);
@@ -233,6 +256,11 @@ class _WordHighlightedLyricLineState
   /// The position the sweep is drawn for: while it advances, the audio
   /// position plus the time a frame takes to reach the screen.
   Duration _currentPosition() {
+    if (widget.authoritativePosition != null) {
+      return widget.seekPreview.value == null
+          ? widget.authoritativePosition!.value
+          : widget.seekPreview.value! - widget.authoritativeOffset;
+    }
     final position = _audioPosition();
     return _advancing ? position + _displayLead * _speed : position;
   }
@@ -347,6 +375,7 @@ class _WordHighlightedLyricLineState
 
   @override
   void dispose() {
+    widget.authoritativePosition?.removeListener(_rawPositionChanged);
     WidgetsBinding.instance.removeObserver(this);
     widget.seekPreview.removeListener(_previewChanged);
     _positionSubscription?.close();

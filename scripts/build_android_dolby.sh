@@ -24,10 +24,12 @@ fetch() {
     fi
 }
 
-revision=7c650ca1dd1928c4d521fd905d52571d2e8035ae
+# The previous fork revision was removed upstream. Pin the maintained 6.0.1
+# branch's ARMv7 alignment fix rather than following its moving master branch.
+revision=0019ba9f7ff80afffda0d5a043bd2af580b779a7
 source_dir="$work/FFmpeg-$revision"
 fetch "https://codeload.github.com/ferrellsl/ffmpeg-ac4/tar.gz/$revision" "$work/ffmpeg.tar.gz" \
-    7a8736189ca326f071db3e44f5d38eb7165b5aa41b3ffdec1fe8fb05afb4c0d8
+    ee55c6aaa1427399340a084a57cc77f46beee455d6afd7c7d0d8edf98b75a836
 mkdir -p "$source_dir"
 tar -xzf "$work/ffmpeg.tar.gz" --strip-components=1 -C "$source_dir"
 # The source archive records these shell tools as ordinary data files.
@@ -55,8 +57,10 @@ for abi in "$@"; do
         armeabi-v7a) arch=arm; target=armv7a-linux-androideabi ;;
         *) echo "Unsupported Android ABI $abi" >&2; exit 1 ;;
     esac
-    mkdir -p "$work/$abi" "$output/jni/$abi"
-    cd "$work/$abi"
+    # Configure leaves source symlinks and generated headers behind. Isolate
+    # revisions so an updated pin cannot reuse incompatible source or objects.
+    mkdir -p "$work/build-$revision/$abi" "$output/jni/$abi"
+    cd "$work/build-$revision/$abi"
     cc="$bin/${target}24-clang"
     "$source_dir/configure" --target-os=android --arch="$arch" --enable-cross-compile \
         --cc="$cc" --ar="$bin/llvm-ar" --nm="$bin/llvm-nm" --ranlib="$bin/llvm-ranlib" \

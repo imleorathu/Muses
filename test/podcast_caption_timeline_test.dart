@@ -12,6 +12,67 @@ PodcastCaptionTimeline timeline(
 );
 
 void main() {
+  test('rolling captions move forward and finish each word in time', () {
+    final t = timeline([
+      {
+        'startMs': 0,
+        'endMs': 5000,
+        'text': 'statistics on',
+        'words': [
+          {'startMs': 800, 'text': 'statistics'},
+          {'startMs': 1600, 'text': 'on'},
+        ],
+      },
+      {'startMs': 2000, 'endMs': 3000, 'text': 'youth'},
+    ]);
+    // The older cue is still inside its interval, but its line is over.
+    expect(t.lineAt(1999999), 0);
+    expect(t.lineAt(2000000), 1);
+    expect(t.lineAt(4000000), 1);
+    // A pause keeps the last line instead of showing none.
+    expect(t.lineAt(9000000), 1);
+    expect(t.wordEndUs(0, 0), 1600000);
+    expect(t.wordEndUs(0, 1), 2000000);
+  });
+  test('a word before a pause does not sweep over the silence', () {
+    final t = timeline([
+      {
+        'startMs': 0,
+        'endMs': 9000,
+        'text': 'access. It',
+        'words': [
+          {'startMs': 0, 'text': 'access.'},
+          {'startMs': 5000, 'text': 'It'},
+        ],
+      },
+    ]);
+    expect(t.wordEndUs(0, 0), 900000);
+    expect(t.cues.single.words.last.startUs, 5000000);
+  });
+  test('retains cue separators without changing source word timestamps', () {
+    final t = timeline([
+      {
+        'startMs': 1000,
+        'endMs': 4000,
+        'text': 'One two, three.',
+        'words': [
+          {'startMs': 1000, 'text': 'One'},
+          {'startMs': 1500, 'text': 'two,'},
+          {'startMs': 2000, 'text': 'three.'},
+        ],
+      },
+    ]);
+    expect(
+      t.cues.single.words.map((word) => word.text).join(),
+      'One two, three.',
+    );
+    expect(t.cues.single.words.map((word) => word.startUs), [
+      1000000,
+      1500000,
+      2000000,
+    ]);
+    expect(t.at(1500000).wordIndex, 1);
+  });
   test(
     'preserves milliseconds precisely, boundaries and genuine word chunks',
     () {

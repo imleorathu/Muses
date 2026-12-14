@@ -56,6 +56,23 @@ MUSES_PERFORMANCE_REPORT=build/perf/muses.json \
   Keep the measured window visible and avoid accessibility inspection during
   the run, which can change semantics work and invalidate the test teardown.
 
+### Menu and Settings comparisons
+
+Run `menu_settings_performance_test.dart` with the performance driver above.
+It aggregates the anchored-menu and Settings-scroll suites; do not also run
+those individual suites in the same invocation. It uses full-refraction glass
+at clarity 1, measures clear player-menu glass and tinted menu glass in both
+appearances, and measures the real Appearance, Playback and Lyrics pages over a
+deterministic glass underlay.
+It does not toggle settings or replace the user's library. Other Settings
+pages are not covered by these scroll measurements.
+
+The Settings suite compares raw RGBA bytes with hidden-underlay clipping
+enabled/disabled with the sheet settled. Zero changed bytes is required.
+The testing switches reset in teardown. Use a dedicated, cool physical device
+and stop accessibility inspection before measuring. Retain the JSON report and
+record thermal status; these timings are not battery-life measurements.
+
 ### Emulators and Fixtures
 
 - Android emulators reach the host loopback as `10.0.2.2`; iOS simulators use
@@ -67,6 +84,26 @@ MUSES_PERFORMANCE_REPORT=build/perf/muses.json \
   (`third_party/muses_discord/README.md`).
 - `download_queue_access_failure_test.dart` uses SAF storage on Android and
   app storage on iOS.
+
+## Late artwork and Android surface lifecycle
+
+`cover_glow_lifecycle_test.dart` must use `cover_glow_lifecycle_driver.dart`.
+The driver backgrounds the Activity while a delayed local HTTP artwork response
+finishes, then brings it back. The test verifies that decoding completes in the
+background without a glow pixel readback, and that one readback restores the glow
+on return. It uses a generated image and does not change library or preferences.
+
+```bash
+ANDROID_SERIAL=<device-id> MUSES_PERFORMANCE_REPORT=build/perf/glow-lifecycle.json \
+  fvm flutter drive --profile --keep-app-running -d <device-id> \
+  --driver=integration_test/cover_glow_lifecycle_driver.dart \
+  --target=integration_test/cover_glow_lifecycle_test.dart
+```
+
+Use matching signing and a build number at least as high as the installed app
+when testing on a physical device with existing data. Leave the device untouched
+during this test. The usual performance driver does not perform its lifecycle
+steps.
 
 ## Build-Time Defines
 

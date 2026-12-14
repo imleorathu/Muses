@@ -30,10 +30,45 @@ class PodcastCaptionSyncEngine {
   int _adjustmentUs = 0;
   int _generation = 0;
   bool _disposed = false;
+  Future<void>? _clockRead;
+  bool _readRequested = false;
+  int _clockRevision = 0;
+  Future<PodcastPlaybackClockSample?> Function()? _readClock;
 
   int get generation => _generation;
   String? get episodeId => _episodeId;
   PodcastCaptionTimeline? get timeline => _timeline;
+
+  /// Coalesces native reads without losing a seek that arrives during one.
+  /// Transport changes invalidate the old response even for the same episode.
+  Future<void> refreshClock(
+    Future<PodcastPlaybackClockSample?> Function() read, {
+    bool transportChanged = false,
+  }) {
+    if (_disposed) return Future<void>.value();
+    if (transportChanged) _clockRevision++;
+    _readClock = read;
+    _readRequested = true;
+    final pending = _clockRead;
+    // Display ticks may outpace the native looper. Queue one refresh without
+    // retaining an awaiter for every frame until the whole queue drains.
+    if (pending != null) {
+      return transportChanged ? pending : Future<void>.value();
+    }
+    return _clockRead ??= _drainClock().whenComplete(() => _clockRead = null);
+  }
+
+  Future<void> _drainClock() async {
+    while (_readRequested && !_disposed) {
+      _readRequested = false;
+      final generation = _generation;
+      final revision = _clockRevision;
+      final sample = await _readClock!();
+      if (sample != null && revision == _clockRevision) {
+        accept(sample, generation: generation);
+      }
+    }
+  }
 
   void load(
     String episodeId,
@@ -60,13 +95,13 @@ class PodcastCaptionSyncEngine {
         sample.speed <= 0) {
       return;
     }
-    clock.value = sample;
     // A seek can move backward by a single microsecond. Do not "steady" or
     // smooth it forward: select directly from the new audio position.
     selection.value = _timeline!.at(
       sample.positionUs,
       adjustmentUs: _adjustmentUs,
     );
+    clock.value = sample;
   }
 
   void adjust(int adjustmentUs) {
