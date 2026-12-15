@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,16 +33,13 @@ import 'package:muses/services/playable_media.dart' show PlayableMedia;
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/widgets/app_search_field.dart';
-import 'package:muses/widgets/desktop/desktop_album_grid.dart';
 import 'package:muses/widgets/animated_library_sliver_grid.dart';
 import 'package:muses/widgets/library_directory_view.dart';
-import 'package:muses/widgets/settings_form_choice.dart' show SettingsFormPopUp;
 import 'package:muses/widgets/song_row_tap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'support/page_back.dart';
-import 'support/tooltip_finder.dart';
 
 class _Settings extends SettingsNotifier {
   _Settings(this.initial);
@@ -297,9 +296,6 @@ void main() {
     required bool muses,
   }) {
     final l10n = l10nOf(tester);
-    if (desktop && muses) {
-      return findByTooltip(l10n.libraryFilterTitle).hitTestable();
-    }
     return find
         .text(muses ? l10n.libraryFilterTitle : l10n.libraryFilterSortLatest)
         .hitTestable();
@@ -313,23 +309,6 @@ void main() {
     required bool desktop,
     required bool muses,
   }) async {
-    if (desktop && muses) {
-      await tester.tap(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is SettingsFormPopUp &&
-              widget.semanticLabel == l10nOf(tester).libraryFilterSort,
-        ),
-      );
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      await tester.tap(find.text(label).last);
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      return;
-    }
     final choice = find.text(label);
     await tester.ensureVisible(choice);
     await tester.pump(const Duration(milliseconds: 300));
@@ -349,83 +328,77 @@ void main() {
 
   for (final desktop in [false, true]) {
     for (final trackCount in <int?>[null, 0, 143]) {
-      testWidgets(
-        'Material opens Playlists without downloaded or local songs '
-        '(desktop: $desktop, playlist tracks: $trackCount)',
-        (tester) async {
-          final now = DateTime(2026);
-          await pumpLibrary(
-            tester,
-            desktop: desktop,
-            dates: const [],
-            withQueueItem: false,
-            playlists: [
-              if (trackCount != null)
-                UserPlaylistCollection(
-                  id: 'remote-playlist',
-                  name: 'Example saved playlist',
-                  createdAt: now,
-                  updatedAt: now,
-                  tracks: [
-                    for (var i = 0; i < trackCount; i++)
-                      CollectionTrackEntry(
-                        key: 'example:$i',
-                        addedAt: now,
-                        track: Track(
-                          id: 'example:$i',
-                          name: 'Remote song $i',
-                          artistName: 'Example Artist',
-                          albumName: 'Example Album',
-                          duration: 180,
-                          source: 'example',
-                        ),
+      testWidgets('Material opens Playlists without downloaded or local songs '
+          '(desktop: $desktop, playlist tracks: $trackCount)', (tester) async {
+        final now = DateTime(2026);
+        await pumpLibrary(
+          tester,
+          desktop: desktop,
+          dates: const [],
+          withQueueItem: false,
+          playlists: [
+            if (trackCount != null)
+              UserPlaylistCollection(
+                id: 'remote-playlist',
+                name: 'Example saved playlist',
+                createdAt: now,
+                updatedAt: now,
+                tracks: [
+                  for (var i = 0; i < trackCount; i++)
+                    CollectionTrackEntry(
+                      key: 'example:$i',
+                      addedAt: now,
+                      track: Track(
+                        id: 'example:$i',
+                        name: 'Remote song $i',
+                        artistName: 'Example Artist',
+                        albumName: 'Example Album',
+                        duration: 180,
+                        source: 'example',
                       ),
-                  ],
-                ),
-            ],
+                    ),
+                ],
+              ),
+          ],
+        );
+        final l10n = l10nOf(tester);
+        final playlistsTab = find.descendant(
+          of: find.byType(TabBar),
+          matching: find.text(l10n.searchPlaylists),
+        );
+        expect(playlistsTab.hitTestable(), findsOneWidget);
+        await tester.tap(playlistsTab);
+        // Let the spatial spring finish before clicking inside the page.
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(find.text(l10n.collectionCreatePlaylist), findsOneWidget);
+        if (trackCount != null) {
+          expect(find.byType(AppSearchField), findsOneWidget);
+          expect(find.text('Example saved playlist'), findsOneWidget);
+          // Songs by name, as the list row of the same playlist says.
+          expect(
+            find.text(l10n.collectionPlaylistTracks(trackCount)),
+            findsOneWidget,
           );
-          final l10n = l10nOf(tester);
-          final playlistsTab = find.descendant(
-            of: find.byType(TabBar),
-            matching: find.text(l10n.searchPlaylists),
-          );
-          expect(playlistsTab.hitTestable(), findsOneWidget);
-          await tester.tap(playlistsTab);
-          // Let the spatial spring finish before clicking inside the page.
-          for (var i = 0; i < 40; i++) {
+          await tester.tap(find.text('Example saved playlist'));
+          for (var i = 0; i < 10; i++) {
             await tester.pump(const Duration(milliseconds: 50));
           }
-          expect(find.text(l10n.collectionCreatePlaylist), findsOneWidget);
-          if (trackCount != null) {
-            expect(find.byType(AppSearchField), findsOneWidget);
-            expect(find.text('Example saved playlist'), findsOneWidget);
-            // Songs by name, as the list row of the same playlist says.
-            expect(
-              find.text(l10n.collectionPlaylistTracks(trackCount)),
-              findsOneWidget,
-            );
-            await tester.tap(find.text('Example saved playlist'));
-            for (var i = 0; i < 10; i++) {
-              await tester.pump(const Duration(milliseconds: 50));
-            }
-            expect(
-              tester
-                  .widget<LibraryTracksFolderScreen>(
-                    find.byType(LibraryTracksFolderScreen),
-                  )
-                  .playlistId,
-              'remote-playlist',
-            );
-            if (trackCount > 0) {
-              expect(find.text('Remote song 0'), findsOneWidget);
-            }
+          expect(
+            tester
+                .widget<LibraryTracksFolderScreen>(
+                  find.byType(LibraryTracksFolderScreen),
+                )
+                .playlistId,
+            'remote-playlist',
+          );
+          if (trackCount > 0) {
+            expect(find.text('Remote song 0'), findsOneWidget);
           }
-          expect(tester.takeException(), isNull);
-        },
-        variant: TargetPlatformVariant({
-          desktop ? TargetPlatform.windows : TargetPlatform.android,
-        }),
-      );
+        }
+        expect(tester.takeException(), isNull);
+      }, variant: TargetPlatformVariant({TargetPlatform.android}));
     }
 
     testWidgets('Material joins sort, filter and view in one connected group '
@@ -452,7 +425,7 @@ void main() {
       expect(group.selectedIndex, isNull);
 
       // A compact visual that keeps the 48dp touch target.
-      expect(tester.getSize(groups).height, desktop ? 40 : 44);
+      expect(tester.getSize(groups).height, 44);
       final sort = toolButton(null, label: l10n.libraryFilterSortLatest);
       expect(sort, findsOneWidget);
       final above = tester.getRect(sort).topCenter - const Offset(0, 1);
@@ -554,12 +527,12 @@ void main() {
         for (var i = 0; i < 10; i++) {
           await tester.pump(const Duration(milliseconds: 50));
         }
-        if (muses && !desktop) {
+        if (muses) {
           await tester.ensureVisible(
             find.text(l10n.libraryFilterSortSizeLargest),
           );
         }
-        if (!(muses && desktop)) {
+        {
           expect(find.text(l10n.libraryFilterSortSizeLargest), findsOneWidget);
           expect(find.text(l10n.libraryFilterSortSizeSmallest), findsOneWidget);
         }
@@ -1334,7 +1307,7 @@ void main() {
     });
   }
 
-  testWidgets('a Muses computer searches Playlists from the toolbar', (
+  testWidgets('a Muses Android tablet searches Playlists from the page', (
     tester,
   ) async {
     await pumpLibrary(
@@ -1347,17 +1320,17 @@ void main() {
     // One short field named after the page, and no bar across it.
     final field = find.byType(AppSearchField);
     expect(field, findsOneWidget);
+    expect(find.byKey(const ValueKey('library-toolbar-search')), findsNothing);
+    expect(tester.getSize(field).width, greaterThan(220));
+    expect(tester.widget<AppSearchField>(field).compact, isFalse);
     expect(
-      find.byKey(const ValueKey('library-toolbar-search')),
-      findsOneWidget,
+      tester.widget<AppSearchField>(field).hintText,
+      l10n.librarySearchHint,
     );
-    expect(tester.getSize(field).width, 220);
-    expect(tester.getSize(field).height, AppSearchField.compactHeight);
-    expect(find.text(l10n.libraryFindIn(l10n.searchPlaylists)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a Muses computer sets playlists in the album grid', (
+  testWidgets('a Muses Android tablet sets playlists in the selected grid', (
     tester,
   ) async {
     final now = DateTime(2026);
@@ -1366,6 +1339,11 @@ void main() {
       desktop: true,
       muses: true,
       librarySection: 'playlists',
+      settings: const AppSettings(
+        historyViewMode: 'grid',
+        historyFilterMode: 'playlists',
+        listeningStatisticsEnabled: false,
+      ),
       playlists: [
         for (final name in ['First list', 'Second list'])
           UserPlaylistCollection(
@@ -1379,11 +1357,11 @@ void main() {
     );
     final l10n = l10nOf(tester);
     // No count row or text button: Create playlist is a toolbar button.
-    expect(find.text(l10n.queuePlaylistCount(2)), findsNothing);
-    expect(find.text(l10n.collectionCreatePlaylist), findsNothing);
+    expect(find.text(l10n.queuePlaylistCount(2)), findsOneWidget);
+    expect(find.text(l10n.collectionCreatePlaylist), findsOneWidget);
     expect(
       find.byKey(const ValueKey('playlists-toolbar-create')),
-      findsOneWidget,
+      findsNothing,
     );
     // Tiles keep the album grid's margin, gap and 13 pt captions.
     final first = tester.getTopLeft(
@@ -1395,56 +1373,71 @@ void main() {
     final width = tester
         .getSize(find.byKey(const ValueKey('plgrid_First list')))
         .width;
-    expect(first.dx, DesktopAlbumGrid.edge);
-    expect(
-      second.dx - first.dx - width,
-      moreOrLessEquals(DesktopAlbumGrid.spacing),
-    );
+    expect(first.dx, greaterThan(0));
+    expect(second.dx - first.dx - width, moreOrLessEquals(12));
     expect(tester.widget<Text>(find.text('First list')).style?.fontSize, 13);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a Muses computer keeps Loved with the playlists, not on Songs', (
-    tester,
-  ) async {
-    final now = DateTime(2026);
-    final loved = [
-      CollectionTrackEntry(
-        key: 'example:1',
-        addedAt: now,
-        track: Track(
-          id: 'example:1',
-          name: 'Loved song',
-          artistName: 'Example Artist',
-          albumName: 'Example Album',
-          duration: 180,
-          source: 'example',
+  testWidgets(
+    'a Muses Android tablet opens the supported Loved collection route',
+    (tester) async {
+      final now = DateTime(2026);
+      final loved = [
+        CollectionTrackEntry(
+          key: 'example:1',
+          addedAt: now,
+          track: Track(
+            id: 'example:1',
+            name: 'Loved song',
+            artistName: 'Example Artist',
+            albumName: 'Example Album',
+            duration: 180,
+            source: 'example',
+          ),
         ),
-      ),
-    ];
-    await pumpLibrary(
-      tester,
-      desktop: true,
-      muses: true,
-      librarySection: 'playlists',
-      loved: loved,
-    );
-    final l10n = l10nOf(tester);
-    expect(find.byKey(const ValueKey('plgrid_special_loved')), findsOneWidget);
-    expect(find.text(l10n.collectionLoved), findsOneWidget);
+      ];
+      await pumpLibrary(
+        tester,
+        desktop: true,
+        muses: true,
+        librarySection: 'playlists',
+        settings: const AppSettings(
+          historyViewMode: 'grid',
+          historyFilterMode: 'playlists',
+          listeningStatisticsEnabled: false,
+        ),
+        loved: loved,
+      );
+      final l10n = l10nOf(tester);
+      unawaited(
+        Navigator.of(tester.element(find.byType(QueueTab))).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const LibraryTracksFolderScreen(
+              mode: LibraryTracksFolderMode.loved,
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.text('Loved song'), findsOneWidget);
+      expect(find.text(l10n.collectionLoved), findsWidgets);
 
-    await tester.pumpWidget(const SizedBox());
-    await pumpLibrary(
-      tester,
-      desktop: true,
-      muses: true,
-      librarySection: 'songs',
-      loved: loved,
-    );
-    // The Songs table lists songs alone.
-    expect(find.text(l10n.collectionLoved), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      await tester.pumpWidget(const SizedBox());
+      await pumpLibrary(
+        tester,
+        desktop: true,
+        muses: true,
+        librarySection: 'songs',
+        loved: loved,
+      );
+      // The Songs table lists songs alone.
+      expect(find.text(l10n.collectionLoved), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('Material counts Loved with the playlists it leads', (
     tester,

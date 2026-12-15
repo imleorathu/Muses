@@ -239,12 +239,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(title);
       await tester.pumpAndSettle();
-      expect(container.read(settingsProvider).playerMovingBackground, isTrue);
+      expect(container.read(settingsProvider).playerMovingBackground, isFalse);
       final prefs = await SharedPreferences.getInstance();
       final restored = AppSettings.fromJson(
         jsonDecode(prefs.getString('app_settings')!) as Map<String, dynamic>,
       );
-      expect(restored.playerMovingBackground, isTrue);
+      expect(restored.playerMovingBackground, isFalse);
       final l10n = AppLocalizations.of(tester.element(title));
       expect(
         SettingsSearchCatalog(l10n).playback.where(

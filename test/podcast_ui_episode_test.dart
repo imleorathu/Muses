@@ -205,70 +205,70 @@ Future<void> _menuOf(WidgetTester tester, String title) async {
 void main() {
   for (final muses in [false, true]) {
     group(muses ? 'Muses' : 'Material', () {
-      testWidgets('rows show new, started, played and each download state', (
+      testWidgets(
+        'rows show progress and play despite legacy download states',
+        (tester) async {
+          final world = _World(
+            latest: [
+              _view(1, isNew: true),
+              _view(2, position: const Duration(minutes: 10)),
+              _view(3, finished: true),
+              _view(4),
+              _view(5),
+              _view(6),
+              _view(7),
+              _view(8),
+            ],
+            states: {
+              _episode(5).id: const PodcastDownloadState(
+                phase: PodcastDownloadPhase.queued,
+              ),
+              _episode(6).id: const PodcastDownloadState(
+                phase: PodcastDownloadPhase.running,
+                received: 50,
+                total: 100,
+              ),
+              _episode(7).id: const PodcastDownloadState(
+                phase: PodcastDownloadPhase.done,
+                path: '/downloads/7.mp3',
+              ),
+              _episode(8).id: const PodcastDownloadState(
+                phase: PodcastDownloadPhase.failed,
+                failure: PodcastDownloadFailure.notAudio,
+              ),
+            },
+          );
+          await _pump(tester, world, muses: muses);
+
+          expect(find.textContaining('New ·'), findsOneWidget);
+          expect(find.textContaining('20 min left'), findsOneWidget);
+          expect(find.textContaining('Played'), findsOneWidget);
+          expect(find.bySemanticsLabel(RegExp('33%')), findsNothing);
+          // The Android streaming row no longer exposes download controls.
+          // Existing progress and the queue remain available for every state.
+          expect(findByTooltip('Save offline'), findsNothing);
+          expect(
+            findByTooltip('Waiting to prepare for offline playback'),
+            findsNothing,
+          );
+          expect(
+            findByTooltip('Preparing for offline playback, 50%'),
+            findsNothing,
+          );
+          expect(findByTooltip('Ready offline'), findsNothing);
+          expect(world.actions?.downloads ?? const [], isEmpty);
+          expect(world.actions?.cancels ?? const [], isEmpty);
+
+          await tester.tap(find.text('Episode 3'));
+          await _settle(tester);
+          expect(world.player!.plays.single.$2, 2);
+          expect(world.player!.plays.single.$1.length, 8);
+        },
+      );
+
+      testWidgets('the row menu queues and marks streaming episodes', (
         tester,
       ) async {
-        final world = _World(
-          latest: [
-            _view(1, isNew: true),
-            _view(2, position: const Duration(minutes: 10)),
-            _view(3, finished: true),
-            _view(4),
-            _view(5),
-            _view(6),
-            _view(7),
-            _view(8),
-          ],
-          states: {
-            _episode(5).id: const PodcastDownloadState(
-              phase: PodcastDownloadPhase.queued,
-            ),
-            _episode(6).id: const PodcastDownloadState(
-              phase: PodcastDownloadPhase.running,
-              received: 50,
-              total: 100,
-            ),
-            _episode(7).id: const PodcastDownloadState(
-              phase: PodcastDownloadPhase.done,
-              path: '/downloads/7.mp3',
-            ),
-            _episode(8).id: const PodcastDownloadState(
-              phase: PodcastDownloadPhase.failed,
-              failure: PodcastDownloadFailure.notAudio,
-            ),
-          },
-        );
-        await _pump(tester, world, muses: muses);
-
-        expect(find.textContaining('New ·'), findsOneWidget);
-        expect(find.textContaining('20 min left'), findsOneWidget);
-        expect(find.textContaining('Played'), findsOneWidget);
-        expect(find.bySemanticsLabel(RegExp('33%')), findsNothing);
-        expect(findByTooltip('Download'), findsNWidgets(4));
-        expect(findByTooltip('Waiting to download'), findsOneWidget);
-        expect(findByTooltip('Downloading, 50%'), findsOneWidget);
-        expect(findByTooltip('Downloaded'), findsOneWidget);
-        expect(
-          findByTooltip(RegExp('Download failed.*web page, not audio')),
-          findsOneWidget,
-        );
-
-        await tester.tap(findByTooltip('Download').first);
-        await tester.tap(findByTooltip('Downloading, 50%'));
-        await tester.tap(
-          findByTooltip(RegExp('Download failed.*web page, not audio')),
-        );
-        await _settle(tester);
-        expect(world.actions!.downloads, [_episode(1).id, _episode(8).id]);
-        expect(world.actions!.cancels, [_episode(6).id]);
-
-        await tester.tap(find.text('Episode 3'));
-        await _settle(tester);
-        expect(world.player!.plays.single.$2, 2);
-        expect(world.player!.plays.single.$1.length, 8);
-      });
-
-      testWidgets('the row menu queues, marks and downloads', (tester) async {
         final world = _World(latest: [_view(1), _view(2, finished: true)]);
         await _pump(tester, world, muses: muses);
 
@@ -277,7 +277,6 @@ void main() {
           'Play next',
           'Add to queue',
           'Mark as played',
-          'Download',
           'Share episode link',
           'Episode details',
         ]) {
@@ -304,39 +303,36 @@ void main() {
         expect(world.controller.queued, [_episode(1).id]);
 
         await _menuOf(tester, 'Episode 1');
-        await tester.tap(find.text('Download').last);
-        await _settle(tester);
-        expect(world.actions!.downloads, [_episode(1).id]);
+        expect(find.text('Save offline'), findsNothing);
+        expect(world.actions!.downloads, isEmpty);
       });
 
-      testWidgets('a downloaded row offers Remove download', (tester) async {
-        final world = _World(
-          latest: [_view(1)],
-          states: {
-            _episode(1).id: const PodcastDownloadState(
-              phase: PodcastDownloadPhase.done,
-              path: '/downloads/1.mp3',
-            ),
-          },
-        );
-        await _pump(tester, world, muses: muses);
+      testWidgets(
+        'legacy downloaded row retains playback without file management',
+        (tester) async {
+          final world = _World(
+            latest: [_view(1)],
+            states: {
+              _episode(1).id: const PodcastDownloadState(
+                phase: PodcastDownloadPhase.done,
+                path: '/downloads/1.mp3',
+              ),
+            },
+          );
+          await _pump(tester, world, muses: muses);
 
-        await _menuOf(tester, 'Episode 1');
-        expect(find.text('Show in File Manager'), findsNothing);
-        await tester.tap(find.text('Remove download'));
-        await _settle(tester);
-        expect(world.actions!.removed, [_episode(1).id]);
-
-        await tester.tap(findByTooltip('Downloaded'));
-        await _settle(tester);
-        expect(
-          find.text('Remove the downloaded file of "Episode 1"?'),
-          findsOne,
-        );
-        await tester.tap(find.text('Remove').last);
-        await _settle(tester);
-        expect(world.actions!.removed, [_episode(1).id, _episode(1).id]);
-      });
+          await _menuOf(tester, 'Episode 1');
+          expect(find.text('Show in File Manager'), findsNothing);
+          expect(find.text('Remove offline copy'), findsNothing);
+          expect(findByTooltip('Ready offline'), findsNothing);
+          expect(world.actions!.removed, isEmpty);
+          await tester.tapAt(const Offset(10, 10));
+          await _settle(tester);
+          await tester.tap(find.text('Episode 1'));
+          await _settle(tester);
+          expect(world.player!.plays.single.$1, [_episode(1).id]);
+        },
+      );
 
       testWidgets('details show notes and chapters that play from there', (
         tester,

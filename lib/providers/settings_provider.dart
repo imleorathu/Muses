@@ -1072,6 +1072,30 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setLyricsTranslateDownloads(bool enabled) =>
       _commit(state.copyWith(lyricsTranslateDownloads: enabled));
 
+  /// Waits for queued preference writes without completing first-run setup.
+  Future<void> flushPendingWrites() async {
+    await ensureLoaded();
+    while (_saveSettingsFuture != null) {
+      await _saveSettingsFuture;
+    }
+    // Ordinary setters retain their logged-error API. Recovery needs a checked
+    // write before acknowledging the only native copy of a selected folder.
+    final saved = Completer<void>();
+    _saveSettingsFuture = saved.future;
+    try {
+      final prefs = await _prefs;
+      do {
+        _saveQueued = false;
+        if (!await prefs.setString(_settingsKey, jsonEncode(state.toJson()))) {
+          throw StateError('Could not save setup preferences');
+        }
+      } while (_saveQueued);
+    } finally {
+      _saveSettingsFuture = null;
+      saved.complete();
+    }
+  }
+
   Future<void> setFirstLaunchComplete() async {
     // The router leaves setup as soon as this flag changes. Persist the final
     // folder settings first so a restart cannot send the user back to setup.

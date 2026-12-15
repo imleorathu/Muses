@@ -8,6 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:muses/l10n/app_localizations.dart';
+import 'package:muses/controllers/open_audio_controller.dart';
+import 'package:muses/services/audio_file_open_service.dart';
+import 'package:muses/services/platform_bridge.dart'
+    show IosSecurityScopedAccess;
 import 'package:muses/models/download_item.dart';
 import 'package:muses/models/settings.dart';
 import 'package:muses/models/track.dart';
@@ -47,8 +51,11 @@ void main() {
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late SchedulingStrategy schedulingStrategy;
+  final opened = <List<String>>[];
 
   setUp(() {
+    opened.clear();
+    AudioFileOpenService.instance.takePending();
     schedulingStrategy = SchedulerBinding.instance.schedulingStrategy;
     // Idle tab preloads otherwise poll between frames under fake time.
     SchedulerBinding.instance.schedulingStrategy =
@@ -82,6 +89,7 @@ void main() {
     Stream<MediaItem?>? items,
     ValueNotifier<bool>? style,
     AppSettings settings = const AppSettings(
+      showRadioTab: false,
       searchProvider: 'example',
       hasSearchedBefore: true,
     ),
@@ -104,6 +112,7 @@ void main() {
         overrides: [
           initialSettingsProvider.overrideWithValue(settings),
           settingsProvider.overrideWith(_Settings.new),
+          openAudioControllerProvider.overrideWith(() => _OpenAudio(opened)),
           extensionProvider.overrideWith(_Extensions.new),
           exploreProvider.overrideWith(_Explore.new),
           downloadHistoryProvider.overrideWith(_History.new),
@@ -323,27 +332,35 @@ void main() {
         ('download', (count) => queue.setQueued(count)),
         ('Store update', (count) => repo.setUpdates(count)),
       ]) {
-        testWidgets('a $badge count change rebuilds only the badges '
-            '($platform, $style)', (tester) async {
-          await pumpShell(tester, desktop: desktop, muses: muses);
-          final probeBuilds = await pushProbeInLibrary(tester);
-          final builds = probeBuilds.single;
-          final before = shellAndPages(tester);
-          expect(find.text('3'), findsNothing);
+        testWidgets(
+          'a legacy $badge count change leaves Android navigation and pages unchanged '
+          '($platform, $style)',
+          (tester) async {
+            await pumpShell(tester, desktop: desktop, muses: muses);
+            final container = ProviderScope.containerOf(
+              tester.element(find.byType(MainShell)),
+            );
+            container.read(repoProvider);
+            container.read(downloadQueueProvider);
+            final probeBuilds = await pushProbeInLibrary(tester);
+            final builds = probeBuilds.single;
+            final before = shellAndPages(tester);
+            expect(find.text('3'), findsNothing);
 
-          setCount(3);
-          await settle(tester);
-          expect(find.text('3'), findsWidgets);
+            setCount(3);
+            await settle(tester);
+            expect(find.text('3'), findsNothing);
 
-          setCount(2);
-          await settle(tester);
-          expect(find.text('3'), findsNothing);
-          expect(find.text('2'), findsWidgets);
+            setCount(2);
+            await settle(tester);
+            expect(find.text('3'), findsNothing);
+            expect(find.text('2'), findsNothing);
 
-          expect(probeBuilds.single, builds);
-          expectSameInstances(before, shellAndPages(tester));
-          expect(tester.takeException(), isNull);
-        });
+            expect(probeBuilds.single, builds);
+            expectSameInstances(before, shellAndPages(tester));
+            expect(tester.takeException(), isNull);
+          },
+        );
       }
     }
   }
@@ -385,6 +402,56 @@ void main() {
       .value;
   double? tabPage(WidgetTester tester) =>
       tester.widget<PageView>(tabView()).controller!.page;
+
+  testWidgets(
+    'Android file-open events use the existing player controller once',
+    (tester) async {
+      AudioFileOpenService.instance.receive(['content://audio/one.flac']);
+      await pumpShell(tester, desktop: false, muses: true);
+      expect(opened, [
+        ['content://audio/one.flac'],
+      ]);
+      AudioFileOpenService.instance.receive([
+        'content://audio/two.flac',
+        'content://audio/three.flac',
+      ]);
+      await settle(tester);
+      expect(opened.last, [
+        'content://audio/two.flac',
+        'content://audio/three.flac',
+      ]);
+      expect(opened.length, 2);
+      ShellNavigationService.requestTab(ShellTab.library);
+      await settle(tester);
+      expect(opened.length, 2);
+      await tester.pumpWidget(const SizedBox());
+      AudioFileOpenService.instance.receive(['content://audio/four.flac']);
+      await pumpShell(tester, desktop: false, muses: true);
+      expect(opened, [
+        ['content://audio/one.flac'],
+        ['content://audio/two.flac', 'content://audio/three.flac'],
+        ['content://audio/four.flac'],
+      ]);
+    },
+  );
+
+  testWidgets('a feed received before shell startup is consumed once', (
+    tester,
+  ) async {
+    final shares = ShareIntentService();
+    shares.injectUrl('https://example.com/show.xml');
+    await pumpShell(tester, desktop: false, muses: true);
+    await settle(tester);
+    expect(
+      tester.widget<PodcastShowScreen>(find.byType(PodcastShowScreen)).feedUrl,
+      'https://example.com/show.xml',
+    );
+    expect(shares.consumePendingUrl(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await pumpShell(tester, desktop: false, muses: true);
+    await settle(tester);
+    expect(find.byType(PodcastShowScreen), findsNothing);
+  });
 
   for (final muses in [false, true]) {
     testWidgets('a shared podcast feed opens its show on the open tab '
@@ -693,68 +760,60 @@ void main() {
     }
   }
 
-  testWidgets('desktop Material width changes rebuild neither Home nor a '
-      'hidden Library', (tester) async {
-    await pumpShell(tester, desktop: true, muses: false);
-    ShellNavigationService.requestTab(ShellTab.library);
-    await settle(tester);
-    ShellNavigationService.requestTab(ShellTab.home);
-    await settle(tester);
-    final home = builtBy(tester, HomeTab);
-    final library = builtBy(tester, QueueTab);
-    Size librarySize() => MediaQuery.sizeOf(
-      tester.element(find.byType(QueueTab, skipOffstage: false).first),
-    );
-    final hiddenSize = librarySize();
-
-    // Width-only frames, as in a live edge drag or the rail expanding.
+  testWidgets(
+    'Android tablet resizing preserves Home and hidden Library state',
+    (tester) async {
+      await pumpShell(tester, desktop: true, muses: false);
+      ShellNavigationService.requestTab(ShellTab.library);
+      await settle(tester);
+      ShellNavigationService.requestTab(ShellTab.home);
+      await settle(tester);
+      final home = tester.state(find.byType(HomeTab, skipOffstage: false));
+      final library = tester.state(find.byType(QueueTab, skipOffstage: false));
+      final initialWidth = MediaQuery.sizeOf(tester.element(find.byType(HomeTab))).width;
     for (var frame = 1; frame <= 10; frame++) {
-      tester.view.physicalSize = Size(1280.0 + frame * 12, 800);
-      await tester.pump(const Duration(milliseconds: 16));
-    }
-    await settle(tester);
-    expect(builtBy(tester, HomeTab), same(home));
-    expect(builtBy(tester, QueueTab), same(library));
+        tester.view.physicalSize = Size(1280.0 + frame * 12, 800.0 - frame * 4);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await settle(tester);
+      expect(
+        tester.state(find.byType(HomeTab, skipOffstage: false)),
+        same(home),
+      );
+      expect(
+        tester.state(find.byType(QueueTab, skipOffstage: false)),
+        same(library),
+      );
+      ShellNavigationService.requestTab(ShellTab.library);
+      await settle(tester);
+      expect(tester.state(find.byType(QueueTab)), same(library));
+      final size = MediaQuery.sizeOf(tester.element(find.byType(QueueTab)));
+      expect(size.width, initialWidth + 120);
+      expect(size.height, 760);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-    // Home follows a height change; the hidden Library keeps its size.
-    tester.view.physicalSize = const Size(1400, 760);
-    await settle(tester);
-    expect(builtBy(tester, HomeTab), isNot(same(home)));
-    expect(builtBy(tester, QueueTab), same(library));
-    expect(librarySize(), hiddenSize);
-
-    // Library takes the new size when it shows again.
-    ShellNavigationService.requestTab(ShellTab.library);
-    await settle(tester);
-    expect(librarySize(), isNot(hiddenSize));
-    expect(
-      librarySize().height,
-      MediaQuery.sizeOf(
-        tester.element(find.byType(HomeTab, skipOffstage: false).first),
-      ).height,
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('a Material rail playlist link fades in like a destination', (
-    tester,
-  ) async {
-    await pumpShell(tester, desktop: true, muses: false);
-    ShellNavigationService.requestTab(ShellTab.library);
-    await settle(tester);
-    expect(tabOpacity(tester), 1);
-
-    tester
-        .widget<DesktopShellLayout>(find.byType(DesktopShellLayout))
-        .onOpenLibraryLink!(DesktopSidebarLink.allPlaylistsId);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(desktopSidebarLink.value, DesktopSidebarLink.allPlaylistsId);
-    expect(tabOpacity(tester), inExclusiveRange(0, 1));
-    await settle(tester);
-    expect(tabOpacity(tester), 1);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'Android rejects removed desktop sidebar links without changing destination',
+    (tester) async {
+      await pumpShell(tester, desktop: true, muses: false);
+      ShellNavigationService.requestTab(ShellTab.library);
+      await settle(tester);
+      final library = tester.state(find.byType(QueueTab));
+      expect(
+        ShellNavigationService.requestLibraryLink(
+          DesktopSidebarLink.allPlaylistsId,
+        ),
+        isFalse,
+      );
+      await settle(tester);
+      expect(tester.state(find.byType(QueueTab)), same(library));
+      expect(find.byType(DesktopShellLayout), findsNothing);
+      expect(tabOpacity(tester), 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   for (final muses in [false, true]) {
     testWidgets('a phone turned into a tablet still swaps the bar for the '
@@ -896,6 +955,20 @@ class _ProbePage extends StatelessWidget {
   Widget build(BuildContext context) {
     builds[0]++;
     return const SizedBox.expand();
+  }
+}
+
+class _OpenAudio extends OpenAudioController {
+  _OpenAudio(this.opened);
+  final List<List<String>> opened;
+  @override
+  bool build() => false;
+  @override
+  Future<void> open(
+    Iterable<OpenAudioFile> inputs, {
+    IosSecurityScopedAccess? access,
+  }) async {
+    opened.add([for (final file in inputs) file.source]);
   }
 }
 

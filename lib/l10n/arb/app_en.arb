@@ -15919,6 +15919,10 @@
   "@linkPairRequestExpired": {
     "description": "Muses Link pairing: shown when the pairing request timed out before the other device answered"
   },
+  "setupSaveFailed": "Couldn't save your setup. Please try again.",
+  "@setupSaveFailed": {
+    "description": "Error when retaining a selected music folder or saving first-run setup fails; the user can retry without losing the native folder selection"
+  },
   "linkPairRequestCancelled": "The request was cancelled.",
   "@linkPairRequestCancelled": {
     "description": "Muses Link pairing: the pairing request was stopped on this phone before the other device answered"

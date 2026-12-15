@@ -18,6 +18,7 @@ import 'package:muses/routes/now_playing_route.dart';
 import 'package:muses/screens/home_tab.dart';
 import 'package:muses/screens/main_shell.dart';
 import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/shell_navigation_service.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/utils/android_tv.dart';
@@ -169,7 +170,7 @@ void main() {
       expect(find.byType(TextField), findsNothing);
       expect(tester.getRect(scroll).bottom, 932);
       // The field lives on Search.
-      await tester.tap(destination('Search'));
+      ShellNavigationService.requestSearch();
       await settleFrames();
       final searchScroll = page(HomeTabMode.search);
       expect(tester.getRect(searchScroll).bottom, 932);
@@ -189,7 +190,7 @@ void main() {
       await settleFrames();
       expect(tester.testTextInput.isVisible, isFalse);
       expect(tester.getRect(searchScroll).bottom, 932);
-      await tester.tap(destination('Home'));
+      Navigator.of(tester.element(searchScroll)).pop();
       await settleFrames();
       expect(find.text('Shortcuts'), findsOneWidget);
       expect(tester.getRect(scroll).bottom, 932);
@@ -210,7 +211,7 @@ void main() {
       await tester.pump();
       await tester.tap(destination('Settings'));
       await settleFrames();
-      expect(tester.widget<ExpressiveNavigationBar>(bar).selectedIndex, 4);
+      expect(tester.widget<ExpressiveNavigationBar>(bar).selectedIndex, 3);
       await tester.tap(destination('Home'));
       await settleFrames();
       expect(tester.widget<ExpressiveNavigationBar>(bar).selectedIndex, 0);
@@ -353,6 +354,7 @@ class _Settings extends SettingsNotifier {
     searchProvider: 'example',
     hasSearchedBefore: true,
     playerMode: externalPlayer ? 'external' : 'internal',
+    showRadioTab: false,
   );
 }
 

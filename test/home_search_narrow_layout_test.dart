@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,6 +94,28 @@ void main() {
           muses: muses,
           desktop: desktop,
         );
+        if (const bool.fromEnvironment('MUSES_CAPTURE_SEARCH')) {
+          final boundary = tester.renderObject<RenderRepaintBoundary>(
+            find
+                .ancestor(
+                  of: find.byType(HomeTab),
+                  matching: find.byType(RepaintBoundary),
+                )
+                .first,
+          );
+          final image = await boundary.toImage(pixelRatio: 1);
+          await tester.runAsync(() async {
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
+            final file = File(
+              'output/releases/v1.0.0/visual-review/search-$key.png',
+            );
+            await file.parent.create(recursive: true);
+            await file.writeAsBytes(bytes!.buffer.asUint8List());
+          });
+          image.dispose();
+        }
         expect(find.text('Found artist 0'), findsOneWidget);
         // A Muses computer sets collections as flat rows in columns.
         expect(

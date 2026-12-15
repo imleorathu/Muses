@@ -1,20 +1,21 @@
-// These tests read production files across Dart, Kotlin and Swift by path and
-// pin literal source text on purpose. When a refactor moves code, update the
-// path or the assertion here in the same commit; never delete the check.
-
+// These tests pin the supported Android host's cross-language boundaries.
+// The former iOS and generic native downloader hosts were removed. Their
+// source paths must not be restored to satisfy an Android release check.
+// Actual database migrations remain covered by history_schema_test.dart and
+// the library schema suites; setup durability has Dart and Kotlin behavior tests.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:muses/services/download_request_payload.dart';
-import 'package:muses/services/history_database.dart';
-import 'package:muses/utils/audio_format_utils.dart';
+
+String _android(String name) => File(
+  'android/app/src/main/kotlin/com/musesapp/muses/$name',
+).readAsStringSync();
 
 void main() {
   group('app state database migrations', () {
     final source = File(
       'lib/services/app_state_database.dart',
     ).readAsStringSync();
-
     test('current schema retains v4 playback queue and scalar state', () {
       expect(source, contains('const _dbVersion = 5;'));
       expect(source, contains('await _migratePlaybackSessionToV4(db);'));
@@ -24,220 +25,106 @@ void main() {
     });
   });
 
-  group('iOS background download lifecycle', () {
-    final appDelegateSource = File(
-      'ios/Runner/AppDelegate.swift',
+  group('Android background playback host', () {
+    final activity = _android('MainActivity.kt');
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
     ).readAsStringSync();
-    final queueProviderSource = File(
-      'lib/providers/download_queue_provider.dart',
-    ).readAsStringSync();
-
-    test('acquires background time before starting long-running work', () {
-      final beginCase = RegExp(
-        r'case "beginBackgroundDownloadTask":[\s\S]*?result\(nil\)',
-      ).firstMatch(appDelegateSource);
-      expect(beginCase, isNotNull);
+    test('activity reuses the audio service engine without destroying it', () {
       expect(
-        beginCase!.group(0)!.indexOf('beginBackgroundDownloadTask()'),
-        lessThan(beginCase.group(0)!.indexOf('result(nil)')),
+        activity,
+        contains('return AudioServicePlugin.getFlutterEngine(context)'),
+      );
+      expect(
+        activity,
+        contains('return AudioServicePlugin.getFlutterEngineId()'),
+      );
+      expect(
+        activity,
+        contains('override fun shouldDestroyEngineWithHost(): Boolean = false'),
+      );
+      expect(
+        activity,
+        contains('.destroyEngineWithFragment(shouldDestroyEngineWithHost())'),
       );
     });
-
-    test('expiration safely defers and foreground resumes the queue', () {
-      expect(appDelegateSource, contains('iosBackgroundDownloadExpired'));
-      final expirationHandler = RegExp(
-        r'if self\?\.downloadsActive == true \{[\s\S]*?\n\s*\}',
-      ).firstMatch(appDelegateSource);
-      expect(expirationHandler, isNotNull);
-      expect(
-        expirationHandler!.group(0)!,
-        contains('self?.coreBackend.cancelActiveDownloads()'),
-      );
-      expect(
-        expirationHandler
-            .group(0)!
-            .indexOf('self?.coreBackend.cancelActiveDownloads()'),
-        lessThan(
-          expirationHandler.group(0)!.indexOf('iosBackgroundDownloadExpired'),
-        ),
-      );
-      expect(
-        RegExp(
-          r'pauseQueue\(\s*persistAcrossRestarts:\s*false,\s*'
-          r'nativeCancelledItemIds:\s*cancelledItemIds,\s*\)',
-        ).hasMatch(queueProviderSource),
-        true,
-      );
-      expect(queueProviderSource, contains('_iosBackgroundExecutionExpired'));
-      expect(queueProviderSource, contains('final requeueItemIds ='));
-      expect(
-        queueProviderSource,
-        contains('if (!state.isProcessing && requeueItemIds.isEmpty) return;'),
-      );
-      expect(queueProviderSource, contains('if (alreadyForeground) {'));
-      expect(
-        queueProviderSource,
-        contains('resumePendingDownloadsOnForeground();'),
-      );
-    });
-  });
-
-  group('native worker contracts', () {
-    final finalizerSource = File(
-      'android/app/src/main/kotlin/com/musesapp/muses/'
-      'NativeDownloadFinalizer.kt',
-    ).readAsStringSync();
-    final finalizerHistorySource = File(
-      'android/app/src/main/kotlin/com/musesapp/muses/'
-      'NativeFinalizerHistory.kt',
-    ).readAsStringSync();
-    final historyStoreSource = File(
-      'android/app/src/main/kotlin/com/musesapp/muses/'
-      'NativeHistoryStore.kt',
-    ).readAsStringSync();
-    final historyDatabaseSource = File(
-      'lib/services/history_schema.dart',
-    ).readAsStringSync();
-    final workerSnapshotSource = File(
-      'android/app/src/main/kotlin/com/musesapp/muses/'
-      'DownloadServiceSnapshot.kt',
-    ).readAsStringSync();
-    final nativeWorkerProviderSource = File(
-      'lib/providers/download_queue_provider_native_worker.dart',
-    ).readAsStringSync();
-
-    int kotlinConstant(String name, String source) {
-      final match = RegExp('const val $name = (\\d+)').firstMatch(source);
-      expect(match, isNotNull, reason: 'Missing Kotlin constant $name');
-      return int.parse(match!.group(1)!);
-    }
-
-    test('uses the same worker contract version in Dart and Kotlin', () {
-      expect(
-        kotlinConstant('NATIVE_WORKER_CONTRACT_VERSION', finalizerSource),
-        DownloadRequestPayload.nativeWorkerContractVersion,
-      );
-    });
-
-    test('uses the same history schema version in Dart and Kotlin', () {
-      expect(
-        kotlinConstant('HISTORY_SCHEMA_VERSION', historyStoreSource),
-        HistoryDatabase.schemaVersion,
-      );
-    });
-
     test(
-      'waits on one progress delta stream and preserves concurrent items',
+      'manifest keeps media playback, media buttons and background work',
       () {
+        expect(manifest, contains('com.ryanheise.audioservice.AudioService'));
         expect(
-          RegExp(
-            r'coreBackend\.openDownloadProgress\(',
-          ).allMatches(workerSnapshotSource),
-          hasLength(1),
+          manifest,
+          contains('android:foregroundServiceType="mediaPlayback"'),
         );
-        expect(workerSnapshotSource, isNot(contains('Gobackend.')));
-        expect(
-          RegExp(
-            r'\.waitDelta\(sinceSeq, 5_000L\)',
-          ).allMatches(workerSnapshotSource),
-          hasLength(1),
-        );
-        expect(workerSnapshotSource, contains('"item_deltas"'));
-        expect(
-          workerSnapshotSource,
-          contains('progressItemIds = orderedItemIds'),
-        );
-        expect(workerSnapshotSource, contains('progressCoordinatorEpoch'));
-        expect(
-          workerSnapshotSource,
-          contains('nativeWorkerProgressEpoch.get()'),
-        );
-        expect(nativeWorkerProviderSource, contains("snapshot['item_deltas']"));
+        expect(manifest, contains('android.intent.action.MEDIA_BUTTON'));
+        expect(manifest, contains('.BackgroundWorkService'));
+        expect(manifest, contains('android:foregroundServiceType="dataSync"'));
       },
     );
+  });
 
-    Map<String, String> historyTableDefinitions(String source) {
-      final match = RegExp(
-        r'CREATE TABLE(?: IF NOT EXISTS)? history\s*\(([\s\S]*?)\n\s*\)',
-      ).firstMatch(source);
-      expect(match, isNotNull, reason: 'Missing history CREATE TABLE');
-      final definitions = <String, String>{};
-      for (final definition in match!.group(1)!.split(',')) {
-        final tokens = definition.trim().split(RegExp(r'\s+'));
-        definitions[tokens.first] = tokens.skip(1).join(' ');
-      }
-      return definitions;
-    }
-
-    Map<String, String> historyIndexes(String source) {
-      final indexes = <String, String>{};
-      final pattern = RegExp(
-        r'CREATE INDEX(?: IF NOT EXISTS)?\s+(\w+)\s+'
-        r'ON history\s*\(([^)]+)\)',
-      );
-      for (final match in pattern.allMatches(source)) {
-        indexes[match.group(1)!] = match
-            .group(2)!
-            .replaceAll(RegExp(r'\s+'), ' ')
-            .trim();
-      }
-      return indexes;
-    }
-
-    test('uses the same history columns in Dart and native writers', () {
-      final dartDefinitions = historyTableDefinitions(historyDatabaseSource);
-      final nativeBlock = RegExp(
-        r'historyColumns\s*=\s*linkedMapOf\(([\s\S]*?)\n\s*\)',
-      ).firstMatch(historyStoreSource);
-      expect(nativeBlock, isNotNull, reason: 'Missing native history schema');
-      final nativeDefinitions = {
-        for (final match in RegExp(
-          r'"([a-z0-9_]+)"\s+to\s+"([^"]+)"',
-        ).allMatches(nativeBlock!.group(1)!))
-          match.group(1)!: match.group(2)!,
-      };
-      expect(nativeDefinitions, dartDefinitions);
-
-      final buildHistoryRow = RegExp(
-        r'internal fun NativeDownloadFinalizer\.buildHistoryRow\('
-        r'[\s\S]*?return values',
-      ).firstMatch(finalizerHistorySource);
-      expect(buildHistoryRow, isNotNull);
-      final nativeWrittenColumns = RegExp(
-        r'values\.put\("([a-z0-9_]+)"',
-      ).allMatches(buildHistoryRow!.group(0)!).map((m) => m.group(1)!).toSet();
-      expect(
-        dartDefinitions.keys,
-        containsAll(nativeWrittenColumns),
-        reason: 'Native finalizer writes a column missing from Dart schema',
-      );
+  group('retained setup folder channel', () {
+    final activity = _android('MainActivity.kt');
+    final picker = _android('MainActivitySafTreePicker.kt');
+    final store = _android('SetupFolderPickerStore.kt');
+    final bridge = File('lib/services/platform_bridge.dart').readAsStringSync();
+    final setup = File('lib/screens/setup_screen.dart').readAsStringSync();
+    test('setup opts into retention on the existing picker channel', () {
+      expect(setup, contains('pickSafTree(forSetup: true)'));
+      expect(bridge, contains("'for_setup': true"));
+      expect(picker, contains('call.argument<Boolean>("for_setup") == true'));
+      expect(activity, contains('launchSafTreePicker(call, result)'));
     });
-
-    test('uses the same history indexes in Dart and native writers', () {
-      expect(
-        historyIndexes(historyStoreSource),
-        historyIndexes(historyDatabaseSource),
+    test('native stores the result before notifying or replying to Dart', () {
+      final complete = picker.indexOf(
+        'setupFolderPickerStore.complete(payload)',
       );
+      final event = picker.indexOf(
+        'invokeMethod("setupFolderSelectionChanged"',
+      );
+      final reply = picker.indexOf('result?.success(payload)');
+      expect(complete, greaterThanOrEqualTo(0));
+      expect(event, greaterThan(complete));
+      expect(reply, greaterThan(event));
+      expect(store, contains('payload ?: "{}"'));
     });
-
-    test('matches shared Dart/native finalization quality cases', () {
-      final fixture = File(
-        'android/app/src/test/resources/finalization_quality_cases.tsv',
-      ).readAsLinesSync();
-      for (final line in fixture) {
-        if (line.isEmpty || line.startsWith('#')) continue;
-        final fields = line.split('\t');
-        expect(fields, hasLength(6), reason: 'Invalid shared fixture: $line');
-        final actual = buildQualityVariantFilenameLabel(
-          detectedFormat: fields[0],
-          bitDepth: int.tryParse(fields[1]),
-          sampleRate: int.tryParse(fields[2]),
-          bitrateKbps: int.tryParse(fields[3]),
-          measuredQuality: fields[4],
+    test('persisted tree grants and volume metadata reach Dart', () {
+      expect(picker, contains('Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION'));
+      expect(
+        picker.indexOf('takePersistableUriPermission(uri, takeFlags)'),
+        lessThan(picker.lastIndexOf('deliver(payload.toString())')),
+      );
+      for (final field in [
+        'tree_uri',
+        'display_name',
+        'volume_id',
+        'is_removable',
+      ]) {
+        expect(picker, contains('"$field"'));
+        expect(setup, contains("['$field']"));
+      }
+    });
+    test(
+      'acknowledgement uses the exact retained payload and checked commit',
+      () {
+        expect(
+          activity,
+          contains('result.success(setupFolderPickerStore.read())'),
         );
-        final expected = fields[5] == '<null>' ? null : fields[5];
-        expect(actual, expected, reason: 'Shared fixture: $line');
-      }
-    });
+        expect(
+          activity,
+          contains(
+            'setupFolderPickerStore.acknowledge(call.argument<String>("payload") ?: "")',
+          ),
+        );
+        expect(bridge, contains("'payload': payload"));
+        expect(store, contains('if (read() == payload)'));
+        expect(
+          store,
+          contains('check(preferences.edit().remove("result").commit())'),
+        );
+        expect(setup, contains('await settings.flushPendingWrites()'));
+      },
+    );
   });
 }

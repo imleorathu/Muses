@@ -10,6 +10,12 @@ import 'package:muses/widgets/app_alert_dialog.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:muses/controllers/open_audio_controller.dart';
+import 'package:muses/providers/media_kinds_wiring.dart' show podcastFeedLink;
+import 'package:muses/services/audio_file_open_service.dart';
+import 'package:muses/services/share_intent_service.dart';
+import 'package:muses/features/podcasts/presentation/screens/podcast_show_screen.dart';
+import 'package:muses/widgets/open_audio_button.dart' show showOpenAudioError;
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/explore_provider.dart';
 import 'package:muses/providers/extension_provider.dart';
@@ -63,6 +69,7 @@ import 'package:muses/utils/android_tv.dart';
 import 'package:muses/utils/saf_download_tree.dart';
 
 part 'main_shell_startup_prompts.dart';
+part 'main_shell_open_intents.dart';
 
 final _log = AppLogger('MainShell');
 final _materialBottomBarBlur = ImageFilter.blur(sigmaX: 10, sigmaY: 10);
@@ -122,6 +129,8 @@ class _MainShellState extends ConsumerState<MainShell>
   bool _usbVolumeWarningShown = false;
   StreamSubscription<ImportedPodcastEpisode>? _youtubeImportSubscription;
   StreamSubscription<String>? _podcastCaptionWarningSubscription;
+  StreamSubscription<List<OpenAudioFile>>? _audioOpenSubscription;
+  StreamSubscription<String>? _sharedFeedSubscription;
   DateTime? _lastBackPress;
   late final PageBackSwipe _backSwipe = PageBackSwipe(_backNavigators);
   final GlobalKey<NavigatorState> _homeTabNavigatorKey =
@@ -328,6 +337,7 @@ class _MainShellState extends ConsumerState<MainShell>
       _initialSafRepairComplete = true;
       if (!mounted) return;
       unawaited(_restorePlayback());
+      _listenForOpenIntents();
       if (requestedStartupTab == ShellTab.search) {
         ShellNavigationService.requestSearch();
       }
@@ -412,6 +422,8 @@ class _MainShellState extends ConsumerState<MainShell>
 
   @override
   void dispose() {
+    _audioOpenSubscription?.cancel();
+    _sharedFeedSubscription?.cancel();
     _youtubeImportSubscription?.cancel();
     _podcastCaptionWarningSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
@@ -502,6 +514,12 @@ class _MainShellState extends ConsumerState<MainShell>
     if (tab == ShellTab.search && _indexOf(ShellTab.search) == null) {
       _openGlobalSearchPage();
       return;
+    }
+    if (_settingsPageOpen) {
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).popUntil((route) => route.isFirst);
     }
     final index = _indexOf(tab);
     if (index != null) _onNavTap(index, resetHome: tab != ShellTab.search);

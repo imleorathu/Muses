@@ -16,7 +16,6 @@ import 'package:muses/widgets/selection_bottom_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
-import 'support/tooltip_finder.dart';
 
 String _feed(int n) => 'https://example.com/feeds/show-$n.xml';
 
@@ -213,7 +212,7 @@ void main() {
 
         await _selectFromMenu(tester, 'Episode 2');
         expect(_barText('1 selected'), findsOneWidget);
-        expect(_barText('Download (1)'), findsOneWidget);
+        expect(_barText('Save offline (1)'), findsOneWidget);
         expect(_barText('Tap episodes to select'), findsOneWidget);
 
         // A tap while selecting selects instead of playing.
@@ -227,39 +226,38 @@ void main() {
         expect(_barText('4 selected'), findsOneWidget);
         expect(_barText('All episodes selected'), findsOneWidget);
         // The downloading episode is left alone, the failed one tried again.
-        expect(_barText('Download (2)'), findsOneWidget);
-        expect(_barText('Remove download (1)'), findsOneWidget);
+        expect(_barText('Save offline (2)'), findsOneWidget);
+        expect(_barText('Remove offline copies (1)'), findsOneWidget);
 
-        await tester.tap(_barText('Download (2)'));
+        await tester.tap(_barText('Save offline (2)'));
         await tester.pumpAndSettle();
         expect(world.actions!.downloads, [_id(1, 2), _id(1, 1)]);
         expect(world.actions!.removed, isEmpty);
         expect(find.byType(SelectionBottomBar), findsNothing);
-        expect(find.text('Downloading 2 episodes'), findsOneWidget);
+        expect(
+          find.text('Preparing 2 episodes for offline playback'),
+          findsOneWidget,
+        );
       });
 
-      testWidgets('the show menu starts selecting, and removal asks first', (
+      testWidgets('episode selection can be emptied, and removal asks first', (
         tester,
       ) async {
         final world = _followedWorld();
         await _pump(tester, world, muses: muses, show: 1);
 
-        await tester.tap(findByTooltip('Show menu').last);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Select episodes'));
-        await tester.pumpAndSettle();
-        expect(_barText('0 selected'), findsOneWidget);
-        expect(_barText('Download (0)'), findsOneWidget);
-        expect(_barText('Remove download (0)'), findsNothing);
-
+        await _selectFromMenu(tester, 'Episode 4');
         await tester.tap(_row('Episode 4'));
         await tester.pumpAndSettle();
-        expect(_barText('1 selected'), findsOneWidget);
-        expect(_barText('Download (0)'), findsOneWidget);
+        expect(find.byType(SelectionBottomBar), findsNothing);
+        await _selectFromMenu(tester, 'Episode 4');
 
-        await tester.tap(_barText('Remove download (1)'));
+        expect(_barText('1 selected'), findsOneWidget);
+        expect(_barText('Save offline (0)'), findsOneWidget);
+
+        await tester.tap(_barText('Remove offline copies (1)'));
         await tester.pumpAndSettle();
-        expect(find.text('Remove the downloaded file of 1 episode?'), findsOne);
+        expect(find.text('Remove the offline copy of 1 episode?'), findsOne);
         await tester.tap(find.text('Remove'));
         await tester.pumpAndSettle();
         expect(world.actions!.removed, [_id(1, 4)]);
@@ -281,10 +279,10 @@ void main() {
         await tester.tap(_row('Episode 1'));
         await tester.pumpAndSettle();
         expect(_barText('2 selected'), findsOneWidget);
-        expect(_barText('Follow the show to download'), findsOneWidget);
-        expect(find.textContaining('Download ('), findsNothing);
+        expect(_barText('Follow the show to save offline'), findsOneWidget);
+        expect(find.textContaining('Save offline ('), findsNothing);
 
-        await tester.tap(_barText('Follow the show to download'));
+        await tester.tap(_barText('Follow the show to save offline'));
         await tester.pumpAndSettle();
         expect(world.actions?.downloads ?? const [], isEmpty);
         expect(_barText('2 selected'), findsOneWidget);

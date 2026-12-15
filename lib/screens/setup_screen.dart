@@ -1,12 +1,24 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muses/constants/app_info.dart';
+import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/local_library_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
+import 'package:muses/utils/logger.dart';
+
+final _log = AppLogger('Setup');
+
+typedef _SetupFolder = ({
+  String uri,
+  String name,
+  String? volumeId,
+  bool isRemovable,
+});
 
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({super.key});
@@ -15,57 +27,188 @@ class SetupScreen extends ConsumerStatefulWidget {
   ConsumerState<SetupScreen> createState() => _SetupScreenState();
 }
 
-class _SetupScreenState extends ConsumerState<SetupScreen> {
+class _SetupScreenState extends ConsumerState<SetupScreen>
+    with WidgetsBindingObserver {
   bool _picking = false;
+  bool _recovering = false;
+  bool _finishing = false;
+  bool _readRequested = false;
+  Future<void>? _selectionRead;
+  StreamSubscription<void>? _selectionEvents;
+  Object? _reportedError;
+  final _savedFolders = <String, _SetupFolder>{};
+  final _savingFolders = <_SetupFolder, Future<void>>{};
   final List<({String uri, String name})> _selectedFolders = [];
 
+  bool get _busy => _picking || _recovering || _finishing;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _selectionEvents = PlatformBridge.setupFolderSelectionEvents().listen(
+      (_) => _requestRecovery(),
+    );
+    _requestRecovery();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _requestRecovery();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_selectionEvents?.cancel());
+    super.dispose();
+  }
+
+  void _reportFailure(Object error) {
+    if (!mounted || identical(_reportedError, error)) return;
+    _reportedError = error;
+    _log.w('Could not save setup: $error');
+    showAppSnackBar(context, content: Text(context.l10n.setupSaveFailed));
+  }
+
+  void _requestRecovery() {
+    unawaited(_recoverSelection().catchError(_reportFailure));
+  }
+
+  Future<void> _recoverSelection() {
+    if (!mounted) return Future.value();
+    _readRequested = true;
+    final pending = _selectionRead;
+    if (pending != null) return pending;
+    setState(() => _recovering = true);
+    return _selectionRead = _drainSelections().whenComplete(() {
+      _selectionRead = null;
+      if (mounted) setState(() => _recovering = false);
+    });
+  }
+
+  Future<void> _drainSelections() async {
+    while (mounted && _readRequested) {
+      _readRequested = false;
+      final payload = await PlatformBridge.readSetupFolderSelection();
+      if (!mounted) return;
+      if (payload == null) continue;
+      final decoded = jsonDecode(payload);
+      if (decoded is! Map) throw const FormatException('Invalid setup folder');
+      // An empty object records a cancelled picker. A real selection is not
+      // acknowledged until the library owner and preference writes complete.
+      if (decoded.isNotEmpty) {
+        await _saveFolder(Map<String, dynamic>.from(decoded));
+      }
+      if (!mounted) return;
+      await PlatformBridge.acknowledgeSetupFolderSelection(payload);
+    }
+  }
+
+  Future<void> _saveFolder(Map<String, dynamic> picked) {
+    final uri = picked['tree_uri']?.toString().trim() ?? '';
+    final parsed = Uri.tryParse(uri);
+    if (parsed == null ||
+        parsed.scheme != 'content' ||
+        parsed.authority.isEmpty) {
+      throw const FormatException('Invalid setup folder URI');
+    }
+    final displayName = picked['display_name']?.toString().trim() ?? '';
+    final folder = (
+      uri: uri,
+      name: displayName.isEmpty ? 'Music' : displayName,
+      volumeId: picked['volume_id'] as String?,
+      isRemovable: picked['is_removable'] == true,
+    );
+    if (_savedFolders[uri] == folder) return Future.value();
+    return _savingFolders.putIfAbsent(
+      folder,
+      () => _persistFolder(folder).whenComplete(() {
+        _savingFolders.remove(folder);
+      }),
+    );
+  }
+
+  Future<void> _persistFolder(_SetupFolder folder) async {
+    await ref
+        .read(localLibraryProvider.notifier)
+        .addSource(
+          path: folder.uri,
+          displayName: folder.name,
+          volumeId: folder.volumeId,
+          isRemovable: folder.isRemovable,
+        );
+    if (!mounted) return;
+    final settings = ref.read(settingsProvider.notifier);
+    await settings.ensureLoaded();
+    if (!mounted) return;
+    settings.setLocalLibraryEnabled(true);
+    await settings.flushPendingWrites();
+    if (!mounted) return;
+    setState(() {
+      _savedFolders[folder.uri] = folder;
+      _selectedFolders.removeWhere((item) => item.uri == folder.uri);
+      _selectedFolders.add((uri: folder.uri, name: folder.name));
+    });
+  }
+
   Future<void> _selectMusicFolder() async {
-    if (_picking) return;
+    if (_busy) return;
+    _reportedError = null;
     setState(() => _picking = true);
     try {
-      final picked = await PlatformBridge.pickSafTree();
-      if (!mounted || picked == null) return;
-      final uri = picked['tree_uri']?.toString() ?? '';
-      if (uri.isEmpty) return;
-      final name = picked['display_name']?.toString().trim().isNotEmpty == true
-          ? picked['display_name'].toString().trim()
-          : 'Music';
-      final library = ref.read(localLibraryProvider.notifier);
-      await library.addSource(path: uri, displayName: name);
+      // Do not let a new picker clear an earlier, unacknowledged selection.
+      await _recoverSelection();
       if (!mounted) return;
-      ref.read(settingsProvider.notifier).setLocalLibraryEnabled(true);
-      setState(() {
-        if (!_selectedFolders.any((f) => f.uri == uri)) {
-          _selectedFolders.add((uri: uri, name: name));
-        }
-      });
+      final picked = await PlatformBridge.pickSafTree(forSetup: true);
+      if (!mounted) return;
+      if (picked != null && picked.isNotEmpty) await _saveFolder(picked);
+      if (mounted) await _recoverSelection();
     } catch (e) {
-      if (mounted) {
-        showAppSnackBar(
-          context,
-          content: Text('Could not open folder picker: $e'),
-        );
-      }
+      _reportFailure(e);
     } finally {
       if (mounted) setState(() => _picking = false);
     }
   }
 
   Future<void> _finishSetup() async {
-    final settings = ref.read(settingsProvider.notifier);
-    settings.setLocalLibraryEnabled(true);
-    settings.setTutorialComplete();
-    await settings.setFirstLaunchComplete();
-    if (_selectedFolders.isNotEmpty) {
-      unawaited(ref.read(localLibraryProvider.notifier).scanAllSources());
+    if (_busy) return;
+    setState(() => _finishing = true);
+    try {
+      await _recoverSelection();
+      if (!mounted) return;
+      final settings = ref.read(settingsProvider.notifier);
+      settings.setLocalLibraryEnabled(true);
+      settings.setTutorialComplete();
+      await settings.setFirstLaunchComplete();
+      if (!mounted) return;
+      if (_selectedFolders.isNotEmpty ||
+          ref
+              .read(localLibraryProvider)
+              .sources
+              .any((source) => source.enabled)) {
+        unawaited(ref.read(localLibraryProvider.notifier).scanAllSources());
+      }
+      context.go('/');
+    } catch (e) {
+      _reportFailure(e);
+    } finally {
+      if (mounted) setState(() => _finishing = false);
     }
-    if (mounted) context.go('/');
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final sources = ref.watch(
+      localLibraryProvider.select((state) => state.sources),
+    );
+    final selectedFolders = <String, String>{
+      for (final source in sources)
+        if (source.enabled) source.path: source.displayName,
+      for (final folder in _selectedFolders) folder.uri: folder.name,
+    }.entries.map((entry) => (uri: entry.key, name: entry.value)).toList();
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -107,7 +250,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  if (_selectedFolders.isNotEmpty) ...[
+                  if (selectedFolders.isNotEmpty) ...[
                     const SizedBox(height: 28),
                     Container(
                       width: double.infinity,
@@ -127,7 +270,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          for (final folder in _selectedFolders)
+                          for (final folder in selectedFolders)
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: 4),
                               child: Row(
@@ -170,10 +313,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      onPressed: _picking ? null : _selectMusicFolder,
+                      onPressed: _busy ? null : _selectMusicFolder,
                       icon: const Icon(Icons.folder_open_rounded),
                       label: Text(
-                        _selectedFolders.isEmpty
+                        selectedFolders.isEmpty
                             ? 'Select Music Folder'
                             : 'Add Another Folder',
                         style: const TextStyle(
@@ -187,7 +330,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   SizedBox(
                     width: double.infinity,
                     height: 50,
-                    child: _selectedFolders.isNotEmpty
+                    child: selectedFolders.isNotEmpty
                         ? OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.white,
@@ -196,7 +339,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                                 borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                            onPressed: _finishSetup,
+                            onPressed: _busy ? null : _finishSetup,
                             child: const Text(
                               'Continue to Muses',
                               style: TextStyle(fontWeight: FontWeight.w600),
@@ -206,7 +349,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                             style: TextButton.styleFrom(
                               foregroundColor: colorScheme.onSurfaceVariant,
                             ),
-                            onPressed: _finishSetup,
+                            onPressed: _busy ? null : _finishSetup,
                             child: const Text('Skip for now'),
                           ),
                   ),

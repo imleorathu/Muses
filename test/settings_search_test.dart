@@ -68,82 +68,68 @@ void main() {
   };
 
   for (final muses in [false, true]) {
-    testWidgets('support row updates cached progress after refresh ($muses)', (
-      tester,
-    ) async {
-      SharedPreferences.setMockInitialValues({
-        'app_remote_config_cached_json': jsonEncode(goalConfig()),
-      });
-      final response = Completer<http.Response>();
-      final service = AppRemoteConfigService(
-        client: MockClient((_) => response.future),
-      );
-      await pumpSettings(
-        tester,
-        service: service,
-        theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
-      );
-      final support = find.byWidgetPredicate(
-        (widget) =>
-            widget is SettingsItem && widget.title == 'Support Development',
-      );
-      final progress = find.descendant(
-        of: support,
-        matching: find.byType(AppProgressIndicator),
-      );
-      expect(
-        find.descendant(of: support, matching: find.text('9%')),
-        findsOneWidget,
-      );
-      expect(tester.widget<AppProgressIndicator>(progress).value, 0.09);
+    testWidgets(
+      'removed support row stays absent for cached and refreshed progress ($muses)',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({
+          'app_remote_config_cached_json': jsonEncode(goalConfig()),
+        });
+        final response = Completer<http.Response>();
+        final service = AppRemoteConfigService(
+          client: MockClient((_) => response.future),
+        );
+        await pumpSettings(
+          tester,
+          service: service,
+          theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
+        );
+        final support = find.byWidgetPredicate(
+          (widget) =>
+              widget is SettingsItem && widget.title == 'Support Development',
+        );
+        expect(support, findsNothing);
+        expect(find.text('9%'), findsNothing);
 
-      response.complete(
-        http.Response(jsonEncode(goalConfig(progress: 0.27)), 200),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.descendant(of: support, matching: find.text('27%')),
-        findsOneWidget,
-      );
-      expect(tester.widget<AppProgressIndicator>(progress).value, 0.27);
-      expect(find.text('9%'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        response.complete(
+          http.Response(jsonEncode(goalConfig(progress: 0.27)), 200),
+        );
+        await tester.pumpAndSettle();
+        expect(support, findsNothing);
+        expect(find.text('27%'), findsNothing);
+        expect(find.text('9%'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   for (final active in [false, true]) {
-    testWidgets('support row respects active and percentage flags ($active)', (
-      tester,
-    ) async {
-      final service = AppRemoteConfigService(
-        client: MockClient(
-          (_) async => http.Response(
-            jsonEncode(goalConfig(active: active, percentage: false)),
-            200,
+    testWidgets(
+      'removed support row stays absent regardless of remote flags ($active)',
+      (tester) async {
+        final service = AppRemoteConfigService(
+          client: MockClient(
+            (_) async => http.Response(
+              jsonEncode(goalConfig(active: active, percentage: false)),
+              200,
+            ),
           ),
-        ),
-      );
-      await pumpSettings(tester, service: service);
-      expect(find.text('9%'), findsNothing);
-      expect(
-        find.byType(AppProgressIndicator),
-        active ? findsOneWidget : findsNothing,
-      );
-    });
+        );
+        await pumpSettings(tester, service: service);
+        expect(find.text('9%'), findsNothing);
+        expect(find.byType(AppProgressIndicator), findsNothing);
+      },
+    );
   }
 
   testWidgets('finds controls nested inside a settings page', (tester) async {
     await pumpSettings(tester);
 
-    await tester.enterText(find.byType(TextField), 'parallel downloads');
+    await tester.enterText(find.byType(TextField), 'gapless');
     await tester.pump();
 
-    expect(find.text('Concurrent downloads'), findsOneWidget);
-    expect(find.text('Download'), findsOneWidget);
-    expect(
-      find.text('No settings found for "parallel downloads"'),
-      findsNothing,
-    );
+    expect(find.text('Gapless playback'), findsOneWidget);
+    expect(find.text('Playback'), findsOneWidget);
+    expect(find.text('No settings found for "gapless"'), findsNothing);
   });
 
   for (final muses in [false, true]) {
@@ -188,7 +174,9 @@ void main() {
     }
   });
 
-  testWidgets('startup tab search follows Radio visibility', (tester) async {
+  testWidgets('retired startup setting stays outside Android settings search', (
+    tester,
+  ) async {
     await pumpSettings(tester);
     await tester.enterText(find.byType(TextField), 'radio default tab');
     await tester.pumpAndSettle();
@@ -199,20 +187,20 @@ void main() {
     );
     container.read(settingsProvider.notifier).setShowRadioTab(true);
     await tester.pumpAndSettle();
-    expect(startup, findsOneWidget);
+    expect(startup, findsNothing);
     container.read(settingsProvider.notifier).setPlayerMode('external');
     await tester.pumpAndSettle();
     expect(startup, findsNothing);
   });
 
-  testWidgets('network protocols are discoverable from Settings', (
+  testWidgets('removed network page is absent from Android settings search', (
     tester,
   ) async {
     await pumpSettings(tester);
     for (final query in ['SMB', 'WebDAV', 'NAS']) {
       await tester.enterText(find.byType(TextField), query);
       await tester.pump();
-      expect(find.text('Network storage'), findsOneWidget);
+      expect(find.text('Network storage'), findsNothing);
     }
   });
 

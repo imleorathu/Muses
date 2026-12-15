@@ -190,7 +190,10 @@ void main() {
       await tester.pump();
     }
 
-    pictures.listen(libraryArtistPictureProvider(_artist), (_, _) {});
+    await tester.runAsync(() async {
+      pictures.listen(libraryArtistPictureProvider(_artist), (_, _) {});
+      await pictures.read(libraryArtistPictureProvider(_artist).future);
+    });
     await settle();
     await tester.pumpWidget(
       UncontrolledProviderScope(

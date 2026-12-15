@@ -117,40 +117,49 @@ void main() {
       expect(settings().podcastRemovePlayedDownloads, isTrue);
 
       await _tap(tester, 'Check for new episodes');
-      await _tap(tester, 'Download new episodes');
-      await _tap(tester, 'Remove downloads after listening');
+      final beforeCaptions = settings().podcastLockScreenCaptions;
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(PodcastsSettingsPage)),
+      );
+      await _tap(tester, l10n.settingsPodcastLockScreenCaptions);
       expect(settings().podcastAutoRefresh, isFalse);
-      expect(settings().podcastAutoDownload, isTrue);
-      expect(settings().podcastRemovePlayedDownloads, isFalse);
-      expect(find.text('No episodes downloaded'), findsOneWidget);
+      expect(settings().podcastLockScreenCaptions, !beforeCaptions);
+      // Retired automatic-download controls must not alter stored preferences.
+      expect(settings().podcastAutoDownload, isFalse);
+      expect(settings().podcastRemovePlayedDownloads, isTrue);
+      expect(find.text('Download new episodes'), findsNothing);
+      expect(find.text('Remove downloads after listening'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the Radio tab is off until switched on ($style)', (
-      tester,
-    ) async {
-      final container = await _pump(
-        tester,
-        const PodcastsSettingsPage(),
-        muses: muses,
-      );
-      AppSettings settings() => container.read(settingsProvider);
-      expect(settings().showsRadioTab, isFalse);
-      // Only a Material phone gives the tab Settings' place in the bar.
-      expect(
-        find.textContaining('profile button'),
-        muses ? findsNothing : findsOneWidget,
-      );
+    testWidgets(
+      'the Radio tab defaults on and its switch persists changes ($style)',
+      (tester) async {
+        final container = await _pump(
+          tester,
+          const PodcastsSettingsPage(),
+          muses: muses,
+        );
+        AppSettings settings() => container.read(settingsProvider);
+        expect(settings().showsRadioTab, isTrue);
+        // Only a Material phone gives the tab Settings' place in the bar.
+        expect(
+          find.textContaining('profile button'),
+          muses ? findsNothing : findsOneWidget,
+        );
 
-      await _tap(tester, 'Radio tab');
-      expect(settings().showsRadioTab, isTrue);
-      // Another app playing the music leaves nothing for the tab to play.
-      expect(
-        settings().copyWith(playerMode: 'external').showsRadioTab,
-        isFalse,
-      );
-      expect(tester.takeException(), isNull);
-    });
+        await _tap(tester, 'Radio tab');
+        expect(settings().showsRadioTab, isFalse);
+        await _tap(tester, 'Radio tab');
+        expect(settings().showsRadioTab, isTrue);
+        // Another app playing the music leaves nothing for the tab to play.
+        expect(
+          settings().copyWith(playerMode: 'external').showsRadioTab,
+          isFalse,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('notices ask for the permission first ($style)', (
       tester,
@@ -187,7 +196,7 @@ void main() {
     expect(asked, ['notification']);
   });
 
-  testWidgets('the downloads row shows the space and opens Podcasts', (
+  testWidgets('removed episode storage row stays absent despite saved files', (
     tester,
   ) async {
     await _pump(
@@ -195,9 +204,9 @@ void main() {
       const PodcastsSettingsPage(),
       downloadsSize: 3 * 1024 * 1024,
     );
-    expect(find.textContaining('used'), findsOneWidget);
-    await _tap(tester, 'Episode downloads');
-    expect(find.byType(PodcastsScreen), findsOneWidget);
+    expect(find.text('Episode downloads'), findsNothing);
+    expect(find.byType(PodcastsScreen), findsNothing);
+    expect(find.textContaining('used'), findsNothing);
   });
 
   testWidgets('Audiobook folders opens Audiobooks', (tester) async {
@@ -206,11 +215,8 @@ void main() {
     expect(find.byType(AudiobooksScreen), findsOneWidget);
   });
 
-  for (final (row, page) in [
-    ('Episode downloads', RadioTabPage.podcasts),
-    ('Audiobook folders', RadioTabPage.audiobooks),
-  ]) {
-    testWidgets('the desktop form opens $row in Radio', (tester) async {
+  for (final (row, page) in [('Audiobook folders', RadioTabPage.audiobooks)]) {
+    testWidgets('the settings form opens $row in Radio', (tester) async {
       final owner = Object();
       final tabs = <ShellTab>[];
       ShellNavigationService.registerTabSelectionHandler(

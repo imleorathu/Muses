@@ -243,12 +243,6 @@ void main() {
     required bool desktop,
     required bool muses,
   }) async {
-    if (desktop && muses) {
-      await tester.tap(
-        findByTooltip(const DefaultMaterialLocalizations().moreButtonTooltip),
-      );
-      await settle(tester, 10);
-    }
     return shuffleButton(tester, muses: muses);
   }
 
@@ -500,14 +494,6 @@ void main() {
           expect(action, findsNothing);
 
           // Muses on a computer keeps the field in the toolbar.
-          if (desktop && muses) {
-            outer.jumpTo(outer.position.maxScrollExtent);
-            await settle(tester, 10);
-            expect(action, findsNothing);
-            expect(find.byType(AppSearchField).hitTestable(), findsOneWidget);
-            expect(focus.hasFocus, isFalse);
-            return;
-          }
 
           outer.jumpTo(outer.position.maxScrollExtent);
           await settle(tester, 10);

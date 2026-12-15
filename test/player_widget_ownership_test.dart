@@ -61,7 +61,10 @@ void main() {
     addTearDown(seekPreview.dispose);
     addTearDown(playback.close);
     final item = _item('First');
-    final pending = metadata.load(item);
+    late Future<void> pending;
+    await tester.runAsync(() async {
+      pending = metadata.load(item);
+    });
     var visualBuilds = 0;
     await tester.pumpWidget(
       ProviderScope(
@@ -102,13 +105,15 @@ void main() {
     );
     await tester.pumpAndSettle();
     final beforeMetadata = visualBuilds;
-    read.complete({
-      'explicit': true,
-      'format': 'FLAC',
-      'sample_rate': 48000,
-      'bit_depth': 24,
+    await tester.runAsync(() async {
+      read.complete({
+        'explicit': true,
+        'format': 'FLAC',
+        'sample_rate': 48000,
+        'bit_depth': 24,
+      });
+      await pending;
     });
-    await pending;
     await tester.pumpAndSettle();
     expect(visualBuilds, beforeMetadata);
     expect(
@@ -175,7 +180,7 @@ void main() {
     await tester.tap(find.text('Details'));
     await tester.pumpAndSettle();
     expect(find.text('First'), findsOneWidget);
-    await metadata.load(_item('Second'));
+    await tester.runAsync(() => metadata.load(_item('Second')));
     read.complete({'title': 'First tags'});
     await tester.pumpAndSettle();
     expect(find.text('First tags'), findsOneWidget);

@@ -11,6 +11,20 @@ first: the dialog stops at 2000 characters in versions before 5.4.5 and at
 Versions 4.9.7 to 5.4.0 have their notes on the
 [releases page](https://github.com/mornyeapp/Mornye/releases).
 
+## [1.0.0] - 2026-12-15
+
+### Added
+
+- **First official Muses Android release (`com.musesapp.muses`, `1.0.0+1`)**: Standalone Android music player with local library browsing (folders, albums, artists, genres, playlists, favourites), radio, podcasts, offline episode downloads, synchronized lyrics and captions, Media3/Oboe playback, and Liquid Glass / Material themes.
+- **Production release signing enforcement**: Gradle release tasks validate `android/key.properties`, keystore existence, credentials, alias, and reject Android debug certificates before building.
+- **Setup folder picker state recovery**: Persists Android setup folder selection across process recreation with Kotlin unit test coverage.
+
+### Fixed
+
+- **Startup tab and theme persistence**: Preserves saved Material theme selections while defaulting new installs to Muses Liquid Glass, and prevents invalid `PageController` index initialization when Search is the saved startup tab.
+- **Android touch targets**: Expands touch targets for Muses accent swatches and the glass back button without altering their visual geometry.
+- **FFmpeg AC-4 native build**: Pins the maintained FFmpeg 6.0.1 branch with SHA-256 archive verification for `arm64-v8a` and `armeabi-v7a`.
+
 ## [5.5.1] - 2026-12-06
 
 ### Added

@@ -1259,14 +1259,34 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           // Pause motion during route expand/collapse so the
                           // shrinking GPU layer stays crisp and stutter-free.
                           if (!widget.embedded)
-                            ValueListenableBuilder<bool>(
-                              valueListenable: NowPlayingRoute.moving,
-                              builder: (_, isRouteMoving, _) =>
-                                  MusesMovingBackdrop(
-                                    artUri: mediaItem.artUri?.toString(),
-                                    visible: true,
-                                    moving: !isRouteMoving,
+                            Consumer(
+                              builder: (context, ref, _) {
+                                final enabled = ref.watch(
+                                  settingsProvider.select(
+                                    (settings) =>
+                                        settings.playerMovingBackground,
                                   ),
+                                );
+                                final playing = ref.watch(
+                                  playbackPlayingProvider,
+                                );
+                                final mayMove = ref.watch(
+                                  musesLiquidGlassProvider,
+                                );
+                                return ValueListenableBuilder<bool>(
+                                  valueListenable: NowPlayingRoute.moving,
+                                  builder: (_, isRouteMoving, _) =>
+                                      MusesMovingBackdrop(
+                                        artUri: mediaItem.artUri?.toString(),
+                                        visible: enabled,
+                                        moving:
+                                            enabled &&
+                                            playing &&
+                                            mayMove &&
+                                            !isRouteMoving,
+                                      ),
+                                );
+                              },
                             ),
                           // When full-bleed cover is shown on page 0, blend its
                           // lower edge smoothly into the animated blurred artwork

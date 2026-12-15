@@ -59,6 +59,7 @@ import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/muses_cover_glow.dart';
 import 'package:muses/widgets/muses_motion_glow.dart';
 import 'package:muses/widgets/muses_player_background.dart';
+import 'package:muses/widgets/muses_moving_backdrop.dart';
 import 'package:muses/widgets/muses_player_artwork.dart';
 import 'package:muses/widgets/muses_artwork_contrast.dart';
 import 'package:muses/widgets/mini_player.dart';
@@ -894,6 +895,49 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'Muses backdrop respects its setting, playback and route motion',
+    (tester) async {
+      final playback = StreamController<PlaybackState>.broadcast();
+      addTearDown(playback.close);
+      addTearDown(() => NowPlayingRoute.moving.value = false);
+      await pumpNowPlaying(
+        tester,
+        theme: MusesTheme.build(Brightness.dark),
+        size: const Size(390, 844),
+        playbackEvents: playback.stream,
+        liquidGlass: true,
+      );
+      mediaItems.add(item('first'));
+      playback.add(PlaybackState(playing: true));
+      await settlePlayer(tester);
+      MusesMovingBackdrop backdrop() =>
+          tester.widget(find.byType(MusesMovingBackdrop));
+      expect(backdrop().visible, isTrue);
+      expect(backdrop().moving, isTrue);
+      final settings = ProviderScope.containerOf(
+        tester.element(find.byType(NowPlayingScreen)),
+      ).read(settingsProvider.notifier);
+      settings.setPlayerMovingBackground(false);
+      await settlePlayer(tester);
+      expect(backdrop().visible, isFalse);
+      expect(backdrop().moving, isFalse);
+      settings.setPlayerMovingBackground(true);
+      playback.add(PlaybackState(playing: false));
+      await settlePlayer(tester);
+      expect(backdrop().visible, isTrue);
+      expect(backdrop().moving, isFalse);
+      playback.add(PlaybackState(playing: true));
+      await settlePlayer(tester);
+      NowPlayingRoute.moving.value = true;
+      await tester.pump();
+      expect(backdrop().moving, isFalse);
+      NowPlayingRoute.moving.value = false;
+      await tester.pump();
+      expect(backdrop().moving, isTrue);
+    },
+  );
 
   testWidgets('a motion cover lookup in Material rebuilds only the backdrop', (
     tester,

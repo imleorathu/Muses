@@ -1,457 +1,470 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_3_expressive/material_3_expressive.dart'
-    show M3EExtendedFab;
-import 'package:permission_handler/permission_handler.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/library_database_models.dart';
 import 'package:muses/models/settings.dart';
+import 'package:muses/providers/local_library_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/screens/setup_screen.dart';
-import 'package:muses/utils/android_tv.dart';
-
-class _Settings extends SettingsNotifier {
-  @override
-  AppSettings build() => const AppSettings();
-
-  @override
-  Future<void> ensureLoaded() async {}
-}
 
 const _backend = MethodChannel('com.musesapp.muses/backend');
-const _device = MethodChannel('dev.fluttercommunity.plus/device_info');
 const _permissions = MethodChannel('flutter.baseflow.com/permissions/methods');
-const _treeUri =
-    'content://com.android.externalstorage.documents/tree/primary%3AMusic';
-const _selection = '{"tree_uri":"$_treeUri","display_name":"Music"}';
+const _uri =
+    'content://com.android.externalstorage.documents/tree/ABCD%3AMusic';
+const _selection =
+    '{"tree_uri":"$_uri","display_name":"Card music",'
+    '"volume_id":"ABCD","is_removable":true}';
 
-Widget _setup() => ProviderScope(
-  overrides: [settingsProvider.overrideWith(_Settings.new)],
-  child: const MaterialApp(
-    locale: Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: SetupScreen(),
-  ),
-);
+// Durable state survives replacing the ProviderScope, like the database and
+// preferences survive an Android process restart. Gates expose commit ordering.
+class _Storage {
+  final sources = <String, LocalLibrarySource>{};
+  AppSettings settings = const AppSettings();
+  Completer<void>? sourceGate;
+  Completer<void>? preferencesGate;
+  bool failSource = false;
+  bool failPreferences = false;
+  int adds = 0;
+  int scans = 0;
+}
+
+class _Library extends LocalLibraryNotifier {
+  _Library(this.storage);
+  final _Storage storage;
+
+  @override
+  LocalLibraryState build() =>
+      LocalLibraryState(sources: storage.sources.values.toList());
+
+  @override
+  Future<LocalLibrarySource> addSource({
+    required String path,
+    required String displayName,
+    String? bookmark,
+    String? volumeId,
+    bool isRemovable = false,
+  }) async {
+    storage.adds++;
+    await storage.sourceGate?.future;
+    if (storage.failSource) throw StateError('Database unavailable');
+    final source = storage.sources.putIfAbsent(
+      path,
+      () => LocalLibrarySource(
+        id: 'source-${storage.sources.length}',
+        path: path,
+        displayName: displayName,
+        volumeId: volumeId,
+        isRemovable: isRemovable,
+      ),
+    );
+    if (ref.mounted) {
+      state = LocalLibraryState(sources: storage.sources.values.toList());
+    }
+    return source;
+  }
+
+  @override
+  Future<void> scanAllSources({
+    bool forceFullScan = false,
+    bool notify = true,
+  }) async => storage.scans++;
+}
+
+class _Settings extends SettingsNotifier {
+  _Settings(this.storage);
+  final _Storage storage;
+
+  @override
+  AppSettings build() => storage.settings;
+  @override
+  Future<void> ensureLoaded() async {}
+  @override
+  void setLocalLibraryEnabled(bool enabled) =>
+      state = state.copyWith(localLibraryEnabled: enabled);
+  @override
+  void setTutorialComplete() =>
+      state = state.copyWith(hasCompletedTutorial: true);
+  @override
+  Future<void> flushPendingWrites() async {
+    await storage.preferencesGate?.future;
+    if (storage.failPreferences) throw StateError('Preferences unavailable');
+    storage.settings = state;
+  }
+
+  @override
+  Future<void> setFirstLaunchComplete() async {
+    await flushPendingWrites();
+    state = state.copyWith(isFirstLaunch: false);
+    await flushPendingWrites();
+  }
+}
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   final messenger = binding.defaultBinaryMessenger;
-  late SharedPreferences prefs;
-  late Completer<String?> picker;
-  String? retainedSelection;
-  var pickerCalls = 0;
+  late _Storage storage;
+  String? retained;
+  Completer<String?>? picker;
+  Completer<String?>? readGate;
+  var picks = 0;
+  var reads = 0;
+  var acknowledgements = 0;
   var permissionRequests = 0;
-  var audioGranted = true;
-  var notificationsGranted = true;
-  var allFilesGranted = false;
-  int? nativeSdkVersion;
+  var failAcknowledgement = false;
 
-  setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    prefs = await SharedPreferences.getInstance();
-    retainedSelection = null;
-    pickerCalls = permissionRequests = 0;
-    audioGranted = notificationsGranted = true;
-    allFilesGranted = false;
-    nativeSdkVersion = null;
-    messenger.setMockMethodCallHandler(
-      _device,
-      (_) async => {
-        'version': {
-          'sdkInt': 33,
-          'release': '13',
-          'codename': 'REL',
-          'incremental': '1',
-        },
-        for (final key in [
-          'board',
-          'bootloader',
-          'brand',
-          'device',
-          'display',
-          'fingerprint',
-          'hardware',
-          'host',
-          'id',
-          'manufacturer',
-          'model',
-          'product',
-          'tags',
-          'type',
-        ])
-          key: 'test',
-        'isPhysicalDevice': false,
-        'time': 0,
-        'isLowRamDevice': false,
-        'freeDiskSize': 1000,
-        'totalDiskSize': 2000,
-        'physicalRamSize': 8000,
-        'availableRamSize': 4000,
-      },
-    );
+  setUp(() {
+    storage = _Storage();
+    retained = null;
+    picker = readGate = null;
+    picks = reads = acknowledgements = permissionRequests = 0;
+    failAcknowledgement = false;
     messenger.setMockMethodCallHandler(_permissions, (call) async {
-      if (call.method == 'checkPermissionStatus') {
-        final granted = call.arguments == Permission.notification.value
-            ? notificationsGranted
-            : call.arguments == Permission.manageExternalStorage.value
-            ? allFilesGranted
-            : audioGranted;
-        return granted
-            ? PermissionStatus.granted.index
-            : PermissionStatus.denied.index;
-      }
-      if (call.method == 'requestPermissions') {
-        permissionRequests++;
-        return {
-          for (final permission
-              in (call.arguments as List<Object?>).cast<int>())
-            permission: PermissionStatus.denied.index,
-        };
-      }
-      throw StateError('Unexpected permission request: ${call.method}');
+      permissionRequests++;
+      throw StateError('SAF setup must not request broad permissions');
     });
     messenger.setMockMethodCallHandler(_backend, (call) async {
       switch (call.method) {
-        case 'getAndroidSdkVersion':
-          return nativeSdkVersion;
         case 'pickSafTree':
-          picker = Completer<String?>();
-          pickerCalls++;
           expect(call.arguments, {'for_setup': true});
-          final draft =
-              jsonDecode(prefs.getString('setup_progress_v1')!)
-                  as Map<String, dynamic>;
-          expect(draft['step'], 4);
-          return picker.future;
+          picks++;
+          picker = Completer<String?>();
+          return picker!.future;
         case 'readSetupFolderSelection':
-          return retainedSelection;
+          reads++;
+          final gate = readGate;
+          readGate = null;
+          return gate == null ? retained : gate.future;
         case 'acknowledgeSetupFolderSelection':
-          expect((call.arguments as Map)['payload'], retainedSelection);
-          if (retainedSelection == _selection) {
-            // The native copy must not be removed before the Dart draft is safe.
-            final draft =
-                jsonDecode(prefs.getString('setup_progress_v1')!)
-                    as Map<String, dynamic>;
-            expect(draft['treeUri'], _treeUri);
+          final payload = (call.arguments as Map)['payload'] as String;
+          if ((jsonDecode(payload) as Map).isNotEmpty) {
+            expect(storage.sources, contains(_uri));
+            expect(storage.settings.localLibraryEnabled, isTrue);
           }
-          retainedSelection = null;
+          if (failAcknowledgement) throw StateError('Native write failed');
+          acknowledgements++;
+          if (retained == payload) retained = null;
           return null;
         default:
-          return null;
+          throw StateError('Unexpected setup native call: ${call.method}');
       }
     });
   });
-
   tearDown(() {
-    for (final channel in [_device, _permissions, _backend]) {
-      messenger.setMockMethodCallHandler(channel, null);
-    }
+    messenger.setMockMethodCallHandler(_backend, null);
+    messenger.setMockMethodCallHandler(_permissions, null);
   });
 
-  Future<void> openFolderStep(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(430, 1000);
+  Future<void> mount(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_setup());
-    await tester.pumpAndSettle();
-    expect(find.text('1/5'), findsOneWidget);
-    for (var step = 0; step < 4; step++) {
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-    }
-    expect(find.text('5/5'), findsOneWidget);
+    final router = GoRouter(
+      initialLocation: '/setup',
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const Text('Ready')),
+        GoRoute(path: '/setup', builder: (_, _) => const SetupScreen()),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        key: UniqueKey(),
+        overrides: [
+          settingsProvider.overrideWith(() => _Settings(storage)),
+          localLibraryProvider.overrideWith(() => _Library(storage)),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
   }
 
-  testWidgets(
-    'TV setup uses writable app storage without permission or picker',
-    (tester) async {
-      debugAndroidTvOverride = true;
-      addTearDown(() => debugAndroidTvOverride = null);
-      final directory = Directory.systemTemp.createTempSync('muses-tv-setup-');
-      addTearDown(() => directory.deleteSync(recursive: true));
-      const paths = MethodChannel('plugins.flutter.io/path_provider');
-      messenger.setMockMethodCallHandler(paths, (_) async => directory.path);
-      addTearDown(() => messenger.setMockMethodCallHandler(paths, null));
-      audioGranted = notificationsGranted = false;
-      tester.view.physicalSize = const Size(960, 540);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(_setup());
-      await tester.pumpAndSettle();
-      expect(find.text('1/3'), findsOneWidget);
-      for (var step = 0; step < 2; step++) {
-        await tester.tap(find.text('Next'));
-        await tester.pumpAndSettle();
-      }
-      expect(find.text('3/3'), findsOneWidget);
-      expect(find.text('${directory.path}/Muses'), findsOneWidget);
-      expect(find.text('Get Started'), findsOneWidget);
-      expect(permissionRequests, 0);
-      expect(pickerCalls, 0);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets('Get Started waits for a folder on the last step', (
-    tester,
-  ) async {
-    await openFolderStep(tester);
-    M3EExtendedFab fab() => tester.widget(find.byType(M3EExtendedFab));
-    expect(find.text('Get Started'), findsOneWidget);
-    expect(fab().onPressed, isNull);
-    await tester.tap(find.text('Select Folder'));
-    await tester.pump();
-    retainedSelection = _selection;
-    picker.complete(_selection);
-    await tester.pumpAndSettle();
-    expect(find.text('Music'), findsOneWidget);
-    expect(fab().onPressed, isNotNull);
-  });
-
-  testWidgets('normal picker return saves folder without restarting setup', (
-    tester,
-  ) async {
-    await openFolderStep(tester);
-    await tester.tap(find.text('Select Folder'));
-    await tester.pump();
-    retainedSelection = _selection;
-    picker.complete(_selection);
-    await tester.pumpAndSettle();
-    expect(find.text('5/5'), findsOneWidget);
-    expect(find.text('Music'), findsOneWidget);
-    expect(retainedSelection, isNull);
-    expect(pickerCalls, 1);
-    expect(permissionRequests, 0);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets(
-    'recreated setup recovers folder even when the old reply is lost',
-    (tester) async {
-      await openFolderStep(tester);
-      await tester.tap(find.text('Select Folder'));
-      await tester.pump();
-      expect(pickerCalls, 1);
-      await tester.pumpWidget(const SizedBox());
-      retainedSelection = _selection;
-      await tester.pumpWidget(_setup());
-      await tester.pumpAndSettle();
-      expect(find.text('5/5'), findsOneWidget);
-      expect(find.text('Music'), findsOneWidget);
-      expect(retainedSelection, isNull);
-      expect(permissionRequests, 0);
-      // A late reply must not call setState on the disposed setup screen.
-      picker.complete(_selection);
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      // Check the next cold start as well, after native acknowledgement.
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(_setup());
-      await tester.pumpAndSettle();
-      expect(find.text('5/5'), findsOneWidget);
-      expect(find.text('Music'), findsOneWidget);
-    },
-  );
-
-  testWidgets('result arriving after recreation is recovered by native event', (
-    tester,
-  ) async {
-    await prefs.setString('setup_progress_v1', '{"step":4}');
-    await tester.pumpWidget(_setup());
-    await tester.pumpAndSettle();
-    expect(find.text('5/5'), findsOneWidget);
-    retainedSelection = _selection;
-    await messenger.handlePlatformMessage(
+  Future<void> event(WidgetTester tester) async {
+    final done = Completer<void>();
+    // Exercise the actual native-to-Dart channel handler, not a widget helper.
+    // ignore: deprecated_member_use
+    messenger.handlePlatformMessage(
       _backend.name,
       const StandardMethodCodec().encodeMethodCall(
         const MethodCall('setupFolderSelectionChanged'),
       ),
-      (_) {},
+      (_) => done.complete(),
     );
-    await tester.pumpAndSettle();
-    expect(find.text('Music'), findsOneWidget);
-    expect(retainedSelection, isNull);
-  });
-
-  testWidgets('cancelled result preserves step and permits a new selection', (
-    tester,
-  ) async {
-    await prefs.setString('setup_progress_v1', '{"step":4}');
-    retainedSelection = '{}';
-    await tester.pumpWidget(_setup());
-    await tester.pumpAndSettle();
-    expect(find.text('5/5'), findsOneWidget);
-    expect(find.text('Select Folder'), findsOneWidget);
-    expect(retainedSelection, isNull);
-    await tester.tap(find.text('Select Folder'));
+    await done.future;
     await tester.pump();
-    expect(pickerCalls, 1);
-    picker.complete(_selection);
-    await tester.pumpAndSettle();
-    expect(find.text('Music'), findsOneWidget);
-  });
+    await tester.pump();
+  }
 
-  testWidgets('resume rechecks granted permissions without requesting again', (
+  Future<void> pick(WidgetTester tester) async {
+    await tester.tap(find.text('Select Music Folder'));
+    await tester.pump();
+    await tester.pump();
+    expect(picks, 1);
+  }
+
+  testWidgets('normal setup picker persists removable metadata before ack', (
     tester,
   ) async {
-    await prefs.setString('setup_progress_v1', '{"step":2}');
-    audioGranted = false;
-    await tester.pumpWidget(_setup());
+    await mount(tester);
+    await pick(tester);
+    retained = _selection;
+    picker!.complete(_selection);
     await tester.pumpAndSettle();
-    expect(find.text('Grant Permission'), findsOneWidget);
-    binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    audioGranted = true;
-    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pumpAndSettle();
-    expect(find.text('Storage Permission Granted!'), findsOneWidget);
-    expect(permissionRequests, 0);
-    expect(find.text('3/5'), findsOneWidget);
-  });
-
-  testWidgets('Android 17 accepts existing all-files access during setup', (
-    tester,
-  ) async {
-    nativeSdkVersion = 37;
-    audioGranted = false;
-    allFilesGranted = true;
-    await prefs.setString('setup_progress_v1', '{"step":2}');
-    await tester.pumpWidget(_setup());
-    await tester.pumpAndSettle();
-    expect(find.text('Storage Permission Granted!'), findsOneWidget);
-    expect(find.text('3/6'), findsOneWidget);
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    expect(find.text('4/6'), findsOneWidget);
+    expect(storage.sources[_uri]!.volumeId, 'ABCD');
+    expect(storage.sources[_uri]!.isRemovable, isTrue);
+    expect(storage.adds, 1);
+    expect(retained, isNull);
+    expect(acknowledgements, 1);
+    expect(storage.settings.isFirstLaunch, isTrue);
+    expect(find.text('Card music'), findsOneWidget);
     expect(permissionRequests, 0);
   });
 
-  testWidgets('returning from settings recognises all-files access', (
-    tester,
-  ) async {
-    audioGranted = false;
-    await prefs.setString('setup_progress_v1', '{"step":2}');
-    await tester.pumpWidget(_setup());
+  testWidgets('startup recovers a retained native result', (tester) async {
+    retained = _selection;
+    await mount(tester);
     await tester.pumpAndSettle();
-    expect(find.text('Grant Permission'), findsOneWidget);
-    binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    allFilesGranted = true;
-    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pumpAndSettle();
-    expect(find.text('Storage Permission Granted!'), findsOneWidget);
-    expect(permissionRequests, 0);
+    expect(storage.sources.length, 1);
+    expect(retained, isNull);
+    expect(storage.settings.isFirstLaunch, isTrue);
   });
 
-  testWidgets('Grant Permission rechecks existing all-files access first', (
+  testWidgets('process recreation recovers when original reply is lost', (
     tester,
   ) async {
-    audioGranted = false;
-    await prefs.setString('setup_progress_v1', '{"step":2}');
-    await tester.pumpWidget(_setup());
+    await mount(tester);
+    await pick(tester);
+    await tester.pumpWidget(const SizedBox());
+    retained = _selection;
+    await mount(tester);
     await tester.pumpAndSettle();
-    allFilesGranted = true;
-    await tester.tap(find.text('Grant Permission'));
+    expect(storage.sources.length, 1);
+    expect(find.text('Card music'), findsOneWidget);
+    picker!.complete(_selection);
     await tester.pumpAndSettle();
-    expect(find.text('Storage Permission Granted!'), findsOneWidget);
-    expect(permissionRequests, 0);
+    expect(storage.adds, 1);
   });
 
-  testWidgets('denied storage access still prevents continuing setup', (
+  testWidgets('late native event and duplicate reply share one pending write', (
     tester,
   ) async {
-    audioGranted = false;
-    await prefs.setString('setup_progress_v1', '{"step":2}');
-    await tester.pumpWidget(_setup());
+    await mount(tester);
+    await pick(tester);
+    storage.sourceGate = Completer<void>();
+    retained = _selection;
+    await event(tester);
+    picker!.complete(_selection);
+    await event(tester);
+    expect(storage.adds, 1);
+    expect(acknowledgements, 0);
+    storage.sourceGate!.complete();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Grant Permission'));
-    await tester.pumpAndSettle();
-    expect(find.text('Storage Permission Required'), findsOneWidget);
-    expect(permissionRequests, 1);
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    expect(find.text('3/5'), findsOneWidget);
+    expect(storage.sources.length, 1);
+    expect(retained, isNull);
+    expect(storage.adds, 1);
   });
 
-  testWidgets('SDK detection survives unavailable full device information', (
+  testWidgets('ack waits for source and preference commits', (tester) async {
+    storage.sourceGate = Completer<void>();
+    storage.preferencesGate = Completer<void>();
+    retained = _selection;
+    await mount(tester);
+    expect(acknowledgements, 0);
+    storage.sourceGate!.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(storage.sources.length, 1);
+    expect(acknowledgements, 0);
+    storage.preferencesGate!.complete();
+    await tester.pumpAndSettle();
+    expect(acknowledgements, 1);
+  });
+
+  testWidgets('event during an older read schedules another read', (
     tester,
   ) async {
-    nativeSdkVersion = 37;
-    messenger.setMockMethodCallHandler(_device, (_) async {
-      throw PlatformException(code: 'device_info_unavailable');
+    final gate = readGate = Completer<String?>();
+    await mount(tester);
+    retained = _selection;
+    await event(tester);
+    gate.complete(null);
+    await tester.pumpAndSettle();
+    expect(reads, greaterThanOrEqualTo(2));
+    expect(storage.sources.length, 1);
+    expect(retained, isNull);
+  });
+
+  testWidgets('resume recovers a result without a channel notification', (
+    tester,
+  ) async {
+    await mount(tester);
+    retained = _selection;
+    await tester.runAsync(() async {
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await Future<void>.delayed(Duration.zero);
     });
-    await prefs.setString('setup_progress_v1', '{"step":2}');
-    await tester.pumpWidget(_setup());
     await tester.pumpAndSettle();
-    expect(find.text('3/6'), findsOneWidget);
-    expect(find.text('Storage Permission Granted!'), findsOneWidget);
+    expect(storage.sources.length, 1);
+    expect(retained, isNull);
+  });
+
+  testWidgets('cancelled retained picker is acknowledged and can be retried', (
+    tester,
+  ) async {
+    await mount(tester);
+    await pick(tester);
+    retained = '{}';
+    picker!.complete(null);
+    await tester.pumpAndSettle();
+    expect(storage.sources, isEmpty);
+    expect(retained, isNull);
+    await tester.tap(find.text('Select Music Folder'));
+    await tester.pumpAndSettle();
+    expect(picks, 2);
+    picker!.complete(null);
+    await tester.pumpAndSettle();
     expect(permissionRequests, 0);
   });
 
-  testWidgets('default folder setup does not owe the storage update prompt', (
-    tester,
-  ) async {
-    final directory = Directory.systemTemp.createTempSync('muses-setup-');
-    addTearDown(() => directory.deleteSync(recursive: true));
-    final folder = '${directory.path}/Muses';
-    await prefs.setString(
-      'setup_progress_v1',
-      jsonEncode({'step': 4, 'directory': folder, 'treeUri': ''}),
-    );
-    await tester.pumpWidget(_setup());
-    await tester.pumpAndSettle();
-    expect(find.text(folder), findsOneWidget);
-    await tester.tap(find.text('Get Started'));
-    // The folder is created on disk, which fake time does not run.
-    for (var i = 0; i < 5; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+  testWidgets(
+    'database failure retains selection and retry saves before a new picker',
+    (tester) async {
+      storage.failSource = true;
+      retained = _selection;
+      await mount(tester);
+      await tester.pumpAndSettle();
+      expect(retained, _selection);
+      expect(acknowledgements, 0);
+      expect(
+        find.text("Couldn't save your setup. Please try again."),
+        findsOneWidget,
       );
-      await tester.pump(const Duration(milliseconds: 400));
-    }
-    expect(prefs.getBool('saf_migration_prompt_shown'), isTrue);
-  });
+      storage.failSource = false;
+      await tester.tap(find.text('Select Music Folder'));
+      await tester.pumpAndSettle();
+      expect(retained, isNull);
+      expect(storage.sources.length, 1);
+      expect(picks, 1);
+      picker!.complete(null);
+      await tester.pumpAndSettle();
+    },
+  );
 
-  testWidgets('system back goes to the previous step', (tester) async {
-    await prefs.setString('setup_progress_v1', '{"step":2}');
-    await tester.pumpWidget(_setup());
-    await tester.pumpAndSettle();
-    expect(find.text('3/5'), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.byType(SetupScreen), findsOneWidget);
-    expect(find.text('2/5'), findsOneWidget);
-  });
-
-  testWidgets('skipping notifications survives reopening setup', (
+  testWidgets('preference failure retains selection across recreation', (
     tester,
   ) async {
-    await prefs.setString('setup_progress_v1', '{"step":3}');
-    notificationsGranted = false;
-    await tester.pumpWidget(_setup());
+    storage.failPreferences = true;
+    retained = _selection;
+    await mount(tester);
     await tester.pumpAndSettle();
+    expect(storage.sources.length, 1);
+    expect(retained, _selection);
+    expect(acknowledgements, 0);
+    await tester.pumpWidget(const SizedBox());
+    storage.failPreferences = false;
+    await mount(tester);
+    await tester.pumpAndSettle();
+    expect(storage.sources.length, 1);
+    expect(retained, isNull);
+  });
+
+  testWidgets(
+    'failed native ack retries without duplicating the saved source',
+    (tester) async {
+      failAcknowledgement = true;
+      retained = _selection;
+      await mount(tester);
+      await tester.pumpAndSettle();
+      expect(storage.adds, 1);
+      expect(retained, _selection);
+      failAcknowledgement = false;
+      await event(tester);
+      await tester.pumpAndSettle();
+      expect(storage.adds, 1);
+      expect(retained, isNull);
+    },
+  );
+
+  for (final payload in [
+    '[]',
+    '{"tree_uri":"file:///music"}',
+    'invalid json',
+  ]) {
+    testWidgets('malformed selection stays unacknowledged: $payload', (
+      tester,
+    ) async {
+      retained = payload;
+      await mount(tester);
+      await tester.pumpAndSettle();
+      expect(storage.sources, isEmpty);
+      expect(acknowledgements, 0);
+      expect(retained, payload);
+      expect(
+        find.text("Couldn't save your setup. Please try again."),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('cold start displays saved sources and continue scans them', (
+    tester,
+  ) async {
+    retained = _selection;
+    await mount(tester);
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+    await mount(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Card music'), findsOneWidget);
+    await tester.tap(find.text('Continue to Muses'));
+    await tester.pumpAndSettle();
+    expect(storage.settings.isFirstLaunch, isFalse);
+    expect(storage.scans, 1);
+    expect(find.text('Ready'), findsOneWidget);
+    expect(permissionRequests, 0);
+  });
+
+  testWidgets('skip finishes without requiring a library or broad permission', (
+    tester,
+  ) async {
+    await mount(tester);
     await tester.tap(find.text('Skip for now'));
     await tester.pumpAndSettle();
-    expect(find.text('Notification Permission Granted!'), findsNothing);
-    expect(
-      find.text(
-        'Notifications are off. You can turn them on later in system settings.',
-      ),
-      findsOneWidget,
-    );
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(_setup());
-    await tester.pumpAndSettle();
-    expect(find.text('Notification Permission Granted!'), findsNothing);
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    expect(find.text('5/5'), findsOneWidget);
+    expect(storage.settings.isFirstLaunch, isFalse);
+    expect(storage.scans, 0);
+    expect(picks, 0);
     expect(permissionRequests, 0);
+    expect(find.text('Ready'), findsOneWidget);
+  });
+
+  testWidgets('active picker disables repeated picks and completion', (
+    tester,
+  ) async {
+    await mount(tester);
+    await pick(tester);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
+    expect(
+      tester.widget<TextButton>(find.byType(TextButton)).onPressed,
+      isNull,
+    );
+    expect(storage.settings.isFirstLaunch, isTrue);
+    picker!.complete(null);
+    await tester.pumpAndSettle();
   });
 }

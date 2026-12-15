@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:muses/features/podcasts/application/podcast_lock_screen_captions.dart';
 import 'package:muses/services/audio_file_open_service.dart';
+import 'package:muses/services/share_intent_service.dart';
 import 'package:audio_service/audio_service.dart' show AudioService;
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
@@ -695,6 +696,7 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
       await Future.wait([
         NotificationService().initialize(),
         AudioFileOpenService.instance.initialize(),
+        ShareIntentService().initialize(),
       ]);
     } catch (e) {
       debugPrint('Failed to initialize app services: $e');

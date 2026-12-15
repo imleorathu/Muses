@@ -73,22 +73,19 @@ void main() {
   for (final muses in [false, true]) {
     final style = muses ? 'Muses' : 'Material';
 
-    testWidgets('$style: another app puts the download pages first and the '
+    testWidgets('$style: another app keeps Android settings and the '
         'player choice in the list', (tester) async {
       await _pump(tester, settings: _external, muses: muses);
       final l10n = _l10n(tester);
 
+      expect(find.text(l10n.settingsDownload), findsNothing);
       expect(
-        _top(tester, l10n.settingsDownload),
-        lessThan(_top(tester, l10n.settingsLocalLibrary)),
-      );
-      expect(
-        _top(tester, l10n.settingsLyrics),
+        _top(tester, l10n.settingsAppearance),
         lessThan(_top(tester, l10n.settingsLocalLibrary)),
       );
       expect(
         _top(tester, l10n.settingsLocalLibrary),
-        lessThan(_top(tester, l10n.settingsAppearance)),
+        lessThan(tester.getTopLeft(find.byKey(_playerRow)).dy),
       );
       expect(find.byKey(_playerRow), findsOneWidget);
       expect(find.text(l10n.libraryExternalPlayer), findsOneWidget);
@@ -104,7 +101,7 @@ void main() {
 
       expect(
         _top(tester, l10n.settingsAppearance),
-        lessThan(_top(tester, l10n.settingsDownload)),
+        lessThan(_top(tester, l10n.settingsLocalLibrary)),
       );
       expect(find.byKey(_playerRow), findsNothing);
       expect(find.text(l10n.libraryPlayback), findsOneWidget);
@@ -128,7 +125,7 @@ void main() {
       expect(find.text(l10n.libraryPlayback), findsOneWidget);
       expect(
         _top(tester, l10n.settingsAppearance),
-        lessThan(_top(tester, l10n.settingsDownload)),
+        lessThan(_top(tester, l10n.settingsLocalLibrary)),
       );
       expect(tester.takeException(), isNull);
     });

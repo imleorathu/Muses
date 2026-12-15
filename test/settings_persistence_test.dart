@@ -140,6 +140,65 @@ void main() {
     },
   );
 
+  test(
+    'setup flush checks durability without completing first launch',
+    () async {
+      final preferences = _Preferences();
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith(() => _Settings(preferences)),
+        ],
+      );
+      addTearDown(container.dispose);
+      final notifier = container.read(settingsProvider.notifier);
+      notifier.setLocalLibraryEnabled(true);
+      await preferences.whenStarted(0);
+      final flush = notifier.flushPendingWrites();
+      preferences.release(0).complete(true);
+      await preferences.whenStarted(1);
+      expect(preferences.writes.last['localLibraryEnabled'], isTrue);
+      notifier.setTutorialComplete();
+      preferences.release(1).complete(true);
+      await preferences.whenStarted(2);
+      expect(preferences.writes.last['hasCompletedTutorial'], isTrue);
+      preferences.release(2).complete(true);
+      await flush;
+      expect(container.read(settingsProvider).isFirstLaunch, isTrue);
+    },
+  );
+
+  for (final throws in [false, true]) {
+    test(
+      'setup flush reports failed writes and permits retry (throws=$throws)',
+      () async {
+        final preferences = _Preferences();
+        final container = ProviderContainer(
+          overrides: [
+            settingsProvider.overrideWith(() => _Settings(preferences)),
+          ],
+        );
+        addTearDown(container.dispose);
+        final notifier = container.read(settingsProvider.notifier);
+        final failed = expectLater(
+          notifier.flushPendingWrites(),
+          throwsStateError,
+        );
+        await preferences.whenStarted(0);
+        if (throws) {
+          preferences.release(0).completeError(StateError('disk unavailable'));
+        } else {
+          preferences.release(0).complete(false);
+        }
+        await failed;
+        expect(container.read(settingsProvider).isFirstLaunch, isTrue);
+        final retry = notifier.flushPendingWrites();
+        await preferences.whenStarted(1);
+        preferences.release(1).complete(true);
+        await retry;
+      },
+    );
+  }
+
   test('failed setup persistence keeps the user in setup', () async {
     final preferences = _Preferences();
     final container = ProviderContainer(
