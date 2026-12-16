@@ -242,12 +242,25 @@ class _RewindStoryState extends State<_RewindStory>
     final palette = palettes[_index];
     final lastSlide = _index == _slides.length - 1;
     final desktop = _desktopChrome(context);
+    final darkBackground =
+        ThemeData.estimateBrightnessForColor(palette.background) ==
+        Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value:
-          ThemeData.estimateBrightnessForColor(palette.background) ==
-              Brightness.dark
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarBrightness: darkBackground
+            ? Brightness.dark
+            : Brightness.light,
+        statusBarIconBrightness: darkBackground
+            ? Brightness.light
+            : Brightness.dark,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarIconBrightness: darkBackground
+            ? Brightness.light
+            : Brightness.dark,
+        systemNavigationBarContrastEnforced: false,
+      ),
       child: Semantics(
         customSemanticsActions: {
           CustomSemanticsAction(label: l10n.listeningRewindNext): () =>

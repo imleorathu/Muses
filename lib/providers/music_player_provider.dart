@@ -554,6 +554,28 @@ class MusicPlayerController {
   Future<void> previous() async =>
       remote?.previous() ?? _handler?.skipToPrevious();
 
+  /// Updates displayed metadata and artwork for any active or queued track
+  /// matching [source] without interrupting playback.
+  void updateTrackMetadataForSource(
+    String source, {
+    required String title,
+    required String artist,
+    String? album,
+    String? artUri,
+    String? genre,
+    String? isrc,
+  }) {
+    _handler?.updateTrackMetadataForSource(
+      source,
+      title: title,
+      artist: artist,
+      album: album,
+      artUri: artUri,
+      genre: genre,
+      isrc: isrc,
+    );
+  }
+
   /// Hides a paused player, retaining its queue and position for Home's Resume.
   Future<void> dismiss() async {
     if (remote != null) return;

@@ -564,6 +564,7 @@ class MusicPlayerHandler extends BaseAudioHandler
                 // A reference that outlasts this run, never a loopback URL
                 // or a temporary file.
                 artwork: _covers.reference(item),
+                durationMs: item.duration?.inMilliseconds,
               ),
         playing:
             state.playing &&
@@ -2294,6 +2295,76 @@ class MusicPlayerHandler extends BaseAudioHandler
         extras: extras,
       ),
     );
+  }
+
+  /// Updates displayed metadata and artwork for any queued or active track
+  /// matching [source] without interrupting playback.
+  void updateTrackMetadataForSource(
+    String source, {
+    required String title,
+    required String artist,
+    String? album,
+    String? artUri,
+    String? genre,
+    String? isrc,
+  }) {
+    if (_disposed || source.trim().isEmpty) return;
+    var changed = false;
+    for (var i = 0; i < _media.length; i++) {
+      final m = _media[i];
+      if (m.source != source) continue;
+      final nextDisplay = Map<String, dynamic>.from(m.displayMetadata);
+      if (isrc != null && isrc.trim().isNotEmpty) {
+        nextDisplay['isrc'] = isrc.trim();
+      }
+      _media[i] = PlayableMedia(
+        id: m.id,
+        source: m.source,
+        originSource: m.originSource,
+        title: title,
+        artist: artist,
+        album: album ?? m.album,
+        artUri: artUri ?? m.artUri,
+        networkArtworkSource: artUri != null ? null : m.networkArtworkSource,
+        duration: m.duration,
+        bitDepth: m.bitDepth,
+        sampleRate: m.sampleRate,
+        bitrate: m.bitrate,
+        format: m.format,
+        explicit: m.explicit,
+        genre: genre ?? m.genre,
+        autoplay: m.autoplay,
+        displayMetadata: nextDisplay,
+        kind: m.kind,
+        collectionId: m.collectionId,
+      );
+      changed = true;
+    }
+    if (changed) {
+      queue.add(_media.map(_toMediaItem).toList(growable: false));
+    }
+    final current = mediaItem.valueOrNull;
+    if (current != null &&
+        (current.extras?['source']?.toString() == source ||
+            current.id == source)) {
+      final parsedArt = artUri != null && artUri.trim().isNotEmpty
+          ? Uri.tryParse(artUri)
+          : current.artUri;
+      final nextExtras = <String, dynamic>{
+        ...?current.extras,
+        if (isrc != null && isrc.trim().isNotEmpty) 'isrc': isrc.trim(),
+      };
+      mediaItem.add(
+        current.copyWith(
+          title: title,
+          artist: artist,
+          album: album ?? current.album,
+          genre: genre ?? current.genre,
+          artUri: parsedArt,
+          extras: nextExtras,
+        ),
+      );
+    }
   }
 
   bool _isCurrentPlayRequest(int generation, PlayableMedia media) {

@@ -732,6 +732,14 @@
   "@homeEmptySubtitle": {
     "description": "Subtitle shown on home when no providers are available yet"
   },
+  "searchLibraryEmptyTitle": "Search your library",
+  "@searchLibraryEmptyTitle": {
+    "description": "Title of the empty Search page before anything can be searched"
+  },
+  "searchLibraryEmptySubtitle": "Find songs, albums, artists, and folders.",
+  "@searchLibraryEmptySubtitle": {
+    "description": "Subtitle of the empty Search page before anything can be searched"
+  },
   "homeNothingYetTitle": "Nothing here yet",
   "@homeNothingYetTitle": {
     "description": "Title on Home when the Library is empty and nothing was played"
@@ -15926,5 +15934,29 @@
   "linkPairRequestCancelled": "The request was cancelled.",
   "@linkPairRequestCancelled": {
     "description": "Muses Link pairing: the pairing request was stopped on this phone before the other device answered"
+  },
+  "shareSongTitle": "Share Song",
+  "@shareSongTitle": {
+    "description": "Menu action and preview title for generating a social media song card with album artwork"
+  },
+  "shareSongCardSubtitle": "Create a story card with album artwork",
+  "@shareSongCardSubtitle": {
+    "description": "Subtitle for the Share Song option in the song share sheet"
+  },
+  "shareSongToInstagramStory": "Instagram Stories",
+  "@shareSongToInstagramStory": {
+    "description": "Button label for sharing a generated song card directly to Instagram Stories"
+  },
+  "shareSongError": "Could not create song share image.",
+  "@shareSongError": {
+    "description": "Error snackbar when generating or sharing the song card image fails"
+  },
+  "shareSongSaved": "Song card saved",
+  "@shareSongSaved": {
+    "description": "Confirmation snackbar after saving the generated song card image"
+  },
+  "nowPlayingSearchMetadata": "Search Metadata",
+  "@nowPlayingSearchMetadata": {
+    "description": "Music Player three-dot menu action to search and apply online metadata and lyrics for the current song"
   }
 }

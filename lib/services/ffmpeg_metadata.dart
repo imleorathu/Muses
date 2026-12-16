@@ -127,17 +127,25 @@ abstract final class FFmpegMetadata {
     String? coverPath,
     Map<String, String>? metadata,
     String artistTagMode = artistTagModeJoined,
+    bool preserveMetadata = true,
   }) async {
     final tempOutput = await FFmpegOutput.tempPath('.flac');
     final arguments = <String>['-v', 'error', '-hide_banner', '-i', flacPath];
     if (coverPath != null) arguments.addAll(['-i', coverPath]);
-    arguments.addAll(['-map', '0:a']);
+    arguments.addAll([
+      '-map',
+      '0:a',
+      '-map_metadata',
+      preserveMetadata ? '0' : '-1',
+    ]);
     if (coverPath != null) {
       appendCoverInputArguments(
         arguments,
         map: '1:0',
         disposition: '-disposition:v',
       );
+    } else if (preserveMetadata) {
+      arguments.addAll(['-map', '0:v?', '-c:v', 'copy']);
     }
     arguments.addAll(['-c:a', 'copy']);
     if (metadata != null) {

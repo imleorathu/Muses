@@ -69,6 +69,9 @@ import 'package:muses/widgets/player_next_artwork_prewarmer.dart';
 import 'package:muses/widgets/player_lyrics_section.dart';
 import 'package:muses/widgets/playlist_picker_sheet.dart';
 import 'package:muses/widgets/settings_group.dart';
+import 'package:muses/features/metadata_enrichment/presentation/search_metadata_sheet.dart';
+import 'package:muses/features/song_share/data/social_story_share_channel.dart';
+import 'package:muses/features/song_share/presentation/song_share_preview_screen.dart';
 import 'package:muses/widgets/song_share_sheet.dart';
 import 'package:muses/widgets/muses_player_background.dart';
 import 'package:muses/widgets/muses_artwork_contrast.dart';
@@ -1967,9 +1970,21 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                               Navigator.of(sheetContext).pop('details'),
                         ),
                         SettingsItem(
+                          icon: Icons.manage_search_rounded,
+                          title: sheetContext.l10n.nowPlayingSearchMetadata,
+                          onTap: () =>
+                              Navigator.of(sheetContext).pop('searchMetadata'),
+                        ),
+                        SettingsItem(
                           icon: Icons.share_outlined,
                           title: sheetContext.l10n.trackMetadataShare,
                           onTap: () => Navigator.of(sheetContext).pop('share'),
+                        ),
+                        SettingsItem(
+                          icon: Icons.photo_library_outlined,
+                          title: sheetContext.l10n.shareSongTitle,
+                          onTap: () =>
+                              Navigator.of(sheetContext).pop('shareSong'),
                         ),
                         SettingsItem(
                           icon: Icons.format_quote_outlined,
@@ -2080,11 +2095,25 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         await _goToCurrentArtist(mediaItem);
         break;
       case 'share':
+        final shareData = SongShareData.fromMediaItem(mediaItem);
         await showSongShare(
           context,
-          title: mediaItem.title,
-          artist: mediaItem.artist ?? '',
+          title: shareData.title,
+          artist: shareData.artist,
+          albumName: shareData.album,
+          artUri: shareData.artUri,
+          songFile: shareData.songFile,
+          releaseYear: shareData.releaseYear,
         );
+        break;
+      case 'shareSong':
+        await openSongSharePreview(
+          context,
+          data: SongShareData.fromMediaItem(mediaItem),
+        );
+        break;
+      case 'searchMetadata':
+        await showSearchMetadataSheet(context, mediaItem: mediaItem);
         break;
       case 'album':
         await _goToCurrentAlbum(mediaItem: mediaItem, source: source);

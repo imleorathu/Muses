@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:muses/features/song_share/data/social_story_share_channel.dart';
+import 'package:muses/features/song_share/presentation/song_share_preview_screen.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/models/track.dart';
 import 'package:muses/providers/extension_provider.dart';
@@ -60,6 +62,10 @@ Future<void> showSongShare(
   BuildContext context, {
   required String title,
   required String artist,
+  String? albumName,
+  String? artUri,
+  String? songFile,
+  String? releaseYear,
   bool album = false,
 }) {
   final root = Navigator.of(context, rootNavigator: true).context;
@@ -72,6 +78,23 @@ Future<void> showSongShare(
     title: context.l10n.trackMetadataShare,
     subtitle: text,
     builder: (sheetContext) {
+      void shareCard() {
+        Navigator.pop(sheetContext);
+        final host = context.mounted ? context : root;
+        if (!host.mounted) return;
+        openSongSharePreview(
+          host,
+          data: SongShareData(
+            title: title,
+            artist: artist,
+            album: albumName,
+            artUri: artUri,
+            songFile: songFile,
+            releaseYear: releaseYear,
+          ),
+        );
+      }
+
       void shareName(BuildContext rowContext) {
         final origin = shareOriginOf(rowContext);
         Navigator.pop(sheetContext);
@@ -132,9 +155,19 @@ Future<void> showSongShare(
         },
       );
 
+      final cardRow = !album
+          ? AppSheetOption(
+              key: const ValueKey('song-share-card'),
+              leading: const AppIcon(Icons.photo_library_outlined),
+              title: Text(sheetContext.l10n.shareSongTitle),
+              subtitle: Text(sheetContext.l10n.shareSongCardSubtitle),
+              onTap: shareCard,
+            )
+          : null;
+
       return Padding(
         padding: const EdgeInsets.only(bottom: 16),
-        child: AppSheetOptions(children: [nameRow, linkRow]),
+        child: AppSheetOptions(children: [?cardRow, nameRow, linkRow]),
       );
     },
   );

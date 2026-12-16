@@ -9,6 +9,7 @@ import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/runtime_profile_provider.dart';
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/muses_theme.dart';
+import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/mini_player.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/muses_glass_press.dart';
@@ -432,8 +433,15 @@ class _MusesBottomBarState extends ConsumerState<MusesBottomBar>
 
             // Keep the player's and tabs' blur group stable through the fold.
             // The side capsules join once they sit clear of the player.
-            return GlassBackdropStrip(
-              enabled: glassTabs,
+            // Yield the offscreen strip pass while a floating snackbar sits
+            // right above the bar so the strip's 64dp margin never paints over
+            // the snackbar body and text.
+            return ValueListenableBuilder<bool>(
+              valueListenable: AppScaffoldMessenger.hasActiveSnackBar,
+              builder: (context, snackBarActive, child) => GlassBackdropStrip(
+                enabled: glassTabs && !snackBarActive,
+                child: child!,
+              ),
               child: GlassBackdropGroup.hoisted(
                 // The page is the backdrop; the Scaffold paints it underneath.
                 backdrop: const SizedBox.shrink(),

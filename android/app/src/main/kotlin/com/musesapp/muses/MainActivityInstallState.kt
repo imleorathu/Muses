@@ -45,6 +45,7 @@ internal fun MainActivity.ensureInstallMarker(): Map<String, Any> {
         "marker_existed" to markerExisted,
         "marker_created" to markerCreated,
         "fresh_package_install" to looksLikeFreshPackageInstall,
+        "first_install_time_ms" to packageInfo.firstInstallTime,
     )
 }
 

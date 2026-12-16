@@ -152,6 +152,7 @@ class MainActivity: FlutterFragmentActivity() {
         "safCreateUniqueFromPath",
         "safCreateCollisionAwareFromPath",
         "writeTempToSaf",
+        "scanMediaFile",
         "writeSafSidecarLrc",
         "writeSafSidecar",
         "readSafSidecar",
@@ -574,6 +575,7 @@ class MainActivity: FlutterFragmentActivity() {
         registerSystemBarsChannel(messenger)
         registerSurfaceChannel(flutterEngine)
         com.musesapp.muses.podcasty.PodcastyPlatformPlugin.attach(applicationContext, messenger)
+        SocialShareBridge.attach(this, messenger)
 
         attachProgressStreams(messenger)
 
@@ -635,6 +637,8 @@ class MainActivity: FlutterFragmentActivity() {
                         "ensureAC4Config" -> handleEnsureAC4Config(call, result)
                         "writeAC4Metadata" -> handleWriteAC4Metadata(call, result)
                         "writeTempToSaf" -> handleWriteTempToSaf(call, result)
+                        "scanMediaFile" -> handleScanMediaFile(call, result)
+                        "checkSafWritePermission" -> handleCheckSafWritePermission(call, result)
                         "writeSafSidecarLrc" -> handleWriteSafSidecarLrc(call, result)
                         "writeSafSidecar" -> handleWriteSafSidecar(call, result)
                         "readSafSidecar" -> handleReadSafSidecar(call, result)

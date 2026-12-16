@@ -735,14 +735,12 @@ class _SearchDesktopNotice extends StatelessWidget {
     super.key,
     required this.title,
     this.message,
-    this.actionIcon,
     this.actionLabel,
     this.onAction,
   });
 
   final String title;
   final String? message;
-  final IconData? actionIcon;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -782,7 +780,7 @@ class _SearchDesktopNotice extends StatelessWidget {
           if (actionLabel != null) ...[
             const SizedBox(height: 14),
             HeaderFilledButton(
-              icon: actionIcon ?? Icons.refresh,
+              icon: Icons.refresh,
               label: actionLabel,
               tonal: true,
               onPressed: onAction,

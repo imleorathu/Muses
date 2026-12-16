@@ -14,6 +14,7 @@ import 'package:muses/widgets/player_artwork.dart';
 import 'package:muses/widgets/player_kinds/player_kind_actions.dart';
 import 'package:muses/widgets/player_kinds/player_kind_state.dart';
 import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/features/song_share/data/social_story_share_channel.dart';
 import 'package:muses/widgets/song_share_sheet.dart';
 
 /// The menu a held Muses mini player opens: what is playing, over the
@@ -80,10 +81,15 @@ Future<void> showMiniPlayerHoldMenu(
         (track) => showAddTrackToPlaylistSheet(context, ref, track),
       );
     case 'share':
+      final shareData = SongShareData.fromMediaItem(mediaItem);
       await showSongShare(
         context,
-        title: mediaItem.title,
-        artist: mediaItem.artist ?? '',
+        title: shareData.title,
+        artist: shareData.artist,
+        albumName: shareData.album,
+        artUri: shareData.artUri,
+        songFile: shareData.songFile,
+        releaseYear: shareData.releaseYear,
       );
     case 'album':
       await openPlayingAlbum(

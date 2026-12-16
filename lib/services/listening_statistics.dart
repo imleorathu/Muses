@@ -23,6 +23,7 @@ class ListeningTrack {
     required this.artist,
     required this.album,
     this.artwork,
+    this.durationMs,
   });
 
   /// The track of a `listening` row, with [fallbackArtwork] when the row has
@@ -49,6 +50,7 @@ class ListeningTrack {
   final String artist;
   final String album;
   final String? artwork;
+  final int? durationMs;
 }
 
 class ListeningTotal {
@@ -228,7 +230,14 @@ class ListeningRecorder {
       ), () => ListeningDelta(day, track, 0, 0));
       delta.milliseconds += chunk;
       _sessionMilliseconds += chunk;
-      if (!_counted && _sessionMilliseconds >= 30000) {
+      final trackDurationMs = track.durationMs;
+      final qualifyThresholdMs =
+          (trackDurationMs != null &&
+              trackDurationMs > 0 &&
+              trackDurationMs < 60000)
+          ? (trackDurationMs ~/ 2).clamp(5000, 30000)
+          : 30000;
+      if (!_counted && _sessionMilliseconds >= qualifyThresholdMs) {
         delta.plays++;
         _counted = true;
       }
@@ -292,6 +301,10 @@ class ListeningStatisticsStore {
   ListeningStatisticsStore._();
 
   final _database = sqlite.SingleFlightInitializer<Database>();
+  final _changes = StreamController<void>.broadcast();
+
+  /// Fires whenever persisted listening totals change (new play, clear, restore).
+  Stream<void> get onChanged => _changes.stream;
 
   /// v2 adds Muses Link change tracking beside the `listening` table.
   static const _version = 2;
@@ -354,13 +367,22 @@ class ListeningStatisticsStore {
   /// The statistics database (Muses Link history sync).
   Future<Database> get database => _open();
 
-  Future<void> add(List<ListeningDelta> deltas) async =>
-      writeListeningDeltas(await _open(), deltas);
+  Future<void> add(List<ListeningDelta> deltas) async {
+    await writeListeningDeltas(await _open(), deltas);
+    if (deltas.any((d) => d.plays > 0 || d.milliseconds > 0)) {
+      _changes.add(null);
+    }
+  }
 
   Future<ListeningSummary> load(DateTime start, DateTime end) async {
     final db = await _open();
     return readListeningSummary(db, start, end);
   }
+
+  /// Loads all-time most-played songs ranked by total play count (tie-broken
+  /// by total listening duration and most recent day) plus top artists.
+  Future<AllTimeListeningSnapshot> loadAllTimeReplay({int limit = 100}) async =>
+      readAllTimeListeningSnapshot(await _open(), limit: limit);
 
   Future<List<ListeningTotal>> loadReplayableTracks(
     DateTime start,
@@ -383,7 +405,10 @@ class ListeningStatisticsStore {
   Future<T> read<T>(Future<T> Function(DatabaseExecutor db) query) async =>
       query(await _open());
 
-  Future<void> clear() async => (await _open()).delete('listening');
+  Future<void> clear() async {
+    await (await _open()).delete('listening');
+    _changes.add(null);
+  }
 
   /// The totals and every author's synced totals by table, for a backup.
   Future<Map<String, List<Map<String, Object?>>>> backupTables() async =>
@@ -392,7 +417,10 @@ class ListeningStatisticsStore {
   /// Replaces the totals with [tables] from a backup.
   Future<void> restoreTables(
     Map<String, List<Map<String, Object?>>> tables,
-  ) async => restoreListeningBackup(await _open(), tables);
+  ) async {
+    await restoreListeningBackup(await _open(), tables);
+    _changes.add(null);
+  }
 }
 
 const _backupTables = ['listening', listeningSyncTable];
@@ -604,6 +632,114 @@ Future<Map<String, int>> readAlbumPlays(
     [album],
   );
   return {for (final row in rows) row['title'] as String: row['plays'] as int};
+}
+
+/// One song's all-time aggregated listening totals.
+class AllTimeListeningTrackTotal {
+  const AllTimeListeningTrackTotal({
+    required this.track,
+    required this.plays,
+    required this.milliseconds,
+    required this.lastDay,
+  });
+
+  final ListeningTrack track;
+  final int plays;
+  final int milliseconds;
+  final String lastDay;
+}
+
+/// Aggregated all-time Replay snapshot computed directly in SQLite.
+class AllTimeListeningSnapshot {
+  const AllTimeListeningSnapshot({
+    this.tracks = const [],
+    this.topArtists = const [],
+    this.totalPlays = 0,
+    this.totalMilliseconds = 0,
+  });
+
+  final List<AllTimeListeningTrackTotal> tracks;
+  final List<String> topArtists;
+  final int totalPlays;
+  final int totalMilliseconds;
+
+  bool get isEmpty => tracks.isEmpty;
+}
+
+/// Aggregates all-time listening history ranked strictly by total play count
+/// (then listening duration, then latest day), and ranks artists by total plays.
+Future<AllTimeListeningSnapshot> readAllTimeListeningSnapshot(
+  DatabaseExecutor db, {
+  int limit = 100,
+}) async {
+  final rows = await db.rawQuery(
+    '''
+    SELECT totals.track_key, details.title, details.artist, details.album,
+      COALESCE(details.artwork, covered.artwork) AS artwork,
+      totals.milliseconds, totals.plays, totals.last_day
+    FROM (
+      SELECT track_key, SUM(milliseconds) AS milliseconds, SUM(plays) AS plays,
+        MAX(day) AS last_day,
+        MAX(CASE WHEN artwork IS NOT NULL THEN day END) AS cover_day
+      FROM listening
+      WHERE track_key NOT GLOB 'http://*'
+        AND track_key NOT GLOB 'https://*'
+      GROUP BY track_key
+      HAVING SUM(plays) > 0
+    ) AS totals
+    JOIN listening AS details ON details.track_key = totals.track_key
+      AND details.day = totals.last_day
+    LEFT JOIN listening AS covered ON covered.track_key = totals.track_key
+      AND covered.day = totals.cover_day
+    ORDER BY totals.plays DESC, totals.milliseconds DESC, totals.last_day DESC, totals.track_key ASC
+    LIMIT ?
+    ''',
+    [limit],
+  );
+
+  final tracks = <AllTimeListeningTrackTotal>[];
+  final artistPlays = <String, int>{};
+  final artistMs = <String, int>{};
+  var totalPlays = 0;
+  var totalMs = 0;
+
+  for (final row in rows) {
+    final track = ListeningTrack.fromRow(row);
+    final plays = (row['plays'] as num?)?.toInt() ?? 0;
+    final ms = (row['milliseconds'] as num?)?.toInt() ?? 0;
+    final lastDay = row['last_day']?.toString() ?? '';
+    if (plays <= 0) continue;
+    totalPlays += plays;
+    totalMs += ms;
+    tracks.add(
+      AllTimeListeningTrackTotal(
+        track: track,
+        plays: plays,
+        milliseconds: ms,
+        lastDay: lastDay,
+      ),
+    );
+    for (final artist in splitArtistTagValues(track.artist)) {
+      final clean = artist.trim();
+      if (clean.isEmpty || clean.toLowerCase() == 'unknown artist') continue;
+      artistPlays[clean] = (artistPlays[clean] ?? 0) + plays;
+      artistMs[clean] = (artistMs[clean] ?? 0) + ms;
+    }
+  }
+
+  final sortedArtists = artistPlays.keys.toList()
+    ..sort((a, b) {
+      final byPlays = (artistPlays[b] ?? 0).compareTo(artistPlays[a] ?? 0);
+      if (byPlays != 0) return byPlays;
+      return (artistMs[b] ?? 0).compareTo(artistMs[a] ?? 0);
+    });
+
+  return AllTimeListeningSnapshot(
+    tracks: tracks,
+    topArtists: sortedArtists,
+    totalPlays: totalPlays,
+    totalMilliseconds: totalMs,
+  );
 }
 
 final _listeningClock = Stopwatch()..start();

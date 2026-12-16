@@ -16,6 +16,7 @@ import 'package:muses/widgets/muses_squircle_border.dart';
 import 'package:muses/widgets/player_kinds/player_kind_state.dart';
 import 'package:muses/widgets/player_queue_artwork.dart';
 import 'package:muses/widgets/playlist_picker_sheet.dart';
+import 'package:muses/features/song_share/data/social_story_share_channel.dart';
 import 'package:muses/widgets/song_share_sheet.dart';
 
 /// The fill of a marked Up Next row: 0,93,205 where the accent is
@@ -325,10 +326,15 @@ Future<void> showQueuePanelEntryMenu(
     case 'artist':
       await openPlayingArtist(context, ref, item);
     case 'share':
+      final shareData = SongShareData.fromMediaItem(item);
       await showSongShare(
         context,
-        title: item.title,
-        artist: item.artist ?? '',
+        title: shareData.title,
+        artist: shareData.artist,
+        albumName: shareData.album,
+        artUri: shareData.artUri,
+        songFile: shareData.songFile,
+        releaseYear: shareData.releaseYear,
       );
   }
 }

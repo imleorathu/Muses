@@ -64,12 +64,15 @@ Future<void> _rasterize(ui.FlutterView view) async {
   final pipeline = PipelineOwner();
   final focus = FocusManager();
   final owner = BuildOwner(focusManager: focus);
+  // 1x pixel ratio compiles the identical GPU fragment pipeline with ~7.5x
+  // fewer offscreen pixels on high-DPI phones.
+  const warmupPixelRatio = 1.0;
   final renderView = RenderView(
     view: view,
     configuration: ViewConfiguration(
       logicalConstraints: BoxConstraints.tight(size),
-      physicalConstraints: BoxConstraints.tight(size * view.devicePixelRatio),
-      devicePixelRatio: view.devicePixelRatio,
+      physicalConstraints: BoxConstraints.tight(size * warmupPixelRatio),
+      devicePixelRatio: warmupPixelRatio,
     ),
     child: boundary,
   );
@@ -88,7 +91,7 @@ Future<void> _rasterize(ui.FlutterView view) async {
           child: MediaQuery(
             data: MediaQueryData(
               size: size,
-              devicePixelRatio: view.devicePixelRatio,
+              devicePixelRatio: warmupPixelRatio,
               disableAnimations: accessibility.disableAnimations,
               reduceMotion: accessibility.reduceMotion,
             ),
@@ -122,7 +125,7 @@ Future<void> _rasterize(ui.FlutterView view) async {
     pipeline.flushLayout();
     pipeline.flushCompositingBits();
     pipeline.flushPaint();
-    final image = await boundary.toImage(pixelRatio: view.devicePixelRatio);
+    final image = await boundary.toImage(pixelRatio: warmupPixelRatio);
     image.dispose();
   } finally {
     if (root != null) {

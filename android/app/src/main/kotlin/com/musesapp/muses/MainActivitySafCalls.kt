@@ -366,11 +366,18 @@ internal suspend fun MainActivity.handleWriteTempToSaf(call: MethodCall, result:
     val response = withContext(Dispatchers.IO) {
         try {
             val uri = Uri.parse(safUri)
-            if (writeUriFromPath(uri, tempPath)) {
-                """{"success":true}"""
+            if (!writeUriFromPath(uri, tempPath)) {
+                """{"success":false,"error":"Failed to write back to SAF","error_code":"saf_write_permission_required"}"""
             } else {
-                """{"success":false,"error":"Failed to write back to SAF"}"""
+                val verifiedDoc = androidx.documentfile.provider.DocumentFile.fromSingleUri(this@handleWriteTempToSaf, uri)
+                if (verifiedDoc != null && (!verifiedDoc.exists() || verifiedDoc.length() <= 0L)) {
+                    """{"success":false,"error":"SAF metadata write verification failed"}"""
+                } else {
+                    """{"success":true}"""
+                }
             }
+        } catch (e: Exception) {
+            """{"success":false,"error":${org.json.JSONObject.quote(e.message ?: "Failed to write back to SAF")}}"""
         } finally {
             try { File(tempPath).delete() } catch (_: Exception) {}
         }

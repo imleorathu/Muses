@@ -706,12 +706,16 @@ void main() {
               .settings;
         }
 
-        // Muses's labels on dark glass stay white, so its dark glass pulls
-        // a bright backdrop down further. Nothing else leaves the preset.
-        final material = brightness == Brightness.dark
-            ? LiquidGlassSettings.ios27Dark.copyWith(bodyShade: 0.55)
-            : LiquidGlassSettings.ios27Light;
-        expect(MusesLiquidBackdrop.material(brightness), material);
+        // Liquid Glass 2.0 material: single-pass zero-frost refraction with
+        // crown-glass IOR, Fresnel reflections, and subtle chromatic edge rim.
+        final material = MusesLiquidBackdrop.material(brightness);
+        expect(material.frost, 0.0);
+        expect(material.refractiveIndex, 1.46);
+        expect(material.fresnelStrength, greaterThan(0));
+        expect(material.chromaticAberration, greaterThan(0));
+        if (brightness == Brightness.dark) {
+          expect(material.bodyShade, 0.42);
+        }
         // Only the shadow differs: the app draws the material's own.
         expect(
           await lensAt(kDefaultMusesGlassClarity),
@@ -724,14 +728,14 @@ void main() {
         expect(tinted.frost, material.frost);
         expect(tinted.bodyMode, GlassBodyMode.clear);
 
-        // Above the default the frost thins on the way to clear glass.
+        // Above the default the veil thins on the way to clear glass while
+        // keeping the single-pass zero-frost shader.
         final thinned = await lensAt(0.9);
-        expect(thinned.frost, inExclusiveRange(0, material.frost));
+        expect(thinned.frost, 0);
+        expect(thinned.glassColor.a, lessThan(material.glassColor.a));
         expect(thinned.bodyMode, material.bodyMode);
 
-        // The clearest setting has no frost: a plain blur stands in for it
-        // and the material's color thins. The body that pulls a bright
-        // backdrop down under white labels stays.
+        // The clearest setting keeps zero frost and thins the tint further.
         final clear = await lensAt(1);
         expect(clear.frost, 0);
         expect(clear.blur, greaterThan(material.blur));
@@ -753,7 +757,7 @@ void main() {
         );
         expect(colored.bodyMode, GlassBodyMode.clear);
         expect(colored.glassColor.r, greaterThan(colored.glassColor.b + 0.2));
-        expect(colored.glassColor.a, greaterThan(0.4));
+        expect(colored.glassColor.a, greaterThan(0.25));
         expect(colored.frost, material.frost);
         expect(tester.takeException(), isNull);
       },

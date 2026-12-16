@@ -305,7 +305,7 @@ void main() {
         of: find.byType(SettingsGroup),
         matching: find.byType(SettingsItem),
       ),
-      findsNWidgets(7),
+      findsNWidgets(8),
     );
     expect(find.text('Example track').hitTestable(), findsOneWidget);
 

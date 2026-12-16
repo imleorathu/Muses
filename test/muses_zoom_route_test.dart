@@ -70,11 +70,31 @@ ModalRoute<dynamic> _pageRoute(WidgetTester tester) =>
 
 Rect _page(WidgetTester tester) => tester.getRect(find.byKey(_pageKey));
 
-double _opacity(WidgetTester tester) => tester
-    .widgetList<Opacity>(
-      find.ancestor(of: find.byKey(_pageKey), matching: find.byType(Opacity)),
-    )
-    .fold(1.0, (opacity, widget) => opacity * widget.opacity);
+double _opacity(WidgetTester tester) =>
+    tester
+        .widgetList<Opacity>(
+          find.ancestor(
+            of: find.byKey(_pageKey),
+            matching: find.byType(Opacity),
+          ),
+        )
+        .fold(1.0, (opacity, widget) => opacity * widget.opacity) *
+    _pictureOpacity(tester);
+
+/// A closing page is drawn as a picture that fades itself.
+double _pictureOpacity(WidgetTester tester) {
+  final picture = _picture(tester);
+  if (!picture.controller.allowSnapshotting) return 1;
+  // The painter is private to the route; its fade is all this reads.
+  return (picture.painter as dynamic).opacity as double;
+}
+
+SnapshotWidget _picture(WidgetTester tester) => tester.widget<SnapshotWidget>(
+  find.ancestor(
+    of: find.byKey(_pageKey),
+    matching: find.byType(SnapshotWidget),
+  ),
+);
 
 /// Frames that come on time: a longer step reads as a late frame.
 Future<void> _frames(WidgetTester tester, int count) async {
@@ -120,6 +140,8 @@ void main() {
       Rect.lerp(_onCard, Offset.zero & _screen, start)!,
     );
     expect(_opacity(tester), lessThan(0.3));
+    // An opening page may still be filling in, so it is drawn live.
+    expect(_picture(tester).controller.allowSnapshotting, isFalse);
 
     await _frames(tester, 4);
     final value = route.animation!.value;
@@ -147,6 +169,8 @@ void main() {
     await tester.pump();
     await _frames(tester, 3);
     final closing = _page(tester);
+    // A closing page holds still, so it shrinks as one picture.
+    expect(_picture(tester).controller.allowSnapshotting, isTrue);
     expect(closing.width, inExclusiveRange(_card.width, _screen.width));
     expect(closing.left, inExclusiveRange(0, _card.left));
 

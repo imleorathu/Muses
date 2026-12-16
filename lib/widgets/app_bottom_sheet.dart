@@ -1,4 +1,4 @@
-import 'dart:async' show unawaited;
+import 'dart:async' show Timer, unawaited;
 
 import 'package:flutter/rendering.dart'
     show RenderAbstractViewport, RenderViewport;
@@ -13,6 +13,7 @@ import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/muses_page_sheet.dart';
 import 'package:muses/widgets/output_waves_glyph.dart';
+import 'package:muses/widgets/player_underlay.dart';
 import 'package:muses/widgets/settings_group.dart';
 import 'package:muses/theme/muses_icons.dart';
 
@@ -178,6 +179,7 @@ Future<T?> showAppBottomSheet<T>({
   String? subtitle,
   double? maxHeightFactor,
   bool useRootNavigator = false,
+  bool useSafeArea = false,
   Color? backgroundColor,
   AppDialogSize dialogSize = AppDialogSize.medium,
 }) {
@@ -185,6 +187,7 @@ Future<T?> showAppBottomSheet<T>({
     context: context,
     isScrollControlled: true,
     useRootNavigator: useRootNavigator,
+    useSafeArea: useSafeArea,
     backgroundColor: backgroundColor,
     dialogSize: dialogSize,
     builder: (sheetContext) => AppBottomSheet(
@@ -485,6 +488,11 @@ Future<T?> showAppModalBottomSheet<T>({
   AppDialogSize dialogSize = AppDialogSize.medium,
 }) {
   final muses = context.isMuses;
+  // Built once: the route builds its sheet again on every change of the
+  // MediaQuery, each frame of a keyboard's animation, and the same widget
+  // keeps the content from being built again with it. Content still
+  // rebuilds for what it reads itself.
+  Widget? content;
   return showModalBottomSheet<T>(
     context: context,
     sheetAnimationStyle: AppMotion.surfaceEntrance(context),
@@ -503,13 +511,97 @@ Future<T?> showAppModalBottomSheet<T>({
         : null,
     elevation: muses ? 0 : null,
     // A sheet can cover the screen, so its glass is the blur, not the lens.
-    builder: (context) => muses && musesGlass
-        ? MusesGlassPanel.overlay(
-            refracts: false,
-            child: Builder(builder: builder),
-          )
-        : builder(context),
+    builder: (context) => content ??= _UnderlayMotionHold(
+      child: muses && musesGlass
+          ? MusesGlassPanel.overlay(
+              refracts: false,
+              child: Builder(builder: builder),
+            )
+          : Builder(builder: builder),
+    ),
   );
+}
+
+/// Holds the page under a sheet as one picture while the sheet slides or a
+/// keyboard moves it, as [OverlayUnderlayRoute] does for other overlays: the
+/// page's glass is not drawn again under every frame of the move. A sheet
+/// drawn inside the underlay itself never holds it.
+class _UnderlayMotionHold extends StatefulWidget {
+  const _UnderlayMotionHold({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_UnderlayMotionHold> createState() => _UnderlayMotionHoldState();
+}
+
+class _UnderlayMotionHoldState extends State<_UnderlayMotionHold>
+    with WidgetsBindingObserver {
+  /// How long after the keyboard's last step the page is live again.
+  static const _keyboardSettle = Duration(milliseconds: 120);
+
+  Animation<double>? _route;
+  bool _routeMoving = false;
+  Timer? _keyboard;
+  VoidCallback? _release;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context)?.animation;
+    if (identical(route, _route)) return;
+    _route?.removeStatusListener(_routeStatus);
+    _route = route?..addStatusListener(_routeStatus);
+    _routeStatus(route?.status ?? AnimationStatus.completed);
+  }
+
+  void _routeStatus(AnimationStatus status) {
+    _routeMoving = status.isAnimating;
+    _sync();
+  }
+
+  // Each step of a keyboard's animation changes the view's insets.
+  @override
+  void didChangeMetrics() {
+    _keyboard?.cancel();
+    _keyboard = Timer(_keyboardSettle, () {
+      _keyboard = null;
+      _sync();
+    });
+    _sync();
+  }
+
+  void _sync() {
+    final hold =
+        mounted &&
+        (_routeMoving || _keyboard != null) &&
+        !PlayerUnderlay.holds(context);
+    if (hold) {
+      _release ??= PlayerUnderlay.beginOverlayMotion();
+    } else {
+      _release?.call();
+      _release = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _route?.removeStatusListener(_routeStatus);
+    _keyboard?.cancel();
+    _release?.call();
+    _release = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Width of a [AppDialogSize.medium] sheet dialog, the default class.

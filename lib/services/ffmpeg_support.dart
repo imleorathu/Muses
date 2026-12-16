@@ -282,19 +282,79 @@ abstract final class FFmpegOutput {
         '$targetPath.muses-staging-${DateTime.now().microsecondsSinceEpoch}',
       );
       await temp.copy(staging);
-      return await finalize(
+      final promoted =
+          await finalize(
             plan: FFmpegOutputPlan(workingPath: staging, finalPath: targetPath),
             inputPath: targetPath,
             deleteOriginal: true,
             onError: onError,
           ) !=
           null;
+      if (promoted) return true;
+      // An empty output was refused above; it never touches the original.
+      if (await temp.length() == 0) return false;
+      return await _overwriteInPlaceWithBackup(temp, File(targetPath), onError);
     } catch (e) {
+      // Some Android storage directories block sibling staging files or rename;
+      // fall back to safe in-place overwrite with rollback protection.
+      try {
+        final temp = File(tempOutput);
+        if (await temp.exists() && await temp.length() > 0) {
+          if (await _overwriteInPlaceWithBackup(
+            temp,
+            File(targetPath),
+            onError,
+          )) {
+            return true;
+          }
+        }
+      } catch (_) {}
       onError(e);
       return false;
     } finally {
       if (staging != null) await cleanup(staging);
       await cleanup(tempOutput);
+    }
+  }
+
+  static Future<bool> _overwriteInPlaceWithBackup(
+    File source,
+    File target,
+    void Function(Object e) onError,
+  ) async {
+    File? backup;
+    try {
+      if (await target.exists()) {
+        final backupPath = await tempPath('.bak');
+        backup = await target.copy(backupPath);
+      }
+      final sink = target.openWrite(mode: FileMode.writeOnly);
+      try {
+        await sink.addStream(source.openRead());
+        await sink.flush();
+      } finally {
+        await sink.close();
+      }
+      if (!await target.exists() || await target.length() <= 0) {
+        throw const FileSystemException('Rewritten audio file is empty');
+      }
+      return true;
+    } catch (e) {
+      if (backup != null && await backup.exists()) {
+        try {
+          final restore = target.openWrite(mode: FileMode.writeOnly);
+          try {
+            await restore.addStream(backup.openRead());
+            await restore.flush();
+          } finally {
+            await restore.close();
+          }
+        } catch (_) {}
+      }
+      onError(e);
+      return false;
+    } finally {
+      if (backup != null) await cleanup(backup.path);
     }
   }
 }

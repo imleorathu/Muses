@@ -368,6 +368,25 @@ class _PageSheetState extends State<_PageSheet> {
     if (widget.route.isCurrent) Navigator.of(context).pop();
   }
 
+  // Built once: a new Navigator widget makes every route in it rebuild its
+  // whole page, and this sheet rebuilds on each keyboard frame.
+  late final Widget _pages = HeroControllerScope.none(
+    child: NavigatorPopHandler<Object?>(
+      onPopWithResult: (_) => _navigatorKey.currentState?.maybePop(),
+      child: Navigator(
+        key: _navigatorKey,
+        onGenerateInitialRoutes: (_, _) => [
+          SteadyPageRoute<void>(
+            builder: (context) => PrimaryScrollController(
+              controller: _scroll,
+              child: widget.route.builder(context),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
   @override
   void dispose() {
     widget.route.animation?.removeStatusListener(_sheetStatusChanged);
@@ -405,26 +424,7 @@ class _PageSheetState extends State<_PageSheet> {
                   .copyWith(size: constraints.biggest),
               child: Theme(
                 data: sheetTheme,
-                child: MusesPageSheetScope(
-                  close: _close,
-                  child: HeroControllerScope.none(
-                    child: NavigatorPopHandler<Object?>(
-                      onPopWithResult: (_) =>
-                          _navigatorKey.currentState?.maybePop(),
-                      child: Navigator(
-                        key: _navigatorKey,
-                        onGenerateInitialRoutes: (_, _) => [
-                          SteadyPageRoute<void>(
-                            builder: (context) => PrimaryScrollController(
-                              controller: _scroll,
-                              child: widget.route.builder(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                child: MusesPageSheetScope(close: _close, child: _pages),
               ),
             ),
           ),

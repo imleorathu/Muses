@@ -948,7 +948,10 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
         void openDetails() => _openDetails(item);
         return TrackCard(
           style: collectionTrackCardStyle(context),
-          leading: _SongArtwork(item: item, size: context.tokens.coverList),
+          leading: LibrarySongArtwork(
+            item: item,
+            size: context.tokens.coverList,
+          ),
           leadingArtwork: true,
           title: item.trackName,
           subtitle: Text(
@@ -1177,8 +1180,8 @@ class _DesktopFolderRowState extends State<_DesktopFolderRow> {
 
 /// A song's artwork: the download's cover, or the scanned file's thumbnail,
 /// with its embedded artwork recovered when either cannot load.
-class _SongArtwork extends StatelessWidget {
-  const _SongArtwork({required this.item, required this.size});
+class LibrarySongArtwork extends StatelessWidget {
+  const LibrarySongArtwork({super.key, required this.item, required this.size});
 
   final UnifiedLibraryItem item;
   final double size;

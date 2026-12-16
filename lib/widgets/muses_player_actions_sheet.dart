@@ -243,6 +243,18 @@ class MusesPlayerActionsSheet extends ConsumerWidget {
             ),
             _action(
               context,
+              'searchMetadata',
+              context.l10n.nowPlayingSearchMetadata,
+              CupertinoIcons.search,
+            ),
+            _action(
+              context,
+              'shareSong',
+              context.l10n.shareSongTitle,
+              CupertinoIcons.photo_on_rectangle,
+            ),
+            _action(
+              context,
               'shareLyrics',
               context.l10n.lyricsShareTitle,
               CupertinoIcons.quote_bubble,

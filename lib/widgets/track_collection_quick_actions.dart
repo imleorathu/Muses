@@ -19,6 +19,8 @@ import 'package:muses/widgets/desktop/context_menu.dart';
 import 'package:muses/widgets/link/link_actions.dart';
 import 'package:muses/widgets/playlist_picker_sheet.dart';
 import 'package:muses/widgets/muses_context_menu.dart';
+import 'package:muses/features/song_share/data/social_story_share_channel.dart';
+import 'package:muses/features/song_share/presentation/song_share_preview_screen.dart';
 import 'package:muses/widgets/song_share_sheet.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_icon_button.dart';
@@ -358,12 +360,31 @@ class _TrackOptionsSheet extends ConsumerWidget {
             onPressed: () {
               final root = Navigator.of(context, rootNavigator: true).context;
               Navigator.pop(context);
-              showSongShare(root, title: track.name, artist: track.artistName);
+              showSongShare(
+                root,
+                title: track.name,
+                artist: track.artistName,
+                albumName: track.albumName,
+                artUri: track.coverUrl,
+                releaseYear: track.releaseDate,
+              );
             },
           ),
         ],
         groups: [
           [
+            MusesMenuAction(
+              icon: CupertinoIcons.photo_on_rectangle,
+              label: l10n.shareSongTitle,
+              onPressed: () {
+                final root = Navigator.of(context, rootNavigator: true).context;
+                Navigator.pop(context);
+                openSongSharePreview(
+                  root,
+                  data: SongShareData.fromTrack(track),
+                );
+              },
+            ),
             if (qualityVariantAction == QualityVariantMenuAction.playLocal)
               MusesMenuAction(
                 icon: CupertinoIcons.play,
@@ -567,6 +588,21 @@ class _TrackOptionsSheet extends ConsumerWidget {
                     icon: Icons.album_outlined,
                     title: context.l10n.homeGoToAlbum,
                     onTap: () => _goToAlbum(context),
+                  ),
+                  SettingsItem(
+                    icon: Icons.photo_library_outlined,
+                    title: context.l10n.shareSongTitle,
+                    onTap: () {
+                      final rootContext = Navigator.of(
+                        context,
+                        rootNavigator: true,
+                      ).context;
+                      Navigator.pop(context);
+                      openSongSharePreview(
+                        rootContext,
+                        data: SongShareData.fromTrack(track),
+                      );
+                    },
                   ),
 
                   SettingsItem(

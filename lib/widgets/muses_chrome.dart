@@ -120,7 +120,7 @@ class MusesGlassPanel extends ConsumerWidget {
     this.radius = 32,
     this.firstInGroup = true,
     this.lastInGroup = true,
-    this.tintOpacity = 0.78,
+    this.tintOpacity = 0.48,
     this.tintColor,
     this.blurEnabled = true,
     this.samplesBackdrop = true,
@@ -227,14 +227,14 @@ class MusesGlass extends ConsumerWidget {
 
   // The lens softens the backdrop with its frost; this blur adds to it as the
   // clarity setting falls below its default.
-  static const _tintedLensBlur = 6.0;
+  static const _tintedLensBlur = 5.0;
 
   // The clearest setting drops the material's frost. This plain blur stands
   // in for it, so text passing under a bar does not print through its labels.
-  static const _clearLensBlur = 3.0;
+  static const _clearLensBlur = 2.2;
 
   // How much of the material's own color the clearest setting keeps.
-  static const _clearVeil = 0.6;
+  static const _clearVeil = 0.56;
 
   // A colored tint is a meaning, such as a state, and stays at every clarity.
   // A neutral one is only density, which the material sets by itself.
@@ -304,7 +304,7 @@ class MusesGlass extends ConsumerWidget {
       ).extension<MusesTheme>()?.chromeSurface;
       var tintSource =
           tintColor ?? (dark ? scheme.surfaceContainerHigh : Colors.white);
-      var opacity = tintOpacity ?? (strongTint ? 0.80 : 0.60);
+      var opacity = tintOpacity ?? (strongTint ? 0.76 : 0.58);
       if (tintColor == null && artworkTint != null) {
         // The artwork color is already known; retain its hue with a richer
         // tint instead of a saturation filter over changing page content.
@@ -315,7 +315,7 @@ class MusesGlass extends ConsumerWidget {
         tintSource = dark
             ? coverTint
             : Color.lerp(Colors.white, coverTint, 0.15)!;
-        opacity = opacity.clamp(0.60, 1.0);
+        opacity = opacity.clamp(0.58, 1.0);
       }
       // Light glass needs a white veil over saturated or dark artwork.
       // Keep this in the existing fill so whitening adds no backdrop pass.
@@ -326,7 +326,7 @@ class MusesGlass extends ConsumerWidget {
         // Bound bright artwork with paint instead of filtering backdrop luma.
         baseTint = Color.alphaBlend(
           baseTint,
-          Colors.black.withValues(alpha: 0.35),
+          Colors.black.withValues(alpha: 0.32),
         );
       }
       // Let the upper end of the clarity slider reveal more of the page. Keep

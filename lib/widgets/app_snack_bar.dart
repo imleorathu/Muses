@@ -16,6 +16,14 @@ import 'package:muses/widgets/selection_bottom_bar.dart';
 class AppScaffoldMessenger extends ScaffoldMessenger {
   const AppScaffoldMessenger({super.key, required super.child});
 
+  /// True while a snackbar is on screen or queued to replace one.
+  ///
+  /// Bottom-bar backdrop strips use this to yield the offscreen pass while a
+  /// floating snackbar occupies the space right above the bar.
+  static final ValueNotifier<bool> hasActiveSnackBar = ValueNotifier<bool>(
+    false,
+  );
+
   @override
   ScaffoldMessengerState createState() => _AppScaffoldMessengerState();
 }
@@ -65,6 +73,7 @@ class _AppScaffoldMessengerState extends ScaffoldMessengerState {
       _current = controller;
       _waiting = null;
     }
+    AppScaffoldMessenger.hasActiveSnackBar.value = true;
     controller.closed.then((_) {
       if (identical(_current, controller)) {
         _current = _waiting;
@@ -72,6 +81,8 @@ class _AppScaffoldMessengerState extends ScaffoldMessengerState {
       } else if (identical(_waiting, controller)) {
         _waiting = null;
       }
+      AppScaffoldMessenger.hasActiveSnackBar.value =
+          _current != null || _waiting != null;
     });
     return controller;
   }

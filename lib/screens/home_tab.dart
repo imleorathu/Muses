@@ -23,6 +23,9 @@ import 'package:muses/widgets/tool_button_group.dart';
 import 'package:muses/theme/muses_icons.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/muses_context_menu.dart';
+import 'package:muses/features/replay/application/all_time_replay_provider.dart';
+import 'package:muses/features/replay/presentation/all_time_replay_card.dart';
+import 'package:muses/features/replay/presentation/all_time_replay_screen.dart';
 import 'package:muses/widgets/muses_album_pick.dart';
 import 'package:muses/widgets/muses_mix_banner.dart';
 import 'package:muses/widgets/muses_radio_pick.dart';
@@ -89,7 +92,6 @@ import 'package:muses/screens/library_mix_screen.dart';
 import 'package:muses/widgets/album_related_shelves.dart' show openLibraryAlbum;
 import 'package:muses/screens/library_tracks_folder_screen.dart';
 import 'package:muses/screens/listening_statistics_screen.dart';
-import 'package:muses/screens/settings/extensions_page.dart';
 import 'package:muses/screens/settings/home_layout_page.dart';
 import 'package:muses/screens/settings/link_settings_page.dart';
 import 'package:muses/screens/music_recognition_screen.dart';
@@ -1484,49 +1486,38 @@ class _HomeTabState extends ConsumerState<HomeTab>
     );
   }
 
-  /// "No search providers yet" with a way to the Extensions page; also
-  /// stands in for an empty result that nothing could have searched.
+  /// Empty search state when searching the local music library.
   Widget _buildNoSearchProviderMessage(ColorScheme colorScheme) {
     if (searchMusesDesktop(context)) {
       return _SearchDesktopNotice(
-        title: context.l10n.homeEmptyTitle,
-        message: context.l10n.homeEmptySubtitle,
-        actionIcon: Icons.extension_outlined,
-        actionLabel: context.l10n.searchGetExtensions,
-        onAction: () => pushPage<void>(context, (_) => const ExtensionsPage()),
+        title: context.l10n.searchLibraryEmptyTitle,
+        message: context.l10n.searchLibraryEmptySubtitle,
       );
     }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(
-          Icons.extension_outlined,
-          size: 56,
+          Icons.search_rounded,
+          size: 52,
           color: colorScheme.onSurfaceVariant,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Text(
-          context.l10n.homeEmptyTitle,
+          context.l10n.searchLibraryEmptyTitle,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Text(
-          context.l10n.homeEmptySubtitle,
+          context.l10n.searchLibraryEmptySubtitle,
           textAlign: TextAlign.center,
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 20),
-        ExpressiveButton(
-          onPressed: () =>
-              pushPage<void>(context, (_) => const ExtensionsPage()),
-          icon: const Icon(Icons.extension_outlined),
-          child: Text(context.l10n.searchGetExtensions),
         ),
       ],
     );

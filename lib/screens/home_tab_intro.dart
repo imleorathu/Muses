@@ -570,7 +570,9 @@ class _HomeSections extends ConsumerWidget {
       }
       final hasTopPicks =
           readsTopPicks &&
-          (pickedAlbums.isNotEmpty ||
+          ((showPlayer &&
+                  (ref.watch(allTimeReplayUnlockedProvider).value ?? false)) ||
+              pickedAlbums.isNotEmpty ||
               pickedReleases.isNotEmpty ||
               _HomeTopPicksSection.hasPicks(ref, mixes: showPlayer));
       // The Radio tab's shelves: they go when the tab is switched off, and
@@ -2343,6 +2345,11 @@ sealed class _TopPick {
   const _TopPick();
 }
 
+/// All-Time Most Heard Songs (Replay) card integrated into Top Picks for You.
+final class _AllTimeReplayPick extends _TopPick {
+  const _AllTimeReplayPick();
+}
+
 final class _MixPick extends _TopPick {
   const _MixPick(this.view);
 
@@ -2395,24 +2402,28 @@ List<_TopPick> _homeFeedPicks(
       _FeedAlbumPick(item),
 ];
 
-/// Home's Top Picks: a mix, then another pick, by turns, the other picks an
-/// album and a playlist by turns.
+/// Home's Top Picks: Replay All Time first (when player is active), then a
+/// mix and another pick by turns.
 List<_TopPick> _homeTopPicksOrder({
+  bool includeReplay = false,
   required List<LibraryMixView> mixes,
   required List<ExploreItem> feed,
   required List<LibraryBrowseEntry> libraryAlbums,
   required List<WeeklyRelease> releases,
-}) => homeTakeByTurns<_TopPick>([
-  [for (final view in mixes) _MixPick(view)],
-  homeTakeByTurns<_TopPick>([
+}) => [
+  if (includeReplay) const _AllTimeReplayPick(),
+  ...homeTakeByTurns<_TopPick>([
+    [for (final view in mixes) _MixPick(view)],
     homeTakeByTurns<_TopPick>([
-      [for (final release in releases) _ReleasePick(release)],
-      [for (final album in libraryAlbums) _LibraryAlbumPick(album)],
-      _homeFeedPicks(feed, releases, playlists: false),
+      homeTakeByTurns<_TopPick>([
+        [for (final release in releases) _ReleasePick(release)],
+        [for (final album in libraryAlbums) _LibraryAlbumPick(album)],
+        _homeFeedPicks(feed, releases, playlists: false),
+      ]),
+      _homeFeedPicks(feed, releases, albums: false),
     ]),
-    _homeFeedPicks(feed, releases, albums: false),
   ]),
-]);
+];
 
 /// Muses's first shelf: tall cards, a little over three to the pane on
 /// desktop and one with its neighbor peeking on phones. Mixes and playlists
@@ -2546,6 +2557,16 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
   Widget _pick(BuildContext context, _TopPick pick, int? seed, double width) {
     final l10n = context.l10n;
     switch (pick) {
+      case _AllTimeReplayPick():
+        return _card(
+          label: 'Your Replay All Time, your most played songs of all time',
+          onTap: () =>
+              pushCardPage<void>(context, (_) => const AllTimeReplayScreen()),
+          child: AllTimeReplayHomeCard(
+            width: width,
+            drift: widget.drift ? _drift : null,
+          ),
+        );
       // A station shows its artists instead of its name set large.
       case _MixPick(:final view)
           when view.mix.kind == LibraryMixKind.artistRadio:
@@ -2673,7 +2694,11 @@ class _HomeTopPicksShelfState extends State<_HomeTopPicksShelf> {
     var banners = 0;
     final seedOf = [
       for (final pick in order)
-        pick is _MixPick || pick is _PlaylistPick ? seeds[banners++] : null,
+        pick is _AllTimeReplayPick
+            ? 0
+            : (pick is _MixPick || pick is _PlaylistPick
+                  ? seeds[banners++]
+                  : null),
     ];
     return OnScreenListener(
       onChanged: (onScreen) {
@@ -2780,6 +2805,8 @@ class _HomeTopPicksSection extends ConsumerWidget {
     onShowAll: () => pushPage<void>(context, (_) => const _HomeTopPicksPage()),
     child: _HomeTopPicksShelf(
       picks: _homeTopPicksOrder(
+        includeReplay:
+            mixes && (ref.watch(allTimeReplayUnlockedProvider).value ?? false),
         mixes: mixes
             ? ref.watch(libraryMixesProvider.select((s) => s.value)) ?? const []
             : const [],

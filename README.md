@@ -19,12 +19,14 @@ artwork. A Material style is also available, with light and dark appearances.
 - Subscribe to podcast feeds and keep downloaded episodes for offline playback.
 - Import supported YouTube audio through the supplied extraction engine, with
   synchronized captions when the source provides them.
+- Share a song as a story card, see your all-time most-played songs in Replay,
+  and look up a playing song's metadata and lyrics online.
 
 These describe implemented functionality. Device validation and limitations for
 each release belong in its release notes; external radio, feed and YouTube
 services can change independently of Muses.
 
-Version: **1.0.0**, Android version code **1**. Android **7.0 (API 24)** or
+Version: **1.1.0**, Android version code **2**. Android **7.0 (API 24)** or
 later is required. Release native libraries support ARM64 and ARMv7 devices.
 No iOS or desktop application is distributed.
 
@@ -46,8 +48,8 @@ The first production key was created for v1.0.0. Its SHA-256 certificate digest 
 DD:EB:E5:31:C2:93:FB:4A:84:A0:FA:14:23:CB:7D:66:0D:14:C0:1F:F4:44:92:09:90:DC:EC:25:5E:68:97:48
 ```
 
-The v1.0.0 build omits the optional Discord Social SDK. Discord presence is
-unavailable in that build; its bridge remains part of the source.
+Release builds omit the optional Discord Social SDK. Discord presence is
+unavailable in them; its bridge remains part of the source.
 
 ## Setup
 
@@ -244,7 +246,7 @@ application build tasks execute. Debug builds do not require production
 credentials. Keep an encrypted offline backup of the production key and its
 credentials; future application updates depend on them.
 
-With the intended signing configuration restored, build the v1.0.0 variant
+With the intended signing configuration restored, build the release variant
 without optional Discord presence using the pinned Flutter SDK:
 
 ```sh

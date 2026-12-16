@@ -25,13 +25,40 @@ class MusesLiquidBackdrop extends StatelessWidget {
     this.highlightIntensity = 1,
   });
 
-  /// The package's material for resting glass, calibrated against iOS 27.
+  /// True Liquid Glass 2.0 material: maximum optical transparency, crown-glass
+  /// refraction (IOR 1.46), Fresnel edge reflection, subtle chromatic rim, and
+  /// single-pass zero-frost rendering for faster GPU rasterization.
   static LiquidGlassSettings material(Brightness brightness) =>
-      brightness == Brightness.dark ? _dark : LiquidGlassSettings.ios27Light;
+      brightness == Brightness.dark ? _dark : _light;
 
-  // iOS turns the labels on dark glass dark over a bright backdrop. Muses's
-  // stay white, so its dark glass pulls a bright backdrop down further.
-  static final _dark = LiquidGlassSettings.ios27Dark.copyWith(bodyShade: 0.55);
+  static final _dark = LiquidGlassSettings.ios27Dark.copyWith(
+    glassColor: const Color(0x16FFFFFF),
+    saturation: 1.65,
+    blur: 1.6,
+    frost: 0.0,
+    frostOpacity: 0.0,
+    thickness: 40,
+    refractiveIndex: 1.46,
+    lightIntensity: 0.34,
+    fresnelStrength: 0.45,
+    chromaticAberration: 0.16,
+    rimLight: 1.45,
+    bodyShade: 0.42,
+  );
+
+  static final _light = LiquidGlassSettings.ios27Light.copyWith(
+    glassColor: const Color(0x52F8F8F8),
+    saturation: 2.2,
+    blur: 1.6,
+    frost: 0.0,
+    frostOpacity: 0.0,
+    thickness: 40,
+    refractiveIndex: 1.46,
+    lightIntensity: 0.36,
+    fresnelStrength: 0.48,
+    chromaticAberration: 0.16,
+    rimLight: 1.38,
+  );
 
   /// The package keeps Windows and Linux off its refracting shaders, which
   /// their graphics layers compile slowly or not at all.

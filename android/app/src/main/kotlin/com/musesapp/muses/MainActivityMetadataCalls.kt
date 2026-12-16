@@ -87,21 +87,140 @@ internal suspend fun MainActivity.handleCheckHiResAuthenticity(call: MethodCall,
     result.success(response)
 }
 
+internal fun MainActivity.checkSafWriteAccess(uriString: String): JSONObject {
+    val result = JSONObject()
+    if (!uriString.startsWith("content://")) {
+        val file = File(uriString)
+        result.put("has_read", file.canRead())
+        result.put("has_write", file.canWrite())
+        result.put("exists", file.exists())
+        result.put("needs_regrant", !file.canWrite())
+        return result
+    }
+    return try {
+        val uri = Uri.parse(uriString)
+        val persisted = contentResolver.persistedUriPermissions
+        val matchedGrant = persisted.firstOrNull { perm ->
+            perm.uri == uri || uriString.startsWith(perm.uri.toString())
+        }
+        val doc = androidx.documentfile.provider.DocumentFile.fromSingleUri(this, uri)
+            ?: androidx.documentfile.provider.DocumentFile.fromTreeUri(this, uri)
+        val exists = doc?.exists() == true
+        val canRead = (matchedGrant?.isReadPermission == true) || (doc?.canRead() == true)
+        val canWrite = (matchedGrant?.isWritePermission == true) || (doc?.canWrite() == true)
+        result.put("has_read", canRead)
+        result.put("has_write", canWrite && exists)
+        result.put("exists", exists)
+        result.put("needs_regrant", !(canWrite && exists))
+        if (matchedGrant != null) {
+            result.put("tree_uri", matchedGrant.uri.toString())
+        }
+        result
+    } catch (e: Exception) {
+        result.put("has_read", false)
+        result.put("has_write", false)
+        result.put("exists", false)
+        result.put("needs_regrant", true)
+        result.put("error", e.message ?: "SAF permission check failed")
+        result
+    }
+}
+
+internal suspend fun MainActivity.handleCheckSafWritePermission(
+    call: MethodCall,
+    result: MethodChannel.Result,
+) {
+    val uriString = call.argument<String>("uri") ?: ""
+    val response = withContext(Dispatchers.IO) { checkSafWriteAccess(uriString).toString() }
+    result.success(response)
+}
+
+internal suspend fun MainActivity.handleScanMediaFile(
+    call: MethodCall,
+    result: MethodChannel.Result,
+) {
+    val filePath = call.argument<String>("file_path") ?: ""
+    withContext(Dispatchers.IO) {
+        if (filePath.isNotBlank() && !filePath.startsWith("content://")) {
+            try {
+                android.media.MediaScannerConnection.scanFile(
+                    this@handleScanMediaFile,
+                    arrayOf(filePath),
+                    null,
+                    null,
+                )
+            } catch (_: Exception) {}
+        }
+    }
+    result.success(true)
+}
+
+internal fun MainActivity.resolveSafUriForLocalPath(localPath: String): Uri? {
+    val normalized = localPath.trim()
+    val prefix = "/storage/emulated/0/"
+    if (!normalized.startsWith(prefix)) return null
+    val relPath = normalized.removePrefix(prefix)
+    for (perm in contentResolver.persistedUriPermissions) {
+        if (!perm.isWritePermission) continue
+        val treeUri = perm.uri
+        val treeDocId = try {
+            android.provider.DocumentsContract.getTreeDocumentId(treeUri)
+        } catch (_: Exception) {
+            null
+        } ?: continue
+        if (!treeDocId.startsWith("primary:")) continue
+        val treeRel = treeDocId.removePrefix("primary:").trim('/')
+        if (treeRel.isEmpty() || relPath == treeRel || relPath.startsWith("$treeRel/")) {
+            val subRel = if (treeRel.isEmpty()) relPath else relPath.removePrefix("$treeRel/")
+            var doc = DocumentFile.fromTreeUri(this, treeUri) ?: continue
+            var found = true
+            for (segment in subRel.split('/').filter { it.isNotEmpty() }) {
+                val next = doc.findFile(segment)
+                if (next == null) {
+                    found = false
+                    break
+                }
+                doc = next
+            }
+            if (found && doc.isFile && doc.canWrite()) {
+                return doc.uri
+            }
+        }
+    }
+    return null
+}
+
 internal suspend fun MainActivity.handleEditFileMetadata(call: MethodCall, result: MethodChannel.Result) {
     val filePath = call.argument<String>("file_path") ?: ""
     val metadataJson = call.argument<String>("metadata_json") ?: "{}"
     val response = withContext(Dispatchers.IO) {
         try {
             if (filePath.startsWith("content://")) {
+                val access = checkSafWriteAccess(filePath)
+                if (!access.optBoolean("has_write", false)) {
+                    return@withContext """{"error":"Folder write permission is required to update tags.","error_code":"saf_write_permission_required"}"""
+                }
                 val uri = Uri.parse(filePath)
                 val tempPath = copyUriToTemp(coreBackend, uri)
                     ?: return@withContext """{"error":"Failed to copy SAF file to temp"}"""
                 try {
-                    val raw = coreBackend.editFileMetadata(tempPath, metadataJson)
+                    val raw = try {
+                        coreBackend.editFileMetadata(tempPath, metadataJson)
+                    } catch (e: Exception) {
+                        android.util.Log.w(
+                            "Muses",
+                            "Native editFileMetadata unavailable for SAF, falling back to FFmpeg: ${e.message}",
+                        )
+                        JSONObject()
+                            .put("method", "ffmpeg")
+                            .put("temp_path", tempPath)
+                            .put("saf_uri", filePath)
+                            .toString()
+                    }
                     val obj = JSONObject(raw)
                     val method = obj.optString("method", "")
                     if (method == "ffmpeg") {
-                        // MP3/Opus: Dart needs to FFmpeg the temp file, then call writeTempToSaf
+                        // MP3/Opus/M4A/FLAC: Dart runs FFmpeg on temp file, then calls writeTempToSaf
                         obj.put("temp_path", tempPath)
                         obj.put("saf_uri", filePath)
                         return@withContext obj.toString()
@@ -109,7 +228,13 @@ internal suspend fun MainActivity.handleEditFileMetadata(call: MethodCall, resul
                     }
                     if (!writeUriFromPath(uri, tempPath)) {
                         try { File(tempPath).delete() } catch (_: Exception) {}
-                        return@withContext """{"error":"Failed to write metadata back to SAF file"}"""
+                        return@withContext """{"error":"Failed to write metadata back to SAF file","error_code":"saf_write_permission_required"}"""
+                    }
+                    // Verify the written SAF document is still readable and non-empty.
+                    val verifiedDoc = androidx.documentfile.provider.DocumentFile.fromSingleUri(this@handleEditFileMetadata, uri)
+                    if (verifiedDoc != null && (!verifiedDoc.exists() || verifiedDoc.length() <= 0L)) {
+                        try { File(tempPath).delete() } catch (_: Exception) {}
+                        return@withContext """{"error":"SAF metadata write verification failed"}"""
                     }
                     try { File(tempPath).delete() } catch (_: Exception) {}
                     raw
@@ -118,7 +243,42 @@ internal suspend fun MainActivity.handleEditFileMetadata(call: MethodCall, resul
                     throw e
                 }
             } else {
-                coreBackend.editFileMetadata(filePath, metadataJson)
+                val directFile = File(filePath)
+                if (directFile.exists() && !directFile.canWrite()) {
+                    val safFallbackUri = resolveSafUriForLocalPath(filePath)
+                    if (safFallbackUri != null) {
+                        val tempPath = copyUriToTemp(coreBackend, safFallbackUri)
+                            ?: return@withContext """{"error":"Failed to copy local file via SAF to temp"}"""
+                        return@withContext JSONObject()
+                            .put("method", "ffmpeg")
+                            .put("temp_path", tempPath)
+                            .put("saf_uri", safFallbackUri.toString())
+                            .put("local_path", filePath)
+                            .toString()
+                    }
+                    return@withContext """{"error":"Folder write permission is required to rewrite this local music file.","error_code":"saf_write_permission_required"}"""
+                }
+                val raw = try {
+                    coreBackend.editFileMetadata(filePath, metadataJson)
+                } catch (e: Exception) {
+                    android.util.Log.w(
+                        "Muses",
+                        "Native editFileMetadata unavailable, falling back to FFmpeg: ${e.message}",
+                    )
+                    """{"method":"ffmpeg"}"""
+                }
+                try {
+                    val obj = JSONObject(raw)
+                    if (obj.optString("error").isEmpty() && obj.optString("method") != "ffmpeg") {
+                        android.media.MediaScannerConnection.scanFile(
+                            this@handleEditFileMetadata,
+                            arrayOf(filePath),
+                            null,
+                            null,
+                        )
+                    }
+                } catch (_: Exception) {}
+                raw
             }
         } catch (e: Exception) {
             android.util.Log.e("Muses", "editFileMetadata failed: ${e.message}", e)

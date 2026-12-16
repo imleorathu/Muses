@@ -11,6 +11,25 @@ first: the dialog stops at 2000 characters in versions before 5.4.5 and at
 Versions 4.9.7 to 5.4.0 have their notes on the
 [releases page](https://github.com/mornyeapp/Mornye/releases).
 
+## [1.1.0] - 2026-12-16
+
+### Added
+
+- **Share Song cards**: From the player's menu or a song's details, make a 9:16 story card with the album artwork, adjust its style, and share it to Instagram Stories, WhatsApp, Facebook, Telegram or any app, or save it.
+- **All-Time Replay**: Your most-played songs of all time, ranked by play count, now lead Home's *Top Picks for You* and open a full Replay page you can share as a card.
+- **Search Metadata**: The player's menu can look up the playing song's title, artist, album, artwork and lyrics online and apply them. Tags are written without re-encoding the audio, the song updates in the queue without interrupting playback, and other apps see the new tags straight away.
+
+### Improved
+
+- **Smoother Liquid Glass**: Closing an album is about twice as fast to draw, and sheets with a search field (such as Folder search) open, close and follow the keyboard with less work per frame. The glass looks the same as before.
+- **Folder search**: Results show each song's artwork, the sheet covers the tab bar and mini player instead of sitting under them, and it rests directly on the keyboard without reaching under the status bar.
+- **Settings search**: Typing in Settings search no longer rebuilds the whole Settings page while the keyboard moves.
+
+### Fixed
+
+- **Saving tags on some storage folders**: Where Android blocks a temporary file next to the song, tags are now written in place with a rollback if the write fails.
+- **Snackbars over the tab bar**: A message shown just above the tab bar is no longer covered by the bar's glass.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added

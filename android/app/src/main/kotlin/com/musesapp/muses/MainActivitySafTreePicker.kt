@@ -75,16 +75,49 @@ internal fun MainActivity.handleSafTreeResult(activityResult: ActivityResult) {
         return
     }
 
-    val takeFlags = data.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    val requestedFlags =
+        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+    val returnedFlags = data.flags and requestedFlags
+    var persistedWrite = false
+    var persistedRead = false
     try {
-        contentResolver.takePersistableUriPermission(uri, takeFlags)
+        contentResolver.takePersistableUriPermission(uri, requestedFlags)
+        persistedRead = true
+        persistedWrite = true
+    } catch (e: SecurityException) {
+        // Fallback to provider-returned flags if the provider only allows read.
+        if (returnedFlags != 0) {
+            try {
+                contentResolver.takePersistableUriPermission(uri, returnedFlags)
+                persistedRead = (returnedFlags and Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0
+                persistedWrite = (returnedFlags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0
+            } catch (inner: Exception) {
+                android.util.Log.w("Muses", "Failed to persist SAF permission: ${inner.message}")
+            }
+        } else {
+            android.util.Log.w("Muses", "Failed to persist SAF read/write permission: ${e.message}")
+        }
     } catch (e: Exception) {
         android.util.Log.w("Muses", "Failed to persist SAF permission: ${e.message}")
+    }
+
+    // Verify actual persisted permission state from ContentResolver.
+    val verified = contentResolver.persistedUriPermissions.firstOrNull { it.uri == uri }
+    if (verified != null) {
+        persistedRead = verified.isReadPermission
+        persistedWrite = verified.isWritePermission
     }
 
     val payload = JSONObject()
     payload.put("tree_uri", uri.toString())
     payload.put("display_name", resolveSafDisplayPath(uri))
+    payload.put("can_read", persistedRead)
+    payload.put("can_write", persistedWrite)
+    payload.put(
+        "permission_flags",
+        (if (persistedRead) Intent.FLAG_GRANT_READ_URI_PERMISSION else 0) or
+            (if (persistedWrite) Intent.FLAG_GRANT_WRITE_URI_PERMISSION else 0),
+    )
     val storageId = resolveSafStorageId(uri)
     val volume = getSystemService(StorageManager::class.java).storageVolumes.firstOrNull {
         (storageId == "primary" && it.isPrimary) ||

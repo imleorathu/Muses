@@ -38,23 +38,27 @@ class InstallationState {
   final bool markerExisted;
   final bool markerCreated;
   final bool freshPackageInstall;
+  final int? firstInstallTimeMs;
 
   const InstallationState({
     required this.markerExisted,
     required this.markerCreated,
     required this.freshPackageInstall,
+    this.firstInstallTimeMs,
   });
 
   const InstallationState.unsupported()
     : markerExisted = true,
       markerCreated = true,
-      freshPackageInstall = false;
+      freshPackageInstall = false,
+      firstInstallTimeMs = null;
 
   factory InstallationState.fromMap(Map<String, dynamic> map) {
     return InstallationState(
       markerExisted: map['marker_existed'] == true,
       markerCreated: map['marker_created'] == true,
       freshPackageInstall: map['fresh_package_install'] == true,
+      firstInstallTimeMs: (map['first_install_time_ms'] as num?)?.toInt(),
     );
   }
 }
@@ -1545,6 +1549,20 @@ class PlatformBridge {
     return readFileMetadata(filePath);
   }
 
+  static Future<Map<String, dynamic>> checkSafWritePermission(
+    String uri,
+  ) async {
+    try {
+      return await _invokeMap('checkSafWritePermission', {'uri': uri});
+    } catch (_) {
+      return const {
+        'has_read': true,
+        'has_write': true,
+        'needs_regrant': false,
+      };
+    }
+  }
+
   static Future<Map<String, dynamic>> editFileMetadata(
     String filePath,
     Map<String, String> metadata,
@@ -1574,7 +1592,13 @@ class PlatformBridge {
             p.windows.dirname(path),
       };
       for (final directory in directories) {
-        scopes.add(await acquireDownloadDirectory(directory));
+        try {
+          scopes.add(await acquireDownloadDirectory(directory));
+        } catch (e) {
+          // App cache directories or an uninitialized Rust backend reject
+          // directory grants; still proceed so native/FFmpeg fallback can run.
+          _log.w('Skipping media directory grant for $directory: $e');
+        }
       }
       return await operation();
     } finally {
@@ -1660,6 +1684,19 @@ class PlatformBridge {
       'saf_uri': safUri,
     });
     return map['success'] == true;
+  }
+
+  /// Notifies Android MediaStore that [filePath] was rewritten on disk so
+  /// system media indexers and other apps immediately reflect the new tags.
+  static Future<void> scanMediaFile(String filePath) async {
+    if (!Platform.isAndroid ||
+        filePath.trim().isEmpty ||
+        filePath.startsWith('content://')) {
+      return;
+    }
+    try {
+      await _channel.invokeMethod('scanMediaFile', {'file_path': filePath});
+    } catch (_) {}
   }
 
   static Future<bool> writeSafSidecarLrc(String safUri, String lyrics) async {

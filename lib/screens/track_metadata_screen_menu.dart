@@ -231,11 +231,25 @@ extension _TrackMetadataMenu on _TrackMetadataScreenState {
             isrc: isrc ?? '',
           ),
         ),
+      _MetadataOption(
+        icon: Icons.photo_library_outlined,
+        label: l10n.shareSongTitle,
+        dividerAbove: _spotifyId == null && !(isrc?.isNotEmpty ?? false),
+        onTap: () => openSongSharePreview(
+          screenContext,
+          data: SongShareData(
+            title: trackName,
+            artist: artistName,
+            album: albumName,
+            artUri: _embeddedCoverPreviewPath ?? _coverUrl,
+            songFile: _fileExists ? cleanFilePath : null,
+          ),
+        ),
+      ),
       if (!_isNetworkItem)
         _MetadataOption(
           icon: Icons.share_outlined,
           label: l10n.trackMetadataShare,
-          dividerAbove: _spotifyId == null && !(isrc?.isNotEmpty ?? false),
           onTap: () => _shareFile(screenContext),
         ),
       if (downloadItem?.originFilePath != null)

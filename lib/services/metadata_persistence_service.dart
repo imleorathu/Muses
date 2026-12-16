@@ -47,7 +47,7 @@ class MetadataSaveRequest {
   }) : metadata = Map.unmodifiable(metadata);
 }
 
-enum MetadataSaveCodec { mp3, m4a, opus }
+enum MetadataSaveCodec { mp3, m4a, opus, flac }
 
 typedef MetadataEmbed =
     Future<String?> Function(
@@ -136,7 +136,11 @@ class MetadataPersistenceService {
       final result = await edit(request.filePath, metadata);
       stagedPath = result['temp_path'] as String?;
       if (result['error'] case final error?) {
-        return MetadataSaveResult.failed(MetadataSaveFailure.backend, error);
+        final code = result['error_code']?.toString() ?? '';
+        return MetadataSaveResult.failed(
+          MetadataSaveFailure.backend,
+          code.isNotEmpty ? '$code: $error' : error,
+        );
       }
       if (result['success'] == false) {
         return const MetadataSaveResult.failed(MetadataSaveFailure.backend);
@@ -171,18 +175,23 @@ class MetadataPersistenceService {
         extractedCoverDir = extracted?.tempDir;
       }
 
-      final codec = _codec(request.filePath);
+      final codec = _codec(target) ?? _codec(request.filePath);
+      final artistMode =
+          codec == MetadataSaveCodec.opus || codec == MetadataSaveCodec.flac
+          ? request.artistTagMode
+          : artistTagModeJoined;
       final output = codec == null
           ? null
-          : await embed(
+          : identical(embed, _embed)
+          ? await _embedWithPreserve(
               codec,
               target,
               existingCover,
               tags,
-              codec == MetadataSaveCodec.opus
-                  ? request.artistTagMode
-                  : artistTagModeJoined,
-            );
+              artistMode,
+              preserveMetadata: request.preserveUnspecifiedTags,
+            )
+          : await embed(codec, target, existingCover, tags, artistMode);
       if (output == null) {
         return const MetadataSaveResult.failed(MetadataSaveFailure.ffmpeg);
       }
@@ -191,6 +200,12 @@ class MetadataPersistenceService {
           safUri != null &&
           !await writeBack(output, safUri)) {
         return const MetadataSaveResult.failed(MetadataSaveFailure.storage);
+      }
+      // Notify Android MediaStore so external apps & system indexers
+      // immediately reflect the rewritten tags and album art on disk.
+      final localPath = (result['local_path'] as String?) ?? request.filePath;
+      if (!localPath.startsWith('content://')) {
+        await PlatformBridge.scanMediaFile(localPath);
       }
       return const MetadataSaveResult.saved();
     } catch (error) {
@@ -216,6 +231,7 @@ class MetadataPersistenceService {
     if (lower.endsWith('.opus') || lower.endsWith('.ogg')) {
       return MetadataSaveCodec.opus;
     }
+    if (lower.endsWith('.flac')) return MetadataSaveCodec.flac;
     return null;
   }
 
@@ -266,25 +282,48 @@ class MetadataPersistenceService {
     String? coverPath,
     Map<String, String> metadata,
     String artistTagMode,
-  ) => switch (codec) {
+  ) => _embedWithPreserve(
+    codec,
+    path,
+    coverPath,
+    metadata,
+    artistTagMode,
+    preserveMetadata: true,
+  );
+
+  static Future<String?> _embedWithPreserve(
+    MetadataSaveCodec codec,
+    String path,
+    String? coverPath,
+    Map<String, String> metadata,
+    String artistTagMode, {
+    required bool preserveMetadata,
+  }) => switch (codec) {
     MetadataSaveCodec.mp3 => FFmpegMetadata.embedMetadataToMp3(
       mp3Path: path,
       coverPath: coverPath,
       metadata: metadata,
-      preserveMetadata: true,
+      preserveMetadata: preserveMetadata,
     ),
     MetadataSaveCodec.m4a => FFmpegMetadata.embedMetadataToM4a(
       m4aPath: path,
       coverPath: coverPath,
       metadata: metadata,
-      preserveMetadata: true,
+      preserveMetadata: preserveMetadata,
     ),
     MetadataSaveCodec.opus => FFmpegMetadata.embedMetadataToOpus(
       opusPath: path,
       coverPath: coverPath,
       metadata: metadata,
       artistTagMode: artistTagMode,
-      preserveMetadata: true,
+      preserveMetadata: preserveMetadata,
+    ),
+    MetadataSaveCodec.flac => FFmpegMetadata.embedMetadata(
+      flacPath: path,
+      coverPath: coverPath,
+      metadata: metadata,
+      artistTagMode: artistTagMode,
+      preserveMetadata: preserveMetadata,
     ),
   };
 }

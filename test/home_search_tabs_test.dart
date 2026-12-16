@@ -15,7 +15,6 @@ import 'package:muses/providers/recent_access_provider.dart';
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/track_provider.dart';
 import 'package:muses/screens/home_tab.dart';
-import 'package:muses/screens/settings/extensions_page.dart';
 import 'package:muses/services/music_player_service.dart'
     show PlayableMedia, PlaybackResumePreview;
 import 'package:muses/theme/muses_theme.dart';
@@ -330,7 +329,7 @@ void main() {
       final showsSetupPrompt =
           result == 'no extensions' || result == 'initialization error';
       expect(
-        find.text('No search providers yet'),
+        find.text('Search your library'),
         showsSetupPrompt ? findsOneWidget : findsNothing,
       );
       expect(
@@ -419,7 +418,7 @@ void main() {
       );
       extensions.update(const ExtensionState(isInitialized: true));
       await tester.pumpAndSettle();
-      expect(find.text('No search providers yet'), findsOneWidget);
+      expect(find.text('Search your library'), findsOneWidget);
 
       homeVisible.value = false;
       pages.jumpToPage(1);
@@ -446,7 +445,7 @@ void main() {
       pages.jumpToPage(0);
       await tester.pump();
 
-      expect(find.text('No search providers yet'), findsNothing);
+      expect(find.text('Search your library'), findsNothing);
       expect(find.text('Recently visited artist'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Recently visited artist')).dy,
@@ -822,12 +821,11 @@ void main() {
         expect(find.text('No tracks found'), findsNothing);
         expect(find.text('Get extensions'), findsNothing);
       } else {
-        // Nothing could search: the keyword is not the cause.
-        expect(find.text('No search providers yet'), findsOneWidget);
+        // Nothing could search: the keyword is not the cause, and the page
+        // points at the library instead of extensions.
+        expect(find.text('Search your library'), findsOneWidget);
         expect(find.text('Try another keyword'), findsNothing);
-        await tester.tap(find.text('Get extensions'));
-        await tester.pumpAndSettle();
-        expect(find.byType(ExtensionsPage), findsOneWidget);
+        expect(find.text('Get extensions'), findsNothing);
       }
       expect(tester.takeException(), isNull);
     });
@@ -1147,7 +1145,7 @@ void main() {
       expect(find.text('Continue listening'), findsOneWidget);
       expect(find.text('Local song'), findsOneWidget);
       expect(find.text('Shortcuts'), findsNothing);
-      expect(find.text('No search providers yet'), findsNothing);
+      expect(find.text('Search your library'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

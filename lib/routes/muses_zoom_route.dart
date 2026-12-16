@@ -1,5 +1,6 @@
 import 'dart:async' show scheduleMicrotask;
 import 'dart:math' as math;
+import 'dart:ui' as ui show Image;
 import 'dart:ui' show lerpDouble;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muses/theme/app_motion.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/theme/page_transitions.dart';
+import 'package:muses/widgets/motion_header_banner.dart';
 
 /// A card whose tap opens a page with [pushCardPage]. In the Muses style on
 /// phones and tablets that page zooms out of this card.
@@ -463,9 +465,17 @@ class _ZoomTransitionState extends State<_ZoomTransition> {
         ..onEnd = _handleDragEnd
         ..onCancel = _handleDragCancel;
 
+  // A closing page holds still, so it shrinks as one picture taken as it
+  // starts: redrawn whole each frame, its glass costs the raster thread most
+  // of each frame. A playing video banner keeps it live.
+  final SnapshotController _picture = SnapshotController();
+  final _FadedPicture _fade = _FadedPicture();
+
   @override
   void dispose() {
     _recognizer.dispose();
+    _picture.dispose();
+    _fade.dispose();
     widget.route._abandonDrag();
     super.dispose();
   }
@@ -508,6 +518,12 @@ class _ZoomTransitionState extends State<_ZoomTransition> {
               direction,
             );
             final scale = pose.rect.width / size.width;
+            final still =
+                !route._dragging &&
+                route.animation!.status == AnimationStatus.reverse &&
+                !MotionHeaderBanner.hasActiveVideo;
+            _picture.allowSnapshotting = still;
+            _fade.opacity = pose.opacity;
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -523,11 +539,21 @@ class _ZoomTransitionState extends State<_ZoomTransition> {
                     ..setTranslationRaw(pose.rect.left, pose.rect.top, 0),
                   // Scaled as a picture: text redrawn at a new size every
                   // frame costs the raster thread its frames.
-                  filterQuality: scale == 1 ? null : FilterQuality.low,
+                  // A picture is drawn scaled with the same filter, and fades
+                  // itself, without a layer for the whole page.
+                  filterQuality: scale == 1 || still ? null : FilterQuality.low,
                   child: ClipRRect(
                     clipBehavior: pose.radius > 0 ? Clip.antiAlias : Clip.none,
                     borderRadius: BorderRadius.circular(pose.radius / scale),
-                    child: Opacity(opacity: pose.opacity, child: widget.child),
+                    child: Opacity(
+                      opacity: still ? 1 : pose.opacity,
+                      child: SnapshotWidget(
+                        controller: _picture,
+                        painter: _fade,
+                        mode: SnapshotMode.permissive,
+                        child: widget.child,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -547,4 +573,46 @@ class _ZoomTransitionState extends State<_ZoomTransition> {
       ],
     );
   }
+}
+
+/// Draws a closing page's picture at [opacity] with the scaled page's filter.
+class _FadedPicture extends SnapshotPainter {
+  double _opacity = 1;
+  double get opacity => _opacity;
+  set opacity(double value) {
+    if (value == _opacity) return;
+    _opacity = value;
+    notifyListeners();
+  }
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset offset,
+    Size size,
+    void Function(PaintingContext context, Offset offset) painter,
+  ) => painter(context, offset);
+
+  @override
+  void paintSnapshot(
+    PaintingContext context,
+    Offset offset,
+    Size size,
+    ui.Image image,
+    Size sourceSize,
+    double pixelRatio,
+  ) {
+    if (_opacity <= 0) return;
+    context.canvas.drawImageRect(
+      image,
+      Offset.zero & sourceSize,
+      offset & size,
+      Paint()
+        ..filterQuality = FilterQuality.low
+        ..color = Color.fromRGBO(0, 0, 0, _opacity),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_FadedPicture oldPainter) => true;
 }
