@@ -1,4 +1,8 @@
 {
+  "fullScreenMusicPlayerStyle": "Gaya pemutar musik layar penuh",
+  "musesMusicPlayer": "Pemutar Musik Muses",
+  "newMusicPlayer": "Pemutar Musik Baru",
+  "musicPlaybackPosition": "Posisi pemutaran",
   "libraryLyricsSearchDescription": "Cari lirik yang tersimpan di lagu. Pencarian pertama bisa memerlukan waktu; ganti filter untuk menghentikannya.",
   "libraryLyricsIndexing": "Menyiapkan pencarian lirik: {count} lagu diperiksa",
   "@libraryLyricsIndexing": {"placeholders": {"count": {"type": "int"}}},

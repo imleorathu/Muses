@@ -15,6 +15,7 @@ import 'package:muses/features/metadata_enrichment/data/provider_reliability_pol
 import 'package:muses/features/song_share/data/social_story_share_channel.dart';
 import 'package:muses/features/song_share/data/song_share_metadata_service.dart';
 import 'package:muses/services/library_database.dart';
+import 'package:muses/services/library_row_mapper.dart';
 import 'package:muses/services/metadata_cover_resources.dart';
 import 'package:muses/services/metadata_persistence_service.dart';
 import 'package:muses/services/platform_bridge.dart';
@@ -496,36 +497,27 @@ class BackgroundMetadataEnrichmentService {
       );
 
       // 6. Sync updated metadata back into LibraryDatabase.
-      final updatedJson = <String, dynamic>{
-        ...item.toJson(),
-        if (plan.fieldsToWrite['title'] != null)
-          'trackName': plan.fieldsToWrite['title'],
-        if (plan.fieldsToWrite['artist'] != null)
-          'artistName': plan.fieldsToWrite['artist'],
-        if (plan.fieldsToWrite['album'] != null)
-          'albumName': plan.fieldsToWrite['album'],
-        if (plan.fieldsToWrite['album_artist'] != null)
-          'albumArtist': plan.fieldsToWrite['album_artist'],
-        if (plan.fieldsToWrite['genre'] != null)
-          'genre': plan.fieldsToWrite['genre'],
-        if (plan.fieldsToWrite['date'] != null ||
-            plan.fieldsToWrite['year'] != null)
-          'releaseDate':
-              plan.fieldsToWrite['date'] ?? plan.fieldsToWrite['year'],
-        if (plan.fieldsToWrite['isrc'] != null)
-          'isrc': plan.fieldsToWrite['isrc'],
-        if (int.tryParse(plan.fieldsToWrite['track_number'] ?? '') != null)
-          'trackNumber': int.parse(plan.fieldsToWrite['track_number']!),
-        if (int.tryParse(plan.fieldsToWrite['disc_number'] ?? '') != null)
-          'discNumber': int.parse(plan.fieldsToWrite['disc_number']!),
-        if (downloadedArt != null) 'coverPath': downloadedArt.path,
-      };
-      final updatedItem = LocalLibraryItem.fromJson(updatedJson);
       final dbUpdate = _updateDatabase;
       if (dbUpdate != null) {
-        await dbUpdate(updatedItem, '');
+        final row = LibraryRowMapper.encode(item.toJson());
+        row.addAll(
+          LibraryRowMapper.tagChanges(
+            row,
+            fieldsWithLyrics,
+            coverPath: downloadedArt?.path,
+            replace: false,
+          ),
+        );
+        await dbUpdate(
+          LocalLibraryItem.fromJson(LibraryRowMapper.decode(row)),
+          item.sourceId,
+        );
       } else {
-        await _syncItemToLibraryDb(updatedItem);
+        await LibraryDatabase.instance.updateIndexedTags(
+          item.filePath,
+          fieldsWithLyrics,
+          coverPath: downloadedArt?.path,
+        );
       }
 
       return TrackEnrichmentResult(
@@ -848,16 +840,6 @@ class BackgroundMetadataEnrichmentService {
     'label': parsed.recordLabel,
     'publisher': parsed.publisher,
   };
-
-  Future<void> _syncItemToLibraryDb(LocalLibraryItem updated) async {
-    try {
-      await LibraryDatabase.instance.upsertBatchExcludingHistory([
-        updated.toJson(),
-      ], sourceId: '');
-    } catch (e) {
-      _log.d('Library DB sync skipped for ${updated.id}: $e');
-    }
-  }
 
   bool _isCachedFresh(String id) {
     final entry = _resultCache[id];

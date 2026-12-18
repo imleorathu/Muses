@@ -393,16 +393,30 @@ Future<bool> deleteFile(
       confirmedAbsent = await (networkStorage ?? NetworkStorageService.instance)
           .deleteFile(path);
     } else if (isContentUri(path)) {
-      final deleted = await PlatformBridge.safDelete(path);
-      confirmedAbsent = deleted || !await PlatformBridge.safExists(path);
+      // DocumentFile.exists() also returns false when permission is lost.
+      // Only an explicit missing result can rescue a rejected deletion.
+      confirmedAbsent =
+          await PlatformBridge.safDelete(path) ||
+          (await PlatformBridge.safStat(path))['exists'] == false;
     } else {
       final source = path;
+      final localPath = source.startsWith('file://')
+          ? Uri.parse(source).toFilePath()
+          : source;
       return await (deletionEvents ?? SourceDeletionEvents.instance).delete(
         source,
         () async {
-          final file = File(source);
-          if (await file.exists()) await file.delete();
-          return !await file.exists();
+          final file = File(localPath);
+          try {
+            await file.delete();
+          } on FileSystemException {
+            // The indexed folder can have write access even when Android
+            // blocks direct path access under scoped storage.
+            if (Platform.isAndroid && localPath.startsWith('/storage/')) {
+              return PlatformBridge.safDelete(localPath);
+            }
+          }
+          return await _localFileState(localPath) == false;
         },
       );
     }

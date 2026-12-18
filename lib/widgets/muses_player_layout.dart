@@ -768,49 +768,63 @@ class MusesPlayerLayout extends ConsumerWidget {
     BuildContext context,
     Widget child, {
     required double visibleHeight,
-  }) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: lyricsControlsHidden ? 1 : 0),
-    // In step with the controls fading over it.
-    duration: PlayerLyricsControlsVisibility.motion(context).duration,
-    curve: PlayerLyricsControlsVisibility.motion(context).curve,
-    builder: (context, reveal, child) => MusesLyricsFadeMask(
-      opaque: reveal == 1,
-      maskKey: (visibleHeight, reveal),
-      clipBottom: reveal == 0 ? visibleHeight : null,
-      shaderCallback: (bounds) {
-        final height = bounds.height.clamp(1.0, double.infinity);
-        final end = visibleHeight.clamp(0.0, height);
-        final start = (end - 24).clamp(0.0, end);
-        return LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: [0, start / height, end / height, 1],
-          colors: [
-            Colors.white,
-            Colors.white,
-            Colors.white.withValues(alpha: reveal),
-            Colors.white.withValues(alpha: reveal),
-          ],
-        ).createShader(bounds);
-      },
-      child: LyricsMaskEdgeClip(
-        child: LayoutBuilder(
-          builder: (context, constraints) => LyricsCoveredBottom(
-            height: constraints.hasBoundedHeight
-                ? (constraints.maxHeight - visibleHeight).clamp(
-                        0.0,
-                        double.infinity,
-                      ) *
-                      (1 - reveal)
-                : 0,
-            child: child!,
-          ),
+  }) => musesLyricsViewport(
+    context,
+    child,
+    visibleHeight: visibleHeight,
+    controlsHidden: lyricsControlsHidden,
+  );
+}
+
+/// Lyrics run on under the controls, faded out below [visibleHeight] until
+/// the controls hide and reveal the rest.
+Widget musesLyricsViewport(
+  BuildContext context,
+  Widget child, {
+  required double visibleHeight,
+  required bool controlsHidden,
+}) => TweenAnimationBuilder<double>(
+  tween: Tween(begin: 0, end: controlsHidden ? 1 : 0),
+  // In step with the controls fading over it.
+  duration: PlayerLyricsControlsVisibility.motion(context).duration,
+  curve: PlayerLyricsControlsVisibility.motion(context).curve,
+  builder: (context, reveal, child) => MusesLyricsFadeMask(
+    opaque: reveal == 1,
+    maskKey: (visibleHeight, reveal),
+    clipBottom: reveal == 0 ? visibleHeight : null,
+    shaderCallback: (bounds) {
+      final height = bounds.height.clamp(1.0, double.infinity);
+      final end = visibleHeight.clamp(0.0, height);
+      final start = (end - 24).clamp(0.0, end);
+      return LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: [0, start / height, end / height, 1],
+        colors: [
+          Colors.white,
+          Colors.white,
+          Colors.white.withValues(alpha: reveal),
+          Colors.white.withValues(alpha: reveal),
+        ],
+      ).createShader(bounds);
+    },
+    child: LyricsMaskEdgeClip(
+      child: LayoutBuilder(
+        builder: (context, constraints) => LyricsCoveredBottom(
+          height: constraints.hasBoundedHeight
+              ? (constraints.maxHeight - visibleHeight).clamp(
+                      0.0,
+                      double.infinity,
+                    ) *
+                    (1 - reveal)
+              : 0,
+          child: child!,
         ),
       ),
     ),
-    child: child,
-  );
-}
+  ),
+  child: child,
+);
 
 /// Rests at the start while paused; only this marquee rebuilds on play/pause.
 class _PlayingMarquee extends ConsumerWidget {

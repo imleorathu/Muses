@@ -111,6 +111,29 @@ class AppearanceSettingsPage extends ConsumerWidget {
                   onChanged: (mode) =>
                       ref.read(themeProvider.notifier).setThemeMode(mode),
                 ),
+                SettingsChoiceItem<FullScreenPlayerStyle>(
+                  icon: Icons.music_video_rounded,
+                  title: context.l10n.fullScreenMusicPlayerStyle,
+                  selected: settings.fullScreenPlayerStyle,
+                  choices: [
+                    AppChoice(
+                      FullScreenPlayerStyle.muses,
+                      Icons.music_note_rounded,
+                      context.l10n.musesMusicPlayer,
+                    ),
+                    AppChoice(
+                      FullScreenPlayerStyle.immersive,
+                      Icons.fullscreen_rounded,
+                      context.l10n.newMusicPlayer,
+                    ),
+                  ],
+                  onSelected: ref
+                      .read(settingsProvider.notifier)
+                      .setFullScreenPlayerStyle,
+                  showDivider:
+                      !context.isMuses &&
+                      Theme.of(context).brightness == Brightness.dark,
+                ),
                 // Muses phones are black in the dark already; a Muses
                 // computer is graphite unless this is on.
                 if ((themeSettings.style == AppThemeStyle.material) &&

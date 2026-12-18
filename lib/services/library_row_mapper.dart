@@ -76,6 +76,67 @@ abstract final class LibraryRowMapper {
     'hasReplayGain': _flag(row['has_replaygain']),
   };
 
+  static Map<String, dynamic> tagChanges(
+    Map<String, Object?> row,
+    Map<String, String> tags, {
+    required String? coverPath,
+    required bool replace,
+  }) {
+    final changes = <String, dynamic>{
+      for (final key in ['title', 'artist', 'album'])
+        if (replace || tags.containsKey(key))
+          key == 'title' ? 'track_name' : '${key}_name': tags[key] ?? '',
+      for (final key in [
+        'album_artist',
+        'genre',
+        'composer',
+        'label',
+        'copyright',
+        'isrc',
+      ])
+        if (replace || tags.containsKey(key))
+          key: (tags[key] ?? '').isEmpty ? null : tags[key],
+      if (replace || tags.containsKey('date') || tags.containsKey('year'))
+        'release_date': tags['date'] ?? tags['year'],
+      for (final key in ['track_number', 'disc_number'])
+        if (replace || tags.containsKey(key))
+          key: int.tryParse(tags[key] ?? ''),
+      if (replace || coverPath != null) 'cover_path': coverPath,
+      if (replace || tags.containsKey('lyrics'))
+        'has_lyrics': (tags['lyrics'] ?? '').trim().isEmpty ? 0 : 1,
+      if (replace) ...{
+        'explicit': 0,
+        'total_tracks': null,
+        'total_discs': null,
+        'has_replaygain': 0,
+      },
+    };
+    final updated = {...row, ...changes};
+    final track = updated['track_name'] as String;
+    final artist = updated['artist_name'] as String;
+    final album = updated['album_name'] as String;
+    final albumArtist = updated['album_artist'] as String?;
+    return {
+      ...changes,
+      ...normalized(
+        trackName: track,
+        artistName: artist,
+        albumName: album,
+        albumArtist: albumArtist,
+      ),
+      ...queue(
+        trackName: track,
+        artistName: artist,
+        albumName: album,
+        albumArtist: albumArtist,
+        genre: updated['genre'] as String?,
+        releaseDate: updated['release_date'] as String?,
+        fileModTime: row['file_mod_time'] as int?,
+        scannedAt: row['scanned_at'] as String?,
+      ),
+    };
+  }
+
   static Map<String, dynamic> normalized({
     required String trackName,
     required String artistName,

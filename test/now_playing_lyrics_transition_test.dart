@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -46,6 +47,8 @@ import 'package:muses/widgets/expressive_icon_button.dart';
 import 'package:muses/widgets/expressive_playback_transport.dart';
 import 'package:muses/widgets/expressive_seek_track.dart';
 import 'package:muses/widgets/player_volume_control.dart';
+import 'package:muses/widgets/immersive_music_player.dart';
+import 'package:muses/models/settings.dart' show FullScreenPlayerStyle;
 import 'package:muses/widgets/lyric_blur.dart';
 import 'package:muses/widgets/lyric_gap_indicator.dart';
 import 'package:muses/widgets/muses_player_queue.dart';
@@ -303,6 +306,499 @@ void main() {
     } while (tester.binding.hasScheduledFrame || lyricsRequests.isNotEmpty);
     return frames;
   }
+
+  for (final muses in [true, false]) {
+    testWidgets(
+      'immersive song page keeps the active session and queue ($muses)',
+      (tester) async {
+        final song = item('first');
+        final queue = [song, item('second')];
+        await pumpNowPlaying(
+          tester,
+          size: const Size(393, 873),
+          theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
+          queue: queue,
+          playback: PlaybackState(
+            playing: true,
+            processingState: AudioProcessingState.ready,
+            updatePosition: const Duration(seconds: 42),
+          ),
+        );
+        mediaItems.add(song);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        final original = find.byType(
+          muses ? MusesPlayerLayout : MaterialPlayerLayout,
+        );
+        expect(original, findsOneWidget);
+        final scope = ProviderScope.containerOf(tester.element(original));
+        final controller = scope.read(musicPlayerControllerProvider);
+        final state = scope.read(playbackStateProvider).value;
+        final settings = scope.read(settingsProvider.notifier);
+        await settings.setFullScreenPlayerStyle(
+          FullScreenPlayerStyle.immersive,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(original, findsNothing);
+        expect(find.byType(ImmersiveMusicPlayer), findsOneWidget);
+        expect(find.byType(MusesPlayerArtwork), findsOneWidget);
+        expect(
+          tester.widget<PlayerArtwork>(find.byType(PlayerArtwork).first).artUri,
+          isNull,
+        );
+        final seek = find.byType(PlaybackSeekSlider);
+        expect(tester.getCenter(seek).dy, closeTo(873 * .659, 2));
+        expect(tester.widget<PlaybackSeekSlider>(seek).playing, isTrue);
+        expect(
+          tester.widget<PlaybackSeekSlider>(seek).position.inSeconds,
+          greaterThanOrEqualTo(42),
+        );
+        expect(
+          find.bySemanticsLabel(
+            RegExp('Playback position', caseSensitive: false),
+          ),
+          findsWidgets,
+        );
+        await settings.setFullScreenPlayerStyle(FullScreenPlayerStyle.muses);
+        await tester.pump();
+        expect(original, findsOneWidget);
+        expect(scope.read(playbackStateProvider).value, same(state));
+        expect(scope.read(musicPlayerControllerProvider), same(controller));
+        expect(scope.read(playQueueProvider).value, same(queue));
+        expect(scope.read(currentMediaItemProvider).value, same(song));
+        expect(volumeWrites, isEmpty);
+        await tester.pumpWidget(const SizedBox());
+        await completeLyrics(tester);
+      },
+    );
+  }
+
+  for (final muses in [true, false]) {
+    testWidgets(
+      'immersive cover and details move together and reverse ($muses)',
+      (tester) async {
+        await pumpNowPlaying(
+          tester,
+          theme: muses ? MusesTheme.build(Brightness.dark) : AppTheme.light(),
+          size: const Size(393, 873),
+          queue: [item('first'), item('second')],
+        );
+        mediaItems.add(item('first'));
+        await settlePlayer(tester);
+        final scope = ProviderScope.containerOf(
+          tester.element(find.byType(NowPlayingScreen)),
+        );
+        await scope
+            .read(settingsProvider.notifier)
+            .setFullScreenPlayerStyle(FullScreenPlayerStyle.immersive);
+        await settlePlayer(tester);
+        final cover = find.byKey(const ValueKey('immersive-moving-cover'));
+        final header = find.byKey(const ValueKey('immersive-moving-header'));
+        final title = find.descendant(of: header, matching: find.text('First'));
+        final artist = find.descendant(
+          of: header,
+          matching: find.text('Artist'),
+        );
+        final coverElement = tester.element(cover);
+        final titleElement = tester.element(title);
+        final artistElement = tester.element(artist);
+        final start = tester.getRect(cover);
+        final titleStart = tester.getTopLeft(title);
+        final artistStart = tester.getTopLeft(artist);
+        final step =
+            musesPlayerPanelMotion(tester.element(cover)).duration ~/ 5;
+        expect(start.width, 393);
+        expect(start.topLeft, Offset.zero);
+        for (final icon in [
+          CupertinoIcons.quote_bubble,
+          CupertinoIcons.list_bullet,
+        ]) {
+          await tester.tap(find.byIcon(icon));
+          await tester.pump();
+          await tester.pump(step);
+          final midway = tester.getRect(cover);
+          final titleMid = tester.getTopLeft(title);
+          expect(midway.width, lessThan(start.width));
+          expect(midway.top, greaterThan(0));
+          expect(titleMid.dy, lessThan(titleStart.dy));
+          expect(titleMid.dx, greaterThan(titleStart.dx));
+          expect(
+            tester.getTopLeft(artist) - artistStart,
+            titleMid - titleStart,
+          );
+          expect(tester.element(cover), same(coverElement));
+          expect(tester.element(title), same(titleElement));
+          expect(tester.element(artist), same(artistElement));
+          final panel = find.byType(
+            icon == CupertinoIcons.quote_bubble
+                ? PlayerLyricsSection
+                : MusesPlayerQueue,
+          );
+          for (var frame = 0; frame < 3; frame++) {
+            await tester.pump(step);
+            expect(
+              tester.getTopLeft(panel).dy,
+              greaterThanOrEqualTo(tester.getBottomLeft(header).dy),
+            );
+          }
+          await settlePlayer(tester);
+          final end = tester.getRect(cover);
+          expect(end.width, closeTo(end.height, .01));
+          expect(end.width, lessThan(midway.width));
+          expect(tester.getTopLeft(title).dy, lessThan(titleMid.dy));
+          expect(tester.getTopLeft(title).dx, closeTo(end.right + 14, .01));
+          expect(tester.element(title), same(titleElement));
+          await tester.tap(cover);
+          await tester.pump();
+          await tester.pump(step);
+          expect(
+            tester.getRect(cover).width,
+            inExclusiveRange(end.width, start.width),
+          );
+          await settlePlayer(tester);
+          expect(tester.getRect(cover), start);
+          expect(tester.getTopLeft(title), titleStart);
+        }
+        await tester.tap(find.byIcon(CupertinoIcons.list_bullet));
+        await tester.pump();
+        await tester.pump(step);
+        final before = tester.getRect(cover);
+        await tester.tap(find.byIcon(CupertinoIcons.list_bullet));
+        await tester.pump();
+        expect(tester.getRect(cover), before);
+        await settlePlayer(tester);
+        expect(tester.getRect(cover), start);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'immersive reduced motion reaches the compact header immediately and holds across panels',
+    (tester) async {
+      await pumpNowPlaying(
+        tester,
+        theme: MusesTheme.build(Brightness.dark),
+        size: const Size(393, 873),
+        wrapPlayer: (child) => Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child,
+          ),
+        ),
+      );
+      mediaItems.add(item('first'));
+      await settlePlayer(tester);
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(NowPlayingScreen)),
+      );
+      await scope
+          .read(settingsProvider.notifier)
+          .setFullScreenPlayerStyle(FullScreenPlayerStyle.immersive);
+      await settlePlayer(tester);
+      final cover = find.byKey(const ValueKey('immersive-moving-cover'));
+      await tester.tap(find.byIcon(CupertinoIcons.quote_bubble));
+      await tester.pump();
+      final compact = tester.getRect(cover);
+      expect(compact.width, closeTo(compact.height, .01));
+      await tester.tap(find.byIcon(CupertinoIcons.list_bullet));
+      await tester.pump();
+      expect(tester.getRect(cover), compact);
+      await settlePlayer(tester);
+      expect(tester.getRect(cover), compact);
+      tester.view.physicalSize = const Size(873, 393);
+      await settlePlayer(tester);
+      expect(
+        tester.getSize(find.byType(MusesPlayerQueue)).height,
+        greaterThan(100),
+      );
+      expect(tester.getRect(cover).left, greaterThan(393));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'immersive handles scaled text, rotation, quick skips and spoken items',
+    (tester) async {
+      await pumpNowPlaying(
+        tester,
+        theme: MusesTheme.build(Brightness.dark),
+        size: const Size(320, 568),
+        wrapPlayer: (child) => Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(1.6),
+              viewPadding: const EdgeInsets.only(top: 26, bottom: 48),
+            ),
+            child: child,
+          ),
+        ),
+      );
+      mediaItems.add(item('first'));
+      await settlePlayer(tester);
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(NowPlayingScreen)),
+      );
+      await scope
+          .read(settingsProvider.notifier)
+          .setFullScreenPlayerStyle(FullScreenPlayerStyle.immersive);
+      await tester.pump();
+      mediaItems.add(item('second'));
+      await tester.pump();
+      mediaItems.add(
+        MediaItem(
+          id: 'last',
+          title: 'Long song title ' * 8,
+          artist: 'Artist, artist ' * 12,
+        ),
+      );
+      await settlePlayer(tester);
+      expect(
+        tester
+            .widget<PlaybackSeekSlider>(find.byType(PlaybackSeekSlider))
+            .duration,
+        Duration.zero,
+      );
+      expect(tester.takeException(), isNull);
+      tester.view.physicalSize = const Size(740, 360);
+      await settlePlayer(tester);
+      expect(find.byType(ImmersiveMusicPlayer), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      tester.view.physicalSize = const Size(393, 873);
+      mediaItems.add(item('podcast').copyWith(extras: {'kind': 'episode'}));
+      await settlePlayer(tester);
+      expect(find.byType(ImmersiveMusicPlayer), findsNothing);
+      expect(find.byType(MusesPlayerLayout), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'immersive sharp artwork fills the screen above the title for varied covers',
+    (tester) async {
+      final folder = Directory.systemTemp.createTempSync('muses-artwork-');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      await pumpNowPlaying(
+        tester,
+        theme: MusesTheme.build(Brightness.dark),
+        size: const Size(393, 873),
+      );
+      mediaItems.add(item('initial'));
+      await settlePlayer(tester);
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(NowPlayingScreen)),
+      );
+      await scope
+          .read(settingsProvider.notifier)
+          .setFullScreenPlayerStyle(FullScreenPlayerStyle.immersive);
+      for (final (w, h, color) in [
+        (8, 8, Colors.white),
+        (32, 64, Colors.black),
+        (64, 32, Colors.teal),
+      ]) {
+        final file = File('${folder.path}/$w.png');
+        await tester.runAsync(() async {
+          final recorder = ui.PictureRecorder();
+          Canvas(recorder).drawColor(color, BlendMode.src);
+          final picture = recorder.endRecording();
+          final image = await picture.toImage(w, h);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          await file.writeAsBytes(bytes!.buffer.asUint8List());
+          image.dispose();
+          picture.dispose();
+        });
+        mediaItems.add(item('$w').copyWith(artUri: file.uri));
+        await tester.pump();
+        final sharp = find.descendant(
+          of: find.byType(MusesPlayerArtwork),
+          matching: find.byType(RawImage),
+        );
+        for (var attempt = 0; attempt < 100; attempt++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+          if (tester.widgetList<RawImage>(sharp).any((widget) {
+            final image = widget.image;
+            return image != null &&
+                (image.width / image.height - w / h).abs() < .01;
+          })) {
+            break;
+          }
+        }
+        await settlePlayer(tester);
+        final hero = tester.widget<RawImage>(sharp);
+        expect(hero.fit, BoxFit.cover);
+        expect(hero.image!.width / hero.image!.height, closeTo(w / h, .01));
+        expect(tester.getTopLeft(sharp), Offset.zero);
+        expect(tester.getSize(sharp).width, 393);
+        expect(tester.getSize(sharp).height, greaterThan(873 * .55));
+        expect(tester.takeException(), isNull);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      // Drain the palette reader's timeout after its native channel is gone.
+      await tester.pump(const Duration(seconds: 6));
+    },
+  );
+
+  testWidgets(
+    'immersive seek, volume visibility and secondary pages share the player',
+    (tester) async {
+      final controller = _SeekController();
+      await pumpNowPlaying(
+        tester,
+        theme: MusesTheme.build(Brightness.dark),
+        size: const Size(393, 873),
+        controller: controller,
+      );
+      mediaItems.add(item('first'));
+      await settlePlayer(tester);
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(NowPlayingScreen)),
+      );
+      final settings = scope.read(settingsProvider.notifier);
+      await settings.setFullScreenPlayerStyle(FullScreenPlayerStyle.immersive);
+      await settlePlayer(tester);
+      final slider = find.byType(PlaybackSeekSlider);
+      await tester.tapAt(tester.getCenter(slider));
+      await tester.pump();
+      expect(controller.seeks.single.inSeconds, closeTo(90, 1));
+      controller.completions.single.complete();
+      await settlePlayer(tester);
+      expect(find.byType(PlayerVolumeControl), findsOneWidget);
+      settings.setPlayerShowVolume(false);
+      await settlePlayer(tester);
+      expect(find.byType(PlayerVolumeControl), findsNothing);
+      settings.setPlayerShowVolume(true);
+      await settlePlayer(tester);
+      for (final (icon, page) in [
+        (CupertinoIcons.quote_bubble, PlayerLyricsSection),
+        (CupertinoIcons.list_bullet, MusesPlayerQueue),
+      ]) {
+        await tester.tap(find.byIcon(icon));
+        await settlePlayer(tester);
+        // The immersive player shows its own page, not the Muses player's.
+        expect(find.byType(ImmersiveMusicPlayer), findsOneWidget);
+        expect(find.byType(MusesPlayerLayout), findsNothing);
+        expect(find.byType(page), findsOneWidget);
+        await tester.tap(find.byIcon(icon));
+        await settlePlayer(tester);
+        expect(find.byType(ImmersiveMusicPlayer), findsOneWidget);
+        expect(find.byType(page), findsNothing);
+        expect(scope.read(musicPlayerControllerProvider), same(controller));
+      }
+    },
+  );
+
+  testWidgets(
+    'Material immersive opens its own lyrics and Up Next pages, not the sheet',
+    (tester) async {
+      await pumpNowPlaying(
+        tester,
+        theme: AppTheme.light(),
+        size: const Size(393, 873),
+        queue: [item('first'), item('second')],
+      );
+      mediaItems.add(item('first'));
+      await settlePlayer(tester);
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(NowPlayingScreen)),
+      );
+      await scope
+          .read(settingsProvider.notifier)
+          .setFullScreenPlayerStyle(FullScreenPlayerStyle.immersive);
+      await settlePlayer(tester);
+      await tester.tap(find.byIcon(CupertinoIcons.list_bullet));
+      await settlePlayer(tester);
+      expect(find.byType(MusesPlayerQueue), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(MaterialPlayerLayout), findsNothing);
+      await tester.tap(find.byIcon(CupertinoIcons.quote_bubble));
+      await settlePlayer(tester);
+      expect(find.byType(PlayerLyricsSection), findsOneWidget);
+      expect(find.byType(MusesPlayerQueue), findsNothing);
+      expect(find.byType(MaterialPlayerLayout), findsNothing);
+      expect(find.byType(ImmersiveMusicPlayer), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'immersive handle fades until the next touch and waits for release',
+    (tester) async {
+      await pumpNowPlaying(
+        tester,
+        theme: MusesTheme.build(Brightness.dark),
+        size: const Size(393, 873),
+      );
+      mediaItems.add(item('first'));
+      await settlePlayer(tester);
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(NowPlayingScreen)),
+      );
+      await scope
+          .read(settingsProvider.notifier)
+          .setFullScreenPlayerStyle(FullScreenPlayerStyle.immersive);
+      await tester.pump();
+      final handle = find.byKey(const ValueKey('immersive-dismiss-handle'));
+      double opacity() => tester.widget<AnimatedOpacity>(handle).opacity;
+      expect(opacity(), 1);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(opacity(), 0);
+      final touch = await tester.startGesture(const Offset(90, 220));
+      await tester.pump();
+      expect(opacity(), 1);
+      await tester.pump(const Duration(seconds: 3));
+      expect(opacity(), 1);
+      await touch.up();
+      await tester.pump(const Duration(seconds: 3));
+      expect(opacity(), 0);
+      await tester.tapAt(tester.getCenter(handle));
+      await tester.pump();
+      expect(opacity(), 1);
+      expect(find.byType(ImmersiveMusicPlayer), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'immersive MP3 wordmark leaves actual metadata and other formats intact',
+    (tester) async {
+      await pumpNowPlaying(
+        tester,
+        theme: MusesTheme.build(Brightness.dark),
+        size: const Size(393, 873),
+      );
+      mediaItems.add(
+        item('first').copyWith(
+          extras: {'source': 'content://library/first.mp3', 'format': 'mp3'},
+        ),
+      );
+      await settlePlayer(tester);
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(NowPlayingScreen)),
+      );
+      await scope
+          .read(settingsProvider.notifier)
+          .setFullScreenPlayerStyle(FullScreenPlayerStyle.immersive);
+      await settlePlayer(tester);
+      final player = find.byType(ImmersiveMusicPlayer);
+      expect(
+        tester.widget<ImmersiveMusicPlayer>(player).metadata.simpleQualityLabel,
+        'MP3',
+      );
+      expect(find.text('Dolby Atmos'), findsNothing);
+      expect(find.text('MP3'), findsOneWidget);
+      mediaItems.add(
+        item('second').copyWith(
+          extras: {'source': 'content://library/second.aac', 'format': 'aac'},
+        ),
+      );
+      await settlePlayer(tester);
+      expect(find.text('Dolby Atmos'), findsNothing);
+      expect(find.text('AAC'), findsOneWidget);
+    },
+  );
 
   testWidgets('Muses timestamps advance between native position reports', (
     tester,
@@ -1172,12 +1668,15 @@ void main() {
               .insetArtwork,
           isFalse,
         );
-        expect(
-          tester
-              .widget<MusesPlayerBackground>(find.byType(MusesPlayerBackground))
-              .artwork,
-          isNotNull,
+        // The full-bleed cover lives above the moving background, inside
+        // its own gradient mask. Verify the actual artwork and its geometry.
+        final cover = find.descendant(
+          of: find.byType(ShaderMask),
+          matching: find.byType(MusesPlayerArtwork),
         );
+        expect(cover, findsOneWidget);
+        expect(tester.getTopLeft(cover), Offset.zero);
+        expect(tester.getSize(cover).width, 390);
       } else {
         expect(find.byType(MaterialPlayerBackdrop), findsOneWidget);
         expect(
@@ -4705,7 +5204,7 @@ void main() {
         final panel = tester.getRect(find.byType(MusesPlayerBackground));
         final artwork = tester.getRect(
           find.descendant(
-            of: find.byType(MusesPlayerBackground),
+            of: find.byType(ShaderMask),
             matching: find.byType(MusesPlayerArtwork),
           ),
         );
@@ -4749,10 +5248,12 @@ void main() {
       );
       mediaItems.add(item('first'));
       await settlePlayer(tester);
-      MusesPlayerBackground background() =>
-          tester.widget(find.byType(MusesPlayerBackground));
+      final fullCover = find.descendant(
+        of: find.byType(ShaderMask),
+        matching: find.byType(MusesPlayerArtwork),
+      );
       MusesControlsDim dim() => tester.widget(find.byType(MusesControlsDim));
-      expect(background().artwork, isNotNull);
+      expect(fullCover, findsOneWidget);
       expect(dim().strength, 1);
 
       // The gradient and its fade must not fall back to the still cover's
@@ -4760,7 +5261,7 @@ void main() {
       mediaItems.add(item('second'));
       for (var frame = 0; frame < 10; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
-        expect(background().artwork, isNotNull, reason: 'frame $frame');
+        expect(fullCover, findsOneWidget, reason: 'frame $frame');
         expect(dim().strength, 1, reason: 'frame $frame');
       }
       await settlePlayer(tester);
@@ -4787,7 +5288,7 @@ void main() {
       double artworkHeight() => tester
           .getSize(
             find.descendant(
-              of: find.byType(MusesPlayerBackground),
+              of: find.byType(ShaderMask),
               matching: find.byType(MusesPlayerArtwork),
             ),
           )
@@ -5141,7 +5642,7 @@ void main() {
         mediaItems.add(item('first'));
         await settlePlayer(tester);
         final fullCover = find.descendant(
-          of: find.byType(MusesPlayerBackground),
+          of: find.byType(ShaderMask),
           matching: find.byType(MusesPlayerArtwork),
         );
         final fullBounds = tester.getRect(fullCover);

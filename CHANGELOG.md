@@ -11,6 +11,39 @@ first: the dialog stops at 2000 characters in versions before 5.4.5 and at
 Versions 4.9.7 to 5.4.0 have their notes on the
 [releases page](https://github.com/mornyeapp/Mornye/releases).
 
+## [1.2.0] - 2026-12-18
+
+### Added
+
+- Choose **New Music Player** under Settings > Appearance > Full Screen Music Player Style. The original Muses Music Player stays selected by default.
+- See edge-to-edge artwork, a background drawn from the cover, audio format badges and a dismissal handle that returns on touch.
+- Watch the cover, title and artist move into the header when opening Lyrics or Queue and expand again on return.
+
+### Improved
+
+- Change player styles without rebuilding the playback session. Muses remembers your selection.
+- Applying a manual metadata match replaces existing tags, including album art and lyrics, in the original writable file. Missing fields can clear previous values.
+- The permanent deletion prompt for local tracks makes clear that the files will be removed from storage.
+
+### Fixed
+
+- Keep edited songs in their indexed folder and refresh matching queue entries, even when playback and library IDs differ.
+- Clear stale artwork and song details after replacing metadata.
+- Keep movies with audio tracks out of music scans even when renamed as M4A. Single-frame M4A posters remain supported.
+
+### Performance
+
+- Reuse the full-size artwork decode between the mini player and the immersive player.
+- Write lyrics with the other tags in one operation when applying a metadata match.
+
+### Stability
+
+- Verify saved Android document bytes and attempt to restore a private backup if the write fails after opening the output.
+
+### Android Compatibility
+
+- Use an indexed folder's existing write permission when Android blocks direct file edits or deletions. A lost permission alone no longer counts as a successful deletion.
+
 ## [1.1.0] - 2026-12-16
 
 ### Added

@@ -93,6 +93,63 @@ fn editable_flac() -> (Vec<u8>, usize, Fields) {
 }
 
 #[test]
+fn provider_replacement_removes_legacy_mp3_tags_and_embeds_lyrics_and_art() {
+    let mut input = id3::fresh(
+        &Fields::from([("album".into(), "Old album".into())]),
+        Some((b"old cover", "image/jpeg")),
+        &|| Ok(()),
+    )
+    .unwrap();
+    let audio = [0x55; 512];
+    input.extend(audio);
+    input.extend(b"TAG");
+    input.extend([0x20; 125]);
+    let fields = Fields::from([
+        ("replace_all_tags".into(), "1".into()),
+        ("title".into(), "New title".into()),
+        ("lyrics".into(), "New lyrics".into()),
+    ]);
+    let mut output = Vec::new();
+    rewrite_audio_tags(
+        &mut Cursor::new(input),
+        &mut output,
+        "mp3",
+        &fields,
+        Some(b"new cover"),
+        &|| Ok(()),
+    )
+    .unwrap();
+    assert!(output.ends_with(&audio));
+    let has = |s: &str| output.windows(s.len()).any(|w| w == s.as_bytes());
+    assert!(!has("Old album") && !has("old cover"));
+    assert!(has("New title") && has("New lyrics") && has("new cover"));
+}
+
+#[test]
+fn provider_replacement_discards_old_tags_and_art_without_changing_audio() {
+    let (input, audio_start, mut fields) = editable_flac();
+    fields.insert("replace_all_tags".into(), "1".into());
+    fields.insert("title".into(), "New title".into());
+    fields.insert("lyrics".into(), "New words".into());
+    for cover in [None, Some(b"new cover".as_slice())] {
+        let mut output = Vec::new();
+        rewrite_flac_tags_if_changed(
+            &mut Cursor::new(&input),
+            &mut output,
+            &fields,
+            cover,
+            &|| Ok(()),
+        )
+        .unwrap();
+        assert!(output.ends_with(&input[audio_start..]));
+        let has = |s: &str| output.windows(s.len()).any(|w| w == s.as_bytes());
+        assert!(!has("CUSTOM=") && !has("original cover") && !has("Example"));
+        assert!(has("TITLE=New title") && has("LYRICS=New words"));
+        assert_eq!(has("new cover"), cover.is_some());
+    }
+}
+
+#[test]
 fn unchanged_flac_tags_do_not_copy_audio_or_write_output() {
     for cover in [None, Some(b"original cover".as_slice())] {
         let (input, audio_start, fields) = editable_flac();

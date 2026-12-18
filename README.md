@@ -1,41 +1,47 @@
 # Muses
 
-Muses is a standalone Android music player built with Flutter, Kotlin, Rust,
-Media3 and Oboe. It supports a local music library, folders, albums, artists,
-genres, playlists, favourites, synchronized lyrics, radio and podcasts. The
-application ID is `com.musesapp.muses`; preserve it and the existing signing key
-when updating an installed application.
+**Muses 1.2.0** is an Android-only music player for Android 7.0 (API 24) or
+later. Built with Flutter, Kotlin, Rust, Media3 and Oboe, it plays your local
+library, podcasts and live radio. The application ID is `com.musesapp.muses`
+and the Android version code is **2003**.
 
-## Android application
+## Listening with Muses
 
-Muses combines a local music player with radio and podcast listening. The Muses
-style uses Liquid Glass refraction, animated controls and immersive album
-artwork. A Material style is also available, with light and dark appearances.
-
-- Browse local songs by folder, album, artist or genre; manage playlists and
-  favourites.
-- Control playback from the player, notification and Android media controls.
-- Read synchronized lyrics when timing data is available.
-- Subscribe to podcast feeds and keep downloaded episodes for offline playback.
-- Import supported YouTube audio through the supplied extraction engine, with
-  synchronized captions when the source provides them.
-- Share a song as a story card, see your all-time most-played songs in Replay,
-  and look up a playing song's metadata and lyrics online.
-
-These describe implemented functionality. Device validation and limitations for
-each release belong in its release notes; external radio, feed and YouTube
-services can change independently of Muses.
-
-Version: **1.1.0**, Android version code **2**. Android **7.0 (API 24)** or
-later is required. Release native libraries support ARM64 and ARMv7 devices.
-No iOS or desktop application is distributed.
+- **Choose a player.** Open **Settings > Appearance > Full Screen Music Player
+  Style**. The original **Muses Music Player** is the default. **New Music
+  Player** fills the screen with cover art, draws its background from the
+  artwork and moves the cover and song details into Lyrics and Queue. The
+  setting is saved and both players share the same playback session.
+- **Choose an appearance.** True Liquid Glass 2.0 uses optical refraction,
+  Fresnel reflections and a subtle chromatic rim on compatible devices.
+  Material, light and dark appearances are also available.
+- **Browse local music.** Index Android folders and browse by album, artist,
+  genre or folder. Create playlists, mark favourites and control playback
+  from the notification or Android media controls.
+- **Review metadata.** Automatic enrichment can fill gaps in song information.
+  Use **Search Metadata** from the player menu to review a match. Applying a
+  match replaces tags in the original writable file, including artwork and
+  lyrics. Old fields missing from the replacement can be cleared. Back up
+  any custom tags you want to keep. Confirming permanent file deletion also
+  removes the original from device storage.
+- **Follow lyrics.** Read synchronized lines or word-by-word lyrics when the
+  source supplies timing data.
+- **Share a song.** Choose from six story templates, adjust your design and
+  export a 1080 x 1920 image or send it to Instagram Stories.
+- **See All-Time Replay.** After 14 days from installation, look in Home's
+  Top Picks for You for your most-played songs. Qualifying plays count from
+  the beginning.
+- **Listen beyond your library.** Tune in to live radio, subscribe to RSS
+  podcasts, download episodes or import supported YouTube audio with
+  captions when available. Online sources can change independently of Muses.
 
 ## Installation
 
-Download the APK from the [GitHub releases](https://github.com/imleorathu/Muses/releases),
-allow installation from your browser or file manager when Android requests it,
-then open the APK. The AAB is intended for store distribution and cannot be
-installed directly.
+1. Open [GitHub Releases](https://github.com/imleorathu/Muses/releases/latest).
+2. Download the ARM64 APK for a modern ARM64 phone, ARMv7 for 32-bit ARM,
+   or the universal ARM build if unsure.
+3. Open the APK and allow installation from that source if Android asks.
+4. Choose **Install** or **Update**, then open Muses.
 
 Future updates require the same package and production signing certificate.
 An earlier debug-signed development installation cannot be updated with the

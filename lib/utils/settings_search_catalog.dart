@@ -134,6 +134,12 @@ class SettingsSearchCatalog {
              keywords: const ['light mode', 'dark mode'],
            ),
            SettingsSearchEntry(
+             icon: Icons.music_video_rounded,
+             title: l10n.fullScreenMusicPlayerStyle,
+             subtitle: '${l10n.musesMusicPlayer}, ${l10n.newMusicPlayer}',
+             keywords: const ['immersive', 'now playing'],
+           ),
+           SettingsSearchEntry(
              icon: Icons.brightness_2,
              title: l10n.appearanceAmoledDark,
              subtitle: l10n.appearanceAmoledDarkSubtitle,

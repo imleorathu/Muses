@@ -174,6 +174,8 @@ extension _TrackMetadataFileActions on _TrackMetadataScreenState {
           ? l10n.offlineRemoveMessage
           : _isNetworkItem
           ? l10n.trackDeleteNetworkConfirmMessage
+          : _isLocalItem && cueItem == null
+          ? l10n.collectionDeleteFilesMessage(1)
           : l10n.trackDeleteConfirmMessage,
       confirmLabel: l10n.dialogDelete,
       destructive: true,

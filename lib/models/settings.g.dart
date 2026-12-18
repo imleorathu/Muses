@@ -132,6 +132,13 @@ AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => AppSettings(
   musicHapticsStrength: json['musicHapticsStrength'] == null
       ? 0.5
       : musicHapticsLevelFromJson(json['musicHapticsStrength']),
+  fullScreenPlayerStyle:
+      $enumDecodeNullable(
+        _$FullScreenPlayerStyleEnumMap,
+        json['fullScreenPlayerStyle'],
+        unknownValue: FullScreenPlayerStyle.muses,
+      ) ??
+      FullScreenPlayerStyle.muses,
   playerCoverStyle: json['playerCoverStyle'] == null
       ? ''
       : playerCoverStyleFromJson(json['playerCoverStyle']),
@@ -405,6 +412,8 @@ Map<String, dynamic> _$AppSettingsToJson(
   'musicHaptics': instance.musicHaptics,
   'musicHapticsSensitivity': instance.musicHapticsSensitivity,
   'musicHapticsStrength': instance.musicHapticsStrength,
+  'fullScreenPlayerStyle':
+      _$FullScreenPlayerStyleEnumMap[instance.fullScreenPlayerStyle]!,
   'playerCoverStyle': instance.playerCoverStyle,
   'playerCoverFade': instance.playerCoverFade,
   'playerCoverWhole': instance.playerCoverWhole,
@@ -548,6 +557,11 @@ const _$AutoMixMatchingEnumMap = {
   AutoMixMatching.standard: 'standard',
   AutoMixMatching.more: 'more',
   AutoMixMatching.most: 'most',
+};
+
+const _$FullScreenPlayerStyleEnumMap = {
+  FullScreenPlayerStyle.muses: 'muses',
+  FullScreenPlayerStyle.immersive: 'immersive',
 };
 
 const _$AlbumTrackTimeEnumMap = {

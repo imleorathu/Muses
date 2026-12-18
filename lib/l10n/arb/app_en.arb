@@ -1,4 +1,8 @@
 {
+  "fullScreenMusicPlayerStyle": "Full Screen Music Player Style",
+  "musesMusicPlayer": "Muses Music Player",
+  "newMusicPlayer": "New Music Player",
+  "musicPlaybackPosition": "Playback position",
   "libraryLyricsSearchDescription": "Search lyrics saved in your songs. The first search may take a while; you can switch filters to stop it.",
   "libraryLyricsIndexing": "Preparing lyrics search: {count} songs checked",
   "@libraryLyricsIndexing": {"placeholders": {"count": {"type": "int"}}},

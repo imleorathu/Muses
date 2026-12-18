@@ -53,7 +53,10 @@ fn edit_header(
     padding: usize,
     check: &dyn Fn() -> Result<(), String>,
 ) -> Result<(Vec<u8>, u64), String> {
-    let (frames, audio_start) = read_frames(source, check)?;
+    let (mut frames, audio_start) = read_frames(source, check)?;
+    if super::replaces_tags(fields) {
+        frames.clear();
+    }
     let mut drop = BTreeSet::<Vec<u8>>::new();
     let mut added = Vec::new();
     for (field, id, aliases) in [

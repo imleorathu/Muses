@@ -8,6 +8,13 @@ import 'package:muses/utils/artist_utils.dart';
 
 part 'settings.g.dart';
 
+enum FullScreenPlayerStyle {
+  @JsonValue('muses')
+  muses,
+  @JsonValue('immersive')
+  immersive,
+}
+
 enum StartupTab { home, search, library, radio }
 
 /// A saved Home layout, or the shipped one when there is none to read.
@@ -389,6 +396,8 @@ class AppSettings {
   final double musicHapticsSensitivity;
   @JsonKey(fromJson: musicHapticsLevelFromJson)
   final double musicHapticsStrength;
+  @JsonKey(unknownEnumValue: FullScreenPlayerStyle.muses)
+  final FullScreenPlayerStyle fullScreenPlayerStyle;
   @JsonKey(fromJson: playerCoverStyleFromJson)
   final String playerCoverStyle; // 'default' (card), 'fullscreen' or ''
   @JsonKey(fromJson: playerCoverFadeFromJson)
@@ -768,6 +777,7 @@ class AppSettings {
     this.musicHaptics = false,
     this.musicHapticsSensitivity = 0.5,
     this.musicHapticsStrength = 0.5,
+    this.fullScreenPlayerStyle = FullScreenPlayerStyle.muses,
     this.playerCoverStyle = '',
     this.playerCoverFade = 'medium',
     this.playerCoverWhole = false,
@@ -1016,6 +1026,7 @@ class AppSettings {
     bool? musicHaptics,
     double? musicHapticsSensitivity,
     double? musicHapticsStrength,
+    FullScreenPlayerStyle? fullScreenPlayerStyle,
     String? playerCoverStyle,
     String? playerCoverFade,
     bool? playerCoverWhole,
@@ -1237,6 +1248,8 @@ class AppSettings {
       musicHapticsSensitivity:
           musicHapticsSensitivity ?? this.musicHapticsSensitivity,
       musicHapticsStrength: musicHapticsStrength ?? this.musicHapticsStrength,
+      fullScreenPlayerStyle:
+          fullScreenPlayerStyle ?? this.fullScreenPlayerStyle,
       playerCoverStyle: playerCoverStyle ?? this.playerCoverStyle,
       playerCoverFade: playerCoverFade ?? this.playerCoverFade,
       playerCoverWhole: playerCoverWhole ?? this.playerCoverWhole,

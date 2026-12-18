@@ -682,9 +682,8 @@ class MusicPlayerRuntime {
         handler.onSourceDeleted,
         beforeDelete: handler.prepareSourceDeletion,
       );
-      _unsubscribeSourceMetadata = dependencies.sourceMetadataEvents.subscribe(
-        handler.onSourceMetadataChanged,
-      );
+      _unsubscribeSourceMetadata = dependencies.sourceMetadataEvents
+          .subscribeWithTags(handler.onSourceMetadataChanged);
     }
     if (!_initializing && !identical(existing, handler)) _handlers.add(handler);
   }

@@ -139,8 +139,28 @@ internal suspend fun MainActivity.handleIsSafTreeAccessible(call: MethodCall, re
 internal suspend fun MainActivity.handleSafDelete(call: MethodCall, result: MethodChannel.Result) {
     val uriStr = call.argument<String>("uri") ?: ""
     val deleted = withContext(Dispatchers.IO) {
-        val uri = Uri.parse(uriStr)
-        DocumentFile.fromSingleUri(this@handleSafDelete, uri)?.delete() == true
+        // Scoped storage may forbid unlinking a raw path but allow the
+        // same file through the indexed folder's persisted write grant.
+        val uri = if (uriStr.startsWith("/")) {
+            resolveSafUriForLocalPath(uriStr) ?: return@withContext false
+        } else Uri.parse(uriStr)
+        val doc = DocumentFile.fromSingleUri(this@handleSafDelete, uri) ?: return@withContext false
+        if (!doc.isFile) return@withContext false
+        val removed = if (uri.authority == "media") {
+            val segments = uri.pathSegments
+            if (segments.size != 4 || segments[1] != "audio" || segments[2] != "media" ||
+                segments.last().toLongOrNull() == null
+            ) return@withContext false
+            contentResolver.delete(uri, null, null) == 1
+        } else doc.delete()
+        if (!removed) return@withContext false
+        // A successful delete can revoke this URI immediately. A provider
+        // that still returns the document, however, has not removed it.
+        try {
+            !querySafDocumentStat(contentResolver, uri).getBoolean("exists")
+        } catch (_: Exception) {
+            true
+        }
     }
     result.success(deleted)
 }
@@ -366,15 +386,10 @@ internal suspend fun MainActivity.handleWriteTempToSaf(call: MethodCall, result:
     val response = withContext(Dispatchers.IO) {
         try {
             val uri = Uri.parse(safUri)
-            if (!writeUriFromPath(uri, tempPath)) {
-                """{"success":false,"error":"Failed to write back to SAF","error_code":"saf_write_permission_required"}"""
+            if (writeVerifiedAudioDocument(uri, tempPath)) {
+                """{"success":true}"""
             } else {
-                val verifiedDoc = androidx.documentfile.provider.DocumentFile.fromSingleUri(this@handleWriteTempToSaf, uri)
-                if (verifiedDoc != null && (!verifiedDoc.exists() || verifiedDoc.length() <= 0L)) {
-                    """{"success":false,"error":"SAF metadata write verification failed"}"""
-                } else {
-                    """{"success":true}"""
-                }
+                """{"success":false,"error":"SAF metadata write verification failed"}"""
             }
         } catch (e: Exception) {
             """{"success":false,"error":${org.json.JSONObject.quote(e.message ?: "Failed to write back to SAF")}}"""

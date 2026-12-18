@@ -38,7 +38,8 @@ pub(super) fn edit(
                 end = offset + 32;
             }
         }
-        if existing.is_none()
+        if !super::replaces_tags(fields)
+            && existing.is_none()
             && let Ok(begin) = footer.items_start(offset)
         {
             let size = offset - begin;

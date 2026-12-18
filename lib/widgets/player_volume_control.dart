@@ -28,6 +28,7 @@ class PlayerVolumeControl extends ConsumerStatefulWidget {
     this.foreground = Colors.white,
     this.compact = false,
     this.trackOnly = false,
+    this.immersive = false,
     this.levelBelow = false,
   });
 
@@ -41,6 +42,7 @@ class PlayerVolumeControl extends ConsumerStatefulWidget {
   /// Muses only: the player bar's volume pill, a bare track; the pill's
   /// speaker is a button of its own.
   final bool trackOnly;
+  final bool immersive;
 
   /// Material only: the level shown while dragging opens under the slider,
   /// as in desktop Now Playing, where the slider sits at the window's top.
@@ -200,7 +202,7 @@ class _PlayerVolumeControlState extends ConsumerState<PlayerVolumeControl> {
             : widget.compact
             ? const EdgeInsetsDirectional.fromSTEB(12, 0, 12.5, 0)
             : const EdgeInsets.symmetric(horizontal: 28),
-        child: !context.isMuses
+        child: !context.isMuses && !widget.immersive
             ? _materialSlider(
                 context,
                 value,
@@ -214,9 +216,10 @@ class _PlayerVolumeControlState extends ConsumerState<PlayerVolumeControl> {
                 // player bar pill; muted, the whole track is dim.
                 child: MusesPlayerSlider(
                   value: value,
-                  height: 24,
+                  height: widget.immersive ? 48 : 24,
                   inset: 0,
-                  trackHeight: 8,
+                  uniformTrack: widget.immersive,
+                  trackHeight: widget.immersive ? 7 : 8,
                   activeColor: widget.foreground,
                   inactiveColor: widget.foreground.withValues(alpha: 0.33),
                   onChangeStart: (_) => _startGesture(),

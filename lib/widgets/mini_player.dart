@@ -15,6 +15,7 @@ import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_icon_button.dart';
 import 'package:muses/widgets/app_loading_indicator.dart';
 import 'package:muses/providers/music_player_provider.dart';
+import 'package:muses/models/settings.dart' show FullScreenPlayerStyle;
 import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/providers/player_motion_artwork_provider.dart';
 import 'package:muses/providers/player_artwork_video_provider.dart';
@@ -73,7 +74,10 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
       },
     );
     ref.listenManual(
-      settingsProvider.select((settings) => settings.playerCoverStyle),
+      settingsProvider.select(
+        (settings) =>
+            (settings.playerCoverStyle, settings.fullScreenPlayerStyle),
+      ),
       (_, _) => _warmFullScreenArtwork(
         ref.read(currentMediaItemProvider).value?.artUri,
       ),
@@ -99,12 +103,15 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
   }
 
   void _warmFullScreenArtwork(Uri? artUri) {
-    // Both Muses cover styles open at this width, Material only its
-    // full-screen one.
+    // Immersive songs share the full-size decode even with Material cards.
+    final settings = ref.read(settingsProvider);
+    final immersive =
+        settings.fullScreenPlayerStyle == FullScreenPlayerStyle.immersive &&
+        mediaKindOf(ref.read(currentMediaItemProvider).value).isSong;
     if (artUri == null ||
         (!context.isMuses &&
-            ref.read(settingsProvider).playerCoverStyleFor(muses: false) !=
-                'fullscreen') ||
+            !immersive &&
+            settings.playerCoverStyleFor(muses: false) != 'fullscreen') ||
         MediaQuery.orientationOf(context) != Orientation.portrait) {
       _warmedTransition = null;
       return;
@@ -238,6 +245,10 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
   /// out of the bar onto such a page.
   bool _opensFullBleed(MediaItem mediaItem) {
     final settings = ref.read(settingsProvider);
+    if (mediaKindOf(mediaItem).isSong &&
+        settings.fullScreenPlayerStyle == FullScreenPlayerStyle.immersive) {
+      return true;
+    }
     if (settings.playerCoverStyleFor(muses: true) == 'fullscreen') return true;
     return mediaKindOf(mediaItem).isSong &&
         mediaItem.extras?['trackArtwork'] != true &&

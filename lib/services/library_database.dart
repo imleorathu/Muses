@@ -972,6 +972,43 @@ class LibraryDatabase {
     });
   }
 
+  /// A tag write changes an indexed file, never its folder or row identity.
+  /// Playback IDs can differ from scan IDs, particularly for SAF documents.
+  Future<void> updateIndexedTags(
+    String filePath,
+    Map<String, String> tags, {
+    String? coverPath,
+    bool replace = false,
+  }) async {
+    final db = await database;
+    await sqlite.transactionWithBusyRetry(db, (txn) async {
+      final ids = await sqlite.findPhysicalFileRowIds(txn, 'library', [
+        filePath,
+      ]);
+      final rows = await txn.query(
+        'library',
+        where: ids.isEmpty
+            ? 'file_path = ?'
+            : 'file_path = ? OR id IN (${List.filled(ids.length, '?').join(',')})',
+        whereArgs: [filePath, ...ids],
+      );
+      for (final row in rows) {
+        final changes = LibraryRowMapper.tagChanges(
+          row,
+          tags,
+          coverPath: coverPath,
+          replace: replace,
+        );
+        await txn.update(
+          'library',
+          changes,
+          where: 'id = ?',
+          whereArgs: [row['id']],
+        );
+      }
+    });
+  }
+
   Future<void> replaceWithConvertedItem({
     required LocalLibraryItem item,
     required String newFilePath,

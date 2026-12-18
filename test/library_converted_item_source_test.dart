@@ -7,6 +7,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart'
     show databaseFactoryFfi, sqfliteFfiInit;
 import 'package:muses/services/library_database.dart';
 import 'package:muses/services/library_row_mapper.dart';
+import 'package:muses/services/sqlite_helpers.dart' as sqlite;
 
 void main() {
   final messenger =
@@ -64,6 +65,90 @@ void main() {
     format: 'flac',
     bitDepth: 24,
     sampleRate: 96000,
+  );
+
+  test(
+    'provider replacement keeps the indexed song in its original folder',
+    () async {
+      final library = LibraryDatabase.instance;
+      final path = listed().filePath;
+      await library.updateIndexedTags(
+        path,
+        {
+          'title': 'Replacement',
+          'artist': 'New artist',
+          'lyrics': '[00:01.00]New lyrics',
+          'composer': 'Composer',
+          'isrc': 'USABC1234567',
+        },
+        coverPath: '/covers/new.png',
+        replace: true,
+      );
+      final row = (await library.getPage(limit: 10)).single;
+      expect(row['id'], 'song');
+      expect(row['sourceId'], 'music');
+      expect(row['filePath'], path);
+      expect(row['trackName'], 'Replacement');
+      expect(row['artistName'], 'New artist');
+      expect(row['albumName'], '');
+      expect(row['coverPath'], '/covers/new.png');
+      expect(row['hasLyrics'], isTrue);
+      expect(row['composer'], 'Composer');
+      expect(row['sampleRate'], 96000);
+      expect(row['bitDepth'], 24);
+      expect(row['format'], 'flac');
+      await library.updateIndexedTags(path, {'genre': 'Jazz'});
+      final merged = (await library.getPage(limit: 10)).single;
+      expect(merged['genre'], 'Jazz');
+      expect(merged['trackName'], 'Replacement');
+      expect(merged['hasLyrics'], isTrue);
+      await library.updateIndexedTags(path, {
+        'title': 'Next',
+        'artist': 'Band',
+      }, replace: true);
+      final replaced = (await library.getPage(limit: 10)).single;
+      expect(replaced['coverPath'], isNull);
+      expect(replaced['hasLyrics'], isFalse);
+      expect(replaced['isrc'], isNull);
+      expect(replaced['composer'], isNull);
+      expect(replaced['genre'], isNull);
+      expect(replaced['sourceId'], 'music');
+    },
+  );
+
+  test(
+    'a direct SAF edit updates the indexed tree URI and lookup keys',
+    () async {
+      const provider = 'content://com.android.externalstorage.documents';
+      const document = '/document/primary%3AMusic%2FSong.flac';
+      const indexed = '$provider/tree/primary%3AMusic$document';
+      final library = LibraryDatabase.instance;
+      final db = await library.database;
+      await db.update(
+        'library',
+        {'file_path': indexed},
+        where: 'id = ?',
+        whereArgs: ['song'],
+      );
+      final batch = db.batch();
+      sqlite.putPathKeysInBatch(batch, 'library_path_keys', 'song', indexed);
+      await batch.commit();
+      final before = await library.getLookupIndex();
+      await library.updateIndexedTags('$provider$document', {
+        'title': 'Replacement',
+        'artist': 'Artist',
+        'isrc': 'USABC1234567',
+      }, replace: true);
+      final row = (await library.getPage(limit: 10)).single;
+      expect(row['trackName'], 'Replacement');
+      expect(row['filePath'], indexed);
+      expect(row['sourceId'], 'music');
+      final after = await library.getLookupIndex();
+      expect(after.isrcs, contains('USABC1234567'));
+      expect(after.matchKeys.intersection(before.matchKeys), isEmpty);
+      expect(after.matchKeys, hasLength(1));
+      expect(await library.getPhysicalFileIds([indexed]), ['song']);
+    },
   );
 
   for (final keepOriginal in [true, false]) {

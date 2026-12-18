@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/settings.dart';
+import 'package:muses/providers/settings_provider.dart';
 import 'package:muses/models/theme_settings.dart';
 import 'package:muses/providers/runtime_profile_provider.dart';
 import 'package:muses/providers/theme_provider.dart';
@@ -111,6 +113,37 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  for (final style in ['muses', 'material']) {
+    testWidgets('full screen player choice updates from Appearance ($style)', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({kThemeStyleKey: style});
+      await openSettings(tester, await SharedPreferences.getInstance());
+      final title = find.text('Full Screen Music Player Style');
+      await tester.scrollUntilVisible(
+        title,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(title);
+      await tester.pumpAndSettle();
+      final scope = ProviderScope.containerOf(tester.element(title));
+      expect(
+        scope.read(settingsProvider).fullScreenPlayerStyle,
+        FullScreenPlayerStyle.muses,
+      );
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New Music Player').hitTestable().first);
+      await tester.pumpAndSettle();
+      expect(
+        scope.read(settingsProvider).fullScreenPlayerStyle,
+        FullScreenPlayerStyle.immersive,
+      );
+      expect(find.text('New Music Player'), findsWidgets);
+    });
   }
 
   testWidgets('a Muses phone has no AMOLED switch: it is black already', (

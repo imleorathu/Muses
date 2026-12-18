@@ -50,6 +50,43 @@ void main() {
   );
 
   test(
+    'provider replacement requests clean native and fallback tags',
+    () async {
+      covers.extractCover = true;
+      var embedded = false;
+      final result =
+          await MetadataPersistenceService(
+            covers: covers,
+            edit: (_, metadata) async {
+              expect(metadata['replace_all_tags'], '1');
+              expect(metadata['lyrics'], 'New words');
+              return {'method': 'ffmpeg'};
+            },
+            read: (_) async => {'replaygain_track_gain': '-2 dB'},
+            embed: (_, path, cover, tags, _) async {
+              expect(cover, isNull);
+              expect(tags['TITLE'], 'New title');
+              expect(tags['LYRICS'], 'New words');
+              expect(tags.containsKey('REPLAYGAIN_TRACK_GAIN'), isFalse);
+              embedded = true;
+              return path;
+            },
+          ).save(
+            MetadataSaveRequest(
+              filePath: 'song.mp3',
+              metadata: const {'title': 'New title', 'lyrics': 'New words'},
+              artistTagMode: 'joined',
+              currentCoverPath: 'old.png',
+              replaceAllTags: true,
+            ),
+          );
+      expect(result.failure, isNull);
+      expect(embedded, isTrue);
+      expect(covers.extracted, isNull);
+    },
+  );
+
+  test(
     'native writer keeps a snapshot and artwork alive after editor closes',
     () async {
       final cover = await covers.create();
@@ -270,6 +307,48 @@ void main() {
         MetadataSaveFailure.resize,
       );
       expect(await File(original.path).exists(), isTrue);
+    },
+  );
+
+  test(
+    'a replacement cannot succeed on a temp copy or another document',
+    () async {
+      const uri = 'content://library/original.mp3';
+      final directory = await Directory.systemTemp.createTemp('invalid-stage-');
+      addTearDown(() => directory.delete(recursive: true));
+      final stage = '${directory.path}/stage.mp3';
+      for (final response in <Map<String, dynamic>>[
+        {},
+        {'method': 'ffmpeg'},
+        {'method': 'ffmpeg', 'temp_path': stage},
+        {'method': 'ffmpeg', 'saf_uri': uri},
+        {
+          'method': 'ffmpeg',
+          'temp_path': stage,
+          'saf_uri': 'content://library/other.mp3',
+        },
+      ]) {
+        final service = MetadataPersistenceService(
+          covers: covers,
+          edit: (_, _) async => response,
+          embed: (_, _, _, _, _) async => fail('Invalid destination'),
+          writeBack: (_, _) async => fail('Wrong document'),
+        );
+        final result = await service.save(
+          MetadataSaveRequest(
+            filePath: uri,
+            metadata: const {'title': 'New title'},
+            artistTagMode: 'joined',
+            replaceAllTags: true,
+          ),
+        );
+        expect(
+          result.failure,
+          response.isEmpty
+              ? MetadataSaveFailure.backend
+              : MetadataSaveFailure.storage,
+        );
+      }
     },
   );
 

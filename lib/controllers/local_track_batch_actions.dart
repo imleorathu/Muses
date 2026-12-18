@@ -1028,6 +1028,8 @@ Future<void> deleteLibraryTracks(
     title: context.l10n.dialogDeleteSelectedTitle,
     message: selected.every((item) => item.historyItem?.originFilePath != null)
         ? context.l10n.offlineRemoveMessage
+        : selected.every((item) => item.source == LibraryItemSource.local)
+        ? context.l10n.collectionDeleteFilesMessage(selected.length)
         : context.l10n.dialogDeleteSelectedMessage(selected.length),
     confirmLabel: context.l10n.dialogDelete,
     destructive: true,

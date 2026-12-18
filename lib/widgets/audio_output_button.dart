@@ -34,6 +34,7 @@ class AudioOutputButton extends StatefulWidget {
     this.color,
     this.backgroundColor,
     this.width = 48,
+    this.iconSize,
     this.onPickerChanged,
     this.output,
   });
@@ -44,6 +45,7 @@ class AudioOutputButton extends StatefulWidget {
   /// does beside its shuffle and repeat group; transparent when null.
   final Color? backgroundColor;
   final double width;
+  final double? iconSize;
   final ValueChanged<bool>? onPickerChanged;
 
   /// The Cast session; [CastOutput.instance] when null.
@@ -230,6 +232,7 @@ class _AudioOutputButtonState extends State<AudioOutputButton> {
       );
     }
     return AppIconButton(
+      iconSize: widget.iconSize,
       tooltip: context.l10n.nowPlayingAudioOutput,
       color: widget.color,
       icon: icon,

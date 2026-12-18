@@ -153,6 +153,7 @@ class MainActivity: FlutterFragmentActivity() {
         "safCreateCollisionAwareFromPath",
         "writeTempToSaf",
         "scanMediaFile",
+        "checkSafWritePermission",
         "writeSafSidecarLrc",
         "writeSafSidecar",
         "readSafSidecar",

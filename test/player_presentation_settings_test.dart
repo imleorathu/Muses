@@ -19,6 +19,40 @@ import 'package:muses/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test(
+    'full screen player defaults safely and survives provider recreation',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final first = ProviderContainer();
+      addTearDown(first.dispose);
+      final notifier = first.read(settingsProvider.notifier);
+      await notifier.ensureLoaded();
+      expect(
+        first.read(settingsProvider).fullScreenPlayerStyle,
+        FullScreenPlayerStyle.muses,
+      );
+      expect(
+        AppSettings.fromJson({
+          'fullScreenPlayerStyle': 'unknown',
+        }).fullScreenPlayerStyle,
+        FullScreenPlayerStyle.muses,
+      );
+      await notifier.setFullScreenPlayerStyle(FullScreenPlayerStyle.immersive);
+      final stored = (await SharedPreferences.getInstance()).getString(
+        'app_settings',
+      )!;
+      final values = jsonDecode(stored) as Map<String, dynamic>;
+      expect(values['fullScreenPlayerStyle'], 'immersive');
+      final second = ProviderContainer();
+      addTearDown(second.dispose);
+      await second.read(settingsProvider.notifier).ensureLoaded();
+      expect(
+        second.read(settingsProvider).fullScreenPlayerStyle,
+        FullScreenPlayerStyle.immersive,
+      );
+    },
+  );
+
   test('cover style and music haptics keep their defaults', () {
     final restored = AppSettings.fromJson(const {});
     // Unchosen, Material shows the cover full screen and Muses a card.

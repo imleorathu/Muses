@@ -33,7 +33,12 @@ pub(super) fn edit(
     let mut embedded_cover = None;
     let mut existing_wav_tag = None;
     let replace_cover = cover.is_some();
-    let tag_fields = metadata_fields(&metadata, fields);
+    let replace = super::replaces_tags(fields);
+    let tag_fields = if replace {
+        metadata_fields(&Default::default(), fields)
+    } else {
+        metadata_fields(&metadata, fields)
+    };
     let info_fields = info_fields(fields, &tag_fields);
     let remove_gain_only = fields.len() == 4 && super::clears_replay_gain(fields);
     for _ in 0..65536 {
@@ -82,7 +87,8 @@ pub(super) fn edit(
                 start = end;
                 continue;
             }
-            if size > 0
+            if !replace
+                && size > 0
                 && size <= 16 * 1024 * 1024
                 && end <= length
                 && matches!(&header[..4], b"ID3 " | b"id3 ")
@@ -104,14 +110,26 @@ pub(super) fn edit(
             if end > length {
                 return Err("unexpected EOF while copying audio".into());
             }
-            if !aiff && !info_fields.is_empty() && &header[..4] == b"LIST" && size >= 4 {
+            if replace && aiff && matches!(&header[..4], b"NAME" | b"AUTH" | b"ANNO" | b"(c) ") {
+                sections.push(Section {
+                    start,
+                    end,
+                    data: Vec::new(),
+                });
+                start = end;
+                continue;
+            }
+            if !aiff && (replace || !info_fields.is_empty()) && &header[..4] == b"LIST" && size >= 4
+            {
                 let kind = bytes(source, 4)?;
                 if kind == b"INFO" {
                     if size as usize > super::MAX_TAG_BYTES {
                         return Err("RIFF INFO chunk exceeds 64 MiB".into());
                     }
                     let mut data = kind;
-                    data.extend(bytes(source, size as usize - 4)?);
+                    if !replace {
+                        data.extend(bytes(source, size as usize - 4)?);
+                    }
                     let data = edit_info(&data, &info_fields, check)?;
                     body_size += data.len() as u64;
                     sections.push(Section { start, end, data });

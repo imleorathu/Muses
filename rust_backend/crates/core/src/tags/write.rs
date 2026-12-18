@@ -22,6 +22,12 @@ use std::sync::LazyLock;
 
 type Fields = BTreeMap<String, String>;
 
+// Only a confirmed provider replacement starts with empty tags. Ordinary
+// edits, including lyrics-only saves, keep unrelated metadata.
+fn replaces_tags(fields: &Fields) -> bool {
+    fields.get("replace_all_tags").is_some_and(|v| v == "1")
+}
+
 fn clears_replay_gain(fields: &Fields) -> bool {
     [
         "replaygain_track_gain",
@@ -87,7 +93,34 @@ pub fn rewrite_audio_tags(
         }
         _ => return Err(format!("unsupported tag writer: {format}")),
     };
-    write_sections(&mut source, output, vec![section], check)
+    let mut sections = vec![section];
+    if format == "mp3" && replaces_tags(fields) {
+        // ID3v1 and APE tags at the end can repopulate missing ID3v2 fields.
+        let end = seek(&mut source, SeekFrom::End(0))?;
+        let mut start = end;
+        if end >= sections[0].end + 128 {
+            seek(&mut source, SeekFrom::Start(end - 128))?;
+            if bytes(&mut source, 3)? == b"TAG" {
+                start -= 128;
+            }
+        }
+        if start >= sections[0].end + 32
+            && let Some(footer) = super::containers::ApeFooter::read(&mut source, start - 32)?
+        {
+            start = footer.items_start(start - 32)?;
+            if footer.flags & (1 << 31) != 0 {
+                start = start.checked_sub(32).ok_or("invalid APE header")?;
+            }
+        }
+        if start != end {
+            sections.push(Section {
+                start,
+                end,
+                data: Vec::new(),
+            });
+        }
+    }
+    write_sections(&mut source, output, sections, check)
 }
 
 /// Edit FLAC tags, leaving output untouched when the complete metadata header
@@ -340,6 +373,10 @@ fn flac_header(
     if sync[0] != 0xff || sync[1] >> 2 != 0x3e {
         return Err("frames do not begin with sync code".into());
     }
+    let replace = embed_mode.is_none() && replaces_tags(fields);
+    if replace {
+        blocks.retain(|(kind, _)| !matches!(kind, 4 | 6));
+    }
     let index = blocks.iter().position(|(kind, _)| *kind == 4);
     let (vendor, mut comments) = if let Some(index) = index {
         parse_comments(&blocks[index].1)?
@@ -418,7 +455,7 @@ fn flac_header(
         head.extend(data);
     }
     Ok(Section {
-        start,
+        start: if replace { 0 } else { start },
         end: audio_start,
         data: head,
     })
@@ -500,6 +537,9 @@ fn get_comment(comments: &[Vec<u8>], key: &str) -> String {
 }
 
 fn edit_comments(comments: &mut Vec<Vec<u8>>, fields: &Fields) {
+    if replaces_tags(fields) {
+        comments.clear();
+    }
     for (field, key) in [
         ("title", "TITLE"),
         ("album", "ALBUM"),

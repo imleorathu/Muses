@@ -1,4 +1,8 @@
 {
+  "fullScreenMusicPlayerStyle": "Tam ekran müzik çalar stili",
+  "musesMusicPlayer": "Muses Müzik Çalar",
+  "newMusicPlayer": "Yeni Müzik Çalar",
+  "musicPlaybackPosition": "Çalma konumu",
   "extensionsUnsecuredStorage": "Güvenli olmayan uzantı depolaması kullan",
   "extensionsUnsecuredStorageDescription": "Uzantıları Linux anahtarlığı olmadan çalıştırın. Anahtar yerel olarak kaydedilir, bu nedenle uygulama dosyalarınıza erişimi olan herkes uzantı kimlik bilgilerini okuyabilir. Kapalı seçeneği sistem anahtarlığını kullanır.",
   "extensionsStorageKeyringRequired": "Mevcut uzantı verileri özgün anahtarını gerektiriyor. Sistem anahtarlığının kilidini bir kez açın, ardından güvenli olmayan depolamayı yeniden etkinleştirin. Verileriniz korundu.",

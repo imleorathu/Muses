@@ -111,7 +111,7 @@ pub(super) fn edit(
     let mut track = (0, 0);
     let mut disc = (0, 0);
     for child in children(data, location.ilst.payload, location.ilst.end, check)? {
-        let keep = if drop.contains(&child.kind) {
+        let keep = if super::replaces_tags(fields) || drop.contains(&child.kind) {
             false
         } else if child.kind == *b"trkn" {
             track = index_pair(data, child, check)?;

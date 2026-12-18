@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:muses/constants/app_info.dart';
 import 'package:muses/features/song_share/data/song_share_metadata_service.dart';
 
 /// Direct HTTPS public catalog search adapters (Apple Music / iTunes Search,
@@ -190,7 +191,7 @@ class DirectCatalogSearch {
           uri,
           headers: const {
             'User-Agent':
-                'MusesAndroid/1.1.0 (https://github.com/imleorathu/Muses)',
+                'MusesAndroid/${AppInfo.version} (https://github.com/imleorathu/Muses)',
             'Accept': 'application/json',
           },
         )

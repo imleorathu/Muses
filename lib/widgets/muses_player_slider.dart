@@ -17,6 +17,7 @@ class MusesPlayerSlider extends StatelessWidget {
     this.onChangeStart,
     this.onChangeEnd,
     this.trackHeight = 6,
+    this.uniformTrack = false,
     this.height = 44,
     this.inset = horizontalInset,
     this.knob,
@@ -30,6 +31,9 @@ class MusesPlayerSlider extends StatelessWidget {
 
   /// The track thickness; the desktop capsule uses a hairline.
   final double trackHeight;
+
+  /// Keep both segments the same height, including during a drag.
+  final bool uniformTrack;
 
   /// The touch band around the track.
   final double height;
@@ -52,7 +56,9 @@ class MusesPlayerSlider extends StatelessWidget {
       data: SliderTheme.of(context).copyWith(
         trackHeight: trackHeight,
         trackGap: 0,
-        trackShape: knob == null
+        trackShape: uniformTrack && knob == null
+            ? const _KnobTrackShape(0)
+            : knob == null
             ? const RoundedRectSliderTrackShape()
             : _KnobTrackShape(knob!.width / 2),
         thumbShape: knob == null

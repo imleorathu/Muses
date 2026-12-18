@@ -1,4 +1,8 @@
 {
+  "fullScreenMusicPlayerStyle": "全屏音乐播放器样式",
+  "musesMusicPlayer": "Muses 音乐播放器",
+  "newMusicPlayer": "新音乐播放器",
+  "musicPlaybackPosition": "播放位置",
   "extensionsUnsecuredStorage": "Use unsecured extension storage",
   "extensionsUnsecuredStorageDescription": "Run extensions without a Linux keyring. The key is saved locally, so anyone with access to your app files can read extension credentials. Off uses the system keyring.",
   "extensionsStorageKeyringRequired": "Existing extension data needs its original key. Unlock the system keyring once, then enable unsecured storage again. Your data has been preserved.",

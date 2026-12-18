@@ -1,4 +1,8 @@
 {
+  "fullScreenMusicPlayerStyle": "Kiểu trình phát nhạc toàn màn hình",
+  "musesMusicPlayer": "Trình phát nhạc Muses",
+  "newMusicPlayer": "Trình phát nhạc mới",
+  "musicPlaybackPosition": "Vị trí phát",
   "extensionsUnsecuredStorage": "Sử dụng bộ lưu trữ tiện ích mở rộng không bảo mật",
   "extensionsUnsecuredStorageDescription": "Chạy tiện ích mở rộng không cần chuỗi khóa Linux. Khóa được lưu cục bộ, nghĩa là bất kỳ ai có quyền truy cập vào file ứng dụng đều có thể đọc thông tin đăng nhập của tiện ích. Tắt nghĩa là sử dụng chuỗi khóa hệ thống.",
   "extensionsStorageKeyringRequired": "Dữ liệu tiện ích mở rộng hiện có cần khóa gốc của nó. Hãy mở khóa chuỗi khóa hệ thống một lần, sau đó bật lại bộ lưu trữ không bảo mật. Dữ liệu của bạn đã được giữ nguyên.",

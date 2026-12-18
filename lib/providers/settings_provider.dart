@@ -829,6 +829,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
     state.copyWith(musicHapticsStrength: musicHapticsLevelFromJson(value)),
   );
 
+  Future<void> setFullScreenPlayerStyle(FullScreenPlayerStyle style) =>
+      _commit(state.copyWith(fullScreenPlayerStyle: style));
+
   void setPlayerCoverStyle(String style) => _commit(
     state.copyWith(playerCoverStyle: playerCoverStyleFromJson(style)),
   );

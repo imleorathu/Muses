@@ -9,17 +9,17 @@ import 'package:muses/features/metadata_enrichment/data/lyrics_enrichment_servic
 import 'package:muses/features/song_share/data/social_story_share_channel.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/providers/local_library_provider.dart';
-import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/services/library_database.dart';
 import 'package:muses/services/metadata_cover_resources.dart';
 import 'package:muses/services/metadata_persistence_service.dart';
 import 'package:muses/services/platform_bridge.dart';
-import 'package:muses/services/source_metadata_events.dart';
+import 'package:muses/utils/logger.dart';
 import 'package:muses/widgets/app_bottom_sheet.dart';
 import 'package:muses/widgets/app_icon.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/expressive_button.dart';
 import 'package:muses/widgets/player_artwork.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 /// Opens the Music Player's manual Search Metadata sheet using Muses's
@@ -187,6 +187,7 @@ class _SearchMetadataSheetBodyState extends State<_SearchMetadataSheetBody> {
   Future<void> _applySelected() async {
     if (_applying || _options.isEmpty) return;
     final chosen = _options[_selectedIndex];
+    final container = ProviderScope.containerOf(context, listen: false);
     final filePath = _filePath;
     if (filePath == null || filePath.trim().isEmpty) {
       showAppSnackBar(
@@ -230,11 +231,19 @@ class _SearchMetadataSheetBodyState extends State<_SearchMetadataSheetBody> {
             downloadedArt,
           );
         }
+        if (persistedCoverPath == null) {
+          if (mounted) {
+            showAppSnackBar(
+              context,
+              content: Text(context.l10n.libraryArtistPictureFailed),
+            );
+          }
+          return;
+        }
       }
 
-      // Fetch lyrics BEFORE saving tags so verified lyrics are embedded into
-      // the audio file itself (ID3 USLT / Vorbis LYRICS / M4A) AND saved into
-      // Muses's lyrics store.
+      // Include lyrics in the same write. persistPlayerLyrics would rewrite
+      // the entire document again, including a second SAF copy.
       final lyrics =
           chosen.lyrics ??
           await LyricsEnrichmentService.fetchLyrics(
@@ -269,8 +278,7 @@ class _SearchMetadataSheetBodyState extends State<_SearchMetadataSheetBody> {
         'label': (cand.recordLabel ?? '').trim(),
         'publisher': (cand.publisher ?? '').trim(),
         'comment': '',
-        if (lyrics != null && lyrics.content.trim().isNotEmpty)
-          'lyrics': lyrics.content.trim(),
+        'lyrics': lyrics?.content.trim() ?? '',
       };
 
       final covers = MetadataCoverResources();
@@ -283,15 +291,15 @@ class _SearchMetadataSheetBodyState extends State<_SearchMetadataSheetBody> {
             artistTagMode: 'joined',
             selectedCoverPath: persistedCoverPath,
             // Full replacement: remove all old/corrupted tags from the file.
-            preserveUnspecifiedTags: false,
+            replaceAllTags: true,
           ),
         );
       } finally {
         await covers.dispose();
       }
 
-      if (!mounted) return;
       if (saveResult.failure != null) {
+        if (!mounted) return;
         final errText = saveResult.error?.toString() ?? '';
         if (errText.contains('saf_write_permission_required')) {
           setState(() {
@@ -311,100 +319,55 @@ class _SearchMetadataSheetBodyState extends State<_SearchMetadataSheetBody> {
         return;
       }
 
-      // Persist retrieved lyrics into Muses's sidecar/player lyrics store too.
-      if (lyrics != null) {
-        await LyricsEnrichmentService.saveLyrics(
-          filePath: filePath,
-          lyrics: lyrics,
-        );
-      }
-
-      // Evict stale cached album artwork so the new cover renders immediately.
-      if (persistedCoverPath != null) {
-        final imageCache = PaintingBinding.instance.imageCache;
-        imageCache.clear();
-        imageCache.clearLiveImages();
-      }
-
-      // Refresh local library DB, live player MediaItem, and listeners.
+      // Finish syncing a successful write even if the sheet was dismissed.
       try {
-        await LibraryDatabase.instance.upsertBatchExcludingHistory([
-          LocalLibraryItem(
-            id: widget.mediaItem.id,
-            trackName: cand.title,
-            artistName: cand.artist,
-            albumName: cand.album ?? widget.mediaItem.album ?? '',
-            albumArtist: cand.albumArtist,
-            filePath: filePath,
-            fileModTime: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-            scannedAt: DateTime.now(),
-            genre: cand.genre,
-            releaseDate: cand.releaseDate ?? cand.releaseYear,
-            isrc: cand.isrc,
-            trackNumber: cand.trackNumber,
-            discNumber: cand.discNumber,
-            coverPath: persistedCoverPath,
-            duration: cand.durationMs != null
-                ? (cand.durationMs! / 1000).round()
-                : widget.mediaItem.duration?.inSeconds,
-          ).toJson(),
-        ], sourceId: '');
-      } catch (_) {}
-
-      if (mounted) {
-        try {
-          final container = ProviderScope.containerOf(context, listen: false);
-          container
-              .read(musicPlayerControllerProvider)
-              .updateTrackMetadataForSource(
-                filePath,
-                title: cand.title,
-                artist: cand.artist,
-                album: cand.album,
-                artUri: persistedCoverPath != null
-                    ? Uri.file(persistedCoverPath).toString()
-                    : null,
-                genre: cand.genre,
-                isrc: cand.isrc,
-              );
-          unawaited(
-            container.read(localLibraryProvider.notifier).reloadFromStorage(),
+        await LibraryDatabase.instance.updateIndexedTags(
+          filePath,
+          fields,
+          coverPath: persistedCoverPath,
+          replace: true,
+        );
+        await container.read(localLibraryProvider.notifier).reloadFromStorage();
+      } catch (error, stack) {
+        AppLogger('SearchMetadata').e('Library refresh failed', error, stack);
+        if (mounted) {
+          showAppSnackBar(
+            context,
+            content: Text(context.l10n.libraryLoadFailed),
           );
-        } catch (_) {}
+        }
+        return;
       }
-
-      await SourceMetadataEvents.instance.publish(filePath);
       if (!mounted) return;
-      Navigator.of(context).pop();
       showAppSnackBar(
         context,
-        content: Text(
-          lyrics != null
-              ? 'Updated metadata, cover art, and lyrics for ${cand.title}.'
-              : persistedCoverPath != null
-              ? 'Updated metadata and cover art for ${cand.title}.'
-              : 'Updated metadata for ${cand.title}.',
-        ),
+        content: Text(context.l10n.snackbarMetadataSaved),
       );
+      Navigator.of(context).pop();
     } finally {
       if (mounted) setState(() => _applying = false);
     }
   }
 
-  Future<String> _persistCoverToLibraryFolder(File downloadedArt) async {
+  Future<String?> _persistCoverToLibraryFolder(File downloadedArt) async {
     try {
       final supportDir = await getApplicationSupportDirectory();
       final coverDir = Directory('${supportDir.path}/library_covers');
-      if (!await coverDir.exists()) {
-        await coverDir.create(recursive: true);
+      await coverDir.create(recursive: true);
+      final target = p.join(coverDir.path, p.basename(downloadedArt.path));
+      await downloadedArt.copy(target);
+      return target;
+    } on FileSystemException catch (error) {
+      AppLogger('SearchMetadata').w('Could not store artwork: $error');
+      return null;
+    } finally {
+      try {
+        await downloadedArt.delete();
+      } on FileSystemException catch (error) {
+        AppLogger(
+          'SearchMetadata',
+        ).w('Could not remove temporary artwork: $error');
       }
-      final target = File(
-        '${coverDir.path}/cover_enriched_${DateTime.now().millisecondsSinceEpoch}.jpg',
-      );
-      await downloadedArt.copy(target.path);
-      return target.path;
-    } catch (_) {
-      return downloadedArt.path;
     }
   }
 

@@ -61,6 +61,7 @@ import 'package:muses/services/track_artwork_folder.dart';
 import 'package:muses/services/downloaded_embedded_cover_resolver.dart';
 import 'package:muses/utils/logger.dart';
 import 'package:muses/services/playable_media.dart';
+import 'package:muses/services/playback_metadata.dart';
 import 'package:muses/utils/file_access.dart' show fileExists, isCueVirtualPath;
 import 'package:muses/services/playback_clip.dart';
 
@@ -2297,76 +2298,6 @@ class MusicPlayerHandler extends BaseAudioHandler
     );
   }
 
-  /// Updates displayed metadata and artwork for any queued or active track
-  /// matching [source] without interrupting playback.
-  void updateTrackMetadataForSource(
-    String source, {
-    required String title,
-    required String artist,
-    String? album,
-    String? artUri,
-    String? genre,
-    String? isrc,
-  }) {
-    if (_disposed || source.trim().isEmpty) return;
-    var changed = false;
-    for (var i = 0; i < _media.length; i++) {
-      final m = _media[i];
-      if (m.source != source) continue;
-      final nextDisplay = Map<String, dynamic>.from(m.displayMetadata);
-      if (isrc != null && isrc.trim().isNotEmpty) {
-        nextDisplay['isrc'] = isrc.trim();
-      }
-      _media[i] = PlayableMedia(
-        id: m.id,
-        source: m.source,
-        originSource: m.originSource,
-        title: title,
-        artist: artist,
-        album: album ?? m.album,
-        artUri: artUri ?? m.artUri,
-        networkArtworkSource: artUri != null ? null : m.networkArtworkSource,
-        duration: m.duration,
-        bitDepth: m.bitDepth,
-        sampleRate: m.sampleRate,
-        bitrate: m.bitrate,
-        format: m.format,
-        explicit: m.explicit,
-        genre: genre ?? m.genre,
-        autoplay: m.autoplay,
-        displayMetadata: nextDisplay,
-        kind: m.kind,
-        collectionId: m.collectionId,
-      );
-      changed = true;
-    }
-    if (changed) {
-      queue.add(_media.map(_toMediaItem).toList(growable: false));
-    }
-    final current = mediaItem.valueOrNull;
-    if (current != null &&
-        (current.extras?['source']?.toString() == source ||
-            current.id == source)) {
-      final parsedArt = artUri != null && artUri.trim().isNotEmpty
-          ? Uri.tryParse(artUri)
-          : current.artUri;
-      final nextExtras = <String, dynamic>{
-        ...?current.extras,
-        if (isrc != null && isrc.trim().isNotEmpty) 'isrc': isrc.trim(),
-      };
-      mediaItem.add(
-        current.copyWith(
-          title: title,
-          artist: artist,
-          album: album ?? current.album,
-          genre: genre ?? current.genre,
-          artUri: parsedArt,
-          extras: nextExtras,
-        ),
-      );
-    }
-  }
-
   bool _isCurrentPlayRequest(int generation, PlayableMedia media) {
     return !_disposed &&
         !_dependencies.sourceDeletionEvents.isDeleting(media.source) &&
@@ -3977,19 +3908,27 @@ class MusicPlayerHandler extends BaseAudioHandler
   }
 
   /// Refreshes every occurrence without reopening the decoder or seeking.
-  Future<void> onSourceMetadataChanged(String source) async {
+  Future<void> onSourceMetadataChanged(
+    String source, [
+    Map<String, String>? replacement,
+  ]) async {
     // An edited network file must not play from its copy before the edit.
     await _prefetch.invalidate(source);
     // Nor a document from its copy: coming back to the song would read the
     // old tags, lyrics too, from that copy again.
     await _retireTaggedCopies(source);
-    if (_disposed || !_media.any((item) => item.source == source)) return;
+    bool matches(PlayableMedia item) =>
+        item.source == source ||
+        (source.startsWith('/') && item.source == Uri.file(source).toString());
+    if (_disposed || !_media.any(matches)) return;
     final token = Object();
     _metadataChanges[source] = token;
     try {
-      final metadata = source.startsWith('network://')
-          ? await _dependencies.readNetworkMetadata(source)
-          : await _dependencies.readMetadata(source);
+      final metadata =
+          replacement ??
+          (source.startsWith('network://')
+              ? await _dependencies.readNetworkMetadata(source)
+              : await _dependencies.readMetadata(source));
       if (metadata['error'] != null) return;
       final cover = metadata['cover_path'] as String?;
       String? artwork;
@@ -4012,32 +3951,51 @@ class MusicPlayerHandler extends BaseAudioHandler
       var changed = false;
       for (var i = 0; i < _media.length; i++) {
         final previous = _media[i];
-        if (previous.source != source) continue;
+        if (!matches(previous)) continue;
         final duration = readPositiveInt(metadata['duration']);
         final updated = PlayableMedia.fromJson({
           ...previous.toJson(),
           for (final field in const ['title', 'artist', 'album', 'genre'])
             if (metadata[field] != null) field: metadata[field].toString(),
           if (duration != null) 'durationMs': duration * 1000,
-          'artUri': ?(artwork ?? previous.artUri),
+          if (replacement != null) ...{
+            'artUri': artwork,
+            'networkArtworkSource': null,
+            'displayMetadata': playbackDisplayMetadata(replacement)
+              ..removeWhere((_, value) => value == ''),
+          } else
+            'artUri': ?(artwork ?? previous.artUri),
           'bitDepth': metadata['bit_depth'] ?? previous.bitDepth,
           'sampleRate': metadata['sample_rate'] ?? previous.sampleRate,
           'bitrate': metadata['bitrate'] ?? previous.bitrate,
           'format': metadata['format'] ?? previous.format,
-          'explicit': metadata['explicit'] ?? previous.explicit,
+          'explicit':
+              metadata['explicit'] ??
+              (replacement == null && previous.explicit),
         })!;
         final facts = _toMediaItem(updated);
         MediaItem replace(MediaItem item) => item.copyWith(
           title: facts.title,
           artist: facts.artist,
           album: facts.album,
+          genre: replacement == null ? item.genre : updated.genre,
           duration: facts.duration ?? item.duration,
           artUri:
-              networkCover ?? (artwork == null ? item.artUri : facts.artUri),
+              networkCover ??
+              (artwork == null && replacement == null
+                  ? item.artUri
+                  : facts.artUri),
           extras: {
             ...?item.extras,
             ...?facts.extras,
             'explicit': updated.explicit,
+            if (replacement != null) ...{
+              'displayMetadata': updated.displayMetadata,
+              'isrc': replacement['isrc'],
+              'year': replacement['year'],
+              'releaseYear': replacement['year'],
+              'artworkRef': null,
+            },
             // The resolved path names a copy made before this edit, so
             // metadata probes read the document itself until playback
             // resolves a fresh copy.

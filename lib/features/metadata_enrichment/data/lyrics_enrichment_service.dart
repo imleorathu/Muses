@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:muses/constants/app_info.dart';
 import 'package:muses/features/metadata_enrichment/data/metadata_cleaner.dart';
 import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/player_lyrics_persistence.dart';
@@ -425,7 +426,7 @@ class LyricsEnrichmentService {
       final request = await client
           .getUrl(uri)
           .timeout(const Duration(seconds: 6));
-      request.headers.set('User-Agent', 'Muses/1.0.0 (Android)');
+      request.headers.set('User-Agent', 'Muses/${AppInfo.version} (Android)');
       request.headers.set('Accept', 'application/json');
       final response = await request.close().timeout(
         const Duration(seconds: 8),

@@ -148,6 +148,7 @@ void main() {
           calls.add(call.method);
           final result = call.method == 'safDelete' ? deleted : exists;
           if (result is PlatformException) throw result;
+          if (call.method == 'safStat') return {'exists': result};
           return result;
         });
         addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
@@ -159,10 +160,31 @@ void main() {
         });
         expect(await deleteFile(uri, deletionEvents: events), expected);
         expect(reactions, expected ? [uri] : isEmpty);
-        expect(calls, ['safDelete', if (deleted == false) 'safExists']);
+        expect(calls, ['safDelete', if (deleted == false) 'safStat']);
       },
     );
   }
+
+  test(
+    'deleting an indexed file URI removes only the original audio',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('indexed-audio-');
+      addTearDown(() => dir.delete(recursive: true));
+      final song = await File('${dir.path}/Song #1.flac').writeAsString('song');
+      final other = await File(
+        '${dir.path}/Song #1.mp3',
+      ).writeAsString('other');
+      expect(
+        await deleteFile(
+          song.uri.toString(),
+          deletionEvents: SourceDeletionEvents(),
+        ),
+        isTrue,
+      );
+      expect(await song.exists(), isFalse);
+      expect(await other.readAsString(), 'other');
+    },
+  );
 
   test(
     'invalid, network and virtual CUE paths never publish deletions',

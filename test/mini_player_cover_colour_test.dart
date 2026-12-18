@@ -40,6 +40,7 @@ Widget _player(
   ValueListenable<bool>? shown,
   bool muses = true,
   String coverStyle = 'default',
+  FullScreenPlayerStyle style = FullScreenPlayerStyle.muses,
 }) => ProviderScope(
   overrides: [
     currentMediaItemProvider.overrideWithBuild((ref, notifier) => items),
@@ -47,7 +48,9 @@ Widget _player(
     musesLiquidGlassProvider.overrideWithValue(false),
     backdropBlurEnabledProvider.overrideWithValue(false),
     settingsProvider.overrideWith(
-      () => FixedSettingsNotifier(AppSettings(playerCoverStyle: coverStyle)),
+      () => FixedSettingsNotifier(
+        AppSettings(playerCoverStyle: coverStyle, fullScreenPlayerStyle: style),
+      ),
     ),
   ],
   child: MaterialApp(
@@ -103,7 +106,7 @@ Future<Color?> _settledColor(WidgetTester tester, File cover) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final coverStyle in ['default', 'fullscreen']) {
+  for (final coverStyle in ['default', 'fullscreen', 'immersive']) {
     testWidgets('Material $coverStyle prepares only the needed artwork '
         'before opening', (tester) async {
       PlayerArtworkTheme.debugPalette = _StaticPalette();
@@ -119,7 +122,7 @@ void main() {
       );
       final fullProvider = coverImageProvider(
         item.artUri.toString(),
-        cacheWidth: 720,
+        cacheWidth: 1056, // Full-bleed decode covers 66% of 1600 pixels.
       )!;
       final key = await fullProvider.obtainKey(ImageConfiguration.empty);
       final miniKey = await coverImageProvider(
@@ -128,13 +131,20 @@ void main() {
       )!.obtainKey(ImageConfiguration.empty);
       final cache = PaintingBinding.instance.imageCache;
       await tester.pumpWidget(
-        _player(Stream.value(item), muses: false, coverStyle: coverStyle),
+        _player(
+          Stream.value(item),
+          muses: false,
+          coverStyle: coverStyle == 'immersive' ? 'default' : coverStyle,
+          style: coverStyle == 'immersive'
+              ? FullScreenPlayerStyle.immersive
+              : FullScreenPlayerStyle.muses,
+        ),
       );
       for (
         var i = 0;
         i < 100 &&
             (!cache.statusForKey(miniKey).keepAlive ||
-                (coverStyle == 'fullscreen' &&
+                (coverStyle != 'default' &&
                     !cache.statusForKey(key).keepAlive));
         i++
       ) {
@@ -144,7 +154,7 @@ void main() {
         await tester.pump();
       }
       expect(cache.statusForKey(miniKey).keepAlive, isTrue);
-      expect(cache.statusForKey(key).keepAlive, coverStyle == 'fullscreen');
+      expect(cache.statusForKey(key).keepAlive, coverStyle != 'default');
       if (coverStyle == 'fullscreen') {
         await tester.pumpWidget(
           MaterialApp(
@@ -185,7 +195,7 @@ void main() {
     );
     final key = await coverImageProvider(
       item.artUri.toString(),
-      cacheWidth: 720,
+      cacheWidth: 1056, // Full-bleed decode covers 66% of 1600 pixels.
     )!.obtainKey(ImageConfiguration.empty);
     final cache = PaintingBinding.instance.imageCache;
     await tester.pumpWidget(_player(Stream.value(item)));

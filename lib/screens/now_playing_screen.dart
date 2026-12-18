@@ -12,7 +12,9 @@ import 'package:muses/controllers/player_controls_idle_hide.dart';
 import 'package:muses/controllers/player_track_navigation.dart';
 import 'package:muses/controllers/player_metadata_controller.dart';
 import 'package:muses/l10n/l10n.dart';
-import 'package:muses/models/settings.dart' show playerCoverFadeStart;
+import 'package:muses/models/settings.dart'
+    show FullScreenPlayerStyle, playerCoverFadeStart;
+import 'package:muses/widgets/immersive_music_player.dart';
 import 'package:muses/providers/library_collections_provider.dart';
 import 'package:muses/providers/lyrics_translation_provider.dart';
 import 'package:muses/providers/music_player_provider.dart';
@@ -52,6 +54,7 @@ import 'package:muses/widgets/playback_tempo_sheet.dart';
 import 'package:muses/widgets/lyrics_options_button.dart';
 import 'package:muses/widgets/lyrics_options_activity.dart';
 import 'package:muses/widgets/lyrics_screen_awake.dart';
+import 'package:muses/widgets/muses_player_queue.dart';
 import 'package:muses/widgets/player_artwork.dart';
 import 'package:muses/widgets/player_gesture_regions.dart';
 import 'package:muses/widgets/player_kinds/player_kind_actions.dart';
@@ -503,32 +506,61 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final wholeCover = ref.watch(
       settingsProvider.select((s) => s.playerCoverWhole),
     );
+    final useImmersive =
+        !widget.embedded &&
+        mediaItem != null &&
+        mediaKindOf(mediaItem).isSong &&
+        ref.watch(settingsProvider.select((s) => s.fullScreenPlayerStyle)) ==
+            FullScreenPlayerStyle.immersive;
+    // Lyrics and Up Next stay in the immersive player as its own pages.
+    final immersive = useImmersive;
+    final page = muses
+        ? _buildPlayer(
+            context,
+            mediaItem,
+            immersive: immersive,
+            fullScreenCover: fullScreenCover,
+            coverFade: coverFade,
+            wholeCover: wholeCover,
+          )
+        // Material takes the track's artwork scheme. The providers it needs
+        // are read above, so the scoped builder reads none. A skip moves
+        // only the page background, so the whole player is not rebuilt
+        // on every frame of the colour change.
+        : PlayerArtworkTheme(
+            artUri: mediaItem?.artUri?.toString(),
+            fadesSurfaceOnly: true,
+            child: Builder(
+              builder: (context) => _buildPlayer(
+                context,
+                mediaItem,
+                immersive: immersive,
+                fullScreenCover: fullScreenCover,
+                coverFade: coverFade,
+                wholeCover: wholeCover,
+              ),
+            ),
+          );
+    // Transition only the incoming page. Keeping an outgoing live page would
+    // bind two artwork surfaces and two seek gestures to the same route.
+    final motion = musesPlayerPanelMotion(context);
+    final target = immersive ? 1.0 : 0.0;
     return LyricsScreenAwake(
       visible: _currentPage == 1 && mediaItem != null,
-      child: muses
-          ? _buildPlayer(
-              context,
-              mediaItem,
-              fullScreenCover: fullScreenCover,
-              coverFade: coverFade,
-              wholeCover: wholeCover,
-            )
-          // Material takes the track's artwork scheme. The providers it needs
-          // are read above, so the scoped builder reads none. A skip moves
-          // only the page background, so the whole player is not rebuilt
-          // on every frame of the colour change.
-          : PlayerArtworkTheme(
-              artUri: mediaItem?.artUri?.toString(),
-              fadesSurfaceOnly: true,
-              child: Builder(
-                builder: (context) => _buildPlayer(
-                  context,
-                  mediaItem,
-                  fullScreenCover: fullScreenCover,
-                  coverFade: coverFade,
-                  wholeCover: wholeCover,
-                ),
-              ),
+      child: !useImmersive
+          ? page
+          : TweenAnimationBuilder<double>(
+              tween: Tween(end: target),
+              duration: motion.duration,
+              curve: motion.curve,
+              child: page,
+              builder: (context, progress, child) {
+                final distance = (target - progress).abs().clamp(0.0, 1.0);
+                return Transform.translate(
+                  offset: Offset(0, (immersive ? -12 : 12) * distance),
+                  child: Opacity(opacity: 1 - .35 * distance, child: child),
+                );
+              },
             ),
     );
   }
@@ -536,6 +568,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   Widget _buildPlayer(
     BuildContext context,
     MediaItem? mediaItem, {
+    required bool immersive,
     required bool fullScreenCover,
     required String coverFade,
     required bool wholeCover,
@@ -577,7 +610,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     // Material plays motion artwork only as the full-screen cover, which its
     // backdrop looks up itself; the card cover stays still.
     final customCover = mediaItem.extras?['trackArtwork'] == true;
-    final motion = muses && !customCover
+    final motion = (muses || immersive) && !customCover
         ? _watchShownMotion(context, ref, motionSong)
         : (artwork: _shownMotion(null), resolving: false);
     final motionArtwork = motion.artwork;
@@ -610,6 +643,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     // A song's animated cover may fill the screen on the portrait player
     // page. The desktop panel has no screen to fill.
     final coverMayFill =
+        !immersive &&
         fullBleed &&
         motionArtwork != null &&
         !_landscape &&
@@ -657,7 +691,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         : null;
     // Labels stay white. Moving artwork is always dimmed behind them; a still
     // cover is sampled to decide by how much.
-    final samplesArtwork = fullBleed && motionArtwork == null;
+    final samplesArtwork = !immersive && fullBleed && motionArtwork == null;
     final dimCover = samplesArtwork ? mediaItem.artUri?.toString() : null;
     if (!samplesArtwork) {
       _artworkDim.value = 0;
@@ -671,6 +705,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     Widget artwork({bool onPage = true}) => MusesPlayerArtwork(
       mediaItem: mediaItem,
       videoUrl: motionArtwork?.source,
+      squareWhileLoading: !immersive,
       resolvingVideo: motion.resolving,
       crossfade: onPage ? musesPlayerPanelMotion(context) : null,
       onAspectRatioChanged: (ratio) {
@@ -705,7 +740,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     if (muses && route is NowPlayingRoute) {
       _artworkRoute = route;
       route.readArtwork = () {
-        final key = _landscape
+        final key = immersive
+            ? _currentPage == 0
+                  ? _motionArtworkKey
+                  : _compactArtworkKey
+            : _landscape
             ? _expandedArtworkKey
             : _currentPage != 0 || _short
             ? _compactArtworkKey
@@ -766,6 +805,69 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         // Follows the surface of a player that grows out of the mini player.
         ? route.contentOpacity(contentFade)
         : routeAnimation.drive(contentFade);
+
+    if (immersive) {
+      // Both styles draw the pages light on the dark backdrop.
+      final pageTheme = MusesTheme.fromContext(
+        context,
+        brightness: Brightness.dark,
+      );
+      final player = ImmersiveMusicPlayer(
+        item: mediaItem,
+        artwork: muses
+            ? PlayerTransitionArtwork(
+                artworkKey: _motionArtworkKey,
+                child: artwork(),
+              )
+            // The hidden song-page cover must not fly from the other pages.
+            : HeroMode(
+                enabled: _currentPage == 0,
+                child: Hero(tag: kNowPlayingArtworkHeroTag, child: artwork()),
+              ),
+        opacity: contentOpacity,
+        metadata: _trackMetadata,
+        preview: _seekPreview,
+        minimizeLabel: _minimizeTooltip(context),
+        onMinimize: _minimize,
+        page: _currentPage,
+        controlsHidden: _lyricsImmersive,
+        compactArtwork: PlayerTransitionArtwork(
+          artworkKey: _compactArtworkKey,
+          child: PlayerArtwork(
+            artUri: mediaItem.artUri?.toString(),
+            colorScheme: pageTheme.colorScheme,
+            cacheWidth: PlayerArtwork.transitionCacheWidth(context),
+          ),
+        ),
+        lyrics: Theme(
+          data: pageTheme,
+          child: NotificationListener<ScrollUpdateNotification>(
+            onNotification: _onLyricsScroll,
+            child: _lyricsSection(
+              pageTheme.colorScheme,
+              isActive: _currentPage == 1,
+            ),
+          ),
+        ),
+        queue: Theme(
+          data: pageTheme,
+          child: MusesPlayerQueue(colorScheme: pageTheme.colorScheme),
+        ),
+        onLyrics: () => _setMusesPage(_currentPage == 1 ? 0 : 1),
+        onQueue: () => _setMusesPage(_currentPage == 2 ? 0 : 2),
+        onTitle: _showTrackNavigationMenu,
+        onMore: (button) => _showMoreActions(
+          context: button,
+          mediaItem: mediaItem,
+          source: source,
+          colorScheme: colorScheme,
+          anchor: musesMenuAnchor(button),
+        ),
+      );
+      return _lyricsPointerListener(
+        muses ? Theme(data: pageTheme, child: player) : player,
+      );
+    }
 
     // The embedded desktop player keeps a toolbar for its minimize button,
     // which a route reaches by swiping down instead. Landscape and short

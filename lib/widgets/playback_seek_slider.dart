@@ -19,6 +19,7 @@ class PlaybackSeekSlider extends StatefulWidget {
   /// The track reaches both ends of the slider instead of leaving room for
   /// the thumb, to line up with the artwork above it.
   final bool edgeAligned;
+  final bool immersive;
 
   const PlaybackSeekSlider({
     super.key,
@@ -29,6 +30,7 @@ class PlaybackSeekSlider extends StatefulWidget {
     this.playing = false,
     this.hairline = false,
     this.edgeAligned = false,
+    this.immersive = false,
   });
 
   @override
@@ -90,7 +92,7 @@ class _PlaybackSeekSliderState extends State<PlaybackSeekSlider> {
     final durationMs = widget.duration.inMilliseconds;
     final enabled = durationMs > 0;
     final maxMs = enabled ? durationMs.toDouble() : 1.0;
-    if (context.isMuses) {
+    if (context.isMuses || widget.immersive) {
       final currentMs = (_previewMs ?? widget.position.inMilliseconds)
           .clamp(0, maxMs)
           .toDouble();
@@ -122,7 +124,12 @@ class _PlaybackSeekSliderState extends State<PlaybackSeekSlider> {
                 SliderTheme.of(context).inactiveTrackColor ?? Colors.white12,
             value: enabled ? currentMs : 0,
             max: maxMs,
-            trackHeight: widget.hairline ? 2 : 6,
+            uniformTrack: widget.immersive,
+            trackHeight: widget.hairline
+                ? 2
+                : widget.immersive
+                ? 7
+                : 6,
             height: widget.hairline ? 10 : 44,
             inset: widget.hairline || widget.edgeAligned
                 ? 0

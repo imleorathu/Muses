@@ -35,6 +35,7 @@ class MetadataSaveRequest {
   final String? currentCoverPath;
   final int? coverMaxDimension;
   final bool preserveUnspecifiedTags;
+  final bool replaceAllTags;
 
   MetadataSaveRequest({
     required this.filePath,
@@ -44,7 +45,9 @@ class MetadataSaveRequest {
     this.currentCoverPath,
     this.coverMaxDimension,
     this.preserveUnspecifiedTags = false,
-  }) : metadata = Map.unmodifiable(metadata);
+    this.replaceAllTags = false,
+  }) : assert(!replaceAllTags || !preserveUnspecifiedTags),
+       metadata = Map.unmodifiable(metadata);
 }
 
 enum MetadataSaveCodec { mp3, m4a, opus, flac }
@@ -91,14 +94,24 @@ class MetadataPersistenceService {
               currentCoverPath: request.currentCoverPath,
               coverMaxDimension: request.coverMaxDimension,
               preserveUnspecifiedTags: request.preserveUnspecifiedTags,
+              replaceAllTags: request.replaceAllTags,
             ),
           ),
           succeeded: (result) => result.failure == null,
         );
       }
       final saved = await _saveLocal(request);
-      if (saved.failure == null && request.metadata.containsKey('lyrics')) {
-        await SourceMetadataEvents.instance.publish(request.filePath);
+      if (saved.failure == null &&
+          (request.replaceAllTags || request.metadata.containsKey('lyrics'))) {
+        await SourceMetadataEvents.instance.publishWithTags(
+          request.filePath,
+          replacement: request.replaceAllTags
+              ? {
+                  ...request.metadata,
+                  'cover_path': request.selectedCoverPath ?? '',
+                }
+              : null,
+        );
       }
       return saved;
     } catch (error) {
@@ -130,6 +143,7 @@ class MetadataPersistenceService {
 
       final metadata = {
         ...request.metadata,
+        if (request.replaceAllTags) 'replace_all_tags': '1',
         'artist_tag_mode': request.artistTagMode,
         'cover_path': coverPath ?? '',
       };
@@ -146,35 +160,53 @@ class MetadataPersistenceService {
         return const MetadataSaveResult.failed(MetadataSaveFailure.backend);
       }
       if (result['method'] != 'ffmpeg') {
+        if (request.replaceAllTags && result['success'] != true) {
+          return const MetadataSaveResult.failed(MetadataSaveFailure.backend);
+        }
         return const MetadataSaveResult.saved();
       }
 
+      // Editing a temporary file alone never updates a phone document.
+      final safUri = result['saf_uri'] as String?;
+      final document = request.filePath.startsWith('content://');
+      if (document || stagedPath != null || safUri != null) {
+        if (stagedPath == null ||
+            stagedPath.isEmpty ||
+            stagedPath == request.filePath ||
+            safUri == null ||
+            !safUri.startsWith('content://') ||
+            (document && safUri != request.filePath)) {
+          return const MetadataSaveResult.failed(MetadataSaveFailure.storage);
+        }
+      }
       final target = stagedPath ?? request.filePath;
       final tags = _fallbackTags(
         metadata,
         preserveUnspecified: request.preserveUnspecifiedTags,
       );
-      try {
-        final existing = await read(target);
-        for (final key in const [
-          'REPLAYGAIN_TRACK_GAIN',
-          'REPLAYGAIN_TRACK_PEAK',
-          'REPLAYGAIN_ALBUM_GAIN',
-          'REPLAYGAIN_ALBUM_PEAK',
-        ]) {
-          final value = existing[key.toLowerCase()]?.toString() ?? '';
-          if (value.isNotEmpty) tags[key] = value;
+      var existingCover = coverPath;
+      if (!request.replaceAllTags) {
+        try {
+          final existing = await read(target);
+          for (final key in const [
+            'REPLAYGAIN_TRACK_GAIN',
+            'REPLAYGAIN_TRACK_PEAK',
+            'REPLAYGAIN_ALBUM_GAIN',
+            'REPLAYGAIN_ALBUM_PEAK',
+          ]) {
+            final value = existing[key.toLowerCase()]?.toString() ?? '';
+            if (value.isNotEmpty) tags[key] = value;
+          }
+        } catch (_) {
+          // Computed ReplayGain tags are preserved when the reader is available.
         }
-      } catch (_) {
-        // Computed ReplayGain tags are preserved when the reader is available.
+        existingCover ??= request.currentCoverPath;
+        if (existingCover == null || existingCover.isEmpty) {
+          final extracted = await covers.extract(target);
+          existingCover = extracted?.path;
+          extractedCoverDir = extracted?.tempDir;
+        }
       }
-      var existingCover = coverPath ?? request.currentCoverPath;
-      if (existingCover == null || existingCover.isEmpty) {
-        final extracted = await covers.extract(target);
-        existingCover = extracted?.path;
-        extractedCoverDir = extracted?.tempDir;
-      }
-
       final codec = _codec(target) ?? _codec(request.filePath);
       final artistMode =
           codec == MetadataSaveCodec.opus || codec == MetadataSaveCodec.flac
@@ -195,10 +227,7 @@ class MetadataPersistenceService {
       if (output == null) {
         return const MetadataSaveResult.failed(MetadataSaveFailure.ffmpeg);
       }
-      final safUri = result['saf_uri'] as String?;
-      if (stagedPath != null &&
-          safUri != null &&
-          !await writeBack(output, safUri)) {
+      if (safUri != null && !await writeBack(output, safUri)) {
         return const MetadataSaveResult.failed(MetadataSaveFailure.storage);
       }
       // Notify Android MediaStore so external apps & system indexers

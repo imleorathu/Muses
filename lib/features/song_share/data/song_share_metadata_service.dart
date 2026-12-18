@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:muses/constants/app_info.dart';
 import 'package:muses/features/song_share/data/social_story_share_channel.dart';
 import 'package:muses/services/platform_bridge.dart';
 
@@ -312,7 +313,7 @@ class SongShareMetadataService {
   static final Map<String, SongMetadataDetails> _cache = {};
   static const _maxCacheEntries = 128;
   static const _userAgent =
-      'MusesAndroid/1.1.0 (https://github.com/imleorathu/Muses)';
+      'MusesAndroid/${AppInfo.version} (https://github.com/imleorathu/Muses)';
 
   @visibleForTesting
   static void clearCache() => _cache.clear();

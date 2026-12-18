@@ -1733,6 +1733,51 @@ void main() {
   );
 
   test(
+    'provider replacement refreshes artwork and lyrics in every queued copy',
+    () async {
+      final events = SourceMetadataEvents();
+      final decks = <_Deck>[];
+      final runtime = _runtime(decks: decks, sourceMetadataEvents: events);
+      addTearDown(runtime.dispose);
+      final handler = await runtime.initialize();
+      await handler.setQueueAndPlay([_track, _track]);
+      await handler.pause();
+      final sources = List.of(decks.first.sources);
+      await events.publishWithTags(
+        _track.source,
+        replacement: const {
+          'title': 'Changed',
+          'artist': 'Artist',
+          'album': 'Record',
+          'cover_path': '/covers/new.jpg',
+          'lyrics': 'New words',
+        },
+      );
+      for (final item in [handler.mediaItem.value!, ...handler.queue.value]) {
+        expect(item.title, 'Changed');
+        expect(item.artUri, Uri.file('/covers/new.jpg'));
+        expect(playbackAudioMetadataFromMediaItem(item)['lyrics'], 'New words');
+      }
+      await events.publishWithTags(
+        _track.source,
+        replacement: const {
+          'title': 'Next',
+          'artist': 'Artist',
+          'album': '',
+          'lyrics': '',
+        },
+      );
+      for (final item in [handler.mediaItem.value!, ...handler.queue.value]) {
+        expect(item.artUri, isNull);
+        expect(item.album, isNull);
+        expect(playbackAudioMetadataFromMediaItem(item)['lyrics'], isNull);
+      }
+      expect(decks.first.sources, sources);
+      expect(handler.playbackState.value.playing, isFalse);
+    },
+  );
+
+  test(
     'changed tags update queued copies without restarting playback',
     () async {
       final events = SourceMetadataEvents();

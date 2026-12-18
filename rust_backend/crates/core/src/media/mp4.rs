@@ -16,9 +16,8 @@ pub(crate) struct Atom {
 }
 
 /// Album pictures in covr are metadata, outside the movie's tracks.
-/// Files with explicit audio extensions (`.m4a`, `.aac`) that contain a valid
-/// `soun` audio track are always treated as playable audio even when a `vide`
-/// track (e.g. animated cover or muxed visual stream) is also present.
+/// A single poster frame can accompany audio. An audio suffix alone does
+/// not turn a movie with a soundtrack into a song.
 pub(crate) fn has_video_track(
     file: &mut (impl Read + Seek),
     is_audio_ext: bool,
@@ -34,7 +33,6 @@ pub(crate) fn has_video_track(
     };
     let mut next = moov.payload;
     let mut has_picture = false;
-    let mut has_video = false;
     let mut has_audio = false;
     while let Some(track) = reader.find(next, moov.end, b"trak")? {
         next = track.end;
@@ -52,22 +50,15 @@ pub(crate) fn has_video_track(
                         .is_still_picture_track(media, moov, is_audio_ext)
                         .unwrap_or(false)
                     {
-                        if !is_audio_ext {
-                            return Ok(true);
-                        }
-                        has_video = true;
-                    } else {
-                        has_picture = true;
+                        return Ok(true);
                     }
+                    has_picture = true;
                 }
                 _ => {}
             }
         }
     }
-    if is_audio_ext && has_audio {
-        return Ok(false);
-    }
-    Ok((has_video || has_picture) && !has_audio)
+    Ok(has_picture && !has_audio)
 }
 
 pub(super) fn probe(
