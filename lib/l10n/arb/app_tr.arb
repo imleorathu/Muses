@@ -10442,5 +10442,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "apkTitle": "Uygulama güncellemeleri",
+  "apkVersion": "Yeni sürüm",
+  "apkDownload": "Güncellemeyi indir",
+  "apkProgress": "İndirme ilerlemesi",
+  "apkReady": "Güncelleme kuruluma hazır",
+  "apkInstall": "Güncellemeyi yükle",
+  "apkSuccess": "Güncelleme başarılı",
+  "apkCurrent": "Sürüm güncel",
+  "apkCheck": "Güncellemeleri kontrol et",
+  "apkFailed": "Güncelleme başarısız",
+  "apkRetry": "Tekrar indir",
+  "apkCancel": "İndirmeyi iptal et",
+  "apkPermission": "Android ayarlarında Muses için yükleme izni verip tekrar Yükle seçeneğine dokunun.",
+  "apkStorage": "Yetersiz alan",
+  "apkInvalid": "Geçersiz paket veya imza",
+  "apkAuto": "Otomatik güncelleme kontrolü",
+  "apkAlerts": "Güncelleme bildirimleri",
+  "apkLast": "Son kontrol",
+  "apkVerify": "Güncelleme doğrulanıyor",
+  "apkNetwork": "Bağlantı hatası. Tekrar deneyin.",
+  "apkRate": "GitHub sınırına ulaşıldı. Daha sonra deneyin.",
+  "apkIncompatible": "Uyumlu imzalı APK yok",
+  "apkCancelled": "Yükleme iptal edildi",
+  "apkUnsupported": "Bu sürüm artık desteklenmiyor.",
+  "apkCritical": "Önemli güncelleme",
+  "apkNow": "Şimdi güncelle"
 }

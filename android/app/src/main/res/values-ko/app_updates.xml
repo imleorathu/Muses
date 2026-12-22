@@ -1,0 +1,4 @@
+<resources>
+    <string name="muses_updates">앱 업데이트</string>
+    <string name="muses_update_available">새 버전 · Muses v%1$s</string>
+</resources>

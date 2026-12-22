@@ -704,9 +704,12 @@ void main() {
         // unchanged.
         float maxReach = 0.5 * min(uGeometrySize.x, uGeometrySize.y);
         float reachSq = dot(displacement, displacement);
-        if (reachSq > maxReach * maxReach) {
+        // Ease into the limit with a continuous slope. A hard clamp
+        // repeats a strip of the backdrop on short bars at full refraction.
+        float knee = 0.5 * maxReach;
+        if (reachSq > knee * knee) {
             float reach = sqrt(reachSq);
-            displacement *= maxReach / reach;
+            displacement *= (maxReach - knee * knee / reach) / reach;
         }
     }
 
@@ -1153,7 +1156,8 @@ void main() {
     bool hasChromaticTint = (glassChroma > 0.04) && (uGlassColor.a > 0.001);
 
     float backdropLuma     = dot(refractColor.rgb, LUMA_WEIGHTS);
-    float adaptiveStrength = mix(1.2, 0.8, backdropLuma);
+    bool clearBody = uBodyMode > 0.5 && uGlassColor.a == 0.0 && uSaturation == 1.0;
+    float adaptiveStrength = clearBody ? 1.0 : mix(1.2, 0.8, backdropLuma);
 
     vec4 finalColor = refractColor;
     if (useFaceModel) {
@@ -1217,7 +1221,7 @@ void main() {
     // card #1C1C1E (28,28,30) -> (52,52,54), dark off-track (90,90,94) ->
     // (106,106,110), and green on-track (48,209,88) -> (57,218,97) while
     // leaving pure white (255,255,255) and frosted bar platters unchanged.
-    if (uLensModel > 0.5 && uFrost.x <= 0.0) {
+    if (!clearBody && uLensModel > 0.5 && uFrost.x <= 0.0) {
         float topTrough = smoothstep(0.04, 0.16, geometryUV.y)
                         * (1.0 - smoothstep(0.22, 0.52, geometryUV.y))
                         * smoothstep(1.5, 3.5, rimPt);

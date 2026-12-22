@@ -1,0 +1,4 @@
+<resources>
+    <string name="muses_updates">应用更新</string>
+    <string name="muses_update_available">新版本 · Muses v%1$s</string>
+</resources>

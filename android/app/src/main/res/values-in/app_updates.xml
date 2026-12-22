@@ -1,0 +1,4 @@
+<resources>
+    <string name="muses_updates">Pembaruan aplikasi</string>
+    <string name="muses_update_available">Versi baru · Muses v%1$s</string>
+</resources>

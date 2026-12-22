@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:muses/features/updates/presentation/app_updates.dart';
 import 'package:muses/constants/app_info.dart';
 import 'package:muses/screens/main_shell.dart';
 import 'package:muses/screens/setup_screen.dart';
@@ -337,7 +338,7 @@ class MusesApp extends ConsumerWidget {
           themeAnimationCurve: themeMotion.curve,
           builder: (context, child) => buildAppContent(
             context,
-            child,
+            UpdateLifecycle(child: child ?? const SizedBox.shrink()),
             heroAnimationsEnabled: heroAnimationsEnabled,
           ),
           routerConfig: router,

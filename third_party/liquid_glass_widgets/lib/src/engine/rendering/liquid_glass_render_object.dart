@@ -624,6 +624,9 @@ abstract class LiquidGlassRenderObject extends RenderProxyBox {
                     ? restingFrostShader
                     : restingShader) ??
                 _fullShader;
+        // Initialize the selected shader before the first paint and on every
+        // variant switch. A stationary layer skips the composite-time update.
+        writeScreenUniforms();
         final frostOpacity = max(
           resolvedFaceOptics.effectiveFrostOpacity.clamp(0.0, 1.0) *
               (settings.effectiveFrost / 2).clamp(0.0, 1.0),

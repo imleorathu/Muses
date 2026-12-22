@@ -206,6 +206,7 @@ android {
     }
 
     defaultConfig {
+        buildConfigField("boolean", "UPDATE_STAGING", (System.getenv("MUSES_UPDATE_STAGING") == "1").toString())
         applicationId = "com.musesapp.muses"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = flutter.minSdkVersion
@@ -319,6 +320,7 @@ dependencies {
     implementation("net.java.dev.jna:jna:5.19.1@aar")
     // Podcasty download & caption extraction engines (GPL-3.0 / Apache-2.0)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")

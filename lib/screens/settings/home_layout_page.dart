@@ -122,6 +122,24 @@ class HomeLayoutPage extends ConsumerWidget {
       body: CustomScrollView(
         slivers: [
           AppSliverHeader.page(title: l10n.homeEdit),
+          if (player && available(HomeSection.topPicks))
+            SliverToBoxAdapter(
+              child: SettingsGroup(
+                children: [
+                  SettingsSwitchItem(
+                    key: const ValueKey('home-replay'),
+                    icon: Icons.history,
+                    title: l10n.homeShowAllTimeReplay,
+                    subtitle: l10n.homeAllTimeReplayHint,
+                    value: settings.homeLayout.showAllTimeReplay,
+                    enabled: settings.homeShows(HomeSection.topPicks),
+                    onChanged: (visible) => ref
+                        .read(settingsProvider.notifier)
+                        .setHomeLayout(settings.homeLayout.withReplay(visible)),
+                  ),
+                ],
+              ),
+            ),
           if (form)
             // The form sets the hint and the rows on its control column.
             SliverLayoutBuilder(

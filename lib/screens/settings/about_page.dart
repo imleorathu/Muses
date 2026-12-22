@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
+import 'package:muses/features/updates/presentation/app_updates.dart';
 import 'package:muses/constants/app_info.dart';
 import 'package:muses/l10n/l10n.dart';
 import 'package:muses/services/platform_bridge.dart';
@@ -248,6 +249,11 @@ class _AboutPageState extends State<AboutPage> {
             ...settingsSectionSlivers(
               title: 'Application',
               children: [
+                SettingsItem(
+                  icon: Icons.system_update_rounded,
+                  title: context.l10n.apkTitle,
+                  onTap: () => AppUpdatesPage.open(context),
+                ),
                 SettingsItem(
                   icon: isMuses
                       ? CupertinoIcons.info_circle

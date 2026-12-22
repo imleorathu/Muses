@@ -1,7 +1,7 @@
 name: muses
 description: Muses — standalone Android music player
 publish_to: "none"
-version: 1.2.0+2003
+version: 1.3.0+4100
 
 environment:
   sdk: ^3.10.0

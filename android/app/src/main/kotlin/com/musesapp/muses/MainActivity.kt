@@ -42,6 +42,7 @@ import java.io.File
 import java.util.LinkedHashMap
 
 class MainActivity: FlutterFragmentActivity() {
+    private val updateBridge = com.musesapp.muses.updates.UpdateBridge(this)
     // Mirrors audio_service's AudioServiceFragmentActivity: the shared engine
     // is owned by AudioServicePlugin's FlutterEngineCache. Without the
     // cached-engine-id + shouldDestroyEngineWithHost overrides, the activity
@@ -402,6 +403,7 @@ class MainActivity: FlutterFragmentActivity() {
         applyEdgeToEdgeWindow()
         requestHighestRefreshRate()
         PlayerWidgetBridge.handleIntent(intent)
+        updateBridge.consume(intent)
     }
 
     /**
@@ -507,6 +509,7 @@ class MainActivity: FlutterFragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         PlayerWidgetBridge.handleIntent(intent)
+        updateBridge.consume(intent)
     }
 
     internal fun reportLibraryScanError(path: String, operation: String, message: String) {
@@ -523,6 +526,7 @@ class MainActivity: FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        updateBridge.disconnect()
         if (isFinishing) {
             val pending = pendingSafTreeResult
             pendingSafTreeResult = null
@@ -572,6 +576,7 @@ class MainActivity: FlutterFragmentActivity() {
 
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         registerConcertCalendarChannel(messenger)
+        updateBridge.connect(messenger)
         registerAudioOutputChannel(messenger)
         registerSystemBarsChannel(messenger)
         registerSurfaceChannel(flutterEngine)

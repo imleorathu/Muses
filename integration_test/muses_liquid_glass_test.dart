@@ -160,7 +160,9 @@ void main() {
                               borderRadius: BorderRadius.circular(40),
                               // Untinted, so the pixels show the lens alone.
                               tint: Colors.transparent,
-                              blurSigma: 2,
+                              blurSigma: 0,
+                              veil: 0,
+                              density: 0,
                               child: const Center(
                                 child: SizedBox(
                                   width: 16,
@@ -324,7 +326,7 @@ void main() {
     final pill = find
         .descendant(
           of: find.byType(MusesSelectionPill),
-          matching: find.byType(FractionallySizedBox),
+          matching: find.byType(FractionalTranslation),
         )
         .first;
     final restingSurface = find.descendant(
@@ -373,7 +375,7 @@ void main() {
       );
       await gesture.moveTo(position);
       await tester.pump();
-      expect(tester.getCenter(pill).dx, closeTo(position.dx, 0.1));
+      expect(tester.getCenter(restingSurface).dx, closeTo(position.dx, 0.1));
       expect(tester.getCenter(lens).dx, closeTo(position.dx, 0.1));
       expectSingleContour();
       expect(changes, isEmpty);
@@ -388,7 +390,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(changes, isEmpty);
     expect(
-      tester.getCenter(pill).dx,
+      tester.getCenter(restingSurface).dx,
       closeTo(tester.getCenter(find.text('Search')).dx, 0.1),
     );
     await gesture.up();
@@ -410,7 +412,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(changes, [2]);
     expect(
-      tester.getCenter(pill).dx,
+      tester.getCenter(restingSurface).dx,
       closeTo(tester.getCenter(find.text('Search')).dx, 0.1),
     );
     expect(tester.takeException(), isNull);

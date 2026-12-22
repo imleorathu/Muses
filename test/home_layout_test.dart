@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:muses/features/replay/application/all_time_replay_provider.dart';
+import 'package:muses/features/replay/presentation/all_time_replay_card.dart';
 import 'package:muses/l10n/app_localizations.dart';
 import 'package:muses/models/home_layout.dart';
 import 'package:muses/models/library_database_models.dart';
@@ -48,6 +50,7 @@ List<Override> _overrides(
   AppSettings settings, {
   List<UnifiedLibraryItem>? songs,
 }) => [
+  allTimeReplayProvider.overrideWith((ref) async => const AllTimeReplayState()),
   homeRecommendationsProvider.overrideWith((ref) async => const <Track>[]),
   homeNewReleasesProvider.overrideWith(
     (ref) => Stream.value(const <WeeklyRelease>[]),
@@ -292,6 +295,22 @@ void main() {
       expect(find.text('Edit Home'), findsOneWidget);
     });
 
+    testWidgets('Replay alone can populate Top Picks until hidden', (
+      tester,
+    ) async {
+      await _open(tester, _home, muses: true);
+      expect(find.byType(AllTimeReplayHomeCard), findsOneWidget);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeTab)),
+      );
+      container
+          .read(settingsProvider.notifier)
+          .setHomeLayout(const HomeLayout(showAllTimeReplay: false));
+      await _settle(tester);
+      expect(find.byType(AllTimeReplayHomeCard), findsNothing);
+      expect(find.text('Top Picks for You'), findsNothing);
+    });
+
     testWidgets('Muses follows it too', (tester) async {
       await _open(
         tester,
@@ -336,17 +355,45 @@ void main() {
       await _open(
         tester,
         const HomeLayoutPage(),
-        settings: const AppSettings(homeRecommendations: false),
+        settings: const AppSettings(homeContinueListening: false),
       );
       expect(tester.takeException(), isNull);
       expect(find.text('Mixes for you'), findsOneWidget);
       // Muses's banner shelf is not Material's to arrange.
       expect(find.text('Top Picks for You'), findsNothing);
+      expect(find.byKey(const ValueKey('home-replay')), findsNothing);
+      expect(find.text('Recommended for you'), findsNothing);
       expect(tester.widget<AppSwitch>(switchOf('Shortcuts')).value, isTrue);
       expect(
-        tester.widget<AppSwitch>(switchOf('Recommended for you')).value,
+        tester.widget<AppSwitch>(switchOf('Continue listening')).value,
         isFalse,
       );
+    });
+
+    testWidgets('Replay is available immediately and follows Edit Home', (
+      tester,
+    ) async {
+      await _open(tester, const HomeLayoutPage(), muses: true);
+      final toggle = find.descendant(
+        of: find.byKey(const ValueKey('home-replay')),
+        matching: find.byType(AppSwitch),
+      );
+      expect(tester.widget<AppSwitch>(toggle).value, isTrue);
+      await tester.tap(toggle);
+      await _settle(tester);
+      final layout = _settingsOf(tester, HomeLayoutPage).homeLayout;
+      expect(layout.isDefault, isFalse);
+      expect(
+        HomeLayout.fromJson(layout.toJson())
+            .withOrder(layout.sections)
+            .withVisible(HomeSection.quickPlay, false)
+            .showAllTimeReplay,
+        isFalse,
+      );
+      expect(layout.shows(HomeSection.topPicks), isTrue);
+      await tester.tap(toggle);
+      await _settle(tester);
+      expect(_settingsOf(tester, HomeLayoutPage).homeLayout.isDefault, isTrue);
     });
 
     testWidgets('Muses lists its own sections', (tester) async {

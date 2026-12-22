@@ -10438,5 +10438,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "apkTitle": "アプリの更新",
+  "apkVersion": "新しいバージョン",
+  "apkDownload": "更新をダウンロード",
+  "apkProgress": "ダウンロードの進行状況",
+  "apkReady": "インストールの準備完了",
+  "apkInstall": "更新をインストール",
+  "apkSuccess": "更新しました",
+  "apkCurrent": "最新です",
+  "apkCheck": "更新を確認",
+  "apkFailed": "更新に失敗しました",
+  "apkRetry": "再ダウンロード",
+  "apkCancel": "ダウンロードをキャンセル",
+  "apkPermission": "Android の設定で Muses からのインストールを許可し、再度インストールをタップしてください。",
+  "apkStorage": "空き容量不足",
+  "apkInvalid": "パッケージまたは署名が無効です",
+  "apkAuto": "更新を自動確認",
+  "apkAlerts": "更新の通知",
+  "apkLast": "最終確認",
+  "apkVerify": "更新を検証中",
+  "apkNetwork": "接続エラー。再試行してください。",
+  "apkRate": "GitHub の制限に達しました。後でお試しください。",
+  "apkIncompatible": "互換性のある署名済み APK がありません",
+  "apkCancelled": "インストールをキャンセルしました",
+  "apkUnsupported": "このバージョンはサポート対象外です。",
+  "apkCritical": "重要な更新",
+  "apkNow": "今すぐ更新"
 }

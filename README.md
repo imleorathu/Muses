@@ -2,10 +2,10 @@
 
 **Original author of Muses**: Anantharajah Rathursikan
 
-**Muses 1.2.0** is an Android-only music player for Android 7.0 (API 24) or
+**Muses 1.3.0** is an Android-only music player for Android 7.0 (API 24) or
 later. Built with Flutter, Kotlin, Rust, Media3 and Oboe, it plays your local
 library, podcasts and live radio. The application ID is `com.musesapp.muses`
-and the Android version code is **2003**.
+and the Android version code is **4100**.
 
 ## Listening with Muses
 
@@ -30,9 +30,9 @@ and the Android version code is **2003**.
   source supplies timing data.
 - **Share a song.** Choose from six story templates, adjust your design and
   export a 1080 x 1920 image or send it to Instagram Stories.
-- **See All-Time Replay.** After 14 days from installation, look in Home's
-  Top Picks for You for your most-played songs. Qualifying plays count from
-  the beginning.
+- **See All-Time Replay.** In the Muses style, Home's Top Picks for You
+  shows your most-played songs from day one. Use Edit Home to show or hide
+  the card.
 - **Listen beyond your library.** Tune in to live radio, subscribe to RSS
   podcasts, download episodes or import supported YouTube audio with
   captions when available. Online sources can change independently of Muses.
@@ -49,6 +49,12 @@ and the Android version code is **2003**.
   original if the write or verification fails after opening the output.
 
 ## Installation
+
+Builds with the updater check GitHub at launch and on resume, at most once
+every six hours after a successful check. Open **Settings > About > App
+Updates** to check manually, manage notifications, or download a signed
+update. Android asks for approval before installation. Older builds need one
+manual in-place upgrade. See [publishing signed updates](docs/maintenance/android-updates.md).
 
 1. Open [GitHub Releases](https://github.com/imleorathu/Muses/releases/latest).
 2. Download the ARM64 APK for a modern ARM64 phone, ARMv7 for 32-bit ARM,

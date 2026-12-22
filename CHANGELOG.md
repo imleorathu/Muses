@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.3.0] - 2026-12-22
+
+### Added
+
+- **In-app updates**: Muses checks GitHub Releases at launch and on resume, at most once every six hours, plus a daily background check. A Home banner and **Settings > About > App Updates** show new versions, let you check manually, download a signed update with progress, and install it after Android's approval.
+- Updates are verified before installation: the signed update manifest, the APK's SHA-256 checksum and its signing certificate must match. Partial downloads are discarded if Muses is closed mid-transfer.
+- Optional update notifications. Muses asks for notification permission only when you turn them on.
+- **Edit Home** can show or hide the All-Time Replay card in Top Picks for You.
+
+### Improved
+
+- **All-Time Replay** is available from day one. It no longer waits 14 days after installation.
+- The clearest Liquid Glass setting now drops frost, blur and tint for truly clear bars, while keeping refraction and rim lighting.
+- Mini player titles and controls keep a soft shadow on clear Liquid Glass, so they stay readable over bright or busy artwork.
+- Smoother refraction on narrow glass bars.
+
+### Fixed
+
+- Stationary glass now refracts correctly before its parent moves.
+- Mini player content is clipped to its rounded glass shape.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added

@@ -12357,6 +12357,8 @@
   "@searchResults": {
     "description": "Heading of a mixed preview of search result types, without implying a relevance ranking"
   },
+  "homeShowAllTimeReplay": "Show All-Time Replay card",
+  "homeAllTimeReplayHint": "Show your most-played songs in Top Picks for You.",
   "homeTopPicks": "Top Picks for You",
   "@homeTopPicks": {
     "description": "Muses Home: heading of the first shelf, the day's mixes shown as banners"
@@ -15962,5 +15964,31 @@
   "nowPlayingSearchMetadata": "Search Metadata",
   "@nowPlayingSearchMetadata": {
     "description": "Music Player three-dot menu action to search and apply online metadata and lyrics for the current song"
-  }
+  },
+  "apkTitle": "App Updates",
+  "apkVersion": "New version",
+  "apkDownload": "Download Update",
+  "apkProgress": "Download progress",
+  "apkReady": "Update ready to install",
+  "apkInstall": "Install Update",
+  "apkSuccess": "Update successful",
+  "apkCurrent": "You're up to date",
+  "apkCheck": "Check for Updates",
+  "apkFailed": "Update failed",
+  "apkRetry": "Retry Download",
+  "apkCancel": "Cancel Download",
+  "apkPermission": "Installation permission required. Allow updates from Muses in Android settings, then tap Install Update again.",
+  "apkStorage": "Insufficient storage",
+  "apkInvalid": "Invalid update package or signature",
+  "apkAuto": "Automatic update checks",
+  "apkAlerts": "Update notifications",
+  "apkLast": "Last checked",
+  "apkVerify": "Verifying update",
+  "apkNetwork": "Connection failed. Try again.",
+  "apkRate": "GitHub request limit reached. Try later.",
+  "apkIncompatible": "No compatible signed APK available",
+  "apkCancelled": "Installation cancelled",
+  "apkUnsupported": "This version is no longer supported.",
+  "apkCritical": "Important update",
+  "apkNow": "Update Now"
 }

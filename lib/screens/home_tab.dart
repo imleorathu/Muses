@@ -5,6 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoIcons;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:muses/features/updates/presentation/app_updates.dart';
 import 'package:muses/widgets/app_snack_bar.dart';
 import 'package:muses/widgets/tv_navigation.dart';
 import 'package:muses/theme/app_tokens.dart';
@@ -23,7 +24,6 @@ import 'package:muses/widgets/tool_button_group.dart';
 import 'package:muses/theme/muses_icons.dart';
 import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/muses_context_menu.dart';
-import 'package:muses/features/replay/application/all_time_replay_provider.dart';
 import 'package:muses/features/replay/presentation/all_time_replay_card.dart';
 import 'package:muses/features/replay/presentation/all_time_replay_screen.dart';
 import 'package:muses/widgets/muses_album_pick.dart';
@@ -1059,6 +1059,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
               if (_showsHome)
                 const SliverToBoxAdapter(child: _HomeStatusLine()),
               AppRefreshIndicator.sliver(enabled: showExplore || showFeedError),
+              if (_showsHome) const SliverToBoxAdapter(child: UpdateBanner()),
               if (_showsHome) const SliverToBoxAdapter(child: AppCrashBanner()),
               if (_showsSearch) _buildSearchBarSliver(),
               _buildHomeIntroSliver(

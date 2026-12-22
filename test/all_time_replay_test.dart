@@ -10,7 +10,6 @@ import 'package:muses/l10n/l10n.dart';
 import 'package:muses/services/library_database.dart';
 import 'package:muses/services/listening_statistics.dart';
 import 'package:muses/widgets/album_detail_header.dart' show AlbumPlayActions;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -363,69 +362,6 @@ void main() {
         expect(find.text('Save'), findsOneWidget);
         expect(find.text('Share'), findsOneWidget);
         expect(tester.takeException(), isNull);
-      },
-    );
-
-    test(
-      'isAllTimeReplayUnlocked stays hidden for 14 days after install and unlocks after two weeks',
-      () {
-        final installedAt = DateTime(2026, 12, 1, 10, 0);
-        expect(
-          isAllTimeReplayUnlocked(
-            firstInstallTime: installedAt,
-            now: installedAt,
-          ),
-          isFalse,
-        );
-        expect(
-          isAllTimeReplayUnlocked(
-            firstInstallTime: installedAt,
-            now: installedAt.add(
-              const Duration(days: 13, hours: 23, minutes: 59),
-            ),
-          ),
-          isFalse,
-        );
-        expect(
-          isAllTimeReplayUnlocked(
-            firstInstallTime: installedAt,
-            now: installedAt.add(const Duration(days: 14)),
-          ),
-          isTrue,
-        );
-        expect(
-          isAllTimeReplayUnlocked(
-            firstInstallTime: installedAt,
-            now: installedAt.add(const Duration(days: 30)),
-          ),
-          isTrue,
-        );
-      },
-    );
-
-    test(
-      'allTimeReplayUnlockedProvider hides card on fresh install and shows after 14 days',
-      () async {
-        SharedPreferences.setMockInitialValues({});
-        final freshContainer = ProviderContainer();
-        addTearDown(freshContainer.dispose);
-        expect(
-          await freshContainer.read(allTimeReplayUnlockedProvider.future),
-          isFalse,
-        );
-
-        final twoWeeksAgoMs = DateTime.now()
-            .subtract(const Duration(days: 14, minutes: 1))
-            .millisecondsSinceEpoch;
-        SharedPreferences.setMockInitialValues({
-          'muses_first_install_time_ms': twoWeeksAgoMs,
-        });
-        final unlockedContainer = ProviderContainer();
-        addTearDown(unlockedContainer.dispose);
-        expect(
-          await unlockedContainer.read(allTimeReplayUnlockedProvider.future),
-          isTrue,
-        );
       },
     );
   });

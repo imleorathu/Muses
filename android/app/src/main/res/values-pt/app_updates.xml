@@ -1,0 +1,4 @@
+<resources>
+    <string name="muses_updates">Atualizações</string>
+    <string name="muses_update_available">Nova versão · Muses v%1$s</string>
+</resources>

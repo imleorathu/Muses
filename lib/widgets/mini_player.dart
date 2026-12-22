@@ -816,10 +816,26 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
     }
   }
 
+  List<Shadow>? _glassShadows(BuildContext context) {
+    if (!context.isMuses ||
+        MusesTheme.glassClarityOf(context) < 1 ||
+        ref.watch(musesGlassLevelProvider) != MusesGlassLevel.liquid) {
+      return null;
+    }
+    final color = Theme.of(context).brightness == Brightness.dark
+        ? Colors.black87
+        : Colors.white;
+    return [
+      Shadow(color: color, blurRadius: 2),
+      Shadow(color: color, blurRadius: 4),
+    ];
+  }
+
   Widget _titles(
     BuildContext context,
     MediaItem mediaItem, {
     required bool remote,
+    required List<Shadow>? shadows,
     required int? marqueeCycles,
     required bool playing,
   }) {
@@ -836,9 +852,10 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
           child: ExplicitTrackTitle(
             title: mediaItem.title,
             explicit: parseExplicitFlag(mediaItem.extras?['explicit']) == true,
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              shadows: shadows,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -851,6 +868,7 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
           child: Text(
             playerSubtitle(context, ref, mediaItem),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              shadows: shadows,
               color: muses
                   ? Color.lerp(
                       colorScheme.onSurfaceVariant,
@@ -892,6 +910,7 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
         ? controller.skipBack
         : controller.next;
     final compact = muses && widget.compact;
+    final shadows = _glassShadows(context);
     // Every marquee frame re-filters the glass chrome around it, so Muses
     // stops the title after a few passes on every glass level.
     final marqueeCycles = muses ? 2 : null;
@@ -996,6 +1015,7 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
                             context,
                             mediaItem,
                             remote: remote,
+                            shadows: shadows,
                             marqueeCycles: marqueeCycles,
                             playing: isPlaying,
                           ),
@@ -1050,6 +1070,7 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
                                         : (isPlaying
                                               ? Icons.pause
                                               : Icons.play_arrow),
+                                    shadows: shadows,
                                   ),
                             onPressed: isLoading
                                 ? null
@@ -1068,6 +1089,7 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
                                       muses
                                           ? CupertinoIcons.forward_fill
                                           : Icons.skip_next,
+                                      shadows: shadows,
                                     ),
                               onPressed: onNext,
                             ),
@@ -1154,7 +1176,10 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
                       child: MusesGlass.navigation(
                         tintOpacity: MusesTheme.chromeOpacity(context),
                         blurEnabled: ref.watch(musesBlurEnabledProvider),
-                        child: swipeable,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(32),
+                          child: swipeable,
+                        ),
                       ),
                     ),
                   ),

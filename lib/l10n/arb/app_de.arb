@@ -10438,5 +10438,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "apkTitle": "App-Updates",
+  "apkVersion": "Neue Version",
+  "apkDownload": "Update herunterladen",
+  "apkProgress": "Downloadfortschritt",
+  "apkReady": "Update bereit zur Installation",
+  "apkInstall": "Update installieren",
+  "apkSuccess": "Update erfolgreich",
+  "apkCurrent": "Auf dem neuesten Stand",
+  "apkCheck": "Nach Updates suchen",
+  "apkFailed": "Update fehlgeschlagen",
+  "apkRetry": "Erneut herunterladen",
+  "apkCancel": "Download abbrechen",
+  "apkPermission": "Erlaube Installationen von Muses in den Android-Einstellungen und tippe erneut auf Installieren.",
+  "apkStorage": "Zu wenig Speicherplatz",
+  "apkInvalid": "Ungültiges Paket oder ungültige Signatur",
+  "apkAuto": "Automatisch nach Updates suchen",
+  "apkAlerts": "Update-Benachrichtigungen",
+  "apkLast": "Zuletzt geprüft",
+  "apkVerify": "Update wird geprüft",
+  "apkNetwork": "Verbindungsfehler. Bitte erneut versuchen.",
+  "apkRate": "GitHub-Limit erreicht. Später erneut versuchen.",
+  "apkIncompatible": "Kein kompatibles signiertes APK verfügbar",
+  "apkCancelled": "Installation abgebrochen",
+  "apkUnsupported": "Diese Version wird nicht mehr unterstützt.",
+  "apkCritical": "Wichtiges Update",
+  "apkNow": "Jetzt aktualisieren"
 }

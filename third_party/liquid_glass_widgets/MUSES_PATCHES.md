@@ -10,6 +10,16 @@ published package are left out.
 
 ## Patches
 
+### Clear glass and smooth refraction
+
+In `liquid_glass_render_object.dart`, write the screen bounds to the
+selected shader on paint. Stationary glass otherwise has no geometry
+coordinates until its parent moves.
+
+In `liquid_glass_render.glsl`, ease displacement into the existing reach
+limit on narrow bars. Skip adaptive saturation and the diffuse face lift
+for transparent clear bodies with neutral saturation. Keep rim lighting.
+
 ### Blended geometry shader compile time
 
 `shaders/liquid_glass_geometry_blended.frag` calls `sceneSDF` five times (the

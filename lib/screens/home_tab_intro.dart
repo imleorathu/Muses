@@ -568,10 +568,10 @@ class _HomeSections extends ConsumerWidget {
           if (showPlayer) libraryMixesProvider,
         ]);
       }
+      final includeReplay = showPlayer && layout.showAllTimeReplay;
       final hasTopPicks =
           readsTopPicks &&
-          ((showPlayer &&
-                  (ref.watch(allTimeReplayUnlockedProvider).value ?? false)) ||
+          (includeReplay ||
               pickedAlbums.isNotEmpty ||
               pickedReleases.isNotEmpty ||
               _HomeTopPicksSection.hasPicks(ref, mixes: showPlayer));
@@ -604,6 +604,7 @@ class _HomeSections extends ConsumerWidget {
           HomeSection.topPicks: _HomeTopPicksSection(
             inset: inset,
             mixes: showPlayer,
+            includeReplay: includeReplay,
             libraryAlbums: pickedAlbums,
             releases: pickedReleases,
           ),
@@ -2775,6 +2776,7 @@ class _HomeTopPicksSection extends ConsumerWidget {
   const _HomeTopPicksSection({
     required this.inset,
     required this.mixes,
+    required this.includeReplay,
     required this.libraryAlbums,
     required this.releases,
   });
@@ -2783,6 +2785,7 @@ class _HomeTopPicksSection extends ConsumerWidget {
 
   /// Whether the day's mixes lead the shelf; they need the built-in player.
   final bool mixes;
+  final bool includeReplay;
 
   /// The Library's albums and the favorite artists' new ones offered today.
   final List<LibraryBrowseEntry> libraryAlbums;
@@ -2805,8 +2808,7 @@ class _HomeTopPicksSection extends ConsumerWidget {
     onShowAll: () => pushPage<void>(context, (_) => const _HomeTopPicksPage()),
     child: _HomeTopPicksShelf(
       picks: _homeTopPicksOrder(
-        includeReplay:
-            mixes && (ref.watch(allTimeReplayUnlockedProvider).value ?? false),
+        includeReplay: includeReplay,
         mixes: mixes
             ? ref.watch(libraryMixesProvider.select((s) => s.value)) ?? const []
             : const [],

@@ -1,13 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muses/models/track.dart';
 import 'package:muses/services/library_database.dart';
 import 'package:muses/services/listening_statistics.dart';
-import 'package:muses/services/platform_bridge.dart';
 import 'package:muses/services/playable_media.dart';
 import 'package:muses/utils/artist_utils.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// A single ranked song inside Muses's All-Time Replay.
 class AllTimeReplaySong {
@@ -323,53 +319,4 @@ final allTimeReplayProvider = FutureProvider<AllTimeReplayState>((ref) async {
     limit: 100,
   );
   return buildAllTimeReplayState(snapshot);
-});
-
-/// Minimum time after installing Muses before the All-Time Replay card appears
-/// on the Home page (two weeks).
-const Duration allTimeReplayUnlockAge = Duration(days: 14);
-
-const String _firstInstallTimePrefKey = 'muses_first_install_time_ms';
-
-/// Returns true once at least [allTimeReplayUnlockAge] (14 days) have elapsed
-/// since [firstInstallTime].
-bool isAllTimeReplayUnlocked({
-  required DateTime firstInstallTime,
-  DateTime? now,
-}) {
-  final current = now ?? DateTime.now();
-  return current.difference(firstInstallTime) >= allTimeReplayUnlockAge;
-}
-
-/// Resolves whether the All-Time Replay card should be shown on Home.
-///
-/// Uses Android's `PackageInfo.firstInstallTime` when available and falls back
-/// to a persisted first-launch timestamp in [SharedPreferences]. Listening
-/// statistics continue recording from day one so the card is populated as soon
-/// as two weeks have passed.
-final allTimeReplayUnlockedProvider = FutureProvider<bool>((ref) async {
-  int? installTimeMs;
-  try {
-    final state = await PlatformBridge.ensureInstallMarker();
-    if (state.firstInstallTimeMs != null && state.firstInstallTimeMs! > 0) {
-      installTimeMs = state.firstInstallTimeMs;
-    }
-  } catch (_) {
-    // Non-Android or test environment; fall back to SharedPreferences below.
-  }
-
-  final prefs = await SharedPreferences.getInstance();
-  if (installTimeMs == null) {
-    final stored = prefs.getInt(_firstInstallTimePrefKey);
-    if (stored != null && stored > 0) {
-      installTimeMs = stored;
-    } else {
-      installTimeMs = DateTime.now().millisecondsSinceEpoch;
-      await prefs.setInt(_firstInstallTimePrefKey, installTimeMs);
-    }
-  }
-
-  return isAllTimeReplayUnlocked(
-    firstInstallTime: DateTime.fromMillisecondsSinceEpoch(installTimeMs),
-  );
 });

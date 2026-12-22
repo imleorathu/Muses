@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muses/l10n/l10n.dart';
+import 'package:muses/models/theme_settings.dart';
 import 'package:muses/providers/music_player_provider.dart';
 import 'package:muses/providers/player_motion_artwork_provider.dart';
 import 'package:muses/providers/runtime_profile_provider.dart';
@@ -15,7 +16,9 @@ import 'package:muses/services/remote_playback.dart';
 import 'package:muses/theme/app_theme.dart';
 import 'package:muses/theme/muses_theme.dart';
 import 'package:muses/widgets/mini_player.dart';
+import 'package:muses/widgets/muses_chrome.dart';
 import 'package:muses/widgets/muses_context_menu.dart';
+import 'package:muses/widgets/muses_liquid_backdrop.dart';
 import 'package:muses/widgets/muses_glass_press.dart';
 import 'package:muses/widgets/player_artwork.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -85,6 +88,7 @@ void main() {
       VoidCallback? onDismiss,
       NavigatorObserver? observer,
       MotionArtwork? motion,
+      bool clear = false,
     }) async {
       final controller = _Controller(onDismiss: onDismiss);
       await tester.pumpWidget(
@@ -110,13 +114,18 @@ void main() {
             playbackLoadingProvider.overrideWithValue(loading),
             activeRemotePlaybackProvider.overrideWithValue(remote),
             musicPlayerControllerProvider.overrideWithValue(controller),
-            musesLiquidGlassProvider.overrideWithValue(false),
+            if (clear)
+              musesGlassLevelProvider.overrideWithValue(MusesGlassLevel.liquid),
+            musesLiquidGlassProvider.overrideWithValue(clear),
             backdropBlurEnabledProvider.overrideWithValue(false),
           ],
           child: MaterialApp(
             navigatorObservers: [?observer],
             theme: configuration.muses
-                ? MusesTheme.build(Brightness.light)
+                ? MusesTheme.build(
+                    Brightness.light,
+                    glassClarity: clear ? 1 : kDefaultMusesGlassClarity,
+                  )
                 : AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -151,6 +160,28 @@ void main() {
         await tester.pumpAndSettle();
       }
       return controller;
+    }
+
+    if (configuration.muses) {
+      testWidgets(
+        '${configuration.name}: clear lens keeps controls inside the bar',
+        (tester) async {
+          MusesGlass.debugShaderFilterSupport = true;
+          addTearDown(() => MusesGlass.debugShaderFilterSupport = null);
+          await pumpPlayer(tester, clear: true);
+          final lens = tester.widget<MusesLiquidBackdrop>(
+            find.byType(MusesLiquidBackdrop),
+          );
+          expect(lens.blurSigma, 0);
+          expect(lens.veil, 0);
+          expect(lens.refractionDepth, greaterThan(0));
+          expect(
+            tester.widget<Text>(find.text('Artist')).style?.shadows,
+            isNotEmpty,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
 
     testWidgets(

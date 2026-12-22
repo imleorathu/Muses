@@ -25,9 +25,13 @@ class MusesLiquidBackdrop extends StatelessWidget {
     this.highlightIntensity = 1,
   });
 
-  /// True Liquid Glass 2.0 material: maximum optical transparency, crown-glass
-  /// refraction (IOR 1.46), Fresnel edge reflection, subtle chromatic rim, and
+  /// True Liquid Glass 2.0 material: maximum optical transparency, smooth edge
+  /// refraction, Fresnel edge reflection, subtle chromatic rim, and
   /// single-pass zero-frost rendering for faster GPU rasterization.
+  ///
+  /// The bend is a wide bevel at a low index. A higher index over a narrower
+  /// bevel folds the backdrop in a sharp corner and crushes it at the rim, and
+  /// on short bars it runs into the shader's reach limit and folds back again.
   static LiquidGlassSettings material(Brightness brightness) =>
       brightness == Brightness.dark ? _dark : _light;
 
@@ -37,8 +41,8 @@ class MusesLiquidBackdrop extends StatelessWidget {
     blur: 1.6,
     frost: 0.0,
     frostOpacity: 0.0,
-    thickness: 40,
-    refractiveIndex: 1.46,
+    thickness: 60,
+    refractiveIndex: 1.12,
     lightIntensity: 0.34,
     fresnelStrength: 0.45,
     chromaticAberration: 0.16,
@@ -52,8 +56,8 @@ class MusesLiquidBackdrop extends StatelessWidget {
     blur: 1.6,
     frost: 0.0,
     frostOpacity: 0.0,
-    thickness: 40,
-    refractiveIndex: 1.46,
+    thickness: 60,
+    refractiveIndex: 1.12,
     lightIntensity: 0.36,
     fresnelStrength: 0.48,
     chromaticAberration: 0.16,
@@ -122,7 +126,12 @@ class MusesLiquidBackdrop extends StatelessWidget {
                   : null),
           // The adaptive body keeps the backdrop's brightness under a
           // tint, which would undo the dimming that keeps labels readable.
-          bodyMode: tint == null ? base.bodyMode : GlassBodyMode.clear,
+          bodyMode: tint == null && veil > 0
+              ? base.bodyMode
+              : GlassBodyMode.clear,
+          bodyShade: base.bodyShade * veil,
+          saturation: 1 + (base.saturation - 1) * veil,
+          whitenStrength: base.whitenStrength * veil,
           blur: (blurSigma ?? base.blur) * scale,
           frost: base.frost * density * scale,
           thickness: base.thickness * scale * refractionDepth / 0.30,

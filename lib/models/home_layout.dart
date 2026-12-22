@@ -83,6 +83,7 @@ class HomeLayout {
     this.order = const [],
     this.hidden = const {},
     this.shown = const {},
+    this.showAllTimeReplay = true,
   });
 
   /// Sections that ship turned off; Edit Home turns them on.
@@ -98,7 +99,17 @@ class HomeLayout {
   /// Names of the [offByDefault] sections the person turned on.
   final Set<String> shown;
 
-  bool get isDefault => order.isEmpty && hidden.isEmpty && shown.isEmpty;
+  final bool showAllTimeReplay;
+
+  bool get isDefault =>
+      order.isEmpty && hidden.isEmpty && shown.isEmpty && showAllTimeReplay;
+
+  HomeLayout withReplay(bool visible) => HomeLayout(
+    order: order,
+    hidden: hidden,
+    shown: shown,
+    showAllTimeReplay: visible,
+  );
 
   /// Every section in the person's order. A section the saved order does
   /// not name (a new one, or one a backup lacks) goes after the section it
@@ -130,6 +141,7 @@ class HomeLayout {
       : !hidden.contains(section.name);
 
   HomeLayout withOrder(List<HomeSection> sections) => HomeLayout(
+    showAllTimeReplay: showAllTimeReplay,
     order: [for (final section in sections) section.name],
     hidden: hidden,
     shown: shown,
@@ -140,11 +152,13 @@ class HomeLayout {
         has ? {...names, section.name} : ({...names}..remove(section.name));
     return offByDefault.contains(section)
         ? HomeLayout(
+            showAllTimeReplay: showAllTimeReplay,
             order: order,
             hidden: hidden,
             shown: having(shown, visible),
           )
         : HomeLayout(
+            showAllTimeReplay: showAllTimeReplay,
             order: order,
             hidden: having(hidden, !visible),
             shown: shown,
@@ -160,6 +174,7 @@ class HomeLayout {
           if (name is String) name,
     ];
     return HomeLayout(
+      showAllTimeReplay: json['showAllTimeReplay'] != false,
       order: names(json['order']),
       hidden: names(json['hidden']).toSet(),
       shown: names(json['shown']).toSet(),
@@ -167,6 +182,7 @@ class HomeLayout {
   }
 
   Map<String, dynamic> toJson() => {
+    if (!showAllTimeReplay) 'showAllTimeReplay': false,
     'order': order,
     'hidden': hidden.toList()..sort(),
     'shown': shown.toList()..sort(),
@@ -175,12 +191,14 @@ class HomeLayout {
   @override
   bool operator ==(Object other) =>
       other is HomeLayout &&
+      showAllTimeReplay == other.showAllTimeReplay &&
       listEquals(order, other.order) &&
       setEquals(hidden, other.hidden) &&
       setEquals(shown, other.shown);
 
   @override
   int get hashCode => Object.hash(
+    showAllTimeReplay,
     Object.hashAll(order),
     Object.hashAllUnordered(hidden),
     Object.hashAllUnordered(shown),

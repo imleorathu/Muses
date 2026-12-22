@@ -82,3 +82,7 @@
 -dontwarn java.beans.**
 -dontwarn javax.script.**
 -dontwarn jdk.dynalink.**
+
+# Room and WorkManager instantiate these classes by reflection in release builds.
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class com.musesapp.muses.updates.UpdateWorker { *; }

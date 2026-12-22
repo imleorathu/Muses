@@ -710,7 +710,8 @@ void main() {
         // crown-glass IOR, Fresnel reflections, and subtle chromatic edge rim.
         final material = MusesLiquidBackdrop.material(brightness);
         expect(material.frost, 0.0);
-        expect(material.refractiveIndex, 1.46);
+        expect(material.refractiveIndex, 1.12);
+        expect(material.thickness, 60);
         expect(material.fresnelStrength, greaterThan(0));
         expect(material.chromaticAberration, greaterThan(0));
         if (brightness == Brightness.dark) {
@@ -738,11 +739,15 @@ void main() {
         // The clearest setting keeps zero frost and thins the tint further.
         final clear = await lensAt(1);
         expect(clear.frost, 0);
-        expect(clear.blur, greaterThan(material.blur));
-        expect(clear.glassColor.a, lessThan(material.glassColor.a));
-        expect(clear.glassColor.a, greaterThan(0));
-        expect(clear.bodyMode, material.bodyMode);
-        expect(clear.bodyShade, material.bodyShade);
+        expect(clear.blur, 0);
+        expect(clear.glassColor.a, 0);
+        expect(clear.bodyMode, GlassBodyMode.clear);
+        expect(clear.bodyShade, 0);
+        expect(clear.saturation, 1);
+        expect(clear.whitenStrength, 0);
+        expect(clear.thickness, material.thickness);
+        expect(clear.refractiveIndex, material.refractiveIndex);
+        expect(clear.rimLight, greaterThan(0));
 
         // A neutral tint is only density, which the material sets itself. A
         // colored one is a meaning, such as a state, and stays.

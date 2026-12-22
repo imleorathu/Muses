@@ -10438,5 +10438,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "apkTitle": "Cập nhật ứng dụng",
+  "apkVersion": "Phiên bản mới",
+  "apkDownload": "Tải bản cập nhật",
+  "apkProgress": "Tiến trình tải",
+  "apkReady": "Sẵn sàng cài đặt",
+  "apkInstall": "Cài bản cập nhật",
+  "apkSuccess": "Cập nhật thành công",
+  "apkCurrent": "Đã cập nhật",
+  "apkCheck": "Kiểm tra bản cập nhật",
+  "apkFailed": "Cập nhật thất bại",
+  "apkRetry": "Tải lại",
+  "apkCancel": "Hủy tải",
+  "apkPermission": "Cho phép cài đặt từ Muses trong cài đặt Android rồi nhấn Cài đặt lần nữa.",
+  "apkStorage": "Không đủ bộ nhớ",
+  "apkInvalid": "Gói hoặc chữ ký không hợp lệ",
+  "apkAuto": "Tự động kiểm tra cập nhật",
+  "apkAlerts": "Thông báo cập nhật",
+  "apkLast": "Kiểm tra gần nhất",
+  "apkVerify": "Đang xác minh",
+  "apkNetwork": "Lỗi kết nối. Hãy thử lại.",
+  "apkRate": "Đã đạt giới hạn GitHub. Thử lại sau.",
+  "apkIncompatible": "Không có APK đã ký tương thích",
+  "apkCancelled": "Đã hủy cài đặt",
+  "apkUnsupported": "Phiên bản này không còn được hỗ trợ.",
+  "apkCritical": "Cập nhật quan trọng",
+  "apkNow": "Cập nhật ngay"
 }

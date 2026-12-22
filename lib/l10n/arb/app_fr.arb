@@ -10438,5 +10438,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "apkTitle": "Mises à jour",
+  "apkVersion": "Nouvelle version",
+  "apkDownload": "Télécharger la mise à jour",
+  "apkProgress": "Progression",
+  "apkReady": "Mise à jour prête à installer",
+  "apkInstall": "Installer la mise à jour",
+  "apkSuccess": "Mise à jour réussie",
+  "apkCurrent": "Vous êtes à jour",
+  "apkCheck": "Rechercher des mises à jour",
+  "apkFailed": "Échec de la mise à jour",
+  "apkRetry": "Réessayer le téléchargement",
+  "apkCancel": "Annuler le téléchargement",
+  "apkPermission": "Autorisez les installations depuis Muses dans les paramètres Android puis réessayez.",
+  "apkStorage": "Espace insuffisant",
+  "apkInvalid": "Paquet ou signature non valide",
+  "apkAuto": "Recherche automatique",
+  "apkAlerts": "Notifications de mise à jour",
+  "apkLast": "Dernière vérification",
+  "apkVerify": "Vérification en cours",
+  "apkNetwork": "Connexion impossible. Réessayez.",
+  "apkRate": "Limite GitHub atteinte. Réessayez plus tard.",
+  "apkIncompatible": "Aucun APK signé compatible",
+  "apkCancelled": "Installation annulée",
+  "apkUnsupported": "Cette version n’est plus prise en charge.",
+  "apkCritical": "Mise à jour importante",
+  "apkNow": "Mettre à jour"
 }

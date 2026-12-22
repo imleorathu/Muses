@@ -10438,5 +10438,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "apkTitle": "앱 업데이트",
+  "apkVersion": "새 버전",
+  "apkDownload": "업데이트 다운로드",
+  "apkProgress": "다운로드 진행률",
+  "apkReady": "업데이트 설치 준비 완료",
+  "apkInstall": "업데이트 설치",
+  "apkSuccess": "업데이트 성공",
+  "apkCurrent": "최신 버전입니다",
+  "apkCheck": "업데이트 확인",
+  "apkFailed": "업데이트 실패",
+  "apkRetry": "다시 다운로드",
+  "apkCancel": "다운로드 취소",
+  "apkPermission": "Android 설정에서 Muses의 설치를 허용한 후 설치를 다시 누르세요.",
+  "apkStorage": "저장 공간 부족",
+  "apkInvalid": "유효하지 않은 패키지 또는 서명",
+  "apkAuto": "자동 업데이트 확인",
+  "apkAlerts": "업데이트 알림",
+  "apkLast": "마지막 확인",
+  "apkVerify": "업데이트 확인 중",
+  "apkNetwork": "연결 실패. 다시 시도하세요.",
+  "apkRate": "GitHub 한도 초과. 나중에 시도하세요.",
+  "apkIncompatible": "호환되는 서명된 APK 없음",
+  "apkCancelled": "설치가 취소되었습니다",
+  "apkUnsupported": "더 이상 지원되지 않는 버전입니다.",
+  "apkCritical": "중요 업데이트",
+  "apkNow": "지금 업데이트"
 }
