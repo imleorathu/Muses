@@ -1,5 +1,7 @@
 # Muses
 
+**Original author of Muses**: Anantharajah Rathursikan
+
 **Muses 1.2.0** is an Android-only music player for Android 7.0 (API 24) or
 later. Built with Flutter, Kotlin, Rust, Media3 and Oboe, it plays your local
 library, podcasts and live radio. The application ID is `com.musesapp.muses`
@@ -304,9 +306,8 @@ claim that every check passed.
 
 ## License
 
-Muses is derived from [Mornye](https://github.com/mornyeapp/Mornye)
-(copyright 2026 zarzet) and is licensed under the GNU Lesser General Public
-License, version 3 only (`LGPL-3.0-only`).
+Muses is licensed under the GNU Lesser General Public License, version 3
+only (`LGPL-3.0-only`).
 
 Preserve [LICENSE](LICENSE), [COPYING](COPYING), [NOTICE](NOTICE) and all
 third-party notices. Bundled engines retain their own licenses. See the
