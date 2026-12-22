@@ -64,7 +64,7 @@ typedef LyricsSaver = Future<void> Function(String source, String lyrics);
 
 /// Online lyrics retrieval integrated into the metadata enrichment pipeline.
 ///
-/// Manifest inspection of Mornye-Extension `registry.json` verified that:
+/// Inspection of the provider manifests verified that:
 /// - `apple-music` (`v1.5.8`) genuinely declares `lyrics_provider: true`.
 /// - `spotify-web`, `ytmusic-spotiflac`, `deezer`, `tidal-web`, `qobuz-web`,
 ///   `amazon`, `soundcloud`, `jiosaavn`, `beatport`, `bugs-music`,

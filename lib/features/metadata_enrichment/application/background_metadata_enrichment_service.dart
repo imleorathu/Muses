@@ -81,7 +81,7 @@ class TrackEnrichmentResult {
 }
 
 /// Hidden background queue that cleans and enriches local music metadata using
-/// verified Mornye-Extension JS metadata providers in strict priority order:
+/// verified JavaScript metadata providers in strict priority order:
 /// Apple Music -> Spotify Web -> YouTube Music -> Deezer -> Tidal -> Qobuz ->
 /// Amazon Music -> SoundCloud -> JioSaavn -> other compatible providers.
 ///

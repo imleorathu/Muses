@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:muses/features/metadata_enrichment/application/background_metadata_enrichment_service.dart';
 import 'package:muses/features/metadata_enrichment/data/metadata_cleaner.dart';
 import 'package:muses/features/metadata_enrichment/data/metadata_matcher.dart';
@@ -153,6 +155,36 @@ void main() {
   });
 
   group('MetadataProviderBootstrap verification', () {
+    test('requests the raw catalog from the GitHub contents API', () async {
+      final client = MockClient((request) async {
+        expect(request.url.host, 'api.github.com');
+        expect(
+          request.url.path,
+          '/repositories/1132936528/contents/registry.json',
+        );
+        expect(request.url.queryParameters['ref'], 'main');
+        expect(request.headers['accept'], 'application/vnd.github.raw+json');
+        return http.Response(
+          jsonEncode({
+            'extensions': [
+              {
+                'id': 'apple-music',
+                'version': '1.0',
+                'download_url': 'https://example.com/provider.zip',
+                'sha256': 'a' * 64,
+              },
+            ],
+          }),
+          200,
+        );
+      });
+      addTearDown(client.close);
+      final catalog = await MetadataProviderBootstrap.fetchCompatibleCatalog(
+        client: client,
+      );
+      expect(catalog.single.id, 'apple-music');
+    });
+
     test(
       'orders Apple Music #1, Spotify #2, YouTube Music #3, Deezer #4, excludes jellyfin',
       () {

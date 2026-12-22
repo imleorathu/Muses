@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 final _log = AppLogger('MetadataProviderBootstrap');
 
 /// Verified descriptor for a JavaScript-compatible metadata provider package
-/// from Mornye-Extension `registry.json`.
+/// from the extension registry.
 class RegistryMetadataProvider {
   const RegistryMetadataProvider({
     required this.id,
@@ -41,8 +41,9 @@ class RegistryMetadataProvider {
 class MetadataProviderBootstrap {
   MetadataProviderBootstrap._();
 
+  // Use the stable repository ID so renames do not break provider discovery.
   static const registryUrl =
-      'https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/main/registry.json';
+      'https://api.github.com/repositories/1132936528/contents/registry.json?ref=main';
 
   static const _bootstrappedVersionKey =
       'muses_hidden_metadata_providers_v1_sig';
@@ -186,7 +187,10 @@ class MetadataProviderBootstrap {
     final ownsClient = client == null;
     try {
       final resp = await httpClient
-          .get(Uri.parse(registryUrl))
+          .get(
+            Uri.parse(registryUrl),
+            headers: const {'Accept': 'application/vnd.github.raw+json'},
+          )
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode != 200) return const [];
       final decoded = jsonDecode(resp.body);
