@@ -35,6 +35,17 @@ and the Android version code is **2003**.
   podcasts, download episodes or import supported YouTube audio with
   captions when available. Online sources can change independently of Muses.
 
+## Lessons from Muses 1.2.0
+
+- **Keep playback independent of the screen.** Both full-screen players use
+  the same [playback runtime](lib/services/music_player_runtime.dart). Changing
+  the layout mid-song keeps the queue and playback position intact.
+- **Read back file edits.** Android's Storage Access Framework cannot replace
+  a document atomically at the same URI. When saving tags through a folder
+  grant, [Muses](android/app/src/main/kotlin/com/musesapp/muses/IndexedAudioStorage.kt)
+  keeps a private backup, checks the saved bytes and attempts to restore the
+  original if the write or verification fails after opening the output.
+
 ## Installation
 
 1. Open [GitHub Releases](https://github.com/imleorathu/Muses/releases/latest).
@@ -293,6 +304,11 @@ claim that every check passed.
 
 ## License
 
-Muses is LGPL-3.0-only, deri. Preserve `LICENSE`, `COPYING`,
-`NOTICE`, and all third-party notices. Bundled engines retain their original
-license terms; see `THIRD_PARTY_NOTICES_PODCASTY.md` and their source directories.
+Muses is derived from [Mornye](https://github.com/mornyeapp/Mornye)
+(copyright 2026 zarzet) and is licensed under the GNU Lesser General Public
+License, version 3 only (`LGPL-3.0-only`).
+
+Preserve [LICENSE](LICENSE), [COPYING](COPYING), [NOTICE](NOTICE) and all
+third-party notices. Bundled engines retain their own licenses. See the
+[podcast engine notices](THIRD_PARTY_NOTICES_PODCASTY.md) and their source
+directories.

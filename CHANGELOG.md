@@ -1,15 +1,8 @@
 # Changelog
 
-Notes for the people who use the app: what was added, what works better and
-what was fixed. A release puts the section named after its version (or
-`Unreleased`) at the top of its notes, in the app's update dialog and in the
-Telegram post, with the full commit list folded under it. Write list items
-only, since the update dialog shows nothing else, and put what matters most
-first: the dialog stops at 2000 characters in versions before 5.4.5 and at
-8096 from 5.4.5 on, and the Telegram post at 2500. GitHub shows it whole.
-
-Versions 4.9.7 to 5.4.0 have their notes on the
-[releases page](https://github.com/mornyeapp/Mornye/releases).
+Muses Android releases start at [1.0.0](#100---2026-12-15). The entries
+under [Mornye history](#mornye-history) describe the upstream project,
+including features for other platforms.
 
 ## [1.2.0] - 2026-12-18
 
@@ -48,14 +41,13 @@ Versions 4.9.7 to 5.4.0 have their notes on the
 
 ### Added
 
-- **Share Song cards**: From the player's menu or a song's details, make a 9:16 story card with the album artwork, adjust its style, and share it to Instagram Stories, WhatsApp, Facebook, Telegram or any app, or save it.
+- **Share Song cards**: From the player's menu or a song's details, make a 9:16 story card with the album artwork, adjust its style, and save it or share it to Instagram Stories or another compatible app.
 - **All-Time Replay**: Your most-played songs of all time, ranked by play count, now lead Home's *Top Picks for You* and open a full Replay page you can share as a card.
-- **Search Metadata**: The player's menu can look up the playing song's title, artist, album, artwork and lyrics online and apply them. Tags are written without re-encoding the audio, the song updates in the queue without interrupting playback, and other apps see the new tags straight away.
+- **Search Metadata**: The player's menu can look up the playing song's title, artist, album, artwork and lyrics online and apply them. Tags are written without re-encoding the audio, the song updates in the queue without interrupting playback, and other apps can read the new tags when they rescan the file.
 
 ### Improved
 
-- **Smoother Liquid Glass**: Closing an album is about twice as fast to draw, and sheets with a search field (such as Folder search) open, close and follow the keyboard with less work per frame. The glass looks the same as before.
-- **Folder search**: Results show each song's artwork, the sheet covers the tab bar and mini player instead of sitting under them, and it rests directly on the keyboard without reaching under the status bar.
+- **Folder search**: The sheet reuses its navigation state as the keyboard opens and closes. Results show each song's artwork, the sheet covers the tab bar and mini player instead of sitting under them, and it rests directly on the keyboard without reaching under the status bar.
 - **Settings search**: Typing in Settings search no longer rebuilds the whole Settings page while the keyboard moves.
 
 ### Fixed
@@ -76,6 +68,11 @@ Versions 4.9.7 to 5.4.0 have their notes on the
 - **Startup tab and theme persistence**: Preserves saved Material theme selections while defaulting new installs to Muses Liquid Glass, and prevents invalid `PageController` index initialization when Search is the saved startup tab.
 - **Android touch targets**: Expands touch targets for Muses accent swatches and the glass back button without altering their visual geometry.
 - **FFmpeg AC-4 native build**: Pins the maintained FFmpeg 6.0.1 branch with SHA-256 archive verification for `arm64-v8a` and `armeabi-v7a`.
+
+## Mornye history
+
+The following entries are from Mornye. See [Mornye releases](https://github.com/mornyeapp/Mornye/releases)
+for versions 4.9.7 through 5.4.0.
 
 ## [5.5.1] - 2026-12-06
 
